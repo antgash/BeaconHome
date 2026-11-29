@@ -29,7 +29,7 @@ final class Changelog {
             new Entry("Live TV backdrop", "Nov 29", "A cleaned-up channel collage behind Live TV", null,
                     Icon.WALL, "Garbled logos in the collage are replaced with BBC, NBC, FOX and HISTORY",
                     Icon.CHECK, "Made-up poster titles are gone and the tiles line up properly",
-                    Icon.PLAY, "Discovery's globe poster now takes the big tile in the middle"),
+                    Icon.PLAY, "Discovery Network and Showtime have swapped places, lined up with the grid"),
             new Entry("Rearranging the dock", "Nov 29", "The selection stays on the app you move", null,
                     Icon.APPS, "Moving an app along the dock no longer sends the selection up to the beacon menu",
                     Icon.CHECK, "After OK puts it down, the app you moved stays selected",
