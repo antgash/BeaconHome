@@ -737,10 +737,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (profileBtn == null) return;
         profiles = list;
         final NuvioProfiles.Profile p = NuvioProfiles.active(list);
+        // Just after a switch from beacon, Nuvio can still report the old profile for a moment: don't flip settings back.
+        boolean stale = p != null && switchingTo >= 0 && p.id != switchingTo && android.os.SystemClock.elapsedRealtime() < switchingUntil;
+        if (p != null && !stale) useProfileSettings(p.id);
         cwOwner = p == null ? null : p.name;
         activeProfileId = p == null ? -1 : p.id;
         if (p != null) rememberProfileColour(p);
         paintCwHead(V.accent());
+        paintProfileButton(p);
+    }
+
+    private void paintProfileButton(NuvioProfiles.Profile p) {
+        if (profileBtn == null) return;
         if (p == null) {
             if (profileBtn.hasFocus() && menuPill != null) menuPill.requestFocus();
             profileBtn.setVisibility(View.GONE);
@@ -754,6 +762,42 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private int activeProfileId = -1;
+    private int switchingTo = -1;
+    private long switchingUntil;
+
+    /**
+     * Uses the settings of this Nuvio profile (see ProfilePrefs) and updates Home once for what looks different:
+     * a rebuild for language, layout or surface, lighter updates for the rest. Nothing happens when they match.
+     */
+    private void useProfileSettings(int profileId) {
+        java.util.Set<String> ch = ProfilePrefs.get(this).useProfile(String.valueOf(profileId));
+        applySettingChanges(ch);
+    }
+
+    private void applySettingChanges(java.util.Set<String> ch) {
+        if (ch.isEmpty()) return;
+        if (ch.contains(Sfx.P_ON) || ch.contains(Sfx.P_VOL)) Sfx.reload(this);
+        boolean lang = ch.contains(L.P_LANG);
+        if (lang) { L.reset(); Streaming.forgetRows(); }
+        boolean themed = ch.contains("theme") || ch.contains("theme_mode") || ch.contains("art_colours");
+        boolean rebuild = lang;
+        for (String k : new String[] {"edge", "svc_off", "focus_glow", "surface", "app_style"}) rebuild |= ch.contains(k);
+        if (rebuild) {
+            V.loadTheme(this);
+            if (player != null) player.stop();
+            build();
+            if (started) startBackground();
+            fillRows();
+            paintProfileButton(NuvioProfiles.active(profiles));
+            if (themed) applyThemeMode();
+            return;
+        }
+        if (ch.contains("theme")) applyThemeInstant();
+        if (ch.contains("theme_mode") || ch.contains("art_colours")) applyThemeMode();
+        if (ch.contains("cw_style") || ch.contains("cw_rings")) { cwSig = ""; fillContinue(); }
+        if (ch.contains("svc_order") || ch.contains("svc_hidden") || ch.contains("live_pos") || ch.contains("live_hidden")) refreshServices(null);
+        if (ch.contains("pins")) loadApps();
+    }
 
     /** "Follow Nuvio": the accent of the active profile's Nuvio theme (the colour Nuvio highlights with). */
     private void rememberProfileColour(final NuvioProfiles.Profile p) {
@@ -869,6 +913,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     // so the flash never lands on the previous profile's colour.
                     activeProfileId = p.id;
                     cwOwner = p.name;
+                    switchingTo = p.id;
+                    switchingUntil = android.os.SystemClock.elapsedRealtime() + 5000;
+                    useProfileSettings(p.id);
+                    paintProfileButton(p);
                     rememberProfileColour(p);
                     paintCwHead(V.accent());
                     refreshProfiles();
@@ -1148,6 +1196,30 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     L.set(this, code);
                 });
             }
+            sh.show();
+        });
+        return self[0];
+    }
+
+    /**
+     * Profile settings: "Shared" while this Nuvio profile follows the shared settings, "Some its own" once it has
+     * changed something another profile had already set. Select offers to drop its own and follow the shared ones.
+     */
+    private LinearLayout profileSettingsRow() {
+        final ProfilePrefs pp = ProfilePrefs.get(this);
+        final LinearLayout[] self = new LinearLayout[1];
+        self[0] = valueRow(Icon.NUVIO, t(R.string.prof_settings), () -> t(pp.ownCount() > 0 ? R.string.prof_own : R.string.prof_shared), () -> {
+            final String who = cwOwner == null ? "" : cwOwner.trim();
+            if (pp.ownCount() == 0) { Toast.makeText(this, t(R.string.prof_is_shared, who), Toast.LENGTH_SHORT).show(); return; }
+            ActionSheet sh = new ActionSheet(this, t(R.string.prof_settings));
+            sh.add(t(R.string.prof_use_shared), Icon.CHECK, () -> {
+                java.util.Set<String> ch = pp.useShared();
+                Toast.makeText(this, t(R.string.prof_now_shared, who), Toast.LENGTH_SHORT).show();
+                if (menuPanel != null) menuRestoreIdx = menuPanel.indexOfChild(self[0]);
+                reopenMenu = true;
+                applySettingChanges(ch);
+                if (reopenMenu && menuOpen) { reopenMenu = false; buildMenuPage(menuPage); }
+            });
             sh.show();
         });
         return self[0];
@@ -1466,6 +1538,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else if ("system".equals(page)) {
             menuFirst = languageRow();
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            if (ProfilePrefs.get(this).hasProfile() && !TextUtils.isEmpty(cwOwner)) menuPanel.addView(profileSettingsRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             final int[] edges = {48, 64, 80};
             View edgeRow = cycleRow(Icon.SLIDERS, t(R.string.edge_margin), new String[] {t(R.string.size_small), t(R.string.size_medium), t(R.string.size_large)}, () -> {
                 int v = Math.min(80, prefs.getInt("edge", 48));

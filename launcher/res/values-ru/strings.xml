@@ -294,4 +294,10 @@
         <item quantity="many">%1$d скрыто</item>
         <item quantity="other">%1$d скрыто</item>
     </plurals>
+    <string name="prof_settings">Настройки профиля</string>
+    <string name="prof_shared">Общие</string>
+    <string name="prof_own">Есть свои</string>
+    <string name="prof_use_shared">Использовать общие настройки</string>
+    <string name="prof_now_shared">%1$s теперь использует общие настройки</string>
+    <string name="prof_is_shared">%1$s уже использует общие настройки</string>
 </resources>

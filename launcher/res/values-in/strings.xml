@@ -279,4 +279,10 @@
     <plurals name="hidden_count">
         <item quantity="other">%1$d disembunyikan</item>
     </plurals>
+    <string name="prof_settings">Setelan profil</string>
+    <string name="prof_shared">Bersama</string>
+    <string name="prof_own">Sebagian milik sendiri</string>
+    <string name="prof_use_shared">Pakai setelan bersama</string>
+    <string name="prof_now_shared">%1$s sekarang memakai setelan bersama</string>
+    <string name="prof_is_shared">%1$s sudah memakai setelan bersama</string>
 </resources>

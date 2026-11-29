@@ -89,8 +89,9 @@ final class U {
     static int s(float v) { return Math.round(v * k); }
     static float f(float v) { return v * k; }
 
+    /** beacon's settings. Personal ones follow the active Nuvio profile (see {@link ProfilePrefs}). */
     static SharedPreferences prefs(Context c) {
-        return c.getSharedPreferences("home", Context.MODE_PRIVATE);
+        return ProfilePrefs.get(c);
     }
 
     static String mode(Context c) { return MODE_NUVIO; }

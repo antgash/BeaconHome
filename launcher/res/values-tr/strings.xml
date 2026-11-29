@@ -281,4 +281,10 @@
         <item quantity="one">%1$d gizli</item>
         <item quantity="other">%1$d gizli</item>
     </plurals>
+    <string name="prof_settings">Profil ayarları</string>
+    <string name="prof_shared">Ortak</string>
+    <string name="prof_own">Bazıları kendine ait</string>
+    <string name="prof_use_shared">Ortak ayarları kullan</string>
+    <string name="prof_now_shared">%1$s artık ortak ayarları kullanıyor</string>
+    <string name="prof_is_shared">%1$s zaten ortak ayarları kullanıyor</string>
 </resources>
