@@ -88,12 +88,29 @@ final class Sfx {
     static void watch(Window w) {
         if (w == null) return;
         w.getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener(
-                (oldFocus, newFocus) -> { if (oldFocus != null && newFocus != null && oldFocus != newFocus) move(1f); });
+                (oldFocus, newFocus) -> { if (oldFocus != null && newFocus != null && oldFocus != newFocus && !hushed()) move(1f); });
+    }
+
+    private static long hushFrom, hushUntil, lastKeyDown;
+
+    /**
+     * Silences the focus tick for a moment while beacon moves the selection itself (a row redrawn with new
+     * Continue watching, say), so only your own presses make it. A key pressed meanwhile ticks as usual.
+     */
+    static void hush(long ms) {
+        long now = SystemClock.elapsedRealtime();
+        if (now >= hushUntil) hushFrom = now;
+        hushUntil = Math.max(hushUntil, now + ms);
+    }
+
+    private static boolean hushed() {
+        return SystemClock.elapsedRealtime() < hushUntil && lastKeyDown < hushFrom;
     }
 
     /** Call at the top of dispatchKeyEvent: OK plays the select pop, Back plays the falling tone. */
     static void key(Activity a, KeyEvent e) {
         int k = e.getKeyCode();
+        if (e.getAction() == KeyEvent.ACTION_DOWN) lastKeyDown = SystemClock.elapsedRealtime();
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0
                 && (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER)) {
             View f = a.getCurrentFocus();

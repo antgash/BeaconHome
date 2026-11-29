@@ -112,13 +112,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * Nuvio rewrites its home-screen rows in the TV provider when you switch profile. Watching that
      * provider lets Continue Watching follow the change at once, with no need to reopen Nuvio first.
      */
-    private final Runnable nuvioReload = this::loadNuvio;
+    private final Runnable nuvioReload = () -> loadNuvio(true);
     private final android.database.ContentObserver nuvioObserver = new android.database.ContentObserver(U.MAIN) {
         @Override public void onChange(boolean selfChange) {
             nuvioAt = 0; // stale: reload now if Home is showing, otherwise as soon as it comes back
             if (!started) return;
             U.MAIN.removeCallbacks(nuvioReload);
-            U.MAIN.postDelayed(nuvioReload, 1200); // Nuvio writes the rows in a burst; wait for it to finish
+            // Nuvio writes the rows in a burst; wait for it to finish. Just after a profile switch it rewrites them
+            // in several bursts over a few seconds, so wait longer then and redraw once instead of every time.
+            U.MAIN.postDelayed(nuvioReload, android.os.SystemClock.elapsedRealtime() < cwSwitchSettleUntil ? 2500 : 1200);
         }
     };
     private final List<Nuvio.Item> cwItems = new ArrayList<>();
@@ -233,7 +235,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         super.onResume();
         lastInput = System.currentTimeMillis();
         observeNuvio();
-        if (System.currentTimeMillis() - nuvioAt > 5000) loadNuvio();
+        if (System.currentTimeMillis() - nuvioAt > 5000) loadNuvio(true);
         NuvioProfiles.requestCwRefresh(this);
         observeProfiles();
         refreshProfilesAfresh(0);
@@ -849,7 +851,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     refreshProfiles();
                     U.MAIN.postDelayed(profileReload, 1200); // Nuvio can report the new active profile a moment late
                     nuvioAt = 0;
-                    loadNuvio();
+                    cwSwitchSettleUntil = android.os.SystemClock.elapsedRealtime() + CW_SWITCH_SETTLE_MS;
+                    cwSwitchFlashed = false;   // a new switch gets its own flash
+                    loadNuvio(true);
                 } else if ("pin_required".equals(r)) {
                     openNuvioProfiles(p);
                 } else {
@@ -3481,6 +3485,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (n++ >= 12) break;
             if (it.title != null) now.add(it.title);
         }
+        // Nuvio empties the row before writing the new profile's titles: an empty moment is not a switch.
+        if (now.isEmpty()) return false;
         boolean sw = false;
         if (cwLoadedOnce) {
             int inter = 0;
@@ -3571,9 +3577,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }, 2600);
     }
 
+    /** How long after a profile switch Nuvio keeps rewriting its rows (in stages: cleared, first titles, the rest, next up). */
+    private static final long CW_SWITCH_SETTLE_MS = 12000;
+    /** Until then, row updates are folded into the one switch: no second flash, no jump back to the first item. */
+    private long cwSwitchSettleUntil;
+    private boolean cwSwitchFlashed;
+
     private void loadNuvio() { loadNuvio(false); }
 
-    /** quiet = a background check: nothing is redrawn (and focus is left alone) unless the data changed. */
+    /**
+     * quiet = nothing is redrawn (and focus is left alone) unless the data changed. Every automatic reload is
+     * quiet; only a setting that changes how the row looks redraws it regardless.
+     */
     private void loadNuvio(final boolean quiet) {
         nuvioAt = System.currentTimeMillis();
         final boolean fill = prefs.getBoolean(U.P_HERO_FILL, true);
@@ -3589,10 +3604,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (quiet && sig.equals(cwSig) && nuvio != null) return; // nothing new
                 cwSig = sig;
                 nuvio = r;
+                // Redrawing the row drops the selection and puts it back: that's beacon moving it, not you, so no tick.
+                Sfx.hush(900);
                 View f = getCurrentFocus();
                 boolean onCw = f != null && f.getParent() == cwRow;
                 final int focusedAt = onCw ? cwRow.indexOfChild(f) : -1;
                 boolean switched = detectCwSwitch(r);
+                long nowMs = android.os.SystemClock.elapsedRealtime();
+                if (nowMs >= cwSwitchSettleUntil) cwSwitchFlashed = false;
+                if (switched || nowMs < cwSwitchSettleUntil) {
+                    // The rest of a switch already shown arrives as a plain update: one flash per switch.
+                    if (cwSwitchFlashed) switched = false;
+                    else if (switched) { cwSwitchFlashed = true; cwSwitchSettleUntil = Math.max(cwSwitchSettleUntil, nowMs + CW_SWITCH_SETTLE_MS); }
+                }
                 fillContinue();
                 stopAtEdges(cwRow);
                 defaultFocusId = cwRow.getChildCount() > 0 ? cwRow.getChildAt(0).getId()
@@ -3603,7 +3627,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             };
             U.MAIN.post(show);
             // episodes not seen before: fetch their series wallpaper, then refresh once
-            if (Nuvio.applyWallpapers(getApplicationContext(), r, true) > 0) U.MAIN.post(() -> { if (r == nuvio) show.run(); });
+            // (only the big picture above the rows uses it, so just that is refreshed, not the whole row)
+            if (Nuvio.applyWallpapers(getApplicationContext(), r, true) > 0) U.MAIN.post(() -> {
+                if (r != nuvio) return;
+                View f = getCurrentFocus();
+                int i = f != null && f.getParent() == cwRow ? cwRow.indexOfChild(f) : -1;
+                if (i >= 0 && i < cwItems.size()) { heroKey = null; showItem(cwItems.get(i), ""); }
+            });
         });
     }
 
@@ -3656,7 +3686,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             coldStart = false;
         }
         if (wall != null) wall.resume();
-        loadNuvio();
+        loadNuvio(true);
     }
 
     // ================================================================== ambient

@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Switching profiles", "Nov 29", "Home settles in one go after a profile switch", null,
+                    Icon.NUVIO, "Continue watching updates once for the new profile instead of refreshing several times",
+                    Icon.SPEAKER, "No more beeps while the row reloads: only your own presses make a sound",
+                    Icon.CHECK, "The row flashes once, and your selection stays put while the rest of it loads"),
             new Entry("Live TV backdrop", "Nov 29", "A cleaned-up channel collage behind Live TV", null,
                     Icon.WALL, "Garbled logos in the collage are replaced with BBC, NBC, FOX and HISTORY",
                     Icon.CHECK, "Made-up poster titles are gone and the tiles line up properly",
