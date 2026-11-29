@@ -98,6 +98,20 @@ final class NuvioBeaconInstaller {
         });
     }
 
+    /** True when a release tag (v1.0.27) is a later version than the installed version name (1.0.25). */
+    static boolean newer(String tag, String installed) {
+        if (TextUtils.isEmpty(tag)) return false;
+        if (TextUtils.isEmpty(installed)) return true;
+        String[] a = tag.replaceAll("^[^0-9]+", "").split("[^0-9]+"), b = installed.replaceAll("^[^0-9]+", "").split("[^0-9]+");
+        for (int i = 0; i < Math.max(a.length, b.length); i++) {
+            long x = i < a.length ? num(a[i]) : 0, y = i < b.length ? num(b[i]) : 0;
+            if (x != y) return x > y;
+        }
+        return false;
+    }
+
+    private static long num(String s) { try { return Long.parseLong(s); } catch (Throwable x) { return 0; } }
+
     /** The APK for this device's processor (as Nuvio's own updater picks), else the universal one. */
     private static JSONObject pickApk(JSONArray assets) {
         if (assets == null) return null;
