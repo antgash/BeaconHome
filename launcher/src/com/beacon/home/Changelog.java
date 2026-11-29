@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Live TV animation ending", "Nov 29", "The live dot now shrinks away at the end of the Live TV tile loop", null,
+                    Icon.HDMI, "After \"live tv\" breaks up, the ring pulls back onto the red dot",
+                    Icon.PLAY, "The dot then shrinks to nothing, the reverse of how it grew in, instead of fading"),
             new Entry("More languages", "Nov 29", "Nine more languages in System > Language", null,
                     Icon.GLOBE, "Português (Brasil), Français, Deutsch, Italiano, Türkçe, Polski, हिन्दी, Bahasa Indonesia and Tiếng Việt join English, Español and Русский",
                     Icon.GEAR, "beacon picks yours up from the TV, or choose one in System > Language",

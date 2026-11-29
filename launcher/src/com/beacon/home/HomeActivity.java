@@ -3268,7 +3268,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
                 V.tileGlow(t, has, 12, 1.08f);
             if (has) {
-                playGif(t, gif, "asset:live-tv-hover-v2.webp", tw, th); // the live dot grows, rings fire out, "live tv" statics away
+                playGif(t, gif, "asset:live-tv-hover-v3.webp", tw, th); // the live dot grows, rings fire out, "live tv" statics away, the dot shrinks away
                 setHero("svc:live", t(R.string.live_tv), t(R.string.tv_guide), LIVE_LOGO,
                         t(R.string.live_hero_sub), 0, null, LIVE_BACKDROP);
             } else if (gifHost == t) {
