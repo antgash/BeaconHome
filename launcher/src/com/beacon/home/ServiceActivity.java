@@ -17,7 +17,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * One streaming service (e.g. Netflix) as it appears in Nuvio. The top half is a fixed spotlight:
@@ -25,7 +27,9 @@ import java.util.List;
  * the left. Rows of posters scroll only inside the bottom half, so nothing moves behind them.
  */
 public class ServiceActivity extends Activity {
-    private static final float EDGE = 48, TOP_H = 292, BACK_W = 640;
+    private static final float EDGE = 48, TOP_H = 292, BACK_W = 640, GAP = 10;
+    /** TMDB gives 20 titles a page: a row shows page 1 at once and fetches pages 2 and 3 as you near its end. */
+    private static final int MAX_PAGES = 3, MAX_TITLES = 60, LOAD_AHEAD = 8;
 
     private Streaming.Service svc;
     /** Set when this page shows one genre of the service (opened from the service page's genre tiles). */
@@ -173,13 +177,11 @@ public class ServiceActivity extends Activity {
 
     private void buildGrid() {
         grid.removeAllViews();
+        items = new ArrayList<>();
+        lowMem = U.lowMem(this);
         View f = null;
-        int base = 0;
         for (Streaming.Row r : rows) {
-            List<Integer> idx = new ArrayList<>();
-            for (int k = 0; k < r.items.size(); k++) idx.add(base + k);
-            base += r.items.size();
-            View first = section(r.title, idx);
+            View first = section(r);
             if (f == null) f = first;
         }
         if (genre == null) genreSection();
@@ -253,41 +255,141 @@ public class ServiceActivity extends Activity {
                 + (tv ? " movies and series" : " movies") + " on " + svc.name + ".");
     }
 
-    private View section(String title, List<Integer> idx) {
-        if (idx.isEmpty()) return null;
-        TextView h = V.text(this, title, 12, 700, V.TEXT);
+    private boolean lowMem;
+
+    /** One poster in a row; its picture loads only while it is on screen or close to it. */
+    private static final class Card {
+        FrameLayout view;
+        ImageView iv;
+        TextView label;
+        String art;
+        boolean wanted;
+    }
+
+    /** A row on the page and its paging: how many TMDB pages it has, which titles it holds, its posters. */
+    private static final class RowState {
+        Streaming.Row src;
+        HorizontalScrollView hs;
+        LinearLayout strip;
+        final Set<String> seen = new HashSet<>();
+        final List<Card> cards = new ArrayList<>();
+        int page = 1;
+        boolean loading, done;
+    }
+
+    private int posterH() { return V.dp(132); }
+    private int posterW() { return Math.round(posterH() * 2f / 3f); }
+
+    private static String key(Nuvio.Item it) { return it.type + ":" + (it.tmdbId > 0 ? "" + it.tmdbId : it.imdbId); }
+
+    private View section(Streaming.Row r) {
+        if (r.items.isEmpty()) return null;
+        TextView h = V.text(this, r.title, 12, 700, V.TEXT);
         LinearLayout.LayoutParams hp = lpm(U.WRAP, U.WRAP, 0, grid.getChildCount() == 0 ? 0 : 10, 0, 0);
         hp.leftMargin = V.dp(EDGE);
         grid.addView(h, hp);
-        HorizontalScrollView hs = new HomeActivity.AnchoredRow(this);
-        hs.setHorizontalScrollBarEnabled(false);
-        hs.setHorizontalFadingEdgeEnabled(false);
-        hs.setFocusable(false);
-        LinearLayout row = U.row(this);
-        row.setPadding(V.dp(EDGE), V.dp(8), V.dp(EDGE), V.dp(10));
-        hs.addView(row);
-        grid.addView(hs, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
-        int ph = V.dp(132), pw = Math.round(ph * 2f / 3f);
+        final RowState rs = new RowState();
+        rs.src = r;
+        rs.done = r.moreUrl == null;
+        rs.hs = new HomeActivity.AnchoredRow(this);
+        rs.hs.setHorizontalScrollBarEnabled(false);
+        rs.hs.setHorizontalFadingEdgeEnabled(false);
+        rs.hs.setFocusable(false);
+        rs.strip = U.row(this);
+        // Every card has a gap on its right, so the row's end padding is one gap shorter.
+        rs.strip.setPadding(V.dp(EDGE), V.dp(8), V.dp(EDGE - GAP), V.dp(10));
+        rs.hs.addView(rs.strip);
+        grid.addView(rs.hs, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+        rs.hs.setOnScrollChangeListener((v, x, y, ox, oy) -> pictures(rs));
         View first = null;
-        for (int k = 0; k < idx.size(); k++) {
-            final int i = idx.get(k);
-            final Nuvio.Item it = items.get(i);
-            View card = posterCard(it, pw, ph, () -> {
-                pending = i;
-                U.MAIN.removeCallbacks(showPending);
-                U.MAIN.postDelayed(showPending, 220);
-            });
-            card.setOnClickListener(v -> Streaming.open(this, it));
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(pw, ph);
-            cp.rightMargin = k == idx.size() - 1 ? 0 : V.dp(10);
-            row.addView(card, cp);
+        for (Nuvio.Item it : r.items) {
+            if (rs.cards.size() >= MAX_TITLES) break;
+            View card = addCard(rs, it);
             if (first == null) first = card;
         }
+        if (rs.cards.size() >= MAX_TITLES) rs.done = true;
+        pictures(rs);
         return first;
     }
 
-    /** Tall poster card; focus lifts it slightly and draws a white outline. */
-    private View posterCard(Nuvio.Item it, int w, int h, Runnable onFocus) {
+    /** Adds one title to the end of a row (skipping one the row already has); returns its card, or null. */
+    private View addCard(final RowState rs, final Nuvio.Item it) {
+        if (!rs.seen.add(key(it))) return null;
+        items.add(it);
+        final int i = items.size() - 1;
+        final int pw = posterW(), ph = posterH();
+        final Card c = posterCard(it, pw, ph);
+        final int pos = rs.cards.size();
+        rs.cards.add(c);
+        c.view.setOnFocusChangeListener((v, has) -> {
+            v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(160)
+                    .setInterpolator(new DecelerateInterpolator()).start();
+            v.findViewWithTag("ring").setAlpha(has ? 1f : 0f);
+            if (!has) return;
+            pending = i;
+            U.MAIN.removeCallbacks(showPending);
+            U.MAIN.postDelayed(showPending, 220);
+            if (pos >= rs.cards.size() - LOAD_AHEAD) loadMore(rs);
+        });
+        c.view.setOnClickListener(v -> Streaming.open(this, it));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(pw, ph);
+        cp.rightMargin = V.dp(GAP);
+        rs.strip.addView(c.view, cp);
+        return c.view;
+    }
+
+    /** Quietly fetches the row's next TMDB page and adds its new titles at the end. Focus and sound stay as they are. */
+    private void loadMore(final RowState rs) {
+        if (rs.loading || rs.done) return;
+        rs.loading = true;
+        final int page = rs.page + 1;
+        final android.content.Context app = getApplicationContext();
+        U.IO.execute(() -> {
+            final List<Nuvio.Item> got = Streaming.morePage(app, rs.src, page);
+            U.MAIN.post(() -> {
+                rs.loading = false;
+                if (isFinishing() || isDestroyed()) return;
+                if (got == null) return;   // offline: try again next time you get near the end
+                rs.page = page;
+                for (Nuvio.Item it : got) {
+                    if (rs.cards.size() >= MAX_TITLES) break;
+                    addCard(rs, it);
+                }
+                if (got.isEmpty() || page >= MAX_PAGES || rs.cards.size() >= MAX_TITLES) rs.done = true;
+                pictures(rs);
+            });
+        });
+    }
+
+    /**
+     * Loads the posters on screen and just ahead of it. In Reduced memory mode, posters scrolled well out of view
+     * are let go and load again when you come back to them.
+     */
+    private void pictures(RowState rs) {
+        int w = rs.hs.getWidth() > 0 ? rs.hs.getWidth() : getResources().getDisplayMetrics().widthPixels;
+        int x = rs.hs.getScrollX(), step = posterW() + V.dp(GAP), start = V.dp(EDGE);
+        int from = x - w / 2, to = x + w + w / 2;
+        for (int k = 0; k < rs.cards.size(); k++) {
+            Card c = rs.cards.get(k);
+            int left = start + k * step;
+            boolean near = left + step > from && left < to;
+            if (near && !c.wanted) {
+                c.wanted = true;
+                final Card cc = c;
+                Img.load(this, c.art, posterW(), b -> {
+                    if (b != null && cc.wanted) { cc.iv.setImageBitmap(b); cc.label.setVisibility(View.GONE); }
+                });
+            } else if (!near && c.wanted && lowMem && (left + step < x - w * 2 || left > x + w * 3)) {
+                c.wanted = false;
+                c.iv.setImageDrawable(null);
+                c.label.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
+    /** Tall poster card; focus lifts it slightly and draws a white outline. Its picture loads later (see pictures). */
+    private Card posterCard(Nuvio.Item it, int w, int h) {
+        final Card c = new Card();
         final FrameLayout card = new FrameLayout(this);
         card.setFocusable(true);
         card.setFocusableInTouchMode(true);
@@ -300,21 +402,18 @@ public class ServiceActivity extends Activity {
         t.setGravity(Gravity.CENTER);
         t.setMaxLines(3);
         card.addView(t, U.flp(U.MATCH, U.WRAP, Gravity.CENTER, 6, 0, 6, 0));
-        String art = it.posterTall != null ? it.posterTall : it.cardArt();
-        Img.load(this, art, w, b -> { if (b != null) { iv.setImageBitmap(b); t.setVisibility(View.GONE); } });
         final View ring = new View(this);
+        ring.setTag("ring");
         ring.setBackground(V.shape(0x00000000, 8, 0));
         ((GradientDrawable) ring.getBackground()).setStroke(V.dp(1.5f), V.TEXT);
         ring.setAlpha(0f);
         card.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         card.setContentDescription(it.title);
-        card.setOnFocusChangeListener((v, has) -> {
-            v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(160)
-                    .setInterpolator(new DecelerateInterpolator()).start();
-            ring.setAlpha(has ? 1f : 0f);
-            if (has) onFocus.run();
-        });
-        return card;
+        c.view = card;
+        c.iv = iv;
+        c.label = t;
+        c.art = it.posterTall != null ? it.posterTall : it.cardArt();
+        return c;
     }
 
     // ------------------------------------------------------------------ spotlight

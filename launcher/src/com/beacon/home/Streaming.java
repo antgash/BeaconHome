@@ -53,7 +53,27 @@ final class Streaming {
     static final class Row {
         final String title;
         final List<Nuvio.Item> items;
-        Row(String title, List<Nuvio.Item> items) { this.title = title; this.items = items; }
+        /** For a TMDB row: its query without a page number, so the service page can fetch pages 2 and 3 as you scroll. */
+        final String moreUrl, moreType;
+        final Service svc;
+        Row(String title, List<Nuvio.Item> items) { this(title, items, null, null, null); }
+        Row(String title, List<Nuvio.Item> items, String moreUrl, String moreType, Service svc) {
+            this.title = title; this.items = items; this.moreUrl = moreUrl; this.moreType = moreType; this.svc = svc;
+        }
+    }
+
+    /**
+     * One more page (2, 3, ...) of a TMDB row's titles. Empty when TMDB has no more, null when it couldn't be
+     * reached (so it can be tried again). Blocks on the network; call it off the main thread.
+     */
+    static List<Nuvio.Item> morePage(Context c, Row r, int page) {
+        if (r.moreUrl == null) return new ArrayList<>();
+        JSONArray arr = cachedGet(c, r.moreUrl + "&page=" + page, "results");
+        return arr == null ? null : parseTmdb(arr, r.moreType, r.svc);
+    }
+
+    private static Row tmdbRow(Context c, String title, String url, String type, Service s) {
+        return new Row(title, parseTmdb(cachedGet(c, url, "results"), type, s), url, type, s);
     }
 
     static final Service[] ALL = {
@@ -328,24 +348,31 @@ final class Streaming {
         final String gn = g == null ? "" : g.name + " ";
         // Paired by category: Latest movies then Latest series, then Top, then Popular.
         List<java.util.concurrent.Callable<Row>> jobs = new ArrayList<>();
-        if (movies)
-            jobs.add(() -> new Row("Latest " + gn + "Movies", parseTmdb(cachedGet(c, base + "/discover/movie?api_key=" + k + prov + mg + noDocs
-                    + "&sort_by=primary_release_date.desc&primary_release_date.lte=" + today + "&vote_count.gte=" + latestVotes, "results"), "movie", s)));
-        if (series)
-            jobs.add(() -> new Row("Latest " + gn + "Series", parseTmdb(cachedGet(c, base + "/discover/tv?api_key=" + k + prov + tg
-                    + "&sort_by=first_air_date.desc&first_air_date.lte=" + today + "&vote_count.gte=" + latestVotes, "results"), "series", s)));
-        if (movies)
-            jobs.add(() -> new Row("Top " + gn + "Movies", parseTmdb(cachedGet(c, base + "/discover/movie?api_key=" + k + prov + mg
-                    + "&sort_by=vote_average.desc&vote_count.gte=" + topMovieVotes, "results"), "movie", s)));
-        if (series)
-            jobs.add(() -> new Row("Top " + gn + "Series", parseTmdb(cachedGet(c, base + "/discover/tv?api_key=" + k + prov + tg
-                    + "&sort_by=vote_average.desc&vote_count.gte=" + topTvVotes, "results"), "series", s)));
-        if (movies)
-            jobs.add(() -> new Row("Popular " + gn + "Movies", parseTmdb(cachedGet(c, base + "/discover/movie?api_key=" + k + prov + mg
-                    + "&sort_by=popularity.desc&vote_count.gte=25", "results"), "movie", s)));
-        if (series)
-            jobs.add(() -> new Row("Popular " + gn + "Series", parseTmdb(cachedGet(c, base + "/discover/tv?api_key=" + k + prov + tg
-                    + "&sort_by=popularity.desc&vote_count.gte=25", "results"), "series", s)));
+        final String dm = base + "/discover/movie?api_key=" + k + prov + mg, dt = base + "/discover/tv?api_key=" + k + prov + tg;
+        if (movies) {
+            final String u = dm + noDocs + "&sort_by=primary_release_date.desc&primary_release_date.lte=" + today + "&vote_count.gte=" + latestVotes;
+            jobs.add(() -> tmdbRow(c, "Latest " + gn + "Movies", u, "movie", s));
+        }
+        if (series) {
+            final String u = dt + "&sort_by=first_air_date.desc&first_air_date.lte=" + today + "&vote_count.gte=" + latestVotes;
+            jobs.add(() -> tmdbRow(c, "Latest " + gn + "Series", u, "series", s));
+        }
+        if (movies) {
+            final String u = dm + "&sort_by=vote_average.desc&vote_count.gte=" + topMovieVotes;
+            jobs.add(() -> tmdbRow(c, "Top " + gn + "Movies", u, "movie", s));
+        }
+        if (series) {
+            final String u = dt + "&sort_by=vote_average.desc&vote_count.gte=" + topTvVotes;
+            jobs.add(() -> tmdbRow(c, "Top " + gn + "Series", u, "series", s));
+        }
+        if (movies) {
+            final String u = dm + "&sort_by=popularity.desc&vote_count.gte=25";
+            jobs.add(() -> tmdbRow(c, "Popular " + gn + "Movies", u, "movie", s));
+        }
+        if (series) {
+            final String u = dt + "&sort_by=popularity.desc&vote_count.gte=25";
+            jobs.add(() -> tmdbRow(c, "Popular " + gn + "Series", u, "series", s));
+        }
         return parallel(jobs);   // keeps the order above
     }
 

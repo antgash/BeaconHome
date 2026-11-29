@@ -26,6 +26,11 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Streaming services", "Nov 29", "Up to 60 titles in every row on a service page", null,
+                    Icon.PLAY, "Latest, Top and Popular rows, genre pages too, now go up to 60 titles instead of 20",
+                    Icon.CHECK, "The first 20 show at once; more join the end of the row as you get near it, with no button to press",
+                    Icon.SPEAKER, "Your selection stays where it is and nothing beeps while the extra titles arrive",
+                    Icon.APPS, "Posters load only as they come on screen, and Reduced memory mode lets go of ones far behind you"),
             new Entry("Streaming row", "Nov 29", "Live TV can be moved and hidden like the other services", null,
                     Icon.APPS, "Long-press any tile in the streaming row, Live TV included, to Rearrange it or Hide it from Home",
                     Icon.CHECK, "The tile you move stays selected while you slide it and after OK puts it down",
