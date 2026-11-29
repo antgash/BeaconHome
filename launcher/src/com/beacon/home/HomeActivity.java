@@ -3020,8 +3020,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setFocusableInTouchMode(true);
         t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
         V.round(t, 12);
-        // The Live TV app's banner: the red live dot in pulse rings over deep red, "live tv" beside it.
-        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF8E1328, 0xFF2A0710}));
+        // The Live TV app's banner: the red live dot in pulse rings on navy, "live tv" beside it.
+        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF182C3C, 0xFF0A1118}));
         Bitmap art = null;
         try (java.io.InputStream in = getAssets().open("live-tv-tile.png")) {
             art = android.graphics.BitmapFactory.decodeStream(in); // small, bundled: decoded here so the tile never flashes empty
