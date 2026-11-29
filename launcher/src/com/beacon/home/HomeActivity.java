@@ -174,6 +174,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final BroadcastReceiver pkgRx = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             loadApps();
+            if (menuOpen) refreshMenuValues();   // e.g. the Live TV row after an update installs
             String pkg = i.getData() == null ? null : i.getData().getSchemeSpecificPart();
             if (pkg != null && (pkg.equals(U.nuvio()) || pkg.equals(U.NUVIO_BEACON))) {
                 profilePkg = null;            // observe it again
@@ -229,6 +230,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         observeProfiles();
         refreshProfilesAfresh(0);
         refreshUpdatePill();
+        if (menuOpen) refreshMenuValues();
         if (Updater.due(this)) U.MAIN.postDelayed(() -> Updater.check(this, (info, ok) -> refreshUpdatePill()), 6000);
     }
 
@@ -1114,20 +1116,61 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    private TextView ltSub;
+    private TextView ltSub, ltTitle, ltMark;
     private String ltState;
     private static final String LT_SUB = "The stand-alone Live TV guide";
-    private boolean ltBusy;
+    private boolean ltBusy, ltChecking;
+    /** The newest Live TV release seen on GitHub, and when it was looked up (checked again after 10 minutes). */
+    private NuvioBeaconInstaller.Release ltLatest;
+    private long ltCheckedAt;
 
     private void setLtState(String t) {
         ltState = t;
         if (ltSub != null) ltSub.setText(t);
     }
 
+    private boolean ltUpdateReady() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.LIVE_TV);
+        return have != null && ltLatest != null && NuvioBeaconInstaller.newer(ltLatest.tag, have);
+    }
+
+    /** Title, subtitle and the right-hand mark for the Live TV row: Download, Update (with versions) or up to date. */
+    private void refreshLiveTvRow() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.LIVE_TV);
+        boolean update = ltUpdateReady();
+        if (ltTitle != null) ltTitle.setText(update ? "Update Live TV app" : "Download Live TV app");
+        if (ltMark != null) ltMark.setText(have == null ? "" : update ? "UPDATE" : "INSTALLED");
+        if (ltBusy) return;
+        if (have == null) setLtState(LT_SUB);
+        else if (update) setLtState("Update available \u00b7 " + ltLatest.tag.replaceFirst("^v", "") + " (you have " + have + ")");
+        else if (ltChecking) setLtState("Version " + have + " \u00b7 checking for updates\u2026");
+        else if (ltLatest != null) setLtState("Version " + have + " \u00b7 up to date");
+        else setLtState("Version " + have + " \u00b7 select to check for updates");
+    }
+
+    /** Looks up the newest Live TV release in the background when Live TV is installed and the last look is stale. */
+    private void checkLiveTvUpdate(boolean force) {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.LIVE_TV;
+        if (ltBusy || ltChecking || NuvioBeaconInstaller.installed(this, t) == null) return;
+        if (!force && ltLatest != null && System.currentTimeMillis() - ltCheckedAt < 10 * 60 * 1000) return;
+        ltChecking = true;
+        refreshLiveTvRow();
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            ltChecking = false;
+            if (ok && r != null) { ltLatest = r; ltCheckedAt = System.currentTimeMillis(); }
+            refreshLiveTvRow();
+            if (!ok && force && !ltBusy) setLtState("Couldn't reach GitHub \u00b7 select to retry");
+        });
+    }
+
+    /** Not installed: downloads and installs it. Installed: installs the newer release if there is one, else checks again. */
     private void downloadLiveTv() {
         final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.LIVE_TV;
-        if (ltBusy || NuvioBeaconInstaller.installed(this, t) != null) return;
+        if (ltBusy || ltChecking) return;
+        String have = NuvioBeaconInstaller.installed(this, t);
+        if (have != null && !ltUpdateReady()) { checkLiveTvUpdate(true); return; }
         ltBusy = true;
+        if (have != null) { installLiveTv(t, ltLatest); return; }
         setLtState("Checking GitHub\u2026");
         NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
             if (!ok || r == null) {
@@ -1135,11 +1178,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 setLtState(!ok ? "Couldn't reach GitHub \u00b7 select to retry" : "No build for this TV yet");
                 return;
             }
-            setLtState("Downloading\u2026 0%");
-            NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setLtState("Downloading\u2026 " + pct + "%"), msg -> {
-                ltBusy = false;
-                setLtState(msg);
-            });
+            ltLatest = r;
+            ltCheckedAt = System.currentTimeMillis();
+            installLiveTv(t, r);
+        });
+    }
+
+    private void installLiveTv(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
+        setLtState("Downloading\u2026 0%");
+        NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setLtState("Downloading\u2026 " + pct + "%"), msg -> {
+            ltBusy = false;
+            setLtState(msg);
         });
     }
 
@@ -1339,15 +1388,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             V.tint(nb, V.TEXT);
             menuRefreshers.add(() -> nbMark.setText(NuvioBeaconInstaller.installed(this) != null ? "INSTALLED" : ""));
             menuPanel.addView(nb, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            if (!ltBusy) ltState = LT_SUB;
-            LinearLayout lt = menuButton(Icon.DOWNLOAD, "Download Live TV app", ltState, this::downloadLiveTv);
+            LinearLayout lt = menuButton(Icon.DOWNLOAD, "Download Live TV app", ltBusy ? ltState : LT_SUB, this::downloadLiveTv);
+            ltTitle = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(0);
             ltSub = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(1);
             lt.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-            final TextView ltMark = V.text(this, NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.LIVE_TV) != null ? "INSTALLED" : "", 10, 800, V.TEXT);
+            ltMark = V.text(this, "", 10, 800, V.TEXT);
             lt.addView(ltMark);
             V.tint(lt, V.TEXT);
-            menuRefreshers.add(() -> ltMark.setText(NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.LIVE_TV) != null ? "INSTALLED" : ""));
+            refreshLiveTvRow();
+            menuRefreshers.add(this::refreshLiveTvRow);
             menuPanel.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            checkLiveTvUpdate(false);
             menuPanel.addView(menuLabel("Changelog"));
             for (Changelog.Entry e : Changelog.ENTRIES) menuPanel.addView(changelogEntry(e), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             menuPanel.addView(new View(this), lp(U.MATCH, V.dp(6), 0, 0, 0, 0));
