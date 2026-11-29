@@ -26,6 +26,11 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Language", "Nov 29", "beacon speaks Spanish and Russian", null,
+                    Icon.GLOBE, "Menus, Home and the Live TV guide are now in English, Spanish (Español) or Russian (Русский)",
+                    Icon.GEAR, "It follows your TV's language by default; System > Language picks one for beacon alone",
+                    Icon.CHECK, "The change shows straight away, no restart needed",
+                    Icon.SHIELD, "The Google TV recommendations option is gone: recommendations now stay off for good"),
             new Entry("Streaming services", "Nov 29", "Up to 60 titles in every row on a service page", null,
                     Icon.PLAY, "Latest, Top and Popular rows, genre pages too, now go up to 60 titles instead of 20",
                     Icon.CHECK, "The first 20 show at once; more join the end of the row as you get near it, with no button to press",

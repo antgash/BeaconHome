@@ -213,6 +213,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         loadApps();
         observeNuvio();
         Img.trim(this);
+        keepRecommendationsOff();
+    }
+
+    private static boolean recsChecked;
+
+    /**
+     * Google TV recommendations stay off: they're a background service only Google's home uses. Making beacon
+     * the home screen turns them off; if something turned them back on, this switches them off again quietly,
+     * but only once network debugging was already allowed (so no prompt pops up).
+     */
+    private void keepRecommendationsOff() {
+        if (recsChecked) return;
+        recsChecked = true;
+        if (!pkgEnabled(TVREC) || !beaconIsHome() || !new java.io.File(getFilesDir(), "adbkey").exists()) return;
+        final android.content.Context app = getApplicationContext();
+        U.IO.execute(() -> AdbLocal.exec(app, "pm disable-user --user 0 " + TVREC));
     }
 
     @Override protected void onStart() {
@@ -396,7 +412,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if ("theme_mode".equals(key)) { applyThemeMode(); return; }
         if ("theme".equals(key)) { applyThemeInstant(); return; }
         if (U.P_LOW_MEM.equals(key)) { applyLowMem(); return; }
-        if (U.P_MODE.equals(key) || "edge".equals(key) || "svc_off".equals(key) || "theme".equals(key) || "focus_glow".equals(key) || "surface".equals(key) || "app_style".equals(key)) {
+        if (L.P_LANG.equals(key)) { L.reset(); Streaming.forgetRows(); }
+        if (L.P_LANG.equals(key) || U.P_MODE.equals(key) || "edge".equals(key) || "svc_off".equals(key) || "theme".equals(key) || "focus_glow".equals(key) || "surface".equals(key) || "app_style".equals(key)) {
             V.loadTheme(this);
             if (player != null) player.stop();
             build();
@@ -503,6 +520,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (reopenMenu) { reopenMenu = false; U.MAIN.post(() -> showMenu(true)); }
     }
 
+    /** beacon's text in the chosen language (System > Language). */
+    private String t(int id, Object... a) { return L.s(this, id, a); }
+
     private View space(float dp) {
         View v = new View(this);
         v.setLayoutParams(new LinearLayout.LayoutParams(1, V.dp(dp)));
@@ -529,7 +549,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
         menu.addView(chev, new LinearLayout.LayoutParams(V.dp(11), V.dp(11)));
         V.tint(menu, V.TEXT);
-        menu.setContentDescription("Customise Home");
+        menu.setContentDescription(t(R.string.menu_customise));
         menu.setOnClickListener(v -> { if (menuOpen) closeMenu(); else showMenu(); });
         menuPill = menu;
         LinearLayout left = U.row(this);
@@ -542,10 +562,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         View dot = new View(this);
         dot.setBackground(V.shape(V.accent(), 4, 0));
         up.addView(dot, new LinearLayout.LayoutParams(V.dp(8), V.dp(8)));
-        TextView ut = V.text(this, "Update available", 13, 700, V.TEXT);
+        TextView ut = V.text(this, t(R.string.update_available), 13, 700, V.TEXT);
         up.addView(ut, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
         V.tint(up, V.TEXT);
-        up.setContentDescription("Update available");
+        up.setContentDescription(t(R.string.update_available));
         up.setVisibility(View.GONE);
         up.setOnClickListener(v -> openMenuTo("updates"));
         updatePill = up;
@@ -573,10 +593,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         right.addView(buildProfileButton(), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         right.addView(roundButton(Icon.HDMI, "HDMI", v -> openHdmi()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         wifiIcon = new Icon(this, Icon.WIFI);
-        View wifi = V.iconButton(this, wifiIcon, "Wi-Fi");
+        View wifi = V.iconButton(this, wifiIcon, t(R.string.wifi));
         wifi.setOnClickListener(v -> openSetting(Settings.ACTION_WIFI_SETTINGS));
         right.addView(wifi, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        right.addView(roundButton(Icon.GEAR, "Projector settings", v -> openProjectorSettings()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
+        right.addView(roundButton(Icon.GEAR, t(R.string.projector_settings), v -> openProjectorSettings()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         bar.addView(right, U.flp(U.WRAP, U.WRAP, Gravity.END | Gravity.CENTER_VERTICAL));
     }
 
@@ -605,7 +625,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         b.setFocusableInTouchMode(true);
         b.setClipChildren(false);
         b.setPadding(V.dp(2), V.dp(2), V.dp(2), V.dp(2));
-        b.setContentDescription("Nuvio profile");
+        b.setContentDescription(t(R.string.nuvio_profile));
 
         FrameLayout face = new FrameLayout(this);
         face.setBackground(V.shape(0xFF1E88E5, 15, 0));
@@ -693,9 +713,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** "Anthony’s continue watching" when a Nuvio profile is known, else "Continue watching". */
     private String cwHeading() {
-        if (TextUtils.isEmpty(cwOwner)) return "Continue watching";
+        if (TextUtils.isEmpty(cwOwner)) return t(R.string.cw);
         String n = cwOwner.trim();
-        return n + (n.toLowerCase(Locale.ROOT).endsWith("s") ? "\u2019" : "\u2019s") + " continue watching";
+        return t(n.toLowerCase(Locale.ROOT).endsWith("s") ? R.string.cw_named_s : R.string.cw_named, n);
     }
 
     /** Sets the heading: white text, with the profile's name (when there is one) in the given theme colour. */
@@ -704,8 +724,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         String text = cwHeading();
         if (TextUtils.isEmpty(cwOwner)) { cwHead.setText(text); return; }
         android.text.SpannableString sp = new android.text.SpannableString(text);
-        int end = text.indexOf(" continue watching");   // the name and its ’s
-        sp.setSpan(new android.text.style.ForegroundColorSpan(accent), 0, end > 0 ? end : cwOwner.trim().length(),
+        // the name (and in English its ’s), wherever the language puts it
+        String n = cwOwner.trim();
+        int start = Math.max(0, text.indexOf(n)), end = Math.min(text.length(), start + n.length());
+        if (end < text.length() && text.charAt(end) == '\u2019') { end++; if (end < text.length() && text.charAt(end) == 's') end++; }
+        sp.setSpan(new android.text.style.ForegroundColorSpan(accent), start, end,
                 android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         cwHead.setText(sp);
     }
@@ -723,7 +746,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             profileBtn.setVisibility(View.GONE);
             return;
         }
-        profileBtn.setContentDescription("Nuvio profile: " + p.name);
+        profileBtn.setContentDescription(t(R.string.nuvio_profile_named, p.name));
         ((View) profileImg.getParent()).setBackground(V.shape(p.colorInt(), 15, 0));
         profileInitial.setText(p.initial());
         setAvatar(profileImg, p, 96);
@@ -775,7 +798,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout col = U.col(this);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
         col.setBackground(V.shape(V.MENU_PANEL, 18, V.MENU_PANEL_LINE));
-        TextView title = V.text(this, U.NUVIO_BEACON.equals(list.get(0).pkg) ? "Nuvio Beacon profiles" : "Nuvio profiles", 10, 500, U.alpha(V.TEXT, 0.65f));
+        TextView title = V.text(this, t(U.NUVIO_BEACON.equals(list.get(0).pkg) ? R.string.profiles_nb : R.string.profiles_nuvio), 10, 500, U.alpha(V.TEXT, 0.65f));
         title.setPadding(V.dp(8), V.dp(4), 0, V.dp(6));
         col.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
@@ -804,7 +827,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             row.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
             ((LinearLayout.LayoutParams) name.getLayoutParams()).leftMargin = V.dp(10);
             if (p.pin) {
-                TextView pin = V.text(this, "PIN", 9.5f, 700, U.alpha(V.TEXT, 0.6f));
+                TextView pin = V.text(this, t(R.string.pin), 9.5f, 700, U.alpha(V.TEXT, 0.6f));
                 row.addView(pin, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
             }
             final Icon check = new Icon(this, Icon.CHECK);
@@ -841,7 +864,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final String r = NuvioProfiles.switchTo(getApplicationContext(), p);
             U.MAIN.post(() -> {
                 if ("ok".equals(r)) {
-                    Toast.makeText(this, "Switched to " + p.name, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, t(R.string.switched_to, p.name), Toast.LENGTH_SHORT).show();
                     // Show the new profile's name and colour now, before Continue watching reloads and flashes,
                     // so the flash never lands on the previous profile's colour.
                     activeProfileId = p.id;
@@ -857,7 +880,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 } else if ("pin_required".equals(r)) {
                     openNuvioProfiles(p);
                 } else {
-                    Toast.makeText(this, "Couldn't switch Nuvio profile", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, t(R.string.switch_failed), Toast.LENGTH_SHORT).show();
                     refreshProfiles();
                 }
             });
@@ -867,9 +890,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** PIN-protected profiles are chosen in Nuvio itself, so the PIN stays in Nuvio. */
     private void openNuvioProfiles(NuvioProfiles.Profile p) {
         if (NuvioProfiles.openPicker(this, p.pkg)) {
-            Toast.makeText(this, p.name + " has a PIN — choose it in Nuvio", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, t(R.string.has_pin, p.name), Toast.LENGTH_LONG).show();
         } else {
-            Toast.makeText(this, "Couldn't open Nuvio", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, t(R.string.open_nuvio_failed), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -997,7 +1020,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private final List<Runnable> menuRefreshers = new ArrayList<>();
     private TextView updateSub;
-    private String updateState = "Tap to check for a new build";
+    private String updateState; // null: not checked yet ("Tap to check for a new build")
     private Updater.Info pendingUpdate;
     private static final String TVLAUNCHER = "com.google.android.tvlauncher", TVREC = "com.google.android.tvrecommendations";
 
@@ -1053,39 +1076,36 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(title)
                 .setMessage(message)
-                .setPositiveButton("Yes", (d, w) -> {
-                    Toast.makeText(this, "Working…", Toast.LENGTH_SHORT).show();
+                .setPositiveButton(t(R.string.yes), (d, w) -> {
+                    Toast.makeText(this, t(R.string.working), Toast.LENGTH_SHORT).show();
                     U.IO.execute(() -> {
                         final String out = AdbLocal.exec(getApplicationContext(), cmd);
                         U.MAIN.post(() -> {
                             if (out == null) {
                                 Toast.makeText(this, "waiting".equals(AdbLocal.state)
-                                        ? "Allow the network debugging prompt on screen, then try again"
-                                        : "Couldn't reach the device's debugging port. Turn on network debugging in Developer options.",
+                                        ? t(R.string.adb_allow)
+                                        : t(R.string.adb_off),
                                         Toast.LENGTH_LONG).show();
                             } else {
-                                Toast.makeText(this, "Done", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(this, t(R.string.done), Toast.LENGTH_SHORT).show();
                             }
                             refreshMenuValues();
                         });
                     });
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(t(R.string.cancel), null)
                 .show();
     }
 
     private void switchHomeScreen() {
         if (beaconIsHome()) {
-            confirmRun("Go back to the Google TV home screen?",
-                    "Turns Google's home and its recommendations back on and makes it the home screen. "
-                            + "beacon stays installed: open it from your apps any time to switch back.",
-                    "pm enable " + TVLAUNCHER + "; pm enable " + TVREC
+            confirmRun(t(R.string.to_google_title), t(R.string.to_google_msg),
+                    "pm enable " + TVLAUNCHER
                             + "; cmd package set-home-activity " + TVLAUNCHER + "/.MainActivity"
                             + "; settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0"
                             + "; am start -a android.intent.action.MAIN -c android.intent.category.HOME");
         } else {
-            confirmRun("Make beacon your home screen?",
-                    "Switches Google's home off (it stays installed) and makes the Home button open beacon.",
+            confirmRun(t(R.string.to_beacon_title), t(R.string.to_beacon_msg),
                     "cmd package set-home-activity " + getPackageName() + "/" + HomeActivity.class.getName()
                             + "; settings put secure enabled_accessibility_services " + getPackageName() + "/" + HomeButtonService.class.getName()
                             + "; settings put secure accessibility_enabled 1"
@@ -1106,15 +1126,37 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private String nuvioLabel() {
         String p = U.nuvio(this);
         String l = appLabel(p);
-        if (U.NUVIO.equals(p)) return l == null ? "Official (not installed)" : "Official";
-        return l == null ? p + " (not installed)" : l;
+        if (U.NUVIO.equals(p)) return t(l == null ? R.string.official_missing : R.string.official);
+        return l == null ? t(R.string.not_installed_suffix, p) : l;
     }
 
     /** Lets you choose which Nuvio app (the official one or a fork) beacon reads Continue watching from and opens titles in. */
+    /**
+     * System > Language: Device language (the default, follows the TV), English, Español or Русский. Picking one
+     * rebuilds Home in that language and reopens the menu on this row.
+     */
+    private LinearLayout languageRow() {
+        final LinearLayout[] self = new LinearLayout[1];
+        self[0] = valueRow(Icon.GLOBE, t(R.string.language), () -> L.name(this, L.code(this)), () -> {
+            String cur = L.code(this);
+            ActionSheet sh = new ActionSheet(this, t(R.string.language));
+            for (final String code : L.CODES) {
+                sh.add((code.equals(cur) ? "\u2713 " : "") + L.name(this, code), Icon.GLOBE, () -> {
+                    if (code.equals(L.code(this))) return;
+                    if (menuPanel != null) menuRestoreIdx = menuPanel.indexOfChild(self[0]);
+                    reopenMenu = true;
+                    L.set(this, code);
+                });
+            }
+            sh.show();
+        });
+        return self[0];
+    }
+
     private void pickNuvio() {
         final String cur = U.nuvio(this);
-        ActionSheet sh = new ActionSheet(this, "Which Nuvio app?");
-        sh.add((U.NUVIO.equals(cur) ? "\u2713 " : "") + "Nuvio (official)" + (appLabel(U.NUVIO) == null ? " \u00b7 not installed" : ""), Icon.NUVIO, () -> setNuvioApp(U.NUVIO));
+        ActionSheet sh = new ActionSheet(this, t(R.string.which_nuvio));
+        sh.add((U.NUVIO.equals(cur) ? "\u2713 " : "") + t(R.string.nuvio_official) + (appLabel(U.NUVIO) == null ? t(R.string.not_installed_dot) : ""), Icon.NUVIO, () -> setNuvioApp(U.NUVIO));
         java.util.Set<String> seen = new java.util.HashSet<>();
         seen.add(U.NUVIO);
         seen.add(getPackageName());
@@ -1126,13 +1168,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             String label = U.NUVIO_BEACON.equals(pkg) ? "Nuvio Beacon" : a.label;
             sh.add((pkg.equals(cur) ? "\u2713 " : "") + label, Icon.NUVIO, () -> setNuvioApp(pkg));
         }
-        sh.add("Another app\u2026", Icon.APPS, this::pickAnyApp);
+        sh.add(t(R.string.another_app), Icon.APPS, this::pickAnyApp);
         sh.show();
     }
 
     private void pickAnyApp() {
         final String cur = U.nuvio(this);
-        ActionSheet sh = new ActionSheet(this, "Choose the app to use as Nuvio");
+        ActionSheet sh = new ActionSheet(this, t(R.string.choose_nuvio_app));
         List<Apps.App> all = new ArrayList<>(Apps.load(this));
         java.util.Collections.sort(all, (x, y) -> String.valueOf(x.label).compareToIgnoreCase(String.valueOf(y.label)));
         java.util.Set<String> seen = new java.util.HashSet<>();
@@ -1148,7 +1190,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.setNuvio(this, pkg);
         cwSig = "";
         String l = appLabel(pkg);
-        Toast.makeText(this, "Using " + (l == null ? pkg : l) + " for Continue watching and playback", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, t(R.string.using_app, l == null ? pkg : l), Toast.LENGTH_LONG).show();
         refreshMenuValues();
         loadNuvio(false);
     }
@@ -1163,7 +1205,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private TextView nbSub;
     private String nbState;
 
-    private static final String NB_SUB = "Built for beacon";
     private boolean nbBusy;
 
     private void setNbState(String t) {
@@ -1175,15 +1216,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void downloadNuvioBeacon() {
         if (nbBusy || NuvioBeaconInstaller.installed(this) != null) return;
         nbBusy = true;
-        setNbState("Checking GitHub\u2026");
+        setNbState(t(R.string.checking_github));
         NuvioBeaconInstaller.latest(this, (r, ok) -> {
             if (!ok || r == null) {
                 nbBusy = false;
-                setNbState(!ok ? "Couldn't reach GitHub \u00b7 select to retry" : "No build for this TV yet");
+                setNbState(t(!ok ? R.string.github_retry : R.string.no_build));
                 return;
             }
-            setNbState("Downloading\u2026 0%");
-            NuvioBeaconInstaller.downloadAndInstall(this, r, pct -> setNbState("Downloading\u2026 " + pct + "%"), msg -> {
+            setNbState(t(R.string.downloading, 0));
+            NuvioBeaconInstaller.downloadAndInstall(this, r, pct -> setNbState(t(R.string.downloading, pct)), msg -> {
                 nbBusy = false;
                 setNbState(msg);
             });
@@ -1192,7 +1233,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private TextView ltSub, ltTitle, ltMark;
     private String ltState;
-    private static final String LT_SUB = "The stand-alone Live TV guide";
     private boolean ltBusy, ltChecking;
     /** The newest Live TV release seen on GitHub, and when it was looked up (checked again after 10 minutes). */
     private NuvioBeaconInstaller.Release ltLatest;
@@ -1212,14 +1252,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void refreshLiveTvRow() {
         String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.LIVE_TV);
         boolean update = ltUpdateReady();
-        if (ltTitle != null) ltTitle.setText(update ? "Update Live TV app" : "Download Live TV app");
-        if (ltMark != null) ltMark.setText(have == null ? "" : update ? "UPDATE" : "INSTALLED");
+        if (ltTitle != null) ltTitle.setText(t(update ? R.string.lt_update : R.string.lt_download));
+        if (ltMark != null) ltMark.setText(have == null ? "" : t(update ? R.string.mark_update : R.string.mark_installed));
         if (ltBusy) return;
-        if (have == null) setLtState(LT_SUB);
-        else if (update) setLtState("Update available \u00b7 " + ltLatest.tag.replaceFirst("^v", "") + " (you have " + have + ")");
-        else if (ltChecking) setLtState("Version " + have + " \u00b7 checking for updates\u2026");
-        else if (ltLatest != null) setLtState("Version " + have + " \u00b7 up to date");
-        else setLtState("Version " + have + " \u00b7 select to check for updates");
+        if (have == null) setLtState(t(R.string.lt_sub));
+        else if (update) setLtState(t(R.string.lt_update_avail, ltLatest.tag.replaceFirst("^v", ""), have));
+        else if (ltChecking) setLtState(t(R.string.ver_checking, have));
+        else if (ltLatest != null) setLtState(t(R.string.ver_uptodate, have));
+        else setLtState(t(R.string.ver_select, have));
     }
 
     /** Looks up the newest Live TV release in the background when Live TV is installed and the last look is stale. */
@@ -1233,7 +1273,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             ltChecking = false;
             if (ok && r != null) { ltLatest = r; ltCheckedAt = System.currentTimeMillis(); }
             refreshLiveTvRow();
-            if (!ok && force && !ltBusy) setLtState("Couldn't reach GitHub \u00b7 select to retry");
+            if (!ok && force && !ltBusy) setLtState(t(R.string.github_retry));
         });
     }
 
@@ -1245,11 +1285,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (have != null && !ltUpdateReady()) { checkLiveTvUpdate(true); return; }
         ltBusy = true;
         if (have != null) { installLiveTv(t, ltLatest); return; }
-        setLtState("Checking GitHub\u2026");
+        setLtState(t(R.string.checking_github));
         NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
             if (!ok || r == null) {
                 ltBusy = false;
-                setLtState(!ok ? "Couldn't reach GitHub \u00b7 select to retry" : "No build for this TV yet");
+                setLtState(t(!ok ? R.string.github_retry : R.string.no_build));
                 return;
             }
             ltLatest = r;
@@ -1259,8 +1299,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void installLiveTv(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
-        setLtState("Downloading\u2026 0%");
-        NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setLtState("Downloading\u2026 " + pct + "%"), msg -> {
+        setLtState(t(R.string.downloading, 0));
+        NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setLtState(t(R.string.downloading, pct)), msg -> {
             ltBusy = false;
             setLtState(msg);
         });
@@ -1322,21 +1362,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void checkOrInstallUpdate() {
         if (pendingUpdate != null) { downloadAndInstall(pendingUpdate); return; }
-        setUpdateState("Checking…");
+        setUpdateState(t(R.string.checking));
         Updater.check(this, (info, ok) -> {
-            if (!ok) { setUpdateState("Couldn't reach GitHub · select to retry"); return; }
-            if (info == null) { setUpdateState("Up to date (build " + Updater.installedCode(this) + ") · select to check again"); return; }
+            if (!ok) { setUpdateState(t(R.string.github_retry)); return; }
+            if (info == null) { setUpdateState(t(R.string.up_to_date_build, String.valueOf(Updater.installedCode(this)))); return; }
             pendingUpdate = info;
-            setUpdateState("New build available (" + Updater.why(this, info) + ") · select to install");
+            setUpdateState(t(R.string.new_build, Updater.why(this, info)));
         });
     }
 
     private void downloadAndInstall(final Updater.Info info) {
-        setUpdateState("Downloading… 0%");
-        Updater.download(this, info, pct -> setUpdateState("Downloading… " + pct + "%"), apk -> {
-            if (apk == null) { setUpdateState("Download failed · select to retry"); return; }
-            if (Updater.install(this, apk)) setUpdateState("Confirm the install on screen");
-            else setUpdateState("Couldn't start the installer · select to retry");
+        setUpdateState(t(R.string.downloading, 0));
+        Updater.download(this, info, pct -> setUpdateState(t(R.string.downloading, pct)), apk -> {
+            if (apk == null) { setUpdateState(t(R.string.download_failed)); return; }
+            if (Updater.install(this, apk)) setUpdateState(t(R.string.confirm_install));
+            else setUpdateState(t(R.string.installer_failed));
         });
     }
 
@@ -1361,24 +1401,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menuFirst = null;
         menuRefreshers.clear();
         changelogClosers.clear();
-        String[] titles = {"look", "Appearance", "system", "System", "screensaver", "Screensaver", "sound", "Sound", "weather", "Weather", "updates", "Updates & downloads"};
+        String[] titles = {"look", t(R.string.page_look), "system", t(R.string.page_system), "screensaver", t(R.string.page_screensaver), "sound", t(R.string.page_sound), "weather", t(R.string.page_weather), "updates", t(R.string.page_updates)};
         String title = "beacon";
         for (int i = 0; i < titles.length; i += 2) if (titles[i].equals(page)) title = titles[i + 1];
         menuPanel.addView(V.text(this, title, 24, 800, V.TEXT));
-        menuPanel.addView(V.dim(V.caps(this, page == null ? "Homescreen settings" : "beacon", 9, V.TEXT), 0.55f), lp(U.WRAP, U.WRAP, 0, 2, 0, 14));
+        menuPanel.addView(V.dim(V.caps(this, page == null ? t(R.string.homescreen_settings) : "beacon", 9, V.TEXT), 0.55f), lp(U.WRAP, U.WRAP, 0, 2, 0, 14));
 
         if (page == null) {
             int mins = prefs.getInt(U.P_AMBIENT_MIN, 3);
             String city = prefs.getString("wx_city", "");
-            menuFirst = hubRow(Icon.SLIDERS, "Appearance", "Theme, focus, continue watching, surface, dock", () -> openMenuPage("look"));
+            menuFirst = hubRow(Icon.SLIDERS, t(R.string.page_look), t(R.string.hub_look_sub), () -> openMenuPage("look"));
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.MOON, "Screensaver", (mins == 0 ? "Off" : "After " + mins + " min") + " \u00b7 preview, artwork speed", () -> openMenuPage("screensaver")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.SPEAKER, "Sound", (Sfx.isEnabled() ? "Navigation sounds on" : "Navigation sounds off") + " \u00b7 volume", () -> openMenuPage("sound")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.SUN, "Weather", (prefs.getBoolean("weather", true) ? "Shown by the clock" : "Hidden") + " \u00b7 " + (TextUtils.isEmpty(city) ? "auto location" : city), () -> openMenuPage("weather")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.GEAR, "System", "Margins, memory, home screen, Nuvio, hidden apps", () -> openMenuPage("system")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.CHECK, "Updates & downloads", Updater.pending(this) ? "Update available \u00b7 Nuvio Beacon, Live TV" : "Updates, Nuvio Beacon, Live TV, changelog", () -> openMenuPage("updates")), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
-            menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  \u00b7  ad-free home screen", 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
-            menuPanel.addView(menuButton(Icon.LEFT, "Back to close", null, this::closeMenu), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
+            menuPanel.addView(hubRow(Icon.MOON, t(R.string.page_screensaver), t(R.string.hub_ss_sub, mins == 0 ? t(R.string.off) : t(R.string.after_min, mins)), () -> openMenuPage("screensaver")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(hubRow(Icon.SPEAKER, t(R.string.page_sound), t(R.string.hub_sound_sub, t(Sfx.isEnabled() ? R.string.nav_sounds_on : R.string.nav_sounds_off)), () -> openMenuPage("sound")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(hubRow(Icon.SUN, t(R.string.page_weather), t(prefs.getBoolean("weather", true) ? R.string.wx_shown : R.string.wx_hidden) + " \u00b7 " + (TextUtils.isEmpty(city) ? t(R.string.wx_auto_loc) : city), () -> openMenuPage("weather")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(hubRow(Icon.GEAR, t(R.string.page_system), t(R.string.hub_system_sub), () -> openMenuPage("system")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(hubRow(Icon.CHECK, t(R.string.page_updates), t(Updater.pending(this) ? R.string.hub_updates_pending : R.string.hub_updates_sub), () -> openMenuPage("updates")), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  \u00b7  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
+            menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back_to_close), null, this::closeMenu), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
             return;
         }
 
@@ -1392,15 +1432,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(surfaceToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(appStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("screensaver".equals(page)) {
-            menuFirst = menuButton(Icon.PLAY, "Start screensaver", "Preview it now · press any key to leave", () -> {
+            menuFirst = menuButton(Icon.PLAY, t(R.string.ss_start), t(R.string.ss_start_sub), () -> {
                 closeMenu();
                 U.MAIN.postDelayed(this::enterAmbient, 350);
             });
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
 
-            menuPanel.addView(menuLabel("Screensaver starts after"));
+            menuPanel.addView(menuLabel(t(R.string.ss_after)));
             final int[] mins = {0, 1, 3, 5, 10, 20};
-            String[] names = {"Off", "1m", "3m", "5m", "10m", "20m"};
+            String[] names = {t(R.string.off), t(R.string.chip_min, 1), t(R.string.chip_min, 3), t(R.string.chip_min, 5), t(R.string.chip_min, 10), t(R.string.chip_min, 20)};
             int cur = prefs.getInt(U.P_AMBIENT_MIN, 3), sel = 2;
             for (int i = 0; i < mins.length; i++) if (mins[i] == cur) sel = i;
             menuPanel.addView(chipRow(names, sel, i -> {
@@ -1408,15 +1448,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 lastInput = System.currentTimeMillis();
             }), lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
 
-            menuPanel.addView(menuLabel("Artwork changes every"));
+            menuPanel.addView(menuLabel(t(R.string.art_every)));
             final int[] secs = {8, 12, 20, 30, 60};
-            String[] sNames = {"8s", "12s", "20s", "30s", "1m"};
+            String[] sNames = {t(R.string.chip_sec, 8), t(R.string.chip_sec, 12), t(R.string.chip_sec, 20), t(R.string.chip_sec, 30), t(R.string.chip_min, 1)};
             int curS = prefs.getInt(U.P_HERO_SECS, 12), selS = 1;
             for (int i = 0; i < secs.length; i++) if (secs[i] == curS) selS = i;
             menuPanel.addView(chipRow(sNames, selS, i -> prefs.edit().putInt(U.P_HERO_SECS, secs[i]).apply()),
                     lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
 
-            menuPanel.addView(menuButton(Icon.MOON, "Use as Android TV screensaver", "Opens the system screensaver picker", this::openDreamSettings), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            menuPanel.addView(menuButton(Icon.MOON, t(R.string.ss_system), t(R.string.ss_system_sub), this::openDreamSettings), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("sound".equals(page)) {
             menuFirst = soundToggle();
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
@@ -1424,46 +1464,42 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             volumeRow.setAlpha(Sfx.isEnabled() ? 1f : 0.45f);
             menuPanel.addView(volumeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("system".equals(page)) {
+            menuFirst = languageRow();
+            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             final int[] edges = {48, 64, 80};
-            menuFirst = cycleRow(Icon.SLIDERS, "Screen edge margin", new String[] {"Small", "Medium", "Large"}, () -> {
+            View edgeRow = cycleRow(Icon.SLIDERS, t(R.string.edge_margin), new String[] {t(R.string.size_small), t(R.string.size_medium), t(R.string.size_large)}, () -> {
                 int v = Math.min(80, prefs.getInt("edge", 48));
                 for (int i = 0; i < edges.length; i++) if (edges[i] == v) return i;
                 return 0;
             }, i -> prefs.edit().putInt("edge", edges[i]).apply(), true);
-            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(toggleButton(Icon.EYE, "Hide streaming services row", "svc_off", false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(toggleButton(Icon.ORBIT, "Reduced memory mode", U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.SHIELD, "Google TV recommendations", () -> pkgEnabled(TVREC) ? "On" : "Off", () -> {
-                final boolean on = pkgEnabled(TVREC);
-                confirmRun(on ? "Turn off Google TV recommendations?" : "Turn Google TV recommendations back on?",
-                        "A background service only Google's home screen uses. Off saves memory.",
-                        (on ? "pm disable-user --user 0 " : "pm enable ") + TVREC);
-            }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.LIGHTHOUSE, "Home screen", () -> beaconIsHome() ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.NUVIO, "Nuvio app", this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.APPS, "Show hidden apps again", () -> hiddenCount() + " hidden", () -> {
+            menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(toggleButton(Icon.EYE, t(R.string.hide_svc_row), "svc_off", false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(valueRow(Icon.LIGHTHOUSE, t(R.string.home_screen), () -> beaconIsHome() ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(valueRow(Icon.APPS, t(R.string.show_hidden), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
                 android.content.SharedPreferences.Editor e = prefs.edit();
                 for (String k : new ArrayList<>(prefs.getAll().keySet())) if (k.startsWith("hide_")) e.remove(k);
                 e.apply();
-                Toast.makeText(this, "All apps are back on Home", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, t(R.string.apps_back), Toast.LENGTH_SHORT).show();
             }), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("updates".equals(page)) {
-            menuFirst = toggleButton(Icon.CHECK, "Check for updates", Updater.P_AUTO, true);
+            menuFirst = toggleButton(Icon.CHECK, t(R.string.check_updates), Updater.P_AUTO, true);
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            LinearLayout ur = menuButton(Icon.CHECK, "Update beacon", updateState, this::checkOrInstallUpdate);
+            LinearLayout ur = menuButton(Icon.CHECK, t(R.string.update_beacon), updateState != null ? updateState : t(R.string.update_tap), this::checkOrInstallUpdate);
             updateSub = (TextView) ((LinearLayout) ur.getChildAt(1)).getChildAt(1);
             menuPanel.addView(ur, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            if (!nbBusy) nbState = NB_SUB;
-            LinearLayout nb = menuButton(Icon.DOWNLOAD, "Download Nuvio Beacon", nbState, this::downloadNuvioBeacon);
+            if (!nbBusy) nbState = t(R.string.nb_sub);
+            LinearLayout nb = menuButton(Icon.DOWNLOAD, t(R.string.nb_download), nbState, this::downloadNuvioBeacon);
             nbSub = (TextView) ((LinearLayout) nb.getChildAt(1)).getChildAt(1);
             View nbSp = new View(this);
             nb.addView(nbSp, new LinearLayout.LayoutParams(0, 1, 1f));
-            final TextView nbMark = V.text(this, NuvioBeaconInstaller.installed(this) != null ? "INSTALLED" : "", 10, 800, V.TEXT);
+            final TextView nbMark = V.text(this, NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : "", 10, 800, V.TEXT);
             nb.addView(nbMark);
             V.tint(nb, V.TEXT);
-            menuRefreshers.add(() -> nbMark.setText(NuvioBeaconInstaller.installed(this) != null ? "INSTALLED" : ""));
+            menuRefreshers.add(() -> nbMark.setText(NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : ""));
             menuPanel.addView(nb, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            LinearLayout lt = menuButton(Icon.DOWNLOAD, "Download Live TV app", ltBusy ? ltState : LT_SUB, this::downloadLiveTv);
+            LinearLayout lt = menuButton(Icon.DOWNLOAD, t(R.string.lt_download), ltBusy ? ltState : t(R.string.lt_sub), this::downloadLiveTv);
             ltTitle = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(0);
             ltSub = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(1);
             lt.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
@@ -1474,20 +1510,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuRefreshers.add(this::refreshLiveTvRow);
             menuPanel.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
             checkLiveTvUpdate(false);
-            menuPanel.addView(menuLabel("Changelog"));
+            menuPanel.addView(menuLabel(t(R.string.changelog)));
             for (Changelog.Entry e : Changelog.ENTRIES) menuPanel.addView(changelogEntry(e), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             menuPanel.addView(new View(this), lp(U.MATCH, V.dp(6), 0, 0, 0, 0));
-            menuPanel.addView(menuButton(Icon.INFO, "About", "Version " + versionName() + "  ·  ad-free home screen", () -> {}), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            menuPanel.addView(menuButton(Icon.INFO, t(R.string.about), t(R.string.version_x, versionName()) + "  ·  " + t(R.string.ad_free), () -> {}), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("weather".equals(page)) {
-            menuFirst = toggleButton(Icon.SUN, "Show weather by the clock", "weather", true);
+            menuFirst = toggleButton(Icon.SUN, t(R.string.wx_show), "weather", true);
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             String city = prefs.getString("wx_city", "");
-            menuPanel.addView(menuButton(Icon.SEARCH, "Weather location", TextUtils.isEmpty(city) ? "Automatic \u00b7 search for a city" : city + " \u00b7 search for another", () -> {
+            menuPanel.addView(menuButton(Icon.SEARCH, t(R.string.wx_location), TextUtils.isEmpty(city) ? t(R.string.wx_auto_search) : t(R.string.wx_search_another, city), () -> {
                 closeMenu();
                 U.MAIN.postDelayed(this::editWeatherCity, 250);
             }), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         }
-        menuPanel.addView(menuButton(Icon.LEFT, "Back", null, () -> openMenuPage(null)), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
+        menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back), null, () -> openMenuPage(null)), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
     }
 
     private View menuHost;
@@ -1516,17 +1552,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final EditText et = new EditText(this);
         et.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         et.setSingleLine(true);
-        et.setHint("City name, e.g. Austin");
+        et.setHint(t(R.string.wx_hint));
         et.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
         new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Weather location")
+                .setTitle(t(R.string.wx_location))
                 .setView(et)
-                .setPositiveButton("Search", (d, w) -> searchCity(et.getText().toString().trim()))
-                .setNeutralButton("Automatic", (d, w) -> {
+                .setPositiveButton(t(R.string.search), (d, w) -> searchCity(et.getText().toString().trim()))
+                .setNeutralButton(t(R.string.automatic), (d, w) -> {
                     prefs.edit().remove("wx_lat").remove("wx_lon").remove("wx_city").putBoolean("weather", true).apply();
                     loadWeather();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(t(R.string.cancel), null)
                 .show();
     }
 
@@ -1534,12 +1570,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (q.isEmpty()) return;
         U.IO.execute(() -> {
             try {
-                JSONObject r = new JSONObject(Http.get("https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name="
+                JSONObject r = new JSONObject(Http.get("https://geocoding-api.open-meteo.com/v1/search?count=6&language=" + L.locale(this).getLanguage() + "&format=json&name="
                         + java.net.URLEncoder.encode(q, "UTF-8")));
                 final org.json.JSONArray res = r.optJSONArray("results");
                 U.MAIN.post(() -> {
-                    if (res == null || res.length() == 0) { Toast.makeText(this, "No place found for \u201c" + q + "\u201d", Toast.LENGTH_LONG).show(); return; }
-                    ActionSheet sheet = new ActionSheet(this, "Choose your location");
+                    if (res == null || res.length() == 0) { Toast.makeText(this, t(R.string.no_place, q), Toast.LENGTH_LONG).show(); return; }
+                    ActionSheet sheet = new ActionSheet(this, t(R.string.choose_location));
                     for (int i = 0; i < res.length(); i++) {
                         final JSONObject o = res.optJSONObject(i);
                         if (o == null) continue;
@@ -1553,13 +1589,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                                     .putLong("wx_lon", Double.doubleToLongBits(o.optDouble("longitude")))
                                     .putString("wx_city", o.optString("name")).putBoolean("weather", true).apply();
                             loadWeather();
-                            Toast.makeText(this, "Weather set to " + label, Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, t(R.string.wx_set, label), Toast.LENGTH_SHORT).show();
                         });
                     }
                     sheet.show();
                 });
             } catch (Throwable t) {
-                U.MAIN.post(() -> Toast.makeText(this, "Couldn't search right now. Check the connection.", Toast.LENGTH_LONG).show());
+                U.MAIN.post(() -> Toast.makeText(this, t(R.string.search_failed), Toast.LENGTH_LONG).show());
             }
         });
     }
@@ -1569,7 +1605,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         for (String a : tries) {
             try { closeMenu(); startActivity(new Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Throwable ignored) {}
         }
-        Toast.makeText(this, "Open Settings › Device Preferences › Screen saver and pick beacon", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, t(R.string.dream_hint), Toast.LENGTH_LONG).show();
     }
 
     private TextView menuLabel(String t) {
@@ -1606,10 +1642,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Navigation sounds on/off. Plays its own up/down chime, so the automatic select pop is skipped. */
     private View soundToggle() {
-        final LinearLayout row = menuButton(Icon.SPEAKER, "Navigation sounds", null, () -> {});
+        final LinearLayout row = menuButton(Icon.SPEAKER, t(R.string.nav_sounds), null, () -> {});
         row.setTag(Sfx.QUIET);
         final TextView state = V.text(this, "", 10, 800, V.TEXT);
-        final Runnable paint = () -> state.setText(Sfx.isEnabled() ? "ON" : "OFF");
+        final Runnable paint = () -> state.setText(t(Sfx.isEnabled() ? R.string.on_caps : R.string.off_caps));
         paint.run();
         View sp = new View(this);
         row.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
@@ -1627,7 +1663,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Volume as 8 rising bars: Left/Right change it by one step and play a tick at the new level. */
     private LinearLayout buildVolumeRow() {
-        final LinearLayout row = menuButton(Icon.SPEAKER, "Volume", null, () -> Sfx.preview());
+        final LinearLayout row = menuButton(Icon.SPEAKER, t(R.string.volume), null, () -> Sfx.preview());
         row.setTag(Sfx.QUIET);
         View sp = new View(this);
         row.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
@@ -1663,7 +1699,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private View toggleButton(int icon, String title, String key, boolean def) {
         final LinearLayout row = menuButton(icon, title, null, () -> {});
         final TextView state = V.text(this, "", 10, 800, V.TEXT);
-        final Runnable paint = () -> state.setText(prefs.getBoolean(key, def) ? "ON" : "OFF");
+        final Runnable paint = () -> state.setText(t(prefs.getBoolean(key, def) ? R.string.on_caps : R.string.off_caps));
         paint.run();
         View sp = new View(this);
         row.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
@@ -1678,7 +1714,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return row;
     }
 
-    private static final String[] CW_STYLES = {"PILLS", "CIRCLES", "CARDS"};
+    private String[] styleNames() { return new String[] {t(R.string.style_pills), t(R.string.style_circles), t(R.string.style_cards)}; }
 
     private int cwStyle() {
         int d = prefs.getBoolean("cw_rings", true) ? 1 : 0;
@@ -1687,7 +1723,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Continue watching look: Pills, Circles (progress rings) or Cards (posters). Left/Right change it; the stored values are unchanged. */
     private View cwStyleToggle() {
-        return cycleRow(Icon.BEACON, "Continue watching", CW_STYLES, this::cwStyle, i -> {
+        return cycleRow(Icon.BEACON, t(R.string.cw), styleNames(), this::cwStyle, i -> {
             prefs.edit().putInt("cw_style", i).apply();
             cwSig = "";
             fillContinue();
@@ -1696,14 +1732,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Pill and button surface: frosted glass, smoke or slate (the last two have no borders). Left/Right change it. */
     private View surfaceToggle() {
-        return cycleRow(Icon.BEACON, "Surface", new String[] {"FROSTED GLASS", "SMOKE", "SLATE"},
+        return cycleRow(Icon.BEACON, t(R.string.surface), new String[] {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_slate)},
                 () -> prefs.getInt("surface", 0),
                 i -> prefs.edit().putInt("surface", i).apply(), true);
     }
 
     /** Dock style: Pills (name beside each icon), Circles (a dock of round icons, name above the selected one) or Cards (banners). */
     private View appStyleToggle() {
-        return cycleRow(Icon.APPS, "Dock style", new String[] {"PILLS", "CIRCLES", "CARDS"},
+        return cycleRow(Icon.APPS, t(R.string.dock_style), styleNames(),
                 () -> prefs.getInt("app_style", 0),
                 i -> prefs.edit().putInt("app_style", i).apply(), true);
     }
@@ -1762,17 +1798,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         long left = it.durationMs > 0 ? Math.max(0, it.durationMs - it.positionMs) : 0;
         String sub = !TextUtils.isEmpty(it.episode) ? it.episode : remainingLine(it);
-        if (left > 0) sub = (!TextUtils.isEmpty(it.episode) ? it.episode + "  ·  " : "") + Nuvio.duration(left) + " left";
+        if (left > 0) sub = (!TextUtils.isEmpty(it.episode) ? it.episode + "  ·  " : "") + t(R.string.time_left, Nuvio.duration(this, left));
         LinearLayout tx = U.col(this);
         tx.setGravity(big ? Gravity.CENTER_VERTICAL : Gravity.BOTTOM);
         if (big) {
-            TextView lab = V.text(this, "RESUME", 8, 800, V.accent());
+            TextView lab = V.text(this, t(R.string.resume), 8, 800, V.accent());
             tx.addView(lab, lp(U.WRAP, U.WRAP, 0, 0, 0, 3));
         }
         TextView title = V.text(this, it.title, big ? 15 : 9.5f, 700, 0xFFFFFFFF);
         V.ellipsize(title);
         tx.addView(title, new LinearLayout.LayoutParams(big ? V.dp(230) : U.MATCH, U.WRAP));
-        TextView st = V.text(this, sub == null ? "Movie" : sub, big ? 10 : 8, 500, 0xDDFFFFFF);
+        TextView st = V.text(this, sub == null ? t(R.string.movie) : sub, big ? 10 : 8, 500, 0xDDFFFFFF);
         V.ellipsize(st);
         tx.addView(st, lp(big ? V.dp(230) : U.MATCH, U.WRAP, 0, 2, 0, 0));
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(U.MATCH, U.MATCH);
@@ -1801,7 +1837,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
             V.tileGlow(t, has, 12, 1.06f);
             if (has) {
-                cwCount.setText(cwItems.size() > 1 ? (idx + 1) + " of " + cwItems.size() : "");
+                cwCount.setText(cwItems.size() > 1 ? t(R.string.x_of_y, idx + 1, cwItems.size()) : "");
                 showItem(it, "");
             }
         });
@@ -1812,7 +1848,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Focus look on the home screen: accent glow (new) or the original solid fill. Left/Right change it. */
     private View focusStyleToggle() {
-        return cycleRow(Icon.BEACON, "Focus style", new String[] {"GLOW", "FILL"},
+        return cycleRow(Icon.BEACON, t(R.string.focus_style), new String[] {t(R.string.focus_glow), t(R.string.focus_fill)},
                 () -> prefs.getBoolean("focus_glow", true) ? 0 : 1,
                 i -> prefs.edit().putBoolean("focus_glow", i == 0).apply(), true);
     }
@@ -1926,7 +1962,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(U.WRAP, V.dp(24));
         dp.leftMargin = V.dp(16);
         box.addView(dots, dp);
-        themeOption = cycleRow(Icon.EYE, "Theme colors", new String[] {"FOLLOW NUVIO", "FROM ARTWORK", "CHOOSE"}, () -> {
+        themeOption = cycleRow(Icon.EYE, t(R.string.theme_colors), new String[] {t(R.string.theme_nuvio), t(R.string.theme_art), t(R.string.theme_choose)}, () -> {
             String m = V.themeMode(this);
             for (int i = 0; i < THEME_MODES.length; i++) if (THEME_MODES[i].equals(m)) return i;
             return 1;
@@ -2068,14 +2104,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void freeUpMemory() {
         if (freeing) return;
         freeing = true;
-        if (memPanel != null) fillMem(MemStats.cached(), "Closing background apps\u2026");
+        if (memPanel != null) fillMem(MemStats.cached(), t(R.string.closing_bg));
         U.IO.execute(() -> {
             final long freed = MemStats.freeUp(getApplicationContext());
             final MemStats.Stats st = MemStats.cached();
             U.MAIN.post(() -> {
                 freeing = false;
                 updateMemory();
-                if (memPanel != null && memPanel.getAlpha() > 0) fillMem(st, freed > 1024 ? "Freed " + MemStats.mb(freed) : "Nothing more to free right now");
+                if (memPanel != null && memPanel.getAlpha() > 0) fillMem(st, freed > 1024 ? t(R.string.freed, MemStats.mb(freed)) : t(R.string.nothing_free));
             });
         });
     }
@@ -2084,8 +2120,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         memPanel.removeAllViews();
         LinearLayout head = U.row(this);
         LinearLayout ht = U.col(this);
-        ht.addView(V.text(this, "Memory", 13, 800, V.TEXT));
-        String sub = st == null ? "Checking\u2026" : MemStats.mb(st.availKb) + " free of " + MemStats.mb(st.totalKb);
+        ht.addView(V.text(this, t(R.string.memory), 13, 800, V.TEXT));
+        String sub = st == null ? t(R.string.checking) : t(R.string.mem_free_of, MemStats.mb(st.availKb), MemStats.mb(st.totalKb));
         ht.addView(V.dim(V.text(this, sub, 9, 500, V.TEXT), 0.7f), lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
         head.addView(ht, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
         memPanel.addView(head);
@@ -2100,19 +2136,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (st != null && st.noPermission) {
             String msg;
-            if ("waiting".equals(AdbLocal.state)) msg = "On screen now: \u201cAllow network debugging?\u201d \u2014 tick Always allow and choose Allow. beacon only uses it to read memory and close background apps.";
-            else if ("denied".equals(AdbLocal.state)) msg = "Permission was declined. Open this again to get the prompt back.";
-            else msg = "Network debugging is off on the projector, so per-app memory can't be read. Turn it on in Developer options to see it here.";
+            if ("waiting".equals(AdbLocal.state)) msg = t(R.string.mem_waiting);
+            else if ("denied".equals(AdbLocal.state)) msg = t(R.string.mem_denied);
+            else msg = t(R.string.mem_off);
             memPanel.addView(V.dim(V.text(this, msg, 10, 500, V.TEXT), 0.8f), lp(U.MATCH, U.WRAP, 0, 12, 0, 0));
         } else if (st != null) {
-            memPanel.addView(V.dim(V.caps(this, "Using the most", 8, V.TEXT), 0.6f), lp(U.WRAP, U.WRAP, 0, 14, 0, 6));
+            memPanel.addView(V.dim(V.caps(this, t(R.string.using_most), 8, V.TEXT), 0.6f), lp(U.WRAP, U.WRAP, 0, 14, 0, 6));
             long max = st.apps.isEmpty() ? 1 : st.apps.get(0).kb;
             int shown = 0;
             for (MemStats.App a : st.apps) {
                 if (shown >= 7) break;
                 shown++;
                 LinearLayout r = U.row(this);
-                TextView n = V.text(this, a.label + (a.self ? " (this home screen)" : ""), 10, 600, V.TEXT);
+                TextView n = V.text(this, a.label + (a.self ? t(R.string.this_home) : ""), 10, 600, V.TEXT);
                 V.ellipsize(n);
                 r.addView(n, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
                 FrameLayout bar = new FrameLayout(this);
@@ -2126,7 +2162,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 memPanel.addView(r, lp(U.MATCH, U.WRAP, 0, 3, 0, 3));
             }
         }
-        String foot = note != null ? note : "OK closes background apps you aren't using \u00b7 grey = Android itself";
+        String foot = note != null ? note : t(R.string.mem_foot);
         memPanel.addView(V.dim(V.text(this, foot, 8.5f, 500, V.TEXT), note != null ? 0.9f : 0.5f), lp(U.WRAP, U.WRAP, 0, 12, 0, 0));
     }
 
@@ -2142,7 +2178,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             String free = mi.availMem >= 1L << 30
                     ? String.format(java.util.Locale.US, "%.1f GB", mi.availMem / (float) (1L << 30))
                     : (mi.availMem >> 20) + " MB";
-            memText.setText(free + " free");
+            memText.setText(t(R.string.x_free, free));
         } catch (Throwable ignored) {}
     }
 
@@ -2524,7 +2560,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildServices(LinearLayout col) {
         LinearLayout block = U.col(this);
-        header(block, "Streaming services").setText("on Nuvio");
+        header(block, t(R.string.svc_header)).setText(t(R.string.on_nuvio));
         svcRow = row(block, 12);
         if (prefs.getBoolean("svc_off", false)) block.setVisibility(View.GONE); // gone, not just invisible: the rows above move down
         col.addView(block, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
@@ -2735,17 +2771,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private boolean cwMenu(final Nuvio.Item it) {
         if (!CwActions.available(it)) return false;
         ActionSheet sheet = new ActionSheet(this, it.title);
-        sheet.add("Go to details", Icon.INFO, () -> CwActions.details(this, it));
-        if (!it.watchNext) sheet.add("Start from beginning", Icon.PLAY, () -> CwActions.fromBeginning(this, it));
-        sheet.add("Mark as watched", Icon.CHECK, () -> CwActions.markWatched(this, it, ok -> cwActionDone(it, ok, "Marked as watched")));
-        sheet.add("Remove from Continue watching", Icon.UNPIN, () -> CwActions.remove(this, it, ok -> cwActionDone(it, ok, "Removed")));
+        sheet.add(t(R.string.go_details), Icon.INFO, () -> CwActions.details(this, it));
+        if (!it.watchNext) sheet.add(t(R.string.from_start), Icon.PLAY, () -> CwActions.fromBeginning(this, it));
+        sheet.add(t(R.string.mark_watched), Icon.CHECK, () -> CwActions.markWatched(this, it, ok -> cwActionDone(it, ok, t(R.string.marked_watched))));
+        sheet.add(t(R.string.remove_cw), Icon.UNPIN, () -> CwActions.remove(this, it, ok -> cwActionDone(it, ok, t(R.string.removed))));
         sheet.show();
         return true;
     }
 
     /** The item is gone from Nuvio's row: drop it here too, keeping the selection in the same place. */
     private void cwActionDone(Nuvio.Item it, boolean ok, String msg) {
-        if (!ok) { Toast.makeText(this, "Couldn't do that in Nuvio", Toast.LENGTH_SHORT).show(); return; }
+        if (!ok) { Toast.makeText(this, t(R.string.nuvio_failed), Toast.LENGTH_SHORT).show(); return; }
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
         if (nuvio == null) return;
         int at = cwItems.indexOf(it);
@@ -2815,7 +2851,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             V.ellipsize(t);
             String sub = !TextUtils.isEmpty(it.episode) ? it.episode : remainingLine(it);
             if (rings && !TextUtils.isEmpty(it.episode) && it.durationMs > 0) sub = it.episode + "  ·  " + remainingLine(it);
-            TextView s = V.dim(V.text(this, sub == null ? "Movie" : sub, 9.5f, 500, V.TEXT), 0.72f);
+            TextView s = V.dim(V.text(this, sub == null ? t(R.string.movie) : sub, 9.5f, 500, V.TEXT), 0.72f);
             V.ellipsize(s);
             // Fixed width from the longer line (wrap_content cut titles short on this TV).
             int tw = (int) Math.ceil(Math.max(t.getPaint().measureText(t.getText().toString()),
@@ -2828,7 +2864,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             p.setOnFocusChangeListener((v, has) -> {
                 V.stylePill(p, has, r, null);
                 if (has) {
-                    cwCount.setText(cwItems.size() > 1 ? (idx + 1) + " of " + cwItems.size() : "");
+                    cwCount.setText(cwItems.size() > 1 ? t(R.string.x_of_y, idx + 1, cwItems.size()) : "");
                     showItem(it, "");
                 }
             });
@@ -2837,7 +2873,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             addToRow(cwRow, p);
         }
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        cwTonight.setText((hour >= 17 || hour < 3) && queued >= 10 ? "·  Tonight · about " + Nuvio.duration(queued * 60000L) + " to catch up" : "");
+        cwTonight.setText((hour >= 17 || hour < 3) && queued >= 10 ? t(R.string.tonight, Nuvio.duration(this, queued * 60000L)) : "");
     }
 
     /** Thin accent arc around a circular thumbnail showing how far through you are. */
@@ -2863,19 +2899,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private String remainingLine(Nuvio.Item it) {
-        if (it.durationMs <= 0) return it.meta();
+        if (it.durationMs <= 0) return it.meta(this);
         long left = Math.max(0, it.durationMs - it.positionMs);
-        return Nuvio.duration(left) + " left";
+        return t(R.string.time_left, Nuvio.duration(this, left));
     }
 
     private void showItem(Nuvio.Item it, String label) {
-        String line = !TextUtils.isEmpty(it.episode) ? it.episode : it.meta();
+        String line = !TextUtils.isEmpty(it.episode) ? it.episode : it.meta(this);
         String remaining = null;
         if (it.durationMs > 0) {
             long left = Math.max(0, it.durationMs - it.positionMs);
             Calendar c = Calendar.getInstance();
             c.add(Calendar.MILLISECOND, (int) left);
-            remaining = Nuvio.duration(left) + " left · done by " + DateFormat.getTimeFormat(this).format(c.getTime());
+            remaining = t(R.string.left_done_by, Nuvio.duration(this, left), DateFormat.getTimeFormat(this).format(c.getTime()));
         }
         final boolean art = true;   // title artwork is always on
         String logo = art ? it.logo : null;
@@ -2934,8 +2970,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 V.tileGlow(t, has, 12, 1.08f);
                 if (has) {
                     playGif(t, gif, Streaming.gif(sv.key), tw, th);
-                    setHero("svc:" + sv.key, "Streaming on Nuvio", sv.name, sv.logo,
-                            "Top 10 movies · Popular series · New releases", 0, null, sv.hero);
+                    setHero("svc:" + sv.key, t(R.string.streaming_on_nuvio), sv.name, sv.logo,
+                            t(R.string.svc_hero_sub), 0, null, sv.hero);
                 } else if (gifHost == t) {
                     stopGif();
                 }
@@ -2982,7 +3018,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ring.setBackground(new V.Glow(11, 0f, 1));
         ring.setAlpha(0f);
         t.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        t.setContentDescription("Add streaming services back");
+        t.setContentDescription(t(R.string.add_svc_back));
         t.setOnFocusChangeListener((v, has) -> {
             t.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f)
                     .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
@@ -2999,13 +3035,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         for (Streaming.Service s : Streaming.ordered(this)) if (h.contains(s.key)) hid.add(s);
         final boolean live = liveHidden();
         if (hid.isEmpty() && !live) return;
-        ActionSheet sheet = new ActionSheet(this, "Add back to Home");
-        if (hid.size() + (live ? 1 : 0) > 1) sheet.add("Add all", Icon.PLUS, () -> {
+        ActionSheet sheet = new ActionSheet(this, t(R.string.add_back_home));
+        if (hid.size() + (live ? 1 : 0) > 1) sheet.add(t(R.string.add_all), Icon.PLUS, () -> {
             Streaming.showAll(this);
             prefs.edit().putBoolean("live_hidden", false).apply();
             refreshServices(null);
         });
-        if (live) sheet.add("Live TV", Icon.PLUS, () -> { prefs.edit().putBoolean("live_hidden", false).apply(); refreshServices(LIVE_KEY); });
+        if (live) sheet.add(t(R.string.live_tv), Icon.PLUS, () -> { prefs.edit().putBoolean("live_hidden", false).apply(); refreshServices(LIVE_KEY); });
         for (final Streaming.Service s : hid) sheet.add(s.name, Icon.PLUS, () -> { Streaming.setHidden(this, s.key, false); refreshServices(s.key); });
         sheet.show();
     }
@@ -3058,7 +3094,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hideRearrangeHint();
         int ac = V.accent();
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
-        String[][] parts = {{"Left / Right", " to move   \u00b7   "}, {"OK", " to place   \u00b7   "}, {"Back", " to cancel"}};
+        String[][] parts = {{t(R.string.rh_lr), t(R.string.rh_move)}, {t(R.string.rh_ok), t(R.string.rh_place)}, {t(R.string.rh_back), t(R.string.rh_cancel)}};
         for (String[] p : parts) {
             int st = sb.length();
             sb.append(p[0]);
@@ -3177,9 +3213,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         List<String> l = homeServiceKeys();
         final int at = l.indexOf(key);
         ActionSheet sheet = new ActionSheet(this, title);
-        if (l.size() > 1 && at >= 0) sheet.add("Rearrange", Icon.APPS, () -> startRearrange(svcRow, key));
+        if (l.size() > 1 && at >= 0) sheet.add(t(R.string.rearrange), Icon.APPS, () -> startRearrange(svcRow, key));
         final String next = at >= 0 && at + 1 < l.size() ? l.get(at + 1) : at > 0 ? l.get(at - 1) : null;
-        sheet.add("Hide from Home", Icon.UNPIN, () -> {
+        sheet.add(t(R.string.hide_home), Icon.UNPIN, () -> {
             if (LIVE_KEY.equals(key)) {
                 // keep its place for when it comes back
                 prefs.edit().putBoolean("live_hidden", true).putInt("live_pos", Math.max(0, at)).apply();
@@ -3197,7 +3233,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void addLiveTile(int tw, int th) {
         final FrameLayout t = new FrameLayout(this);
         t.setTag(LIVE_KEY);
-        t.setOnLongClickListener(v -> { svcMenu(LIVE_KEY, "Live TV"); return true; });
+        t.setOnLongClickListener(v -> { svcMenu(LIVE_KEY, t(R.string.live_tv)); return true; });
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
         t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
@@ -3213,7 +3249,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             iv.setImageBitmap(art);
             t.addView(iv, new FrameLayout.LayoutParams(-1, -1));
         } else {
-            TextView name = V.text(this, "Live TV", 13, 800, V.TEXT);
+            TextView name = V.text(this, t(R.string.live_tv), 13, 800, V.TEXT);
             name.setSingleLine(true);
             t.addView(name, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         }
@@ -3225,7 +3261,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ring.setBackground(new V.Glow(11, 0f, 1));
         ring.setAlpha(0f);
         t.addView(ring, new FrameLayout.LayoutParams(-1, -1));
-        t.setContentDescription("Live TV guide");
+        t.setContentDescription(t(R.string.live_guide));
         t.setOnFocusChangeListener((v, has) -> {
             t.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f)
                     .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
@@ -3233,8 +3269,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 V.tileGlow(t, has, 12, 1.08f);
             if (has) {
                 playGif(t, gif, "asset:live-tv-hover-v2.webp", tw, th); // the live dot grows, rings fire out, "live tv" statics away
-                setHero("svc:live", "Live TV", "TV Guide", LIVE_LOGO,
-                        "Channels with a full TV guide · watch here or in Nuvio", 0, null, LIVE_BACKDROP);
+                setHero("svc:live", t(R.string.live_tv), t(R.string.tv_guide), LIVE_LOGO,
+                        t(R.string.live_hero_sub), 0, null, LIVE_BACKDROP);
             } else if (gifHost == t) {
                 stopGif();
             }
@@ -3474,7 +3510,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Icon g = new Icon(this, Icon.GRID4);
         dot.addView(g, U.flp(V.dp(13), V.dp(13), Gravity.CENTER));
         all.addView(dot, new LinearLayout.LayoutParams(V.dp(30), V.dp(30)));
-        all.addView(V.text(this, "All apps", 11.5f, 600, V.TEXT), lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
+        all.addView(V.text(this, t(R.string.all_apps), 11.5f, 600, V.TEXT), lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
         V.tint(all, V.TEXT);
         all.setOnClickListener(v -> startActivity(new Intent(this, AllAppsActivity.class)));
         all.setOnKeyListener((v, keyCode, ev) -> {
@@ -3495,9 +3531,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final List<Apps.App> pins = pinned();
         int at = -1;
         for (int i = 0; i < pins.size(); i++) if (pins.get(i).pkg.equals(a.pkg)) at = i;
-        ActionSheet sheet = new ActionSheet(this, a.label).add("Open", Icon.PLAY, () -> Apps.launch(this, a));
-        if (pins.size() > 1 && at >= 0) sheet.add("Rearrange", Icon.APPS, () -> startRearrange(appsRow, a.pkg));
-        sheet.add("Unpin from Home", Icon.UNPIN, () -> {
+        ActionSheet sheet = new ActionSheet(this, a.label).add(t(R.string.open), Icon.PLAY, () -> Apps.launch(this, a));
+        if (pins.size() > 1 && at >= 0) sheet.add(t(R.string.rearrange), Icon.APPS, () -> startRearrange(appsRow, a.pkg));
+        sheet.add(t(R.string.unpin_home), Icon.UNPIN, () -> {
             // Selection goes to the next app on the left, else the next on the right, else up to the beacon menu.
             pendingFocusPkg = null;
             pendingFocusMenu = true;
@@ -3585,7 +3621,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private View cwNotice;
 
     /** The "Continue watching updated" popup, styled like the long-press sheets and lifted over the row. */
-    private void showCwNotice() { showNotice("Continue watching updated"); }
+    private void showCwNotice() { showNotice(t(R.string.cw_updated)); }
 
     private void showNotice(String text) {
         if (cwNotice != null) { ui.removeView(cwNotice); cwNotice = null; }
@@ -3879,7 +3915,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
             }
         } catch (Throwable ignored) {}
-        Toast.makeText(this, "Couldn't open the HDMI input", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, t(R.string.hdmi_failed), Toast.LENGTH_SHORT).show();
     }
 
     /**

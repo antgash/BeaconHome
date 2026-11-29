@@ -89,7 +89,7 @@ public class AllAppsActivity extends Activity {
     private void build(List<Apps.App> apps) {
         loaded = true;
         list.removeAllViews();
-        list.addView(V.text(this, "All apps", 24, 800, V.TEXT));
+        list.addView(V.text(this, L.s(this, R.string.all_apps), 24, 800, V.TEXT));
         allApps = apps;
         View first = null;
         List<Apps.App> sorted = new java.util.ArrayList<>(apps);
@@ -145,7 +145,7 @@ public class AllAppsActivity extends Activity {
         Icon ic = new Icon(this, Icon.PIN);
         ic.setColor(V.accent());
         pill.addView(ic, new LinearLayout.LayoutParams(V.dp(14), V.dp(14)));
-        TextView tv = V.text(this, "Only " + Apps.MAX_PINNED + " apps allowed on Home \u00b7 unpin one to add another", 12.5f, 600, V.TEXT);
+        TextView tv = V.text(this, L.s(this, R.string.pin_limit, Apps.MAX_PINNED), 12.5f, 600, V.TEXT);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
         tp.leftMargin = V.dp(10);
         pill.addView(tv, tp);
@@ -216,11 +216,11 @@ public class AllAppsActivity extends Activity {
         t.setOnLongClickListener(v -> {
             final boolean pinned = Apps.isPinned(this, allApps, a.pkg);
             ActionSheet sheet = new ActionSheet(this, a.label);
-            if (pinned) sheet.add("Unpin from Home", Icon.UNPIN, () -> { Apps.unpin(this, allApps, a.pkg); badge.setVisibility(View.GONE); });
-            else sheet.add("Pin to Home", Icon.PIN, () -> { if (Apps.pin(this, allApps, a.pkg)) badge.setVisibility(View.VISIBLE); else showLimit(); });
-            sheet.add("Open", Icon.PLAY, () -> Apps.launch(this, a));
-            sheet.add("App info", Icon.INFO, () -> Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.pkg))));
-            sheet.add("Hide", Icon.EYE, () -> { prefs.edit().putBoolean("hide_" + a.pkg, true).apply(); recreate(); });
+            if (pinned) sheet.add(L.s(this, R.string.unpin_home), Icon.UNPIN, () -> { Apps.unpin(this, allApps, a.pkg); badge.setVisibility(View.GONE); });
+            else sheet.add(L.s(this, R.string.pin_home), Icon.PIN, () -> { if (Apps.pin(this, allApps, a.pkg)) badge.setVisibility(View.VISIBLE); else showLimit(); });
+            sheet.add(L.s(this, R.string.open), Icon.PLAY, () -> Apps.launch(this, a));
+            sheet.add(L.s(this, R.string.app_info), Icon.INFO, () -> Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.pkg))));
+            sheet.add(L.s(this, R.string.hide), Icon.EYE, () -> { prefs.edit().putBoolean("hide_" + a.pkg, true).apply(); recreate(); });
             sheet.show();
             return true;
         });

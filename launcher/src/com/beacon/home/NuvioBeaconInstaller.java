@@ -164,9 +164,9 @@ final class NuvioBeaconInstaller {
                 ok = r.size > 0 ? out.length() == r.size : out.length() > 50 * 1024; // the Live TV app is well under 1 MB
             } catch (Throwable ignored) {
             }
-            if (!ok) { out.delete(); U.MAIN.post(() -> state.accept("Download failed · select to retry")); return; }
+            if (!ok) { out.delete(); U.MAIN.post(() -> state.accept(L.s(c, R.string.download_failed))); return; }
             final boolean started = install(app, out, first, t);
-            U.MAIN.post(() -> state.accept(started ? "Confirm the install on screen" : "Couldn't start the installer · select to retry"));
+            U.MAIN.post(() -> state.accept(L.s(c, started ? R.string.confirm_install : R.string.installer_failed)));
         });
     }
 
@@ -213,18 +213,18 @@ final class NuvioBeaconInstaller {
                 if (pkg == null || U.NUVIO_BEACON.equals(pkg)) {
                     if (first) {
                         U.setNuvio(c, U.NUVIO_BEACON);
-                        Toast.makeText(c, "Nuvio Beacon installed · beacon now uses it for Continue watching and profiles", Toast.LENGTH_LONG).show();
+                        Toast.makeText(c, L.s(c, R.string.nb_installed), Toast.LENGTH_LONG).show();
                     } else {
-                        Toast.makeText(c, "Nuvio Beacon updated", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(c, L.s(c, R.string.nb_updated), Toast.LENGTH_SHORT).show();
                     }
                 } else {
-                    Toast.makeText(c, name + (first ? " installed" : " updated"), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(c, L.s(c, first ? R.string.x_installed : R.string.x_updated, name), Toast.LENGTH_SHORT).show();
                 }
             } else {
                 String name = i.getStringExtra("app_name"), cache = i.getStringExtra("app_cache");
                 new File(c.getCacheDir(), cache == null ? "nuvio-beacon.apk" : cache).delete();
                 String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-                Toast.makeText(c, (name == null ? "Nuvio Beacon" : name) + " not installed" + (TextUtils.isEmpty(msg) ? "" : ": " + msg), Toast.LENGTH_LONG).show();
+                Toast.makeText(c, L.s(c, R.string.x_not_installed, name == null ? "Nuvio Beacon" : name) + (TextUtils.isEmpty(msg) ? "" : ": " + msg), Toast.LENGTH_LONG).show();
             }
         }
     }

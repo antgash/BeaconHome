@@ -89,7 +89,7 @@ public class ServiceActivity extends Activity {
         Img.load(this, svc.cover, V.dp(46), bm -> { if (bm != null) cover.setImageBitmap(bm); });
         LinearLayout bt = U.col(this);
         bt.addView(V.text(this, svc.name, 13, 800, V.TEXT));
-        bt.addView(V.dim(V.caps(this, "On Nuvio", 7.5f, V.TEXT), 0.6f));
+        bt.addView(V.dim(V.caps(this, L.s(this, R.string.on_nuvio_caps), 7.5f, V.TEXT), 0.6f));
         badge.addView(bt, lpm(U.WRAP, U.WRAP, 10, 0, 0, 0));
         info.addView(badge);
 
@@ -127,7 +127,7 @@ public class ServiceActivity extends Activity {
         sp.topMargin = V.dp(TOP_H);
         root.addView(scroll, sp);
 
-        status = V.dim(V.text(this, "Loading " + (genre != null ? genre.name + " on " : "") + svc.name + "…", 11, 500, V.TEXT), 0.7f);
+        status = V.dim(V.text(this, genre != null ? L.s(this, R.string.loading_genre, genre.label(this), svc.name) : L.s(this, R.string.loading_svc, svc.name), 11, 500, V.TEXT), 0.7f);
         FrameLayout.LayoutParams stp = U.flp(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
         stp.leftMargin = V.dp(EDGE);
         stp.topMargin = V.dp(TOP_H + 20);
@@ -140,8 +140,8 @@ public class ServiceActivity extends Activity {
         V.unclipAll(grid);
 
         // Start on the service's own backdrop and logo, like Nuvio's folder page (a genre page: the genre's name).
-        kicker.setText(genre != null ? svc.name + " \u00b7 Genre" : "Streaming on Nuvio");
-        titleText.setText(genre != null ? genre.name : svc.name);
+        kicker.setText(genre != null ? L.s(this, R.string.svc_genre, svc.name) : L.s(this, R.string.streaming_on_nuvio));
+        titleText.setText(genre != null ? genre.label(this) : svc.name);
         Img.load(this, svc.hero, HomeActivity.WALL_W, bm -> { if (bm != null && shown < 0) showBack(bm); });
         if (genre == null && svc.logo != null) Img.load(this, svc.logo, V.dp(300), bm -> {
             if (bm != null && shown < 0) { titleLogo.setImageBitmap(bm); titleLogo.setVisibility(View.VISIBLE); titleText.setVisibility(View.GONE); }
@@ -152,7 +152,7 @@ public class ServiceActivity extends Activity {
             items = list;
             rows = rs;
             if (list.isEmpty()) {
-                status.setText("Couldn't load " + svc.name + " right now. Check the internet connection.");
+                status.setText(L.s(this, R.string.svc_load_failed, svc.name));
                 return;
             }
             status.setVisibility(View.GONE);
@@ -190,7 +190,7 @@ public class ServiceActivity extends Activity {
 
     /** One row of genre tiles under the service's rows; each opens that genre's movies and series on the service. */
     private void genreSection() {
-        TextView h = V.text(this, "Genres", 12, 700, V.TEXT);
+        TextView h = V.text(this, L.s(this, R.string.genres), 12, 700, V.TEXT);
         LinearLayout.LayoutParams hp = lpm(U.WRAP, U.WRAP, 0, 10, 0, 0);
         hp.leftMargin = V.dp(EDGE);
         grid.addView(h, hp);
@@ -222,9 +222,9 @@ public class ServiceActivity extends Activity {
         final Icon ic = new Icon(this, g.icon);
         ic.setColor(V.accent());
         tile.addView(ic, new LinearLayout.LayoutParams(V.dp(26), V.dp(26)));
-        TextView t = V.text(this, g.name, 11, 700, V.TEXT);
+        TextView t = V.text(this, g.label(this), 11, 700, V.TEXT);
         tile.addView(t, lpm(U.WRAP, U.WRAP, 0, 8, 0, 0));
-        tile.setContentDescription(g.name);
+        tile.setContentDescription(g.label(this));
         tile.setOnFocusChangeListener((v, has) -> {
             v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(160)
                     .setInterpolator(new DecelerateInterpolator()).start();
@@ -243,16 +243,15 @@ public class ServiceActivity extends Activity {
         U.MAIN.removeCallbacks(showPending);
         pending = -1;
         shown = -2;
-        kicker.setText(svc.name + " \u00b7 Genre");
-        titleText.setText(g.name);
+        kicker.setText(L.s(this, R.string.svc_genre, svc.name));
+        titleText.setText(g.label(this));
         titleText.setVisibility(View.VISIBLE);
         titleLogo.setVisibility(View.GONE);
         titleLogo.setImageDrawable(null);
         boolean tv = g.tv > 0;
-        meta.setText(tv ? "Movies and series" : "Movies");
+        meta.setText(L.s(this, tv ? R.string.movies_and_series : R.string.movies));
         U.gone(meta, false);
-        desc.setText("Latest, top and popular " + g.name.toLowerCase(java.util.Locale.ROOT)
-                + (tv ? " movies and series" : " movies") + " on " + svc.name + ".");
+        desc.setText(L.s(this, tv ? R.string.genre_desc_tv : R.string.genre_desc, g.label(this).toLowerCase(L.locale(this)), svc.name));
     }
 
     private boolean lowMem;
@@ -422,7 +421,7 @@ public class ServiceActivity extends Activity {
         if (i < 0 || i >= items.size() || i == shown) return;
         shown = i;
         final Nuvio.Item it = items.get(i);
-        kicker.setText("series".equals(it.type) ? "Series" : "Film");
+        kicker.setText(L.s(this, "series".equals(it.type) ? R.string.series : R.string.film));
         titleText.setText(it.title);
         titleText.setVisibility(View.VISIBLE);
         titleLogo.setVisibility(View.GONE);
@@ -438,7 +437,7 @@ public class ServiceActivity extends Activity {
             String l = Streaming.tmdbLogo(getApplicationContext(), it);
             if (l != null) U.MAIN.post(() -> { it.logo = l; Img.load(this, l, V.dp(300), logoCb); });
         });
-        String m = it.meta();
+        String m = it.meta(this);
         meta.setText(TextUtils.isEmpty(m) ? "" : m);
         U.gone(meta, TextUtils.isEmpty(m));
         desc.setText(it.desc == null ? "" : it.desc);

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- true: a genre name sits in row titles in lower case ("Películas de terror recientes") -->
+    <bool name="genre_lower">false</bool>
+</resources>

@@ -116,7 +116,7 @@ final class AmbientView extends FrameLayout {
         text.setAlpha(0f);
 
         // small hint along the bottom edge
-        TextView hint = V.text(c, "Press OK to load content in Nuvio, Back to exit", 11, 400, U.alpha(V.TEXT, 0.6f));
+        TextView hint = V.text(c, L.s(c, R.string.ss_hint), 11, 400, U.alpha(V.TEXT, 0.6f));
         hint.setLetterSpacing(0.04f);
         LayoutParams hl = new LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         hl.bottomMargin = V.dp(16);
@@ -219,12 +219,12 @@ final class AmbientView extends FrameLayout {
                 U.MAIN.post(() -> { if (current == it) currentRes = r; });
             });
             label.setTextColor(accent);
-            label.setText(it.watchNext ? "Continue watching" : !TextUtils.isEmpty(it.channel) ? it.channel : "From Nuvio");
+            label.setText(it.watchNext ? L.s(getContext(), R.string.cw) : !TextUtils.isEmpty(it.channel) ? it.channel : L.s(getContext(), R.string.from_nuvio));
             title.setText(it.title);
             title.setVisibility(View.VISIBLE);
             logo.setVisibility(View.GONE);
             logo.setImageDrawable(null);
-            String l = !TextUtils.isEmpty(it.episode) ? it.episode : it.meta();
+            String l = !TextUtils.isEmpty(it.episode) ? it.episode : it.meta(getContext());
             line.setText(l == null ? "" : l);
             line.setVisibility(TextUtils.isEmpty(l) ? View.GONE : View.VISIBLE);
             {

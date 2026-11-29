@@ -14,7 +14,8 @@ final class Icon extends View {
             SUN = 17, MOON = 18, CLOUD = 19, RAIN = 20, SHIELD = 21, SHIELD_OFF = 22, CHEVRON_DOWN = 23, GRID4 = 24, ORBIT = 25, PIN = 26, UNPIN = 27, LEFT = 28, RIGHT = 29, PLUS = 30, BEACON = 31, SPEAKER = 32, DOWNLOAD = 33, LIGHTHOUSE = 34,
             // genres (streaming service pages)
             G_ACTION = 35, G_COMEDY = 36, G_DRAMA = 37, G_SCIFI = 38, G_HORROR = 39, G_THRILLER = 40, G_CRIME = 41,
-            G_ANIMATION = 42, G_DOCUMENTARY = 43, G_FAMILY = 44, G_ROMANCE = 45, G_MYSTERY = 46;
+            G_ANIMATION = 42, G_DOCUMENTARY = 43, G_FAMILY = 44, G_ROMANCE = 45, G_MYSTERY = 46,
+            GLOBE = 47;
 
     private int type;
     private int level = 4;
@@ -289,6 +290,14 @@ final class Icon extends View {
                 path.cubicTo(13.5f, 4.5f, 17.5f, 4f, 19.5f, 7.2f); path.cubicTo(21.5f, 10.5f, 20f, 15f, 12f, 20.5f);
                 path.close();
                 c.drawPath(path, p);
+                break;
+            case GLOBE:       // System > Language
+                c.drawCircle(12, 12, 9, p);
+                r.set(8.2f, 3f, 15.8f, 21f);
+                c.drawOval(r, p);
+                c.drawLine(3, 12, 21, 12, p);
+                c.drawLine(4.6f, 7.5f, 19.4f, 7.5f, p);
+                c.drawLine(4.6f, 16.5f, 19.4f, 16.5f, p);
                 break;
             case G_MYSTERY:   // question mark
                 path.reset(); path.moveTo(8.8f, 9f);
