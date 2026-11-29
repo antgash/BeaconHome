@@ -76,7 +76,7 @@ final class MemStats {
                         && pm.getLeanbackLaunchIntentForPackage(a.pkg) == null;
             } catch (Throwable notAnApp) {
                 a.system = true; // system_server, surfaceflinger and other native processes
-                if ("system".equals(a.pkg)) a.label = "Android system";
+                if ("system".equals(a.pkg)) a.label = L.s(c, R.string.android_system);
             }
             s.apps.add(a);
         }

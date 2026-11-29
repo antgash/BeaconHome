@@ -43,11 +43,11 @@ final class Nuvio {
 
         String key() { return pkg + "|" + title + "|" + episode; }
 
-        String meta() {
+        String meta(Context c) {
             List<String> parts = new ArrayList<>();
             if (!TextUtils.isEmpty(year)) parts.add(year);
             if (!TextUtils.isEmpty(genre)) parts.add(genre);
-            if (durationMs > 60000) parts.add(duration(durationMs));
+            if (durationMs > 60000) parts.add(duration(c, durationMs));
             else if (!TextUtils.isEmpty(runtime)) parts.add(runtime);
             if (!TextUtils.isEmpty(contentRating)) parts.add(contentRating);
             if (!TextUtils.isEmpty(rating)) parts.add(rating);
@@ -250,10 +250,10 @@ final class Nuvio {
         try { return c.isNull(i) ? 0 : c.getLong(i); } catch (Throwable t) { return 0; }
     }
 
-    static String duration(long ms) {
-        long m = ms / 60000;
-        if (m < 60) return m + "m";
-        return (m / 60) + "h " + (m % 60) + "m";
+    static String duration(Context c, long ms) {
+        int m = (int) (ms / 60000);
+        if (m < 60) return L.s(c, R.string.dur_m, m);
+        return L.s(c, R.string.dur_hm, m / 60, m % 60);
     }
 
     /** Open the title in its app (Nuvio), falling back to just opening the app. */

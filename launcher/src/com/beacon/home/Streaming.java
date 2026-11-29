@@ -60,6 +60,10 @@ final class Streaming {
         Row(String title, List<Nuvio.Item> items, String moreUrl, String moreType, Service svc) {
             this.title = title; this.items = items; this.moreUrl = moreUrl; this.moreType = moreType; this.svc = svc;
         }
+        /** The Popular Movies row of a whole service (not a genre page): it leads the Home row. */
+        boolean popularMovies() {
+            return "movie".equals(moreType) && moreUrl != null && moreUrl.contains("sort_by=popularity.desc") && !moreUrl.contains("with_genres=");
+        }
     }
 
     /**
@@ -126,6 +130,9 @@ final class Streaming {
 
     private static final Map<String, List<Row>> mem = new HashMap<>();
     private static final Map<String, Long> memAt = new HashMap<>();
+
+    /** Drops the remembered rows (their titles are in the old language after a language change). */
+    static void forgetRows() { synchronized (mem) { mem.clear(); memAt.clear(); } }
 
     private Streaming() {}
 
@@ -257,7 +264,7 @@ final class Streaming {
         List<Row> r = mem.get(key);
         if (r == null) return null;
         // Lead with what's popular on the service (the page itself opens on Latest).
-        for (int i = 0; i < r.size(); i++) if ("Popular Movies".equals(r.get(i).title) && i > 0) {
+        for (int i = 0; i < r.size(); i++) if (r.get(i).popularMovies() && i > 0) {
             r = new ArrayList<>(r);
             r.add(0, r.remove(i));
             break;
@@ -305,24 +312,28 @@ final class Streaming {
 
     /** A genre tile on a service page: its TMDB ids for movies and for series (0 when TMDB has no such TV genre). */
     static final class Genre {
+        /** English name: the key used in links and catalogues. label() is what's shown. */
         final String name;
-        final int movie, tv, icon;
-        Genre(String name, int movie, int tv, int icon) { this.name = name; this.movie = movie; this.tv = tv; this.icon = icon; }
+        final int movie, tv, icon, label;
+        Genre(String name, int movie, int tv, int icon, int label) { this.name = name; this.movie = movie; this.tv = tv; this.icon = icon; this.label = label; }
+        String label(Context c) { return L.s(c, label); }
+        /** The name as it sits inside a row title ("Latest Horror Movies", "Películas de terror recientes"). */
+        String inTitle(Context c) { String l = label(c); return L.res(c).getBoolean(R.bool.genre_lower) ? l.toLowerCase(L.locale(c)) : l; }
     }
 
     static final Genre[] GENRES = {
-            new Genre("Action", 28, 10759, Icon.G_ACTION),
-            new Genre("Comedy", 35, 35, Icon.G_COMEDY),
-            new Genre("Drama", 18, 18, Icon.G_DRAMA),
-            new Genre("Sci-Fi", 878, 10765, Icon.G_SCIFI),
-            new Genre("Horror", 27, 0, Icon.G_HORROR),
-            new Genre("Thriller", 53, 0, Icon.G_THRILLER),
-            new Genre("Crime", 80, 80, Icon.G_CRIME),
-            new Genre("Animation", 16, 16, Icon.G_ANIMATION),
-            new Genre("Documentary", 99, 99, Icon.G_DOCUMENTARY),
-            new Genre("Family", 10751, 10751, Icon.G_FAMILY),
-            new Genre("Romance", 10749, 0, Icon.G_ROMANCE),
-            new Genre("Mystery", 9648, 9648, Icon.G_MYSTERY),
+            new Genre("Action", 28, 10759, Icon.G_ACTION, R.string.genre_action),
+            new Genre("Comedy", 35, 35, Icon.G_COMEDY, R.string.genre_comedy),
+            new Genre("Drama", 18, 18, Icon.G_DRAMA, R.string.genre_drama),
+            new Genre("Sci-Fi", 878, 10765, Icon.G_SCIFI, R.string.genre_scifi),
+            new Genre("Horror", 27, 0, Icon.G_HORROR, R.string.genre_horror),
+            new Genre("Thriller", 53, 0, Icon.G_THRILLER, R.string.genre_thriller),
+            new Genre("Crime", 80, 80, Icon.G_CRIME, R.string.genre_crime),
+            new Genre("Animation", 16, 16, Icon.G_ANIMATION, R.string.genre_animation),
+            new Genre("Documentary", 99, 99, Icon.G_DOCUMENTARY, R.string.genre_documentary),
+            new Genre("Family", 10751, 10751, Icon.G_FAMILY, R.string.genre_family),
+            new Genre("Romance", 10749, 0, Icon.G_ROMANCE, R.string.genre_romance),
+            new Genre("Mystery", 9648, 9648, Icon.G_MYSTERY, R.string.genre_mystery),
     };
 
     static Genre genre(String name) {
@@ -345,33 +356,33 @@ final class Streaming {
         final int latestVotes = g == null ? 5 : 2, topMovieVotes = g == null ? 300 : 120, topTvVotes = g == null ? 200 : 80;
         final String noDocs = g == null ? "&without_genres=99" : "";
         // Row titles name the genre on a genre page: "Latest Horror Movies".
-        final String gn = g == null ? "" : g.name + " ";
+        final String gn = g == null ? null : g.inTitle(c);
         // Paired by category: Latest movies then Latest series, then Top, then Popular.
         List<java.util.concurrent.Callable<Row>> jobs = new ArrayList<>();
         final String dm = base + "/discover/movie?api_key=" + k + prov + mg, dt = base + "/discover/tv?api_key=" + k + prov + tg;
         if (movies) {
             final String u = dm + noDocs + "&sort_by=primary_release_date.desc&primary_release_date.lte=" + today + "&vote_count.gte=" + latestVotes;
-            jobs.add(() -> tmdbRow(c, "Latest " + gn + "Movies", u, "movie", s));
+            jobs.add(() -> tmdbRow(c, gn == null ? L.s(c, R.string.row_latest_movies) : L.s(c, R.string.row_latest_g_movies, gn), u, "movie", s));
         }
         if (series) {
             final String u = dt + "&sort_by=first_air_date.desc&first_air_date.lte=" + today + "&vote_count.gte=" + latestVotes;
-            jobs.add(() -> tmdbRow(c, "Latest " + gn + "Series", u, "series", s));
+            jobs.add(() -> tmdbRow(c, gn == null ? L.s(c, R.string.row_latest_series) : L.s(c, R.string.row_latest_g_series, gn), u, "series", s));
         }
         if (movies) {
             final String u = dm + "&sort_by=vote_average.desc&vote_count.gte=" + topMovieVotes;
-            jobs.add(() -> tmdbRow(c, "Top " + gn + "Movies", u, "movie", s));
+            jobs.add(() -> tmdbRow(c, gn == null ? L.s(c, R.string.row_top_movies) : L.s(c, R.string.row_top_g_movies, gn), u, "movie", s));
         }
         if (series) {
             final String u = dt + "&sort_by=vote_average.desc&vote_count.gte=" + topTvVotes;
-            jobs.add(() -> tmdbRow(c, "Top " + gn + "Series", u, "series", s));
+            jobs.add(() -> tmdbRow(c, gn == null ? L.s(c, R.string.row_top_series) : L.s(c, R.string.row_top_g_series, gn), u, "series", s));
         }
         if (movies) {
             final String u = dm + "&sort_by=popularity.desc&vote_count.gte=25";
-            jobs.add(() -> tmdbRow(c, "Popular " + gn + "Movies", u, "movie", s));
+            jobs.add(() -> tmdbRow(c, gn == null ? L.s(c, R.string.row_popular_movies) : L.s(c, R.string.row_popular_g_movies, gn), u, "movie", s));
         }
         if (series) {
             final String u = dt + "&sort_by=popularity.desc&vote_count.gte=25";
-            jobs.add(() -> tmdbRow(c, "Popular " + gn + "Series", u, "series", s));
+            jobs.add(() -> tmdbRow(c, gn == null ? L.s(c, R.string.row_popular_series) : L.s(c, R.string.row_popular_g_series, gn), u, "series", s));
         }
         return parallel(jobs);   // keeps the order above
     }
@@ -434,8 +445,10 @@ final class Streaming {
 private static List<Row> catalogGenreRows(final Context c, final Service s) {
         List<java.util.concurrent.Callable<Row>> jobs = new ArrayList<>();
         for (final String g : CAT_GENRES) {
-            jobs.add(() -> new Row(g + " Movies", parseCatalog(cachedGet(c, CATALOG + "/catalog/movie/" + s.catalog + "/genre=" + Uri.encode(g) + ".json", "metas"), "movie", s)));
-            jobs.add(() -> new Row(g + " Series", parseCatalog(cachedGet(c, CATALOG + "/catalog/series/" + s.catalog + "/genre=" + Uri.encode(g) + ".json", "metas"), "series", s)));
+            Genre gg = genre(g);
+            final String gl = gg != null ? gg.inTitle(c) : g;
+            jobs.add(() -> new Row(L.s(c, R.string.row_g_movies, gl), parseCatalog(cachedGet(c, CATALOG + "/catalog/movie/" + s.catalog + "/genre=" + Uri.encode(g) + ".json", "metas"), "movie", s)));
+            jobs.add(() -> new Row(L.s(c, R.string.row_g_series, gl), parseCatalog(cachedGet(c, CATALOG + "/catalog/series/" + s.catalog + "/genre=" + Uri.encode(g) + ".json", "metas"), "series", s)));
         }
         return shuffled(parallel(jobs), s.key);
     }
@@ -576,8 +589,8 @@ private static List<Row> catalogGenreRows(final Context c, final Service s) {
 
     private static List<Row> catalogRows(Context c, Service s) {
         List<Row> rows = new ArrayList<>();
-        add(rows, "Top Movies", parseCatalog(cachedGet(c, CATALOG + "/catalog/movie/" + s.catalog + ".json", "metas"), "movie", s));
-        add(rows, "Top Series", parseCatalog(cachedGet(c, CATALOG + "/catalog/series/" + s.catalog + ".json", "metas"), "series", s));
+        add(rows, L.s(c, R.string.row_top_movies), parseCatalog(cachedGet(c, CATALOG + "/catalog/movie/" + s.catalog + ".json", "metas"), "movie", s));
+        add(rows, L.s(c, R.string.row_top_series), parseCatalog(cachedGet(c, CATALOG + "/catalog/series/" + s.catalog + ".json", "metas"), "series", s));
         return rows;
     }
 

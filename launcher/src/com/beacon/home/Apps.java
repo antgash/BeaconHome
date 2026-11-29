@@ -271,7 +271,7 @@ final class Apps {
                     return true;
                 } catch (Throwable ignored) {}
             }
-            Toast.makeText(c, "Couldn't open " + a.label, Toast.LENGTH_SHORT).show();
+            Toast.makeText(c, L.s(c, R.string.open_failed, a.label), Toast.LENGTH_SHORT).show();
             return false;
         }
     }

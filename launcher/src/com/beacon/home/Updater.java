@@ -138,9 +138,9 @@ final class Updater {
     /** Short description of why a build counts as newer, for the settings row. */
     static String why(Context c, Info i) {
         PackageInfo p = self(c);
-        if (i.code > 0) return "GitHub build " + i.code + " \u00b7 yours " + installedCode(c);
+        if (i.code > 0) return L.s(c, R.string.why_code, i.code, installedCode(c));
         java.text.DateFormat f = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT);
-        return "released " + f.format(new java.util.Date(i.published)) + " \u00b7 yours installed " + (p == null ? "?" : f.format(new java.util.Date(p.lastUpdateTime)));
+        return L.s(c, R.string.why_date, f.format(new java.util.Date(i.published)), p == null ? "?" : f.format(new java.util.Date(p.lastUpdateTime)));
     }
 
     /** True when the automatic check is on and it has been at least half a day since the last one. */
@@ -220,7 +220,7 @@ final class Updater {
                 }
             } else if (st != PackageInstaller.STATUS_SUCCESS) {
                 String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-                Toast.makeText(c, "Update not installed" + (TextUtils.isEmpty(msg) ? "" : ": " + msg), Toast.LENGTH_LONG).show();
+                Toast.makeText(c, L.s(c, R.string.update_not_installed) + (TextUtils.isEmpty(msg) ? "" : ": " + msg), Toast.LENGTH_LONG).show();
             }
         }
     }

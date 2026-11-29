@@ -209,7 +209,7 @@ public class GuideActivity extends Activity {
         video.setOnErrorListener((mp, what, extra) -> { nextStream(); return true; });
         video.setOnCompletionListener(mp -> { if (playing != null) play(playing, streamIdx); });
         video.setOnInfoListener((mp, what, extra) -> {
-            if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) status.setText("Buffering…");
+            if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) status.setText(t(R.string.buffering));
             else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END || what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) status.setText("");
             return false;
         });
@@ -227,7 +227,7 @@ public class GuideActivity extends Activity {
         chipBar = new LinearLayout(this);
         chipBar.setGravity(Gravity.CENTER_VERTICAL);
         chipBar.setPadding(px, V.dp(18), px, V.dp(12));
-        chipBar.addView(V.caps(this, "● Live TV", 10, 0xFFFF5A5A));
+        chipBar.addView(V.caps(this, t(R.string.live_tv_dot), 10, 0xFFFF5A5A));
         chipCc = chip();
         chipBar.addView(chipCc, lp(-2, -2, 16, 0, 0, 0));
         chipCat = chip();
@@ -259,7 +259,7 @@ public class GuideActivity extends Activity {
         iChan = V.text(this, "", 11.5f, 700, 0xB3FFFFFF);
         chRow.addView(iChan, lp(-2, -2, 8, 0, 0, 0));
         info.addView(chRow, lp(-1, -2, 0, 6, 0, 0));
-        iTitle = V.text(this, "Loading channels…", 22, 800, V.TEXT);
+        iTitle = V.text(this, t(R.string.loading_channels), 22, 800, V.TEXT);
         iTitle.setMaxLines(2);
         iTitle.setEllipsize(TextUtils.TruncateAt.END);
         iTitle.setLineSpacing(V.dpf(2), 1f);
@@ -423,7 +423,7 @@ public class GuideActivity extends Activity {
                 U.MAIN.post(() -> { if (token == loadToken) apply(cc, c2, n2); });
             } catch (Exception e) {
                 Log.w(TAG, "load failed", e);
-                U.MAIN.post(() -> { if (token == loadToken && all.isEmpty()) iTitle.setText("Couldn't load channels. Check the internet connection."); });
+                U.MAIN.post(() -> { if (token == loadToken && all.isEmpty()) iTitle.setText(t(R.string.channels_failed)); });
             }
             if (countries.isEmpty()) {
                 try {
@@ -583,11 +583,11 @@ public class GuideActivity extends Activity {
         updateChips();
         int g = 0;
         for (Ch c : rows) if (c.guide) g++;
-        chipCount.setText(rows.size() + " channels  ·  " + g + " with guide");
+        chipCount.setText(L.p(this, R.plurals.channels_count, rows.size(), g));
         grid.setRows(rows);
         if (rows.isEmpty() && !all.isEmpty()) {
-            iTitle.setText("No channels for this choice");
-            iMeta.setText("Pick another category or language at the top");
+            iTitle.setText(t(R.string.no_channels));
+            iMeta.setText(t(R.string.pick_another));
             iDesc.setText(""); iNext.setText(""); iChan.setText(""); iLogo.setImageDrawable(null);
             iBar.setVisibility(View.INVISIBLE);
         }
@@ -602,21 +602,23 @@ public class GuideActivity extends Activity {
     }
 
     private String srcName(String k) {
-        if ("all".equals(k)) return "All sources";
-        if ("working".equals(k)) return "✓ Working";
+        if ("all".equals(k)) return t(R.string.all_sources);
+        if ("working".equals(k)) return t(R.string.src_working);
+        if ("validated".equals(k)) return t(R.string.src_validated);
+        if ("online".equals(k)) return t(R.string.src_online);
         String n = SOURCES.get(k);
         return n != null ? n : k;
     }
 
     private String catName(String k) {
-        if ("all".equals(k)) return "All categories";
-        if ("fav".equals(k)) return "★ Favourites";
+        if ("all".equals(k)) return t(R.string.all_categories);
+        if ("fav".equals(k)) return t(R.string.favourites);
         String n = catNames.get(k);
         return n != null ? n : Character.toUpperCase(k.charAt(0)) + k.substring(1);
     }
 
     private String langName(String k) {
-        if ("all".equals(k)) return "All languages";
+        if ("all".equals(k)) return t(R.string.all_languages);
         String n = LANGS.get(k);
         return n != null ? n : k.toUpperCase(Locale.ROOT);
     }
@@ -724,7 +726,7 @@ public class GuideActivity extends Activity {
             r.setPadding(V.dp(12), V.dp(9), V.dp(12), V.dp(9));
             r.setFocusable(true);
             boolean on = e.getKey().equals(srcF);
-            r.addView(V.text(this, (on ? "✓  " : "") + srcName(e.getKey()).replace("✓ ", ""), 13, 700, on ? V.accent() : V.TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
+            r.addView(V.text(this, (on ? "✓  " : "") + srcName(e.getKey()).replace("\u2713 ", ""), 13, 700, on ? V.accent() : V.TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
             r.addView(V.text(this, String.valueOf(e.getValue()), 11, 600, 0x80FFFFFF));
             r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
             r.setOnClickListener(v -> {
@@ -756,7 +758,7 @@ public class GuideActivity extends Activity {
             n.setSingleLine(true);
             n.setEllipsize(TextUtils.TruncateAt.END);
             r.addView(n, new LinearLayout.LayoutParams(0, -2, 1f));
-            r.addView(V.text(this, c[2] + (Integer.parseInt(c[3]) > 0 ? "  ·  " + c[3] + " guide" : ""), 10.5f, 600, 0x80FFFFFF));
+            r.addView(V.text(this, c[2] + (Integer.parseInt(c[3]) > 0 ? "  ·  " + t(R.string.x_guide, c[3]) : ""), 10.5f, 600, 0x80FFFFFF));
             r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
             r.setOnClickListener(v -> {
                 closeDrop();
@@ -765,7 +767,7 @@ public class GuideActivity extends Activity {
                 prefs.edit().putString(P_CC, country).apply();
                 loadFilters();
                 all.clear(); rows.clear(); grid.setRows(rows);
-                iTitle.setText("Loading " + c[1] + "…"); iMeta.setText(""); iDesc.setText(""); iNext.setText(""); iChan.setText("");
+                iTitle.setText(t(R.string.loading_x, c[1])); iMeta.setText(""); iDesc.setText(""); iNext.setText(""); iChan.setText("");
                 updateChips();
                 load();
             });
@@ -797,18 +799,18 @@ public class GuideActivity extends Activity {
         menu.removeAllViews();
         menu.addView(V.text(this, c.name, 14, 800, V.TEXT), lp(-1, -2, 10, 6, 10, 10));
         final boolean fav = favs.contains(c.key());
-        menuItem(fav ? "★  Remove from favourites" : "☆  Add to favourites", () -> {
+        menuItem(t(fav ? R.string.fav_remove : R.string.fav_add), () -> {
             if (fav) favs.remove(c.key()); else favs.add(c.key());
             prefs.edit().putStringSet(P_FAV, new HashSet<>(favs)).apply();
             if ("fav".equals(cat)) applyGroup();
             grid.invalidate();
         });
-        menuItem("▶  Watch full screen", () -> watch(c));
-        menuItem("◆  Open in Nuvio", () -> openInNuvio(c));
-        menuItem("☰  Category", () -> { focusChips(); openDrop(chipCat); });
-        menuItem("文  Language", () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
+        menuItem(t(R.string.watch_full), () -> watch(c));
+        menuItem(t(R.string.open_in_nuvio), () -> openInNuvio(c));
+        menuItem(t(R.string.menu_category), () -> { focusChips(); openDrop(chipCat); });
+        menuItem(t(R.string.menu_language), () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
         if (c.streams != null && c.streams.length() > 1)
-            menuItem("⇄  Try another link (" + c.streams.length() + ")", () -> { if (playing == c) nextStream(); else play(c, 1); });
+            menuItem(t(R.string.try_another, c.streams.length()), () -> { if (playing == c) nextStream(); else play(c, 1); });
         menu.setVisibility(View.VISIBLE);
         menu.getChildAt(1).requestFocus();
     }
@@ -833,7 +835,7 @@ public class GuideActivity extends Activity {
             stopVideo();
             startActivity(i);
         } catch (Exception e) {
-            Toast.makeText(this, "Nuvio isn't installed", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, t(R.string.nuvio_missing), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -849,7 +851,7 @@ public class GuideActivity extends Activity {
 
     private void play(Ch c, int idx) {
         if (c.streams == null || idx >= c.streams.length()) {
-            status.setText(c.streams == null || c.streams.length() == 0 ? "No link for this channel" : "This channel isn't working right now");
+            status.setText(t(c.streams == null || c.streams.length() == 0 ? R.string.no_link : R.string.channel_down));
             video.stopPlayback();
             return;
         }
@@ -861,7 +863,7 @@ public class GuideActivity extends Activity {
         if (s.has("r")) h.put("Referer", s.optString("r"));
         final String url = s.optString("u");
         final int token = ++playToken;
-        status.setText("Tuning " + c.name + "…");
+        status.setText(t(R.string.tuning, c.name));
         try { video.stopPlayback(); } catch (Exception ignored) {}
         // Android's built-in player starts HLS on the lowest quality and rarely steps up,
         // so pick the sharpest variant (up to 1080p) ourselves and play that directly.
@@ -959,7 +961,7 @@ public class GuideActivity extends Activity {
         bChan.setText(c.num + "   " + c.name);
         bTitle.setText(cn[0] != null ? cn[0].t : c.name);
         bTime.setText((playingQuality != null ? playingQuality + "   ·   " : "") + (cn[0] != null ? fmt(cn[0].s) + " – " + fmt(cn[0].e) : fmt(t)));
-        bNext.setText(cn[1] != null ? "Next  " + fmt(cn[1].s) + "  " + cn[1].t : "");
+        bNext.setText(cn[1] != null ? t(R.string.next_prog, fmt(cn[1].s), cn[1].t) : "");
         setFill(bFill, V.dp(260), cn[0]);
         bLogo.setImageDrawable(null);
         if (c.logo != null) Img.load(this, c.logo, V.dp(140), b -> { if (b != null && playing == c) bLogo.setImageBitmap(b); });
@@ -1015,18 +1017,18 @@ public class GuideActivity extends Activity {
         iChan.setText(c.num + "  ·  " + c.name + (favs.contains(c.key()) ? "  ★" : ""));
         if (p == null) {
             iTitle.setText(c.name);
-            iMeta.setText(c.guide ? "No listing for this time" : "No TV guide for this channel");
+            iMeta.setText(t(c.guide ? R.string.no_listing : R.string.no_guide));
             iDesc.setText("");
             iNext.setText("");
             iBar.setVisibility(View.INVISIBLE);
         } else {
             iTitle.setText(p.t);
-            String when = p.s <= t && p.e > t ? "On now  ·  " + Math.max(1, (p.e - t) / 60) + " min left"
-                    : (p.s > t ? (sameDay(p.s, t) ? "Today" : DAY.format(p.s * 1000)) + "  ·  " + fmt(p.s) : "Ended");
+            String when = p.s <= t && p.e > t ? t(R.string.on_now_left, (int) Math.max(1, (p.e - t) / 60))
+                    : (p.s > t ? (sameDay(p.s, t) ? t(R.string.today) : DAY.format(p.s * 1000)) + "  ·  " + fmt(p.s) : t(R.string.ended));
             iMeta.setText(when + "  ·  " + fmt(p.s) + " – " + fmt(p.e) + (p.cat != null ? "  ·  " + p.cat : ""));
             iDesc.setText(p.desc != null ? p.desc : (p.sub != null ? p.sub : ""));
             Prog n = after(c, p);
-            iNext.setText(n != null ? "Then  " + fmt(n.s) + "  " + n.t : "");
+            iNext.setText(n != null ? t(R.string.then_prog, fmt(n.s), n.t) : "");
             boolean live = p.s <= t && p.e > t;
             iBar.setVisibility(live ? View.VISIBLE : View.INVISIBLE);
             if (live) setFill(iBarFill, V.dp(180), p);
@@ -1048,6 +1050,9 @@ public class GuideActivity extends Activity {
 
     private boolean sameDay(long a, long b) { return DAY.format(a * 1000).equals(DAY.format(b * 1000)); }
     private String fmt(long ts) { return HM.format(ts * 1000); }
+
+    /** beacon's text in the chosen language (System > Language). */
+    private String t(int id, Object... a) { return L.s(this, id, a); }
 
     static Prog[] curNext(Ch c, long t) {
         Prog cur = null, next = null;
@@ -1333,7 +1338,7 @@ public class GuideActivity extends Activity {
                     fill.setColor(isSel ? accent : (overlay ? 0x14FFFFFF : 0x0DFFFFFF));
                     cv.drawRoundRect(r, V.dpf(8), V.dpf(8), fill);
                     txt.setColor(isSel ? V.INK : 0x99FFFFFF);
-                    cv.drawText(c.guide ? c.name : c.name + "  ·  no TV guide", gx + V.dpf(12), y + rowH / 2 + V.dpf(4.5f), txt);
+                    cv.drawText(c.guide ? c.name : L.s(GuideActivity.this, R.string.no_tv_guide_suffix, c.name), gx + V.dpf(12), y + rowH / 2 + V.dpf(4.5f), txt);
                 }
                 cv.restore();
             }

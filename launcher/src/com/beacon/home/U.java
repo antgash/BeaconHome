@@ -173,10 +173,10 @@ final class U {
 
     static void gone(View v, boolean gone) { if (v != null) v.setVisibility(gone ? View.GONE : View.VISIBLE); }
 
-    static String greeting(int hour) {
-        if (hour < 5) return "Good night";
-        if (hour < 12) return "Good morning";
-        if (hour < 17) return "Good afternoon";
-        return "Good evening";
+    static String greeting(Context c, int hour) {
+        if (hour < 5) return L.s(c, R.string.greet_night);
+        if (hour < 12) return L.s(c, R.string.greet_morning);
+        if (hour < 17) return L.s(c, R.string.greet_afternoon);
+        return L.s(c, R.string.greet_evening);
     }
 }
