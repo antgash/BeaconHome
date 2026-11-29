@@ -8,13 +8,12 @@ import android.text.TextUtils;
 import java.util.Locale;
 
 /**
- * beacon's language. By default it follows the TV's own language (English, Spanish and Russian have translations;
- * anything else shows English). System > Language can pick one instead. Every piece of on-screen text goes
+ * beacon's language. By default it follows the TV's own language (one without a translation shows English). System > Language can pick one instead. Every piece of on-screen text goes
  * through here, so a change shows as soon as Home is rebuilt, with no restart.
  */
 final class L {
-    static final String P_LANG = "app_lang"; // "" = device language, else "en", "es" or "ru"
-    static final String[] CODES = {"", "en", "es", "ru"};
+    static final String P_LANG = "app_lang"; // "" = device language, else one of CODES
+    static final String[] CODES = {"", "en", "id", "de", "es", "fr", "it", "pl", "pt", "vi", "tr", "ru", "hi"};
 
     private static Resources cached;
     private static String cachedTag;
@@ -26,6 +25,7 @@ final class L {
     /** The locale beacon shows: the chosen language, or the TV's own. */
     static Locale locale(Context c) {
         String code = code(c);
+        if ("pt".equals(code)) return new Locale("pt", "BR");
         if (!TextUtils.isEmpty(code)) return new Locale(code);
         Locale sys = Resources.getSystem().getConfiguration().getLocales().get(0);
         return sys == null ? Locale.ENGLISH : sys;
@@ -65,8 +65,17 @@ final class L {
     static String name(Context c, String code) {
         switch (code) {
             case "en": return "English";
+            case "id": return "Bahasa Indonesia";
+            case "de": return "Deutsch";
             case "es": return "Español";
+            case "fr": return "Français";
+            case "it": return "Italiano";
+            case "pl": return "Polski";
+            case "pt": return "Português (Brasil)";
+            case "vi": return "Tiếng Việt";
+            case "tr": return "Türkçe";
             case "ru": return "Русский";
+            case "hi": return "हिन्दी";
             default: return s(c, R.string.lang_device);
         }
     }

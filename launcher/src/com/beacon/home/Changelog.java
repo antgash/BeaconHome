@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("More languages", "Nov 29", "Nine more languages in System > Language", null,
+                    Icon.GLOBE, "Português (Brasil), Français, Deutsch, Italiano, Türkçe, Polski, हिन्दी, Bahasa Indonesia and Tiếng Việt join English, Español and Русский",
+                    Icon.GEAR, "beacon picks yours up from the TV, or choose one in System > Language",
+                    Icon.CHECK, "Anything not translated yet shows in English"),
             new Entry("Language", "Nov 29", "beacon speaks Spanish and Russian", null,
                     Icon.GLOBE, "Menus, Home and the Live TV guide are now in English, Spanish (Español) or Russian (Русский)",
                     Icon.GEAR, "It follows your TV's language by default; System > Language picks one for beacon alone",

@@ -1570,7 +1570,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (q.isEmpty()) return;
         U.IO.execute(() -> {
             try {
-                JSONObject r = new JSONObject(Http.get("https://geocoding-api.open-meteo.com/v1/search?count=6&language=" + L.locale(this).getLanguage() + "&format=json&name="
+                JSONObject r = new JSONObject(Http.get("https://geocoding-api.open-meteo.com/v1/search?count=6&language=" + L.locale(this).getLanguage().replace("in", "id") + "&format=json&name="
                         + java.net.URLEncoder.encode(q, "UTF-8")));
                 final org.json.JSONArray res = r.optJSONArray("results");
                 U.MAIN.post(() -> {
