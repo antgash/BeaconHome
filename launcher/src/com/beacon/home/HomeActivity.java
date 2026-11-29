@@ -2147,7 +2147,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private Object cwHeroKey;   // key of the Continue watching item the hero is (about to be) showing
     private boolean heroCw;     // true while the hero shows a Continue watching item: bigger artwork, no extra lines
 
-    private static final String LIVE_LOGO = "asset:live-tv-logo-v2.png";
+    private static final String LIVE_LOGO = "asset:live-tv-logo-v3.png";
     private static final String LIVE_BACKDROP = "asset:live-backdrop-v4.jpg";
 
     /** Streaming service logos (and Live TV), decoded once when the row is built so the hero never waits for them. */

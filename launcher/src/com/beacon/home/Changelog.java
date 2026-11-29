@@ -29,6 +29,7 @@ final class Changelog {
             new Entry("Live TV", "Nov 28", "A new look for Live TV", "asset:changelog/live-tv-live-dot.jpg",
                     Icon.HDMI, "The Live TV tile shows the new icon: a red live dot inside pulse rings",
                     Icon.PLAY, "Focusing it sends the rings pulsing out from the dot",
+                    Icon.HDMI, "The Live TV logo above Continue watching uses the new design too",
                     Icon.DOWNLOAD, "The Live TV app has the same icon and matching navy colours"),
             new Entry("Live TV logo", "Nov 28", "A new Live TV logo above Continue watching", null,
                     Icon.HDMI, "Focusing the Live TV tile shows the Live TV logo instead of the TV Guide one",
