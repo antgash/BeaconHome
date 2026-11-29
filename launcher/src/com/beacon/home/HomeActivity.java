@@ -3173,7 +3173,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
                 V.tileGlow(t, has, 12, 1.08f);
             if (has) {
-                playGif(t, gif, "asset:live-tv-hover.webp", tw, th); // the rings pulse out from the live dot
+                playGif(t, gif, "asset:live-tv-hover-v2.webp", tw, th); // the live dot grows, rings fire out, "live tv" statics away
                 setHero("svc:live", "Live TV", "TV Guide", LIVE_LOGO,
                         "Channels with a full TV guide · watch here or in Nuvio", 0, null, LIVE_BACKDROP);
             } else if (gifHost == t) {

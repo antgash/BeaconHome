@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Live TV animation", "Nov 29", "A new animation on the Live TV tile", null,
+                    Icon.PLAY, "Focusing the Live TV tile now plays a short loop",
+                    Icon.HDMI, "The red live dot grows in and pulse rings fire out across the tile",
+                    Icon.PLAY, "\"live tv\" appears, then breaks up into static as the dot fades"),
             new Entry("Reduced memory mode", "Nov 29", "A lighter beacon for low-memory TVs", null,
                     Icon.ORBIT, "A new switch in System, off unless you turn it on",
                     Icon.WALL, "Pictures in the rows are let go while a film plays, and come back when you return",
