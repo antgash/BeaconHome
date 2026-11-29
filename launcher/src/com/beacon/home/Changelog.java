@@ -26,6 +26,12 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Reduced memory mode", "Nov 29", "A lighter beacon for low-memory TVs", null,
+                    Icon.ORBIT, "A new switch in System, off unless you turn it on",
+                    Icon.WALL, "Pictures in the rows are let go while a film plays, and come back when you return",
+                    Icon.HDMI, "Streaming logos load when shown instead of all being kept ready",
+                    Icon.MOON, "The backdrop stays still and fewer pictures are kept in memory",
+                    Icon.CHECK, "Continue watching is checked once a minute instead of every 20 seconds"),
             new Entry("Live TV", "Nov 28", "A new look for Live TV", "asset:changelog/live-tv-live-dot.jpg",
                     Icon.HDMI, "The Live TV tile shows the new icon: a red live dot inside pulse rings",
                     Icon.PLAY, "Focusing it sends the rings pulsing out from the dot",

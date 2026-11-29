@@ -21,8 +21,9 @@ final class Img {
     interface Cb { void done(Bitmap b); }
 
     private static final String TAG = "BeaconImg";
-    private static final LruCache<String, Bitmap> mem = new LruCache<String, Bitmap>(
-            (int) Math.min(20 * 1024, Runtime.getRuntime().maxMemory() / 1024 / 8)) {
+    private static final int FULL_KB = (int) Math.min(20 * 1024, Runtime.getRuntime().maxMemory() / 1024 / 8);
+    private static final int LOW_KB = Math.min(8 * 1024, FULL_KB);
+    private static final LruCache<String, Bitmap> mem = new LruCache<String, Bitmap>(FULL_KB) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount() / 1024; }
     };
 
@@ -40,6 +41,9 @@ final class Img {
     }
 
     static void clear() { mem.evictAll(); }
+
+    /** Reduced memory mode keeps at most 8 MB of decoded pictures instead of 20 MB. */
+    static void setLowMem(boolean on) { mem.resize(on ? LOW_KB : FULL_KB); }
 
     static Bitmap cached(String uri, int reqW) {
         return uri == null ? null : mem.get(uri + "@" + reqW);
