@@ -2147,7 +2147,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private Object cwHeroKey;   // key of the Continue watching item the hero is (about to be) showing
     private boolean heroCw;     // true while the hero shows a Continue watching item: bigger artwork, no extra lines
 
-    private static final String LIVE_LOGO = "asset:live-tv-logo-v2.png";
+    private static final String LIVE_LOGO = "asset:live-tv-logo-v3.png";
     private static final String LIVE_BACKDROP = "asset:live-backdrop-v4.jpg";
 
     /** Streaming service logos (and Live TV), decoded once when the row is built so the hero never waits for them. */
@@ -3071,21 +3071,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setFocusableInTouchMode(true);
         t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
         V.round(t, 12);
-        // The original Horizon tile: red gradient with "● Live" over "TV Guide". (The Live TV logo shows in the hero.)
-        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF7A1420, 0xFF1A0A0E}));
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        col.setPadding(V.dp(14), 0, V.dp(10), 0);
-        TextView dot = V.caps(this, "● Live", 8.5f, 0xFFFF6B6B);
-        dot.setSingleLine(true);
-        col.addView(dot, new LinearLayout.LayoutParams(-2, -2));
-        TextView name = V.text(this, "TV Guide", 13, 800, V.TEXT);
-        name.setSingleLine(true);
-        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-2, -2);
-        np.topMargin = V.dp(2);
-        col.addView(name, np);
-        t.addView(col, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
+        // The Live TV app's banner: the red live dot in pulse rings on navy, "live tv" beside it.
+        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF182C3C, 0xFF0A1118}));
+        Bitmap art = null;
+        try (java.io.InputStream in = getAssets().open("live-tv-tile.png")) {
+            art = android.graphics.BitmapFactory.decodeStream(in); // small, bundled: decoded here so the tile never flashes empty
+        } catch (Exception ignored) {}
+        if (art != null) {
+            ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
+            iv.setImageBitmap(art);
+            t.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+        } else {
+            TextView name = V.text(this, "Live TV", 13, 800, V.TEXT);
+            name.setSingleLine(true);
+            t.addView(name, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        }
         final ImageView gif = V.image(this, ImageView.ScaleType.CENTER_CROP);
         gif.setTag("gif");
         gif.setAlpha(0f);
@@ -3101,7 +3101,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
                 V.tileGlow(t, has, 12, 1.08f);
             if (has) {
-                playGif(t, gif, "asset:tvguide-hover.gif", tw, th);
+                playGif(t, gif, "asset:live-tv-hover.webp", tw, th); // the rings pulse out from the live dot
                 setHero("svc:live", "Live TV", "TV Guide", LIVE_LOGO,
                         "Channels with a full TV guide · watch here or in Nuvio", 0, null, LIVE_BACKDROP);
             } else if (gifHost == t) {
