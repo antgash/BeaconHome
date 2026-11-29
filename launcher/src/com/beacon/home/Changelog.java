@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Streaming row", "Nov 29", "Live TV can be moved and hidden like the other services", null,
+                    Icon.APPS, "Long-press any tile in the streaming row, Live TV included, to Rearrange it or Hide it from Home",
+                    Icon.CHECK, "The tile you move stays selected while you slide it and after OK puts it down",
+                    Icon.PLUS, "Hidden tiles come back from the + tile at the end of the row"),
             new Entry("Switching profiles", "Nov 29", "Home settles in one go after a profile switch", null,
                     Icon.NUVIO, "Continue watching updates once for the new profile instead of refreshing several times",
                     Icon.SPEAKER, "No more beeps while the row reloads: only your own presses make a sound",
