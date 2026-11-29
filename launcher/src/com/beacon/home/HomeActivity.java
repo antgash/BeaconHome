@@ -2899,12 +2899,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         svcRow.removeAllViews();
         if (prefs.getBoolean("svc_off", false)) return;
         int th = V.dp(63), tw = V.dp(112);
-        addLiveTile(tw, th);
         prefetchServiceLogos();
-        for (final Streaming.Service sv : Streaming.visible(this)) {
+        for (final String key : homeServiceKeys()) {
+            if (LIVE_KEY.equals(key)) { addLiveTile(tw, th); continue; }
+            final Streaming.Service sv = Streaming.find(key);
             final FrameLayout t = new FrameLayout(this);
             t.setTag(sv.key);
-            t.setOnLongClickListener(v -> { svcMenu(sv); return true; });
+            t.setOnLongClickListener(v -> { svcMenu(sv.key, sv.name); return true; });
             t.setFocusable(true);
             t.setFocusableInTouchMode(true);
             t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
@@ -2942,7 +2943,28 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             t.setOnClickListener(v -> openService(sv.key));
             addToRow(svcRow, t);
         }
-        if (!Streaming.hidden(this).isEmpty()) addPlusTile(tw, th);
+        if (!Streaming.hidden(this).isEmpty() || liveHidden()) addPlusTile(tw, th);
+    }
+
+    /** The Live TV tile's key in the streaming row (it isn't a Nuvio service, so its place and hiding are kept apart). */
+    private static final String LIVE_KEY = "live";
+
+    private boolean liveHidden() { return prefs.getBoolean("live_hidden", false); }
+
+    /** The keys of the tiles shown in the streaming row, in order: Live TV (unless hidden) at its saved place. */
+    private List<String> homeServiceKeys() {
+        List<String> out = new ArrayList<>();
+        for (Streaming.Service sv : Streaming.visible(this)) out.add(sv.key);
+        if (!liveHidden()) out.add(Math.max(0, Math.min(prefs.getInt("live_pos", 0), out.size())), LIVE_KEY);
+        return out;
+    }
+
+    /** Saves a new order for the streaming row, Live TV included. */
+    private void saveHomeServiceOrder(List<String> order) {
+        List<String> rest = new ArrayList<>(order);
+        int live = rest.indexOf(LIVE_KEY);
+        if (live >= 0) { rest.remove(live); prefs.edit().putInt("live_pos", live).apply(); }
+        Streaming.setVisibleOrder(this, rest);
     }
 
     private void addPlusTile(int tw, int th) {
@@ -2975,9 +2997,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final List<Streaming.Service> hid = new ArrayList<>();
         java.util.Set<String> h = Streaming.hidden(this);
         for (Streaming.Service s : Streaming.ordered(this)) if (h.contains(s.key)) hid.add(s);
-        if (hid.isEmpty()) return;
+        final boolean live = liveHidden();
+        if (hid.isEmpty() && !live) return;
         ActionSheet sheet = new ActionSheet(this, "Add back to Home");
-        if (hid.size() > 1) sheet.add("Add all", Icon.PLUS, () -> { Streaming.showAll(this); refreshServices(null); });
+        if (hid.size() + (live ? 1 : 0) > 1) sheet.add("Add all", Icon.PLUS, () -> {
+            Streaming.showAll(this);
+            prefs.edit().putBoolean("live_hidden", false).apply();
+            refreshServices(null);
+        });
+        if (live) sheet.add("Live TV", Icon.PLUS, () -> { prefs.edit().putBoolean("live_hidden", false).apply(); refreshServices(LIVE_KEY); });
         for (final Streaming.Service s : hid) sheet.add(s.name, Icon.PLUS, () -> { Streaming.setHidden(this, s.key, false); refreshServices(s.key); });
         sheet.show();
     }
@@ -3119,7 +3147,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         List<String> order = new ArrayList<>();
         for (int i = 0; i < row.getChildCount(); i++) if (movable(row.getChildAt(i))) order.add((String) row.getChildAt(i).getTag());
         if (save) {
-            if (row == svcRow) Streaming.setVisibleOrder(this, order);
+            if (row == svcRow) saveHomeServiceOrder(order);
             else {
                 List<String> cur = Apps.pins(this, apps);
                 for (String p : cur) if (!order.contains(p)) order.add(p); // uninstalled pins stay, at the end
@@ -3130,6 +3158,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
             }
         }
+        if (save && row == svcRow) {
+            // the tiles already sit in the saved order: just put this one down, so the selection never leaves it
+            liftTile(v, false);
+            stopAtEdges(svcRow);
+            if (!v.isFocused()) v.requestFocus();
+            return;
+        }
         // rebuild from what's saved (this also puts everything back when cancelled)
         if (row == svcRow) { fillServices(); stopAtEdges(svcRow); } else { fillApps(); stopAtEdges(appsRow); }
         U.MAIN.post(() -> {
@@ -3137,19 +3172,32 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    private void svcMenu(final Streaming.Service sv) {
-        List<Streaming.Service> l = Streaming.visible(this);
-        int at = -1;
-        for (int i = 0; i < l.size(); i++) if (l.get(i).key.equals(sv.key)) at = i;
-        ActionSheet sheet = new ActionSheet(this, sv.name);
-        if (l.size() > 1 && at >= 0) sheet.add("Rearrange", Icon.APPS, () -> startRearrange(svcRow, sv.key));
-        final String next = at >= 0 && at + 1 < l.size() ? l.get(at + 1).key : at > 0 ? l.get(at - 1).key : null;
-        sheet.add("Hide from Home", Icon.UNPIN, () -> { Streaming.setHidden(this, sv.key, true); refreshServices(next); });
+    /** Long-press sheet for a streaming row tile (a Nuvio service, or Live TV when key is LIVE_KEY). */
+    private void svcMenu(final String key, String title) {
+        List<String> l = homeServiceKeys();
+        final int at = l.indexOf(key);
+        ActionSheet sheet = new ActionSheet(this, title);
+        if (l.size() > 1 && at >= 0) sheet.add("Rearrange", Icon.APPS, () -> startRearrange(svcRow, key));
+        final String next = at >= 0 && at + 1 < l.size() ? l.get(at + 1) : at > 0 ? l.get(at - 1) : null;
+        sheet.add("Hide from Home", Icon.UNPIN, () -> {
+            if (LIVE_KEY.equals(key)) {
+                // keep its place for when it comes back
+                prefs.edit().putBoolean("live_hidden", true).putInt("live_pos", Math.max(0, at)).apply();
+            } else {
+                // remember where Live TV sits among the other tiles once this one is gone
+                int live = l.indexOf(LIVE_KEY);
+                if (live > at && at >= 0) prefs.edit().putInt("live_pos", live - 1).apply();
+                Streaming.setHidden(this, key, true);
+            }
+            refreshServices(next);
+        });
         sheet.show();
     }
 
     private void addLiveTile(int tw, int th) {
         final FrameLayout t = new FrameLayout(this);
+        t.setTag(LIVE_KEY);
+        t.setOnLongClickListener(v -> { svcMenu(LIVE_KEY, "Live TV"); return true; });
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
         t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
