@@ -150,10 +150,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         @Override public void run() {
             if (!started) return;
             if (!ambient && !menuOpen && System.currentTimeMillis() - nuvioAt > 15000) loadNuvio(true);
-            U.MAIN.postDelayed(this, 20000);
+            U.MAIN.postDelayed(this, cwPollMs());
         }
     };
+    /** Reduced memory mode checks once a minute; the provider observer already reports changes straight away. */
+    private long cwPollMs() { return lowMem ? 60000 : 20000; }
     private boolean observing;
+    private boolean lowMem;            // Reduced memory mode (System menu)
+    private boolean picturesFreed;     // row pictures were let go while Home was out of sight
+    private int freedRow = -1, freedIdx = -1;
 
     private void observeNuvio() {
         if (observing) return;
@@ -191,6 +196,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.init(this);
         V.init(this);
         prefs = U.prefs(this);
+        lowMem = U.lowMem(this);
+        Img.setLowMem(lowMem);
         applyIntentExtras(getIntent());
         prefs.registerOnSharedPreferenceChangeListener(this);
         root = new FrameLayout(this);
@@ -210,6 +217,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         super.onStart();
         started = true;
         lastInput = System.currentTimeMillis();
+        if (picturesFreed) restorePictures();
         registerReceivers();
         updateClock();
         updateNetwork();
@@ -218,7 +226,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.MAIN.removeCallbacks(idleTick);
         U.MAIN.postDelayed(idleTick, 10000);
         U.MAIN.removeCallbacks(cwPoll);
-        U.MAIN.postDelayed(cwPoll, 20000);
+        U.MAIN.postDelayed(cwPoll, cwPollMs());
     }
 
     @Override protected void onResume() {
@@ -255,6 +263,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.MAIN.removeCallbacks(resumeWall);
         unregisterReceivers();
         if (ambient) exitAmbient(false);
+        if (lowMem) freePictures();
     }
 
     @Override public void onTrimMemory(int level) {
@@ -263,7 +272,66 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // Home is out of sight (a film is playing): hand back cached pictures and animations.
             Img.clear();
             stopGif();
+            if (lowMem) freePictures();
         }
+    }
+
+    // ------------------------------------------------------------------ reduced memory mode
+
+    /** The System switch changed: apply it at once, without rebuilding Home. */
+    private void applyLowMem() {
+        lowMem = U.lowMem(this);
+        Img.setLowMem(lowMem);
+        if (wall != null) wall.setStill(lowMem);
+        if (lowMem) svcLogos.clear();
+        else prefetchServiceLogos();
+        if (started) { U.MAIN.removeCallbacks(cwPoll); U.MAIN.postDelayed(cwPoll, cwPollMs()); }
+    }
+
+    /**
+     * Home is out of sight (usually a film is playing): let go of the pictures in the rows, the logos kept ready
+     * for the hero and the colour glows seen before, so the player has that memory. The backdrop and the dark
+     * fades on screen stay, so coming back never shows a blank screen; the rows are filled again on return.
+     */
+    private void freePictures() {
+        if (picturesFreed) return;
+        svcLogos.clear();
+        if (shade != null) shade.dropCache();
+        Img.clear();
+        View f = getCurrentFocus();
+        freedRow = -1; freedIdx = -1;
+        LinearLayout[] rows = {cwRow, svcRow};
+        for (int r = 0; r < rows.length; r++) {
+            if (rows[r] == null) continue;
+            if (f != null && f.getParent() == rows[r]) { freedRow = r; freedIdx = rows[r].indexOfChild(f); }
+            dropImages(rows[r]);
+        }
+        picturesFreed = true;
+    }
+
+    private static void dropImages(View v) {
+        if (v instanceof ImageView) {
+            if (((ImageView) v).getDrawable() instanceof android.graphics.drawable.BitmapDrawable) ((ImageView) v).setImageDrawable(null);
+        } else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) dropImages(g.getChildAt(i));
+        }
+    }
+
+    /** Back on Home: fill the rows again (pictures come from the disk cache) and put focus back where it was. */
+    private void restorePictures() {
+        picturesFreed = false;
+        if (cwRow == null) return;
+        fillContinue();
+        fillServices();
+        stopAtEdges(cwRow);
+        stopAtEdges(svcRow);
+        LinearLayout row = freedRow == 0 ? cwRow : freedRow == 1 ? svcRow : null;
+        if (row != null && row.getChildCount() > 0) {
+            final View t = row.getChildAt(Math.max(0, Math.min(freedIdx, row.getChildCount() - 1)));
+            t.post(t::requestFocus);
+        }
+        freedRow = -1; freedIdx = -1;
     }
 
     @Override protected void onDestroy() {
@@ -325,6 +393,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (key == null || key.startsWith("last_") || key.startsWith("count_") || key.equals("svc")) return;
         if ("theme_mode".equals(key)) { applyThemeMode(); return; }
         if ("theme".equals(key)) { applyThemeInstant(); return; }
+        if (U.P_LOW_MEM.equals(key)) { applyLowMem(); return; }
         if (U.P_MODE.equals(key) || "edge".equals(key) || "svc_off".equals(key) || "theme".equals(key) || "focus_glow".equals(key) || "surface".equals(key) || "app_style".equals(key)) {
             V.loadTheme(this);
             if (player != null) player.stop();
@@ -391,6 +460,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (artMode()) {
             wall = new HeroWall(this);
             wall.setDriftMs(24000);
+            wall.setStill(lowMem);
             root.addView(wall, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         } else {
             player = new ScenePlayer(this);
@@ -1301,7 +1371,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(hubRow(Icon.MOON, "Screensaver", (mins == 0 ? "Off" : "After " + mins + " min") + " \u00b7 preview, artwork speed", () -> openMenuPage("screensaver")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.SPEAKER, "Sound", (Sfx.isEnabled() ? "Navigation sounds on" : "Navigation sounds off") + " \u00b7 volume", () -> openMenuPage("sound")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.SUN, "Weather", (prefs.getBoolean("weather", true) ? "Shown by the clock" : "Hidden") + " \u00b7 " + (TextUtils.isEmpty(city) ? "auto location" : city), () -> openMenuPage("weather")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.GEAR, "System", "Margins, home screen, Nuvio, hidden apps", () -> openMenuPage("system")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(hubRow(Icon.GEAR, "System", "Margins, memory, home screen, Nuvio, hidden apps", () -> openMenuPage("system")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.CHECK, "Updates & downloads", Updater.pending(this) ? "Update available \u00b7 Nuvio Beacon, Live TV" : "Updates, Nuvio Beacon, Live TV, changelog", () -> openMenuPage("updates")), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
             menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  \u00b7  ad-free home screen", 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
             menuPanel.addView(menuButton(Icon.LEFT, "Back to close", null, this::closeMenu), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
@@ -1358,6 +1428,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }, i -> prefs.edit().putInt("edge", edges[i]).apply(), true);
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.EYE, "Hide streaming services row", "svc_off", false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(toggleButton(Icon.ORBIT, "Reduced memory mode", U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.SHIELD, "Google TV recommendations", () -> pkgEnabled(TVREC) ? "On" : "Off", () -> {
                 final boolean on = pkgEnabled(TVREC);
                 confirmRun(on ? "Turn off Google TV recommendations?" : "Turn Google TV recommendations back on?",
@@ -2167,6 +2238,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         U.IO.execute(() -> {
             for (String u : urls) {
+                if (lowMem) break;   // reduced memory mode: logos are loaded when they're shown, not kept ready
                 if (svcLogos.containsKey(u)) continue;
                 Bitmap b = Img.loadSync(ac, u, w);
                 if (b != null) svcLogos.put(u, b);
@@ -2184,7 +2256,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final boolean cw = heroCw;
         Bitmap pre = cw ? null : svcLogos.get(url);
         if (pre != null) { showHeroLogo(token, cw, pre); return; }
-        Img.load(this, url, V.dp(cw ? 700 : 420), bm -> {
+        Img.load(this, url, V.dp(cw ? 700 : lowMem ? 300 : 420), bm -> {
             if (token != heroToken) return;
             if (bm == null) { heroTitle.setVisibility(View.VISIBLE); return; }   // no artwork after all: fall back to the name
             showHeroLogo(token, cw, bm);

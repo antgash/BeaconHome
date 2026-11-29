@@ -68,6 +68,9 @@ final class Shade extends FrameLayout {
     /** The last few glows, by colour. */
     private final android.util.LruCache<Integer, Bitmap> glows = new android.util.LruCache<>(12);
 
+    /** Forget the glows baked before (the one on screen stays); they are baked again if needed. */
+    void dropCache() { glows.evictAll(); }
+
     private void swapGlow(Bitmap gb) {
         ImageView in = showingA ? b : a, out = showingA ? a : b;
         showingA = !showingA;

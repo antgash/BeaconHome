@@ -19,6 +19,7 @@ final class HeroWall extends FrameLayout implements Glass.Source {
     private int flip;
     private final View fallback;
     private long driftMs = 14000;
+    private boolean still;   // reduced memory mode: no pan-and-zoom, so the screen isn't redrawn 30 times a second
 
     HeroWall(Context c) {
         super(c);
@@ -43,6 +44,18 @@ final class HeroWall extends FrameLayout implements Glass.Source {
     void setDriftMs(long ms) { driftMs = ms; }
 
     void setFadeMs(long ms) { fadeMs = ms; }
+
+    void setStill(boolean on) {
+        if (still == on) return;
+        still = on;
+        removeCallbacks(driftTick);
+        if (on) {
+            for (ImageView v : iv) { v.setScaleX(1f); v.setScaleY(1f); v.setTranslationX(0); v.setTranslationY(0); }
+        } else if (!paused && driftView != null) {
+            driftStart = System.currentTimeMillis();
+            post(driftTick);
+        }
+    }
 
     boolean hasImage() { return front >= 0; }
 
@@ -75,7 +88,7 @@ final class HeroWall extends FrameLayout implements Glass.Source {
         }
         driftView = n;
         removeCallbacks(driftTick);
-        if (!paused) post(driftTick);
+        if (!paused && !still) post(driftTick);
         front = next;
         if (old >= 0) {
             final ImageView o = iv[old];
@@ -96,7 +109,7 @@ final class HeroWall extends FrameLayout implements Glass.Source {
     /** Slow pan-and-zoom at 30 fps (it moves far less than a pixel a frame, so 30 looks the same). */
     private final Runnable driftTick = new Runnable() {
         @Override public void run() {
-            if (paused || driftView == null) return;
+            if (paused || still || driftView == null) return;
             long cycle = Math.max(4000, driftMs * 2);
             float t = ((System.currentTimeMillis() - driftStart) % cycle) / (float) cycle;
             float d = t < 0.5f ? t * 2f : 2f - t * 2f;            // 0 -> 1 -> 0
@@ -123,7 +136,7 @@ final class HeroWall extends FrameLayout implements Glass.Source {
         pausedAt = 0;
         paused = false;
         removeCallbacks(driftTick);
-        if (driftView != null) post(driftTick);
+        if (driftView != null && !still) post(driftTick);
     }
 
     @Override

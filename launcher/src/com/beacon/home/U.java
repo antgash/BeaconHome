@@ -47,6 +47,8 @@ final class U {
     static final String P_GREET = "greet";
     static final String P_GLASS = "glass";
     static final String P_SOUND = "scene_sound";
+    /** Reduced memory mode (System menu, off by default): lighter on pictures, motion and background checks. */
+    static final String P_LOW_MEM = "low_mem";
 
     static final String MODE_SCENES = "scenes";
     static final String MODE_NUVIO = "nuvio";
@@ -92,6 +94,8 @@ final class U {
     }
 
     static String mode(Context c) { return MODE_NUVIO; }
+
+    static boolean lowMem(Context c) { return prefs(c).getBoolean(P_LOW_MEM, false); }
 
     static TextView text(Context c, String s, float size, int color, Typeface tf) {
         TextView t = new TextView(c);
