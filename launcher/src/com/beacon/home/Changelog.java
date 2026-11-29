@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Rearranging the dock", "Nov 29", "The selection stays on the app you move", null,
+                    Icon.APPS, "Moving an app along the dock no longer sends the selection up to the beacon menu",
+                    Icon.CHECK, "After OK puts it down, the app you moved stays selected",
+                    Icon.MOON, "The screensaver now says: Press OK to load content in Nuvio, Back to exit"),
             new Entry("Live TV animation", "Nov 29", "A new animation on the Live TV tile", null,
                     Icon.PLAY, "Focusing the Live TV tile now plays a short loop",
                     Icon.HDMI, "The red live dot grows in and pulse rings fire out across the tile",

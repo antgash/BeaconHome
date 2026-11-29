@@ -116,7 +116,7 @@ final class AmbientView extends FrameLayout {
         text.setAlpha(0f);
 
         // small hint along the bottom edge
-        TextView hint = V.text(c, "Select to load content, back to exit", 11, 400, U.alpha(V.TEXT, 0.6f));
+        TextView hint = V.text(c, "Press OK to load content in Nuvio, Back to exit", 11, 400, U.alpha(V.TEXT, 0.6f));
         hint.setLetterSpacing(0.04f);
         LayoutParams hl = new LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         hl.bottomMargin = V.dp(16);

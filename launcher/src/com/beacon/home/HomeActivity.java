@@ -3093,10 +3093,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         View v = rearrangeView;
         int i = row.indexOfChild(v), j = i + dir;
         if (j < 0 || j >= row.getChildCount() || !movable(row.getChildAt(j))) return;
-        ViewGroup.LayoutParams lp = v.getLayoutParams();
-        row.removeView(v);
-        row.addView(v, j, lp);
-        v.requestFocus();
+        // Move the neighbour round the lifted tile instead of taking the lifted tile out of the row: removing the
+        // focused view would hand the selection to the first thing on screen (the beacon menu) for a moment.
+        View w = row.getChildAt(j);
+        ViewGroup.LayoutParams lp = w.getLayoutParams();
+        row.removeView(w);
+        row.addView(w, i, lp);
+        if (!v.isFocused()) v.requestFocus();
         liftTile(v, true);
         Sfx.move(1.3f);
     }
@@ -3116,7 +3119,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             else {
                 List<String> cur = Apps.pins(this, apps);
                 for (String p : cur) if (!order.contains(p)) order.add(p); // uninstalled pins stay, at the end
-                Apps.savePins(this, order);
+                if (!order.equals(cur)) {
+                    // saving the pins reloads the apps and rebuilds the dock: keep the selection on the tile just placed
+                    pendingFocusPkg = tag;
+                    Apps.savePins(this, order);
+                }
             }
         }
         // rebuild from what's saved (this also puts everything back when cancelled)
