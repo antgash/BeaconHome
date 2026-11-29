@@ -281,4 +281,10 @@
         <item quantity="one">%1$d छिपा</item>
         <item quantity="other">%1$d छिपे</item>
     </plurals>
+    <string name="prof_settings">प्रोफ़ाइल सेटिंग</string>
+    <string name="prof_shared">साझा</string>
+    <string name="prof_own">कुछ अपनी</string>
+    <string name="prof_use_shared">साझा सेटिंग इस्तेमाल करें</string>
+    <string name="prof_now_shared">%1$s अब साझा सेटिंग इस्तेमाल करता है</string>
+    <string name="prof_is_shared">%1$s पहले से साझा सेटिंग इस्तेमाल करता है</string>
 </resources>

@@ -281,4 +281,10 @@
         <item quantity="one">%1$d ausgeblendet</item>
         <item quantity="other">%1$d ausgeblendet</item>
     </plurals>
+    <string name="prof_settings">Profileinstellungen</string>
+    <string name="prof_shared">Gemeinsam</string>
+    <string name="prof_own">Teils eigene</string>
+    <string name="prof_use_shared">Gemeinsame Einstellungen verwenden</string>
+    <string name="prof_now_shared">%1$s verwendet jetzt die gemeinsamen Einstellungen</string>
+    <string name="prof_is_shared">%1$s verwendet bereits die gemeinsamen Einstellungen</string>
 </resources>

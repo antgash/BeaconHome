@@ -283,4 +283,10 @@
         <item quantity="many">%1$d nascoste</item>
         <item quantity="other">%1$d nascoste</item>
     </plurals>
+    <string name="prof_settings">Impostazioni del profilo</string>
+    <string name="prof_shared">Condivise</string>
+    <string name="prof_own">Alcune proprie</string>
+    <string name="prof_use_shared">Usa impostazioni condivise</string>
+    <string name="prof_now_shared">%1$s ora usa le impostazioni condivise</string>
+    <string name="prof_is_shared">%1$s usa già le impostazioni condivise</string>
 </resources>

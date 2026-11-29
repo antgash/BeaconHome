@@ -285,4 +285,10 @@
         <item quantity="many">%1$d ukrytych</item>
         <item quantity="other">%1$d ukrytej</item>
     </plurals>
+    <string name="prof_settings">Ustawienia profilu</string>
+    <string name="prof_shared">Wspólne</string>
+    <string name="prof_own">Częściowo własne</string>
+    <string name="prof_use_shared">Użyj wspólnych ustawień</string>
+    <string name="prof_now_shared">%1$s używa teraz wspólnych ustawień</string>
+    <string name="prof_is_shared">%1$s już używa wspólnych ustawień</string>
 </resources>

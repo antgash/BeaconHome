@@ -26,6 +26,11 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Settings per profile", "Nov 29", "Language, look and sounds follow your Nuvio profile", null,
+                    Icon.NUVIO, "Switch profiles and beacon switches to that profile's language, theme, styles, dock, streaming row and sounds",
+                    Icon.CHECK, "Changes you make carry over to every profile that hasn't changed that setting itself, so several profiles of your own only need setting up once",
+                    Icon.GEAR, "Once another profile changes a setting, it keeps its own; System > Profile settings > Use shared settings undoes that",
+                    Icon.SHIELD, "Screensaver, weather, Reduced memory mode and updates stay the same for the whole TV"),
             new Entry("Live TV animation ending", "Nov 29", "The live dot now shrinks away at the end of the Live TV tile loop", null,
                     Icon.HDMI, "After \"live tv\" breaks up, the ring pulls back onto the red dot",
                     Icon.PLAY, "The dot then shrinks to nothing, the reverse of how it grew in, instead of fading"),

@@ -292,4 +292,10 @@
         <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d ocultas</item>
     </plurals>
+    <string name="prof_settings">Ajustes del perfil</string>
+    <string name="prof_shared">Compartidos</string>
+    <string name="prof_own">Algunos propios</string>
+    <string name="prof_use_shared">Usar ajustes compartidos</string>
+    <string name="prof_now_shared">%1$s ahora usa los ajustes compartidos</string>
+    <string name="prof_is_shared">%1$s ya usa los ajustes compartidos</string>
 </resources>

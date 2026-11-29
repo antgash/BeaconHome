@@ -290,4 +290,10 @@
         <item quantity="one">%1$d hidden</item>
         <item quantity="other">%1$d hidden</item>
     </plurals>
+    <string name="prof_settings">Profile settings</string>
+    <string name="prof_shared">Shared</string>
+    <string name="prof_own">Some its own</string>
+    <string name="prof_use_shared">Use shared settings</string>
+    <string name="prof_now_shared">%1$s now uses the shared settings</string>
+    <string name="prof_is_shared">%1$s already uses the shared settings</string>
 </resources>

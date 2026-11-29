@@ -279,4 +279,10 @@
     <plurals name="hidden_count">
         <item quantity="other">%1$d đã ẩn</item>
     </plurals>
+    <string name="prof_settings">Cài đặt hồ sơ</string>
+    <string name="prof_shared">Dùng chung</string>
+    <string name="prof_own">Có cài đặt riêng</string>
+    <string name="prof_use_shared">Dùng cài đặt chung</string>
+    <string name="prof_now_shared">%1$s giờ dùng cài đặt chung</string>
+    <string name="prof_is_shared">%1$s đã dùng cài đặt chung</string>
 </resources>

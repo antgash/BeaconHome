@@ -135,6 +135,13 @@ final class Sfx {
         U.prefs(c).edit().putInt(P_VOL, level).apply();
     }
 
+    /** Re-reads sounds on/off and volume (another Nuvio profile can have its own). */
+    static void reload(Context c) {
+        SharedPreferences sp = U.prefs(c);
+        enabled = sp.getBoolean(P_ON, true);
+        level = clampLevel(sp.getInt(P_VOL, DEFAULT_LEVEL));
+    }
+
     private static int clampLevel(int l) { return Math.max(1, Math.min(LEVELS, l)); }
 
     // ---- playing
