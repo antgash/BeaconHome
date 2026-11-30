@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Favourites from every country", "Nov 30", "Live TV Favourites now show every channel you've starred", null,
+                    Icon.GLOBE, "Favourites list your starred channels from every country, with a small flag on the ones from other countries",
+                    Icon.CHECK, "Language and source filters no longer hide favourites; picking a language or source from Favourites switches back to all channels",
+                    Icon.PLAY, "The Live TV app works the same way"),
             new Entry("Continue watching on wake", "Nov 30", "Continue watching catches up as soon as the TV wakes", null,
                     Icon.PLAY, "Watched half a film on another TV? When this one wakes, beacon asks Nuvio Beacon for your latest progress straight away, without opening Nuvio",
                     Icon.WIFI, "It waits for the internet to come back first, so the check doesn't fail while Wi-Fi reconnects",
