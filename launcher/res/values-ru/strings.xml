@@ -41,6 +41,8 @@
     <string name="cw_named">%1$s: продолжить просмотр</string>
     <string name="cw_named_s">%1$s: продолжить просмотр</string>
     <string name="cw_updated">«Продолжить просмотр» обновлено</string>
+    <string name="switched_profile">Переключено на профиль %1$s</string>
+    <string name="switched_profile_s">Переключено на профиль %1$s</string>
     <string name="dock_style">Стиль дока</string>
     <string name="done">Готово</string>
     <string name="download_failed">Ошибка загрузки · выберите, чтобы повторить</string>
@@ -229,7 +231,6 @@
     <string name="svc_hero_sub">Топ-10 фильмов · Популярные сериалы · Новинки</string>
     <string name="svc_load_failed">Сейчас не удалось загрузить %1$s. Проверьте подключение к интернету.</string>
     <string name="switch_failed">Не удалось сменить профиль Nuvio</string>
-    <string name="switched_to">Профиль: %1$s</string>
     <string name="theme_art">ИЗ КАРТИНОК</string>
     <string name="theme_choose">ВЫБРАТЬ</string>
     <string name="theme_colors">Цвета темы</string>
@@ -303,6 +304,7 @@
     <string name="prof_now_shared">%1$s теперь использует общие настройки</string>
     <string name="prof_is_shared">%1$s уже использует общие настройки</string>
     <string name="ad_block">Блокировка рекламы</string>
+    <string name="ad_blocker_btn">Блокировщик рекламы</string>
     <string name="ad_block_adguard">AdGuard DNS (без аккаунта)</string>
     <string name="ad_block_nextdns">Мой NextDNS (добавит список рекламы Sportzx)</string>
     <string name="ad_block_off">Выкл. (обычный DNS)</string>

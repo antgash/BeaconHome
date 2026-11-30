@@ -41,6 +41,8 @@
     <string name="cw_named">Xem tiếp của %1$s</string>
     <string name="cw_named_s">Xem tiếp của %1$s</string>
     <string name="cw_updated">Đã cập nhật Xem tiếp</string>
+    <string name="switched_profile">Đã chuyển sang hồ sơ của %1$s</string>
+    <string name="switched_profile_s">Đã chuyển sang hồ sơ của %1$s</string>
     <string name="dock_style">Kiểu dock</string>
     <string name="done">Xong</string>
     <string name="download_failed">Tải xuống thất bại · chọn để thử lại</string>
@@ -221,7 +223,6 @@
     <string name="svc_hero_sub">Top 10 phim · Phim bộ phổ biến · Mới ra mắt</string>
     <string name="svc_load_failed">Hiện không tải được %1$s. Hãy kiểm tra kết nối Internet.</string>
     <string name="switch_failed">Không đổi được hồ sơ Nuvio</string>
-    <string name="switched_to">Đã chuyển sang %1$s</string>
     <string name="theme_art">THEO ẢNH</string>
     <string name="theme_choose">TỰ CHỌN</string>
     <string name="theme_colors">Màu chủ đề</string>
@@ -288,6 +289,7 @@
     <string name="prof_now_shared">%1$s giờ dùng cài đặt chung</string>
     <string name="prof_is_shared">%1$s đã dùng cài đặt chung</string>
     <string name="ad_block">Chặn quảng cáo</string>
+    <string name="ad_blocker_btn">Trình chặn quảng cáo</string>
     <string name="ad_block_adguard">AdGuard DNS (không cần tài khoản)</string>
     <string name="ad_block_nextdns">NextDNS của tôi (thêm danh sách quảng cáo Sportzx)</string>
     <string name="ad_block_off">Tắt (DNS thường)</string>

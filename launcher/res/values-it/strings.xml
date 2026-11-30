@@ -41,6 +41,8 @@
     <string name="cw_named">Continua a guardare di %1$s</string>
     <string name="cw_named_s">Continua a guardare di %1$s</string>
     <string name="cw_updated">Continua a guardare aggiornato</string>
+    <string name="switched_profile">Passato al profilo di %1$s</string>
+    <string name="switched_profile_s">Passato al profilo di %1$s</string>
     <string name="dock_style">Stile del dock</string>
     <string name="done">Fatto</string>
     <string name="download_failed">Download non riuscito · seleziona per riprovare</string>
@@ -221,7 +223,6 @@
     <string name="svc_hero_sub">Top 10 film · Serie popolari · Nuove uscite</string>
     <string name="svc_load_failed">Impossibile caricare %1$s ora. Controlla la connessione a Internet.</string>
     <string name="switch_failed">Impossibile cambiare profilo Nuvio</string>
-    <string name="switched_to">Profilo: %1$s</string>
     <string name="theme_art">DALLE IMMAGINI</string>
     <string name="theme_choose">SCEGLI</string>
     <string name="theme_colors">Colori del tema</string>
@@ -292,6 +293,7 @@
     <string name="prof_now_shared">%1$s ora usa le impostazioni condivise</string>
     <string name="prof_is_shared">%1$s usa già le impostazioni condivise</string>
     <string name="ad_block">Blocco pubblicità</string>
+    <string name="ad_blocker_btn">Blocca pubblicità</string>
     <string name="ad_block_adguard">AdGuard DNS (senza account)</string>
     <string name="ad_block_nextdns">Il mio NextDNS (aggiunge la lista pubblicità di Sportzx)</string>
     <string name="ad_block_off">Disattivato (DNS normale)</string>

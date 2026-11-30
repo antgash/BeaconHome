@@ -41,6 +41,8 @@
     <string name="cw_named">%1$s için izlemeye devam et</string>
     <string name="cw_named_s">%1$s için izlemeye devam et</string>
     <string name="cw_updated">İzlemeye devam et güncellendi</string>
+    <string name="switched_profile">%1$s profiline geçildi</string>
+    <string name="switched_profile_s">%1$s profiline geçildi</string>
     <string name="dock_style">Dock stili</string>
     <string name="done">Tamam</string>
     <string name="download_failed">İndirme başarısız · tekrar denemek için seçin</string>
@@ -221,7 +223,6 @@
     <string name="svc_hero_sub">İlk 10 film · Popüler diziler · Yeni çıkanlar</string>
     <string name="svc_load_failed">%1$s şu an yüklenemedi. İnternet bağlantısını kontrol edin.</string>
     <string name="switch_failed">Nuvio profili değiştirilemedi</string>
-    <string name="switched_to">%1$s profiline geçildi</string>
     <string name="theme_art">GÖRSELLERDEN</string>
     <string name="theme_choose">SEÇ</string>
     <string name="theme_colors">Tema renkleri</string>
@@ -290,6 +291,7 @@
     <string name="prof_now_shared">%1$s artık ortak ayarları kullanıyor</string>
     <string name="prof_is_shared">%1$s zaten ortak ayarları kullanıyor</string>
     <string name="ad_block">Reklam engelleme</string>
+    <string name="ad_blocker_btn">Reklam engelleyici</string>
     <string name="ad_block_adguard">AdGuard DNS (hesap gerekmez)</string>
     <string name="ad_block_nextdns">NextDNS\'im (Sportzx reklam listesini ekler)</string>
     <string name="ad_block_off">Kapalı (normal DNS)</string>
