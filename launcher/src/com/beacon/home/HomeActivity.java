@@ -721,8 +721,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void fillAdStats(LinearLayout body, NextDnsStats.Stats st) {
         body.removeAllViews();
+        if (st.reaching != null) {
+            LinearLayout pr = U.row(this);
+            pr.setGravity(Gravity.CENTER_VERTICAL);
+            Icon pi = new Icon(this, st.reaching ? Icon.CHECK : Icon.SHIELD_OFF);
+            pi.setColor(st.reaching ? V.accent() : 0xFFFF8A65);
+            pr.addView(pi, new LinearLayout.LayoutParams(V.dp(13), V.dp(13)));
+            TextView pt = V.text(this, t(st.reaching ? R.string.dns_reaching : R.string.dns_not_reaching), 10.5f, 600, V.TEXT);
+            pr.addView(pt, lp(0, U.WRAP, 8, 0, 0, 0));
+            ((LinearLayout.LayoutParams) pt.getLayoutParams()).weight = 1f;
+            body.addView(pr, lp(U.MATCH, U.WRAP, 0, 0, 0, 10));
+        }
         if (st.error != null) {
-            body.addView(V.dim(V.text(this, t(R.string.stats_error), 11, 500, V.TEXT), 0.8f));
+            int msg = st.httpCode == 401 || st.httpCode == 403 ? R.string.stats_bad_key
+                    : st.httpCode == 404 ? R.string.stats_bad_id
+                    : st.httpCode == 0 ? R.string.stats_offline : R.string.stats_error;
+            body.addView(V.dim(V.text(this, t(msg), 11, 500, V.TEXT), 0.8f));
             return;
         }
         java.text.NumberFormat nf = java.text.NumberFormat.getIntegerInstance(L.locale(this));
@@ -767,14 +781,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         for (long v : st.week) max = Math.max(max, v);
         LinearLayout bars = U.row(this);
         bars.setGravity(Gravity.BOTTOM);
+        java.text.SimpleDateFormat dayFmt = new java.text.SimpleDateFormat("EEEEE", L.locale(this));
+        java.util.Calendar day = java.util.Calendar.getInstance();
+        day.add(java.util.Calendar.DAY_OF_YEAR, -6);
         for (int i = 0; i < 7; i++) {
+            LinearLayout c = U.col(this);
+            c.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
             View bar = new View(this);
             bar.setBackground(V.shape(i == 6 ? V.accent() : U.alpha(V.TEXT, 0.35f), 2, 0));
             int h = Math.max(V.dp(2), (int) (V.dp(26) * st.week[i] / max));
-            bars.addView(bar, lp(V.dp(6), 0, i == 0 ? 0 : 4, 0, 0, 0));
-            bar.getLayoutParams().height = h;
+            c.addView(bar, new LinearLayout.LayoutParams(V.dp(6), h));
+            c.addView(V.dim(V.text(this, dayFmt.format(day.getTime()), 8, 600, V.TEXT), i == 6 ? 0.9f : 0.5f), lp(U.WRAP, U.WRAP, 0, 3, 0, 0));
+            day.add(java.util.Calendar.DAY_OF_YEAR, 1);
+            bars.addView(c, lp(V.dp(12), U.WRAP, i == 0 ? 0 : 1, 0, 0, 0));
         }
-        wk.addView(bars, lp(U.WRAP, V.dp(26), 10, 0, 0, 0));
+        wk.addView(bars, lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
         body.addView(wk, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         if (st.listHits > 0) body.addView(V.dim(V.text(this, t(R.string.list_hits, nf.format(st.listHits)), 10, 500, V.TEXT), 0.75f), lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
     }

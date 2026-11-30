@@ -22,11 +22,14 @@ final class NextDnsStats {
         long weekBlocked;
         String topWeek;
         long listHits;   // blocked lookups of the Sportzx ad list, last 7 days
+        Boolean reaching; // this TV's lookups really go to this profile (test.nextdns.io); null = couldn't tell
+        int httpCode;     // the NextDNS API's answer when it failed (401/403 key, 404 id), 0 = no answer
         String error;
     }
 
     private static Stats cached;
     private static long cachedAt;
+    private static String cachedFor;
 
     private NextDnsStats() {}
 
@@ -38,9 +41,26 @@ final class NextDnsStats {
     static Stats cached() { return cached; }
 
     static Stats load(Context c) {
-        if (cached != null && System.currentTimeMillis() - cachedAt < 5 * 60_000L) return cached;
+        String who = profile(c) + "/" + key(c);
+        if (cached != null && who.equals(cachedFor) && System.currentTimeMillis() - cachedAt < 5 * 60_000L) return cached;
         Stats s = new Stats();
         String base = "https://api.nextdns.io/profiles/" + profile(c) + "/analytics/";
+        // Whether the TV's own lookups reach NextDNS: Private DNS can silently fall back (e.g. port 853 blocked).
+        try {
+            HttpURLConnection t = (HttpURLConnection) new URL("https://test.nextdns.io").openConnection();
+            t.setConnectTimeout(6000);
+            t.setReadTimeout(6000);
+            try (InputStream in = t.getInputStream()) {
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                byte[] b = new byte[4096];
+                int n;
+                while ((n = in.read(b)) > 0) bo.write(b, 0, n);
+                JSONObject o = new JSONObject(bo.toString("UTF-8"));
+                s.reaching = "ok".equals(o.optString("status")) && profile(c).equalsIgnoreCase(o.optString("profile"));
+            } finally {
+                t.disconnect();
+            }
+        } catch (Throwable ignored) {}
         try {
             JSONArray st = get(c, base + "status?from=-24h").getJSONArray("data");
             for (int i = 0; i < st.length(); i++) {
@@ -54,7 +74,8 @@ final class NextDnsStats {
                 JSONObject o = dom.getJSONObject(i);
                 s.topBlocked.add(new String[] {o.optString("domain"), String.valueOf(o.optLong("queries"))});
             }
-            JSONArray wk = get(c, base + "status;series?from=-7d&interval=1d").getJSONArray("data");
+            JSONArray wk = get(c, base + "status;series?from=-7d&interval=1d&timezone="
+                    + java.net.URLEncoder.encode(java.util.TimeZone.getDefault().getID(), "UTF-8")).getJSONArray("data");
             for (int i = 0; i < wk.length(); i++) {
                 JSONObject o = wk.getJSONObject(i);
                 if (!"blocked".equals(o.optString("status"))) continue;
@@ -77,10 +98,16 @@ final class NextDnsStats {
                     if (d.equals(bad) || d.endsWith("." + bad)) { s.listHits += o.optLong("queries"); break; }
             }
         } catch (Throwable t) {
-            s.error = t.getMessage();
+            s.error = String.valueOf(t.getMessage());
+            if (t instanceof HttpError) s.httpCode = ((HttpError) t).code;
         }
-        if (s.error == null) { cached = s; cachedAt = System.currentTimeMillis(); }
+        if (s.error == null) { cached = s; cachedAt = System.currentTimeMillis(); cachedFor = who; }
         return s;
+    }
+
+    static final class HttpError extends Exception {
+        final int code;
+        HttpError(int code) { super("NextDNS " + code); this.code = code; }
     }
 
     private static JSONObject get(Context c, String url) throws Exception {
@@ -90,7 +117,7 @@ final class NextDnsStats {
             con.setReadTimeout(12000);
             con.setRequestProperty("X-Api-Key", key(c));
             int code = con.getResponseCode();
-            if (code != 200) throw new Exception("NextDNS " + code);
+            if (code != 200) throw new HttpError(code);
             try (InputStream in = con.getInputStream()) {
                 ByteArrayOutputStream bo = new ByteArrayOutputStream();
                 byte[] b = new byte[8192];

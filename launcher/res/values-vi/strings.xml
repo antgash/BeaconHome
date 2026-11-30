@@ -322,4 +322,9 @@
     <string name="week_top">Nhiều nhất: %1$s</string>
     <string name="list_hits">Danh sách quảng cáo Sportzx: đã chặn %1$s tuần này</string>
     <string name="adguard_misses">Danh sách công khai của AdGuard bỏ sót 4 tên miền quảng cáo của Sportzx, kể cả liên kết bật lên chính. Chọn NextDNS của tôi hoặc AdGuard DNS của tôi để chặn tất cả.</string>
+    <string name="dns_reaching">Truy vấn của TV này đang đến NextDNS của bạn</string>
+    <string name="dns_not_reaching">Truy vấn của TV này chưa đến được NextDNS. Mạng của bạn có thể chặn DNS mã hóa (cổng 853).</string>
+    <string name="stats_bad_key">NextDNS từ chối khóa API. Chọn NextDNS của tôi ở trên để sửa.</string>
+    <string name="stats_bad_id">NextDNS không nhận ra ID cấu hình đó. Chọn NextDNS của tôi ở trên để sửa.</string>
+    <string name="stats_offline">Không kết nối được NextDNS. Kiểm tra kết nối internet của TV.</string>
 </resources>

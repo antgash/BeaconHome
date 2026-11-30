@@ -322,4 +322,9 @@
     <string name="week_top">Teratas: %1$s</string>
     <string name="list_hits">Daftar iklan Sportzx: %1$s diblokir minggu ini</string>
     <string name="adguard_misses">Daftar publik AdGuard melewatkan 4 domain iklan Sportzx, termasuk tautan pop-up utamanya. Pilih NextDNS saya atau AdGuard DNS saya untuk memblokir semuanya.</string>
+    <string name="dns_reaching">Pencarian TV ini sampai ke NextDNS Anda</string>
+    <string name="dns_not_reaching">Pencarian TV ini belum sampai ke NextDNS. Jaringan Anda mungkin memblokir DNS terenkripsi (port 853).</string>
+    <string name="stats_bad_key">NextDNS menolak kunci API. Pilih NextDNS saya di atas untuk memperbaikinya.</string>
+    <string name="stats_bad_id">NextDNS tidak mengenali ID konfigurasi itu. Pilih NextDNS saya di atas untuk memperbaikinya.</string>
+    <string name="stats_offline">Tidak dapat menjangkau NextDNS. Periksa koneksi internet TV.</string>
 </resources>

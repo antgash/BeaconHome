@@ -324,4 +324,9 @@
     <string name="week_top">En çok: %1$s</string>
     <string name="list_hits">Sportzx reklam listesi: bu hafta %1$s engellendi</string>
     <string name="adguard_misses">AdGuard\'ın genel listesi, ana açılır pencere bağlantısı dahil 4 Sportzx reklam alan adını kaçırıyor. Hepsini engellemek için NextDNS\'im veya AdGuard DNS\'im seçeneğini seçin.</string>
+    <string name="dns_reaching">Bu TV\'nin sorguları NextDNS\'inize ulaşıyor</string>
+    <string name="dns_not_reaching">Bu TV\'nin sorguları henüz NextDNS\'e ulaşmıyor. Ağınız şifreli DNS\'i (port 853) engelliyor olabilir.</string>
+    <string name="stats_bad_key">NextDNS API anahtarını reddetti. Düzeltmek için yukarıdan NextDNS\'im\'i seçin.</string>
+    <string name="stats_bad_id">NextDNS bu yapılandırma kimliğini tanımıyor. Düzeltmek için yukarıdan NextDNS\'im\'i seçin.</string>
+    <string name="stats_offline">NextDNS\'e ulaşılamadı. TV\'nin internet bağlantısını kontrol edin.</string>
 </resources>

@@ -326,4 +326,9 @@
     <string name="week_top">In testa: %1$s</string>
     <string name="list_hits">Lista pubblicità Sportzx: %1$s bloccati questa settimana</string>
     <string name="adguard_misses">La lista pubblica di AdGuard non copre 4 dei domini pubblicitari di Sportzx, incluso il link pop-up principale. Scegli Il mio NextDNS o Il mio AdGuard DNS per bloccarli tutti.</string>
+    <string name="dns_reaching">Le richieste di questa TV arrivano al tuo NextDNS</string>
+    <string name="dns_not_reaching">Le richieste di questa TV non arrivano ancora a NextDNS. La rete potrebbe bloccare il DNS crittografato (porta 853).</string>
+    <string name="stats_bad_key">NextDNS ha rifiutato la chiave API. Scegli Il mio NextDNS qui sopra per correggerla.</string>
+    <string name="stats_bad_id">NextDNS non riconosce questo ID di configurazione. Scegli Il mio NextDNS qui sopra per correggerlo.</string>
+    <string name="stats_offline">Impossibile raggiungere NextDNS. Controlla la connessione internet della TV.</string>
 </resources>

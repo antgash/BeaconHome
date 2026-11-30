@@ -324,4 +324,9 @@
     <string name="week_top">सबसे ऊपर: %1$s</string>
     <string name="list_hits">Sportzx विज्ञापन सूची: इस हफ़्ते %1$s ब्लॉक</string>
     <string name="adguard_misses">AdGuard की सार्वजनिक सूची Sportzx के 4 विज्ञापन डोमेन छोड़ देती है, जिनमें उसका मुख्य पॉप-अप लिंक भी है। सभी ब्लॉक करने के लिए मेरा NextDNS या मेरा AdGuard DNS चुनें।</string>
+    <string name="dns_reaching">इस टीवी के लुकअप आपके NextDNS तक पहुँच रहे हैं</string>
+    <string name="dns_not_reaching">इस टीवी के लुकअप अभी NextDNS तक नहीं पहुँच रहे। हो सकता है आपका नेटवर्क एन्क्रिप्टेड DNS (पोर्ट 853) रोक रहा हो।</string>
+    <string name="stats_bad_key">NextDNS ने API कुंजी अस्वीकार कर दी। ठीक करने के लिए ऊपर मेरा NextDNS चुनें।</string>
+    <string name="stats_bad_id">NextDNS यह कॉन्फ़िगरेशन ID नहीं पहचानता। ठीक करने के लिए ऊपर मेरा NextDNS चुनें।</string>
+    <string name="stats_offline">NextDNS तक नहीं पहुँच सके। टीवी का इंटरनेट कनेक्शन जाँचें।</string>
 </resources>
