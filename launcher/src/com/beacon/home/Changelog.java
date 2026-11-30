@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Download TizenTube", "Nov 30", "Install and update TizenTube from Updates & downloads", null,
+                    Icon.DOWNLOAD, "A Download TizenTube row under the Live TV app downloads the newest release (the 32-bit cobalt-arm build, which suits nearly every TV)",
+                    Icon.CHECK, "Once installed, the row checks GitHub for a newer TizenTube and says Update TizenTube when one is out"),
             new Entry("Home screen on Google TV", "Nov 30", "Make beacon the home screen on onn and other Google TV devices, no computer needed", null,
                     Icon.LIGHTHOUSE, "System > Home screen > Set up adds a small helper app, then opens Accessibility: turn on beacon Home button and the remote's Home button opens beacon",
                     Icon.CHECK, "beacon's own Accessibility switch kept flipping back off on Android 13+ because beacon came from a file; the helper is installed by beacon itself, so it stays on",

@@ -106,6 +106,9 @@
     <string name="lt_sub">Das eigenständige Live-TV-Programm</string>
     <string name="lt_update">Live-TV-App aktualisieren</string>
     <string name="lt_update_avail">Update verfügbar · %1$s (du hast %2$s)</string>
+    <string name="tt_download">TizenTube herunterladen</string>
+    <string name="tt_update">TizenTube aktualisieren</string>
+    <string name="tt_sub">YouTube für den Fernseher, von reisxd</string>
     <string name="mark_installed">INSTALLIERT</string>
     <string name="mark_update">UPDATE</string>
     <string name="mark_watched">Als gesehen markieren</string>

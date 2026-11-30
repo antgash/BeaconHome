@@ -106,6 +106,9 @@
     <string name="lt_sub">Le guide TV en direct autonome</string>
     <string name="lt_update">Mettre à jour l’appli Live TV</string>
     <string name="lt_update_avail">Mise à jour disponible · %1$s (vous avez %2$s)</string>
+    <string name="tt_download">Télécharger TizenTube</string>
+    <string name="tt_update">Mettre à jour TizenTube</string>
+    <string name="tt_sub">YouTube pour la TV, par reisxd</string>
     <string name="mark_installed">INSTALLÉ</string>
     <string name="mark_update">MISE À JOUR</string>
     <string name="mark_watched">Marquer comme vu</string>

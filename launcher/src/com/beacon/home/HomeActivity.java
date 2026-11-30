@@ -1941,6 +1941,81 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
+    private TextView ttSub, ttTitle, ttMark;
+    private String ttState;
+    private boolean ttBusy, ttChecking;
+    /** The newest TizenTube release seen on GitHub, and when it was looked up (checked again after 10 minutes). */
+    private NuvioBeaconInstaller.Release ttLatest;
+    private long ttCheckedAt;
+
+    private void setTtState(String t) {
+        ttState = t;
+        if (ttSub != null) ttSub.setText(t);
+    }
+
+    private boolean ttUpdateReady() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.TIZENTUBE);
+        return have != null && ttLatest != null && NuvioBeaconInstaller.newer(ttLatest.tag, have);
+    }
+
+    /** Title, subtitle and the right-hand mark for the TizenTube row: Download, Update (with versions) or up to date. */
+    private void refreshTizenTubeRow() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.TIZENTUBE);
+        boolean update = ttUpdateReady();
+        if (ttTitle != null) ttTitle.setText(t(update ? R.string.tt_update : R.string.tt_download));
+        if (ttMark != null) ttMark.setText(have == null ? "" : t(update ? R.string.mark_update : R.string.mark_installed));
+        if (ttBusy) return;
+        if (have == null) setTtState(t(R.string.tt_sub));
+        else if (update) setTtState(t(R.string.lt_update_avail, ttLatest.tag.replaceFirst("^v", ""), have));
+        else if (ttChecking) setTtState(t(R.string.ver_checking, have));
+        else if (ttLatest != null) setTtState(t(R.string.ver_uptodate, have));
+        else setTtState(t(R.string.ver_select, have));
+    }
+
+    /** Looks up the newest TizenTube release in the background when TizenTube is installed and the last look is stale. */
+    private void checkTizenTubeUpdate(boolean force) {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.TIZENTUBE;
+        if (ttBusy || ttChecking || NuvioBeaconInstaller.installed(this, t) == null) return;
+        if (!force && ttLatest != null && System.currentTimeMillis() - ttCheckedAt < 10 * 60 * 1000) return;
+        ttChecking = true;
+        refreshTizenTubeRow();
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            ttChecking = false;
+            if (ok && r != null) { ttLatest = r; ttCheckedAt = System.currentTimeMillis(); }
+            refreshTizenTubeRow();
+            if (!ok && force && !ttBusy) setTtState(t(R.string.github_retry));
+        });
+    }
+
+    /** Not installed: downloads and installs it. Installed: installs the newer release if there is one, else checks again. */
+    private void downloadTizenTube() {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.TIZENTUBE;
+        if (ttBusy || ttChecking) return;
+        String have = NuvioBeaconInstaller.installed(this, t);
+        if (have != null && !ttUpdateReady()) { checkTizenTubeUpdate(true); return; }
+        ttBusy = true;
+        if (have != null) { installTizenTube(t, ttLatest); return; }
+        setTtState(t(R.string.checking_github));
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            if (!ok || r == null) {
+                ttBusy = false;
+                setTtState(t(!ok ? R.string.github_retry : R.string.no_build));
+                return;
+            }
+            ttLatest = r;
+            ttCheckedAt = System.currentTimeMillis();
+            installTizenTube(t, r);
+        });
+    }
+
+    private void installTizenTube(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
+        setTtState(t(R.string.downloading, 0));
+        NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setTtState(t(R.string.downloading, pct)), msg -> {
+            ttBusy = false;
+            setTtState(msg);
+        });
+    }
+
     /** A changelog row: title, date and summary; Select opens it to list the main changes (and a picture). */
     private View changelogEntry(final Changelog.Entry e) {
         final LinearLayout box = U.col(this);
@@ -2144,8 +2219,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             V.tint(lt, V.TEXT);
             refreshLiveTvRow();
             menuRefreshers.add(this::refreshLiveTvRow);
-            menuPanel.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            menuPanel.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             checkLiveTvUpdate(false);
+            LinearLayout tt = menuButton(Icon.DOWNLOAD, t(R.string.tt_download), ttBusy ? ttState : t(R.string.tt_sub), this::downloadTizenTube);
+            ttTitle = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(0);
+            ttSub = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(1);
+            tt.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+            ttMark = V.text(this, "", 10, 800, V.TEXT);
+            tt.addView(ttMark);
+            V.tint(tt, V.TEXT);
+            refreshTizenTubeRow();
+            menuRefreshers.add(this::refreshTizenTubeRow);
+            menuPanel.addView(tt, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            checkTizenTubeUpdate(false);
             menuPanel.addView(menuLabel(t(R.string.changelog)));
             for (Changelog.Entry e : Changelog.ENTRIES) menuPanel.addView(changelogEntry(e), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             menuPanel.addView(new View(this), lp(U.MATCH, V.dp(6), 0, 0, 0, 0));

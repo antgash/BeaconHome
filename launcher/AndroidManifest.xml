@@ -30,6 +30,7 @@
         <package android:name="com.nuvio.tv" />
         <package android:name="com.nuvio.tv.beacon" />
         <package android:name="com.horizon.livetv" />
+        <package android:name="io.gh.reisxd.tizentube.cobalt" />
         <package android:name="com.google.android.tvlauncher" />
     </queries>
 

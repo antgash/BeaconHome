@@ -106,6 +106,9 @@
     <string name="lt_sub">Panduan TV langsung yang berdiri sendiri</string>
     <string name="lt_update">Perbarui aplikasi Live TV</string>
     <string name="lt_update_avail">Pembaruan tersedia · %1$s (Anda punya %2$s)</string>
+    <string name="tt_download">Unduh TizenTube</string>
+    <string name="tt_update">Perbarui TizenTube</string>
+    <string name="tt_sub">YouTube untuk TV, oleh reisxd</string>
     <string name="mark_installed">TERPASANG</string>
     <string name="mark_update">PERBARUI</string>
     <string name="mark_watched">Tandai sudah ditonton</string>

@@ -112,6 +112,9 @@
     <string name="lt_sub">The stand-alone Live TV guide</string>
     <string name="lt_update">Update Live TV app</string>
     <string name="lt_update_avail">Update available · %1$s (you have %2$s)</string>
+    <string name="tt_download">Download TizenTube</string>
+    <string name="tt_update">Update TizenTube</string>
+    <string name="tt_sub">YouTube for TV, by reisxd</string>
     <string name="mark_installed">INSTALLED</string>
     <string name="mark_update">UPDATE</string>
     <string name="mark_watched">Mark as watched</string>

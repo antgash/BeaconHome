@@ -112,6 +112,9 @@
     <string name="lt_sub">Отдельное приложение с ТВ-гидом</string>
     <string name="lt_update">Обновить приложение Live TV</string>
     <string name="lt_update_avail">Доступно обновление · %1$s (у вас %2$s)</string>
+    <string name="tt_download">Скачать TizenTube</string>
+    <string name="tt_update">Обновить TizenTube</string>
+    <string name="tt_sub">YouTube для ТВ от reisxd</string>
     <string name="mark_installed">УСТАНОВЛЕНО</string>
     <string name="mark_update">ОБНОВИТЬ</string>
     <string name="mark_watched">Отметить как просмотренное</string>

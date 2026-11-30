@@ -35,12 +35,20 @@ final class NuvioBeaconInstaller {
     /** An app beacon can download from a GitHub repo's Releases and install. */
     static final class Target {
         final String repo, pkg, name, cacheFile;
-        Target(String repo, String pkg, String name, String cacheFile) { this.repo = repo; this.pkg = pkg; this.name = name; this.cacheFile = cacheFile; }
+        /** The release file to take when the repo names its APKs its own way (null: pick by processor). */
+        final String asset;
+        Target(String repo, String pkg, String name, String cacheFile) { this(repo, pkg, name, cacheFile, null); }
+        Target(String repo, String pkg, String name, String cacheFile, String asset) { this.repo = repo; this.pkg = pkg; this.name = name; this.cacheFile = cacheFile; this.asset = asset; }
     }
 
     static final Target NUVIO = new Target(REPO, U.NUVIO_BEACON, "Nuvio Beacon", "nuvio-beacon.apk");
     /** The stand-alone Live TV app (antgash/LiveTV); each release has a single LiveTV.apk. */
     static final Target LIVE_TV = new Target("antgash/LiveTV", "com.horizon.livetv", "Live TV", "livetv.apk");
+    /**
+     * TizenTube (reisxd/TizenTubecobalt): YouTube for TV built on Cobalt. Its releases hold cobalt-arm.apk and
+     * cobalt-arm64.apk; beacon takes the 32-bit one, which installs on nearly every Android TV device.
+     */
+    static final Target TIZENTUBE = new Target("reisxd/TizenTubecobalt", "io.gh.reisxd.tizentube.cobalt", "TizenTube", "tizentube.apk", "cobalt-arm.apk");
 
     /**
      * beacon's Home button helper (homebutton/ in this repo), bundled in beacon's assets. beacon installs it itself
@@ -108,7 +116,7 @@ final class NuvioBeaconInstaller {
                     for (int i = 0; i < all.length() && r == null; i++) {
                         JSONObject rel = all.getJSONObject(i);
                         if (rel.optBoolean("draft")) continue;
-                        JSONObject apk = pickApk(rel.optJSONArray("assets"));
+                        JSONObject apk = pickApk(rel.optJSONArray("assets"), t.asset);
                         if (apk == null) continue;
                         r = new Release();
                         r.tag = rel.optString("tag_name");
@@ -140,8 +148,15 @@ final class NuvioBeaconInstaller {
     private static long num(String s) { try { return Long.parseLong(s); } catch (Throwable x) { return 0; } }
 
     /** The APK for this device's processor (as Nuvio's own updater picks), else the universal one. */
-    private static JSONObject pickApk(JSONArray assets) {
+    private static JSONObject pickApk(JSONArray assets, String named) {
         if (assets == null) return null;
+        if (named != null) {
+            for (int i = 0; i < assets.length(); i++) {
+                JSONObject a = assets.optJSONObject(i);
+                if (a != null && named.equals(a.optString("name"))) return a;
+            }
+            return null;
+        }
         for (String abi : Build.SUPPORTED_ABIS) {
             for (int i = 0; i < assets.length(); i++) {
                 JSONObject a = assets.optJSONObject(i);

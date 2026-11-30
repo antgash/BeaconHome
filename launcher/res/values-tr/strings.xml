@@ -106,6 +106,9 @@
     <string name="lt_sub">Bağımsız canlı TV rehberi</string>
     <string name="lt_update">Live TV uygulamasını güncelle</string>
     <string name="lt_update_avail">Güncelleme var · %1$s (sizdeki %2$s)</string>
+    <string name="tt_download">TizenTube’u indir</string>
+    <string name="tt_update">TizenTube’u güncelle</string>
+    <string name="tt_sub">TV için YouTube, reisxd</string>
     <string name="mark_installed">YÜKLÜ</string>
     <string name="mark_update">GÜNCELLE</string>
     <string name="mark_watched">İzlendi olarak işaretle</string>

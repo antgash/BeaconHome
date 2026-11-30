@@ -106,6 +106,9 @@
     <string name="lt_sub">Samodzielny przewodnik telewizji na żywo</string>
     <string name="lt_update">Zaktualizuj aplikację Live TV</string>
     <string name="lt_update_avail">Dostępna aktualizacja · %1$s (masz %2$s)</string>
+    <string name="tt_download">Pobierz TizenTube</string>
+    <string name="tt_update">Zaktualizuj TizenTube</string>
+    <string name="tt_sub">YouTube na telewizor, autor: reisxd</string>
     <string name="mark_installed">ZAINSTALOWANO</string>
     <string name="mark_update">AKTUALIZUJ</string>
     <string name="mark_watched">Oznacz jako obejrzane</string>
