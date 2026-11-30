@@ -351,4 +351,6 @@
     <string name="hb_msg">beacon thêm một ứng dụng trợ giúp nhỏ rồi mở Hỗ trợ tiếp cận. Bật “%1$s” ở đó và xác nhận. Không cần máy tính.</string>
     <string name="hb_turn_on">Giờ hãy bật “%1$s” và xác nhận</string>
     <string name="hb_on_msg">“%1$s” giúp nút Home mở beacon. Muốn dừng, hãy tắt nó trong Hỗ trợ tiếp cận.</string>
+    <string name="ss_gtv">Thay cho Chế độ môi trường xung quanh của Google TV</string>
+    <string name="ss_on">Bật</string>
 </resources>

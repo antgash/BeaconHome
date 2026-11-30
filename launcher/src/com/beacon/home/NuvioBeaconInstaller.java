@@ -56,6 +56,22 @@ final class NuvioBeaconInstaller {
      * when beacon came from a file (Downloader).
      */
     static final Target HOME_BUTTON = new Target(null, "com.beacon.homebutton", "beacon Home button", "homebutton.apk");
+    /** The bundled helper's versionCode (homebutton/build.sh). 1003: stands in (Google TV only) for Google TV's screensaver. */
+    static final int HOME_BUTTON_VERSION = 1003;
+
+    /**
+     * An older helper is installed: update it from the bundled copy. beacon installed it, so on Android 12+ this
+     * goes through without a confirmation screen; on older ones the installer asks once.
+     */
+    static void updateHomeButtonIfOld(Context c) {
+        try {
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(HOME_BUTTON.pkg, 0);
+            if (pi.versionCode >= HOME_BUTTON_VERSION) return;
+        } catch (Throwable notInstalled) {
+            return;
+        }
+        installAsset(c, HOME_BUTTON, ok -> {});
+    }
 
     /** Copies a bundled APK out of beacon's assets and starts its install; false (on the main thread) if that failed. */
     static void installAsset(Context c, final Target t, java.util.function.Consumer<Boolean> started) {
@@ -217,6 +233,9 @@ final class NuvioBeaconInstaller {
             PackageInstaller pi = c.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             sp.setAppPackageName(t.pkg);
+            if (Build.VERSION.SDK_INT >= 31) { // setRequireUserAction(USER_ACTION_NOT_REQUIRED): updates of apps beacon installed
+                try { sp.getClass().getMethod("setRequireUserAction", int.class).invoke(sp, 2); } catch (Throwable ignored) {}
+            }
             int id = pi.createSession(sp);
             try (PackageInstaller.Session s = pi.openSession(id)) {
                 try (InputStream in = new FileInputStream(apk); OutputStream out = s.openWrite(t.cacheFile, 0, apk.length())) {
@@ -252,7 +271,9 @@ final class NuvioBeaconInstaller {
                 String cache = i.getStringExtra("app_cache");
                 new File(c.getCacheDir(), cache == null ? "nuvio-beacon.apk" : cache).delete();
                 boolean first = i.getBooleanExtra(EXTRA_FIRST, false);
-                if (HOME_BUTTON.pkg.equals(pkg)) {
+                if (HOME_BUTTON.pkg.equals(pkg) && !first) {
+                    // a quiet update of the helper: it stays switched on
+                } else if (HOME_BUTTON.pkg.equals(pkg)) {
                     // straight on to the switch that makes the Home button open beacon
                     try {
                         c.startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

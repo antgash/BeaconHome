@@ -8,7 +8,9 @@ BTV="${BUILD_TOOLS:-$(ls "$SDK/build-tools" | sort -V | tail -1)}"
 BT="$SDK/build-tools/$BTV"
 JAR="$SDK/platforms/android-30/android.jar"
 [ -f "$JAR" ] || JAR="$(ls -d "$SDK"/platforms/android-3*/android.jar | sort -V | tail -1)"
-VC="${VERSION_CODE:-17}"; VN="${VERSION_NAME:-3.3}"
+# The helper has its own version: beacon updates it on the TV when the bundled one is newer, so only raise this
+# (and NuvioBeaconInstaller.HOME_BUTTON_VERSION) when the helper itself changes.
+VC=1003; VN="3"
 KS="${KEYSTORE:-../launcher/kit.keystore}"; KP="${KEYSTORE_PASS:-horizonkit}"
 rm -rf build && mkdir -p build/res build/classes build/dex build/gen
 "$BT/aapt2" compile --dir res -o build/res/res.zip

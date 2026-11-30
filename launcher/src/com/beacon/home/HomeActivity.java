@@ -223,7 +223,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         keepRecommendationsOff();
     }
 
-    private static boolean recsChecked;
+    private static boolean recsChecked, helperChecked;
 
     /**
      * Google TV recommendations stay off: they're a background service only Google's home uses. Making beacon
@@ -241,6 +241,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     @Override protected void onStart() {
         super.onStart();
         started = true;
+        if (!helperChecked) { helperChecked = true; NuvioBeaconInstaller.updateHomeButtonIfOld(this); }
         lastInput = System.currentTimeMillis();
         if (picturesFreed) restorePictures();
         registerReceivers();
@@ -1675,7 +1676,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 .setTitle(t(R.string.to_beacon_title))
                 .setMessage(t(R.string.hb_msg, label))
                 .setPositiveButton(t(R.string.hb_setup), (d, w) -> {
-                    if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null) { openAccessibility(); return; }
+                    if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null && pkgEnabled("com.google.android.apps.tv.dreamx")) { openAccessibility(); return; }
                     Toast.makeText(this, t(R.string.working), Toast.LENGTH_SHORT).show();
                     NuvioBeaconInstaller.installAsset(this, NuvioBeaconInstaller.HOME_BUTTON, ok -> {
                         if (!ok) Toast.makeText(this, t(R.string.installer_failed), Toast.LENGTH_LONG).show();
@@ -2166,6 +2167,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(chipRow(sNames, selS, i -> prefs.edit().putInt(U.P_HERO_SECS, secs[i]).apply()),
                     lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
 
+            if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null && pkgEnabled("com.google.android.apps.tv.dreamx")) {
+                // Google TV: the Home button helper opens beacon's screensaver in place of Ambient mode
+                menuPanel.addView(valueRow(Icon.MOON, t(R.string.ss_gtv), () -> t(ambientActivityOn() ? R.string.ss_on : R.string.off), () -> {
+                    getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(this, AmbientActivity.class),
+                            ambientActivityOn() ? PackageManager.COMPONENT_ENABLED_STATE_DISABLED : PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
+                            PackageManager.DONT_KILL_APP);
+                }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            }
             menuPanel.addView(menuButton(Icon.MOON, t(R.string.ss_system), t(R.string.ss_system_sub), this::openDreamSettings), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("sound".equals(page)) {
             menuFirst = soundToggle();
@@ -2323,6 +2332,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 U.MAIN.post(() -> Toast.makeText(this, t(R.string.search_failed), Toast.LENGTH_LONG).show());
             }
         });
+    }
+
+    private boolean ambientActivityOn() {
+        return getPackageManager().getComponentEnabledSetting(new android.content.ComponentName(this, AmbientActivity.class))
+                != PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
     }
 
     private void openDreamSettings() {

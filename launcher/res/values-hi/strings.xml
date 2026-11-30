@@ -353,4 +353,6 @@
     <string name="hb_msg">beacon एक छोटा सहायक ऐप जोड़ता है, फिर सुलभता खोलता है। वहाँ “%1$s” चालू करें और पुष्टि करें। कंप्यूटर की ज़रूरत नहीं।</string>
     <string name="hb_turn_on">अब “%1$s” चालू करें और पुष्टि करें</string>
     <string name="hb_on_msg">“%1$s” से होम बटन beacon खोलता है। इसे रोकने के लिए सुलभता में इसे बंद करें।</string>
+    <string name="ss_gtv">Google TV के एम्बिएंट मोड की जगह</string>
+    <string name="ss_on">चालू</string>
 </resources>

@@ -355,4 +355,6 @@
     <string name="hb_msg">beacon ajoute une petite appli d’aide, puis ouvre Accessibilité. Activez « %1$s » et confirmez. Aucun ordinateur nécessaire.</string>
     <string name="hb_turn_on">Activez maintenant « %1$s » et confirmez</string>
     <string name="hb_on_msg">« %1$s » fait ouvrir beacon par le bouton Accueil. Pour arrêter, désactivez-le dans Accessibilité.</string>
+    <string name="ss_gtv">À la place du mode Veille de Google TV</string>
+    <string name="ss_on">Activé</string>
 </resources>

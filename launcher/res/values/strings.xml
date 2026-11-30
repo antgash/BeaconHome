@@ -364,4 +364,6 @@
     <string name="hb_msg">beacon adds a small helper app, then opens Accessibility. Turn on “%1$s” there and confirm. No computer needed.</string>
     <string name="hb_turn_on">Now turn on “%1$s” and confirm</string>
     <string name="hb_on_msg">“%1$s” makes the Home button open beacon. To stop that, turn it off in Accessibility.</string>
+    <string name="ss_gtv">Instead of Google TV\'s Ambient mode</string>
+    <string name="ss_on">On</string>
 </resources>

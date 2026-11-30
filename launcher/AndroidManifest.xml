@@ -91,6 +91,18 @@
                 android:resource="@xml/home_button_service" />
         </service>
 
+        <!-- beacon's screensaver on Google TV, opened by the beacon Home button helper (see AmbientActivity) -->
+        <activity
+            android:name="com.beacon.home.AmbientActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.beacon.home.ambient"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/Home"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|fontScale|locale|layoutDirection" />
+
         <activity
             android:name="com.beacon.home.AllAppsActivity"
             android:exported="false"

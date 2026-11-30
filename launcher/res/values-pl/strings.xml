@@ -357,4 +357,6 @@
     <string name="hb_msg">beacon doda małą aplikację pomocniczą i otworzy Ułatwienia dostępu. Włącz tam „%1$s” i potwierdź. Komputer nie jest potrzebny.</string>
     <string name="hb_turn_on">Teraz włącz „%1$s” i potwierdź</string>
     <string name="hb_on_msg">„%1$s” sprawia, że przycisk Home otwiera beacon. Aby to wyłączyć, wyłącz go w Ułatwieniach dostępu.</string>
+    <string name="ss_gtv">Zamiast trybu Ambient Google TV</string>
+    <string name="ss_on">Wł.</string>
 </resources>

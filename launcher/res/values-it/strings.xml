@@ -355,4 +355,6 @@
     <string name="hb_msg">beacon aggiunge una piccola app di supporto, poi apre Accessibilità. Attiva “%1$s” e conferma. Nessun computer necessario.</string>
     <string name="hb_turn_on">Ora attiva “%1$s” e conferma</string>
     <string name="hb_on_msg">“%1$s” fa aprire beacon al tasto Home. Per smettere, disattivalo in Accessibilità.</string>
+    <string name="ss_gtv">Al posto della Modalità Ambient di Google TV</string>
+    <string name="ss_on">Attivo</string>
 </resources>

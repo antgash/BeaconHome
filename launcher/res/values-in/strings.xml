@@ -351,4 +351,6 @@
     <string name="hb_msg">beacon menambahkan aplikasi bantu kecil, lalu membuka Aksesibilitas. Aktifkan “%1$s” di sana dan konfirmasi. Tidak perlu komputer.</string>
     <string name="hb_turn_on">Sekarang aktifkan “%1$s” dan konfirmasi</string>
     <string name="hb_on_msg">“%1$s” membuat tombol Beranda membuka beacon. Untuk menghentikannya, matikan di Aksesibilitas.</string>
+    <string name="ss_gtv">Sebagai ganti Mode Ambien Google TV</string>
+    <string name="ss_on">Aktif</string>
 </resources>
