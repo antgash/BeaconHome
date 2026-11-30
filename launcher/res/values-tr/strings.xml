@@ -266,6 +266,9 @@
     <string name="wx_set">Hava durumu: %1$s</string>
     <string name="wx_show">Hava durumunu saatin yanında göster</string>
     <string name="wx_shown">Saatin yanında</string>
+    <string name="wx_unit">Sıcaklık</string>
+    <string name="wx_fahrenheit">Fahrenhayt (°F)</string>
+    <string name="wx_celsius">Santigrat (°C)</string>
     <string name="x_free">%1$s boş</string>
     <string name="x_guide">%1$s rehberli</string>
     <string name="x_installed">%1$s yüklendi</string>

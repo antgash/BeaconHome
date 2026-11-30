@@ -266,6 +266,9 @@
     <string name="wx_set">मौसम: %1$s</string>
     <string name="wx_show">घड़ी के पास मौसम दिखाएँ</string>
     <string name="wx_shown">घड़ी के पास</string>
+    <string name="wx_unit">तापमान</string>
+    <string name="wx_fahrenheit">फ़ारेनहाइट (°F)</string>
+    <string name="wx_celsius">सेल्सियस (°C)</string>
     <string name="x_free">%1$s खाली</string>
     <string name="x_guide">%1$s गाइड वाले</string>
     <string name="x_installed">%1$s इंस्टॉल हुआ</string>

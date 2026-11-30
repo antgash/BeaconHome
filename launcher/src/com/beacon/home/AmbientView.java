@@ -265,7 +265,7 @@ final class AmbientView extends FrameLayout {
                     p.edit().putLong("wx_lat", Double.doubleToLongBits(lat)).putLong("wx_lon", Double.doubleToLongBits(lon)).apply();
                 }
                 JSONObject w = new JSONObject(Http.get("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
-                        + "&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit")).getJSONObject("current");
+                        + "&current=temperature_2m,weather_code,is_day&temperature_unit=" + (U.celsius(p) ? "celsius" : "fahrenheit"))).getJSONObject("current");
                 final int t = (int) Math.round(w.getDouble("temperature_2m"));
                 final int code = w.optInt("weather_code");
                 final boolean day = w.optInt("is_day", 1) == 1;

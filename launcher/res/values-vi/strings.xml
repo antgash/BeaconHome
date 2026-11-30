@@ -266,6 +266,9 @@
     <string name="wx_set">Thời tiết: %1$s</string>
     <string name="wx_show">Hiện thời tiết cạnh đồng hồ</string>
     <string name="wx_shown">Cạnh đồng hồ</string>
+    <string name="wx_unit">Nhiệt độ</string>
+    <string name="wx_fahrenheit">Độ F (°F)</string>
+    <string name="wx_celsius">Độ C (°C)</string>
     <string name="x_free">Trống %1$s</string>
     <string name="x_guide">%1$s có lịch</string>
     <string name="x_installed">Đã cài %1$s</string>

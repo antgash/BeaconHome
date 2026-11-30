@@ -266,6 +266,9 @@
     <string name="wx_set">Meteo per %1$s</string>
     <string name="wx_show">Mostra il meteo vicino all’orologio</string>
     <string name="wx_shown">Vicino all’orologio</string>
+    <string name="wx_unit">Temperatura</string>
+    <string name="wx_fahrenheit">Fahrenheit (°F)</string>
+    <string name="wx_celsius">Celsius (°C)</string>
     <string name="x_free">%1$s liberi</string>
     <string name="x_guide">%1$s con guida</string>
     <string name="x_installed">%1$s installata</string>
