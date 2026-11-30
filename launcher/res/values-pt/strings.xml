@@ -266,7 +266,7 @@
     <string name="wx_set">Clima de %1$s</string>
     <string name="wx_show">Mostrar o clima ao lado do relógio</string>
     <string name="wx_shown">Ao lado do relógio</string>
-    <string name="wx_unit">Temperatura</string>
+    <string name="wx_unit">Unidades</string>
     <string name="wx_fahrenheit">Fahrenheit (°F)</string>
     <string name="wx_celsius">Celsius (°C)</string>
     <string name="x_free">%1$s livres</string>
