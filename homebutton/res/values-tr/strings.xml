@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label">beacon Ana ekran tuşu</string>
+    <string name="desc">Kumandanın Ana ekran tuşunun beacon’ı açmasını sağlar. Yalnızca Ana ekran tuşunu ve öndeki uygulamayı görür; ekranı asla okumaz.</string>
+</resources>

@@ -14,6 +14,7 @@ if not exist "%B%" mkdir "%B%"
 rem -- undo install-beacon.bat: original launcher, Home button and helper --
 "%ADB%" -s %IP% shell pm enable com.google.android.tvlauncher >nul 2>&1
 "%ADB%" -s %IP% shell pm enable com.google.android.apps.tv.launcherx >nul 2>&1
+"%ADB%" -s %IP% shell pm enable com.google.android.tungsten.setupwraith >nul 2>&1
 set /p H=<"%B%\home.txt"
 if defined H "%ADB%" -s %IP% shell cmd package set-home-activity %H%
 set /p S=<"%B%\a11y-services.txt"

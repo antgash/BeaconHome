@@ -2,7 +2,7 @@
 <!-- beacon's on-screen text. Missing keys fall back to English (res/values). -->
 <resources>
     <string name="a11y_desc">Permette al tasto Home del telecomando di aprire beacon. Vede solo il tasto Home e quale app è in primo piano; non legge mai lo schermo.</string>
-    <string name="a11y_label">Tasto Home di beacon</string>
+    <string name="a11y_label">beacon (tramite debug)</string>
     <string name="about">Informazioni</string>
     <string name="ad_free">schermata Home senza pubblicità</string>
     <string name="adb_allow">Accetta la richiesta di debug di rete sullo schermo, poi riprova</string>
@@ -343,4 +343,13 @@
     <string name="coll_none">Questo profilo di Nuvio Beacon non ha ancora raccolte</string>
     <string name="coll_failed">Richiede l’ultima versione di Nuvio Beacon</string>
     <string name="coll_hero_sub">Si apre in Nuvio Beacon</string>
+    <string name="adb_gtv_title">Apri la porta di debug una volta</string>
+    <string name="adb_gtv_msg">Google TV e Android 11+ hanno solo il Debug wireless, che beacon non può usare da solo. Una volta, da un computer sulla stessa Wi-Fi: associa la TV (Opzioni sviluppatore > Debug wireless > Associa dispositivo), collegati ed esegui  adb tcpip 5555. Poi riprova qui e scegli Consenti sempre. La porta resta aperta fino al riavvio della TV; il cambio di schermata Home resta anche dopo il riavvio.</string>
+    <string name="hb_label">Tasto Home di beacon</string>
+    <string name="hb_setup">Configura</string>
+    <string name="hb_debug">Usa il debug</string>
+    <string name="hb_open">Apri Accessibilità</string>
+    <string name="hb_msg">beacon aggiunge una piccola app di supporto, poi apre Accessibilità. Attiva “%1$s” e conferma. Nessun computer necessario.</string>
+    <string name="hb_turn_on">Ora attiva “%1$s” e conferma</string>
+    <string name="hb_on_msg">“%1$s” fa aprire beacon al tasto Home. Per smettere, disattivalo in Accessibilità.</string>
 </resources>

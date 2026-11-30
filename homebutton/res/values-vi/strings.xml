@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label">Nút Home của beacon</string>
+    <string name="desc">Cho phép nút Home trên điều khiển mở beacon. Chỉ thấy nút Home và ứng dụng đang mở; không bao giờ đọc màn hình.</string>
+</resources>

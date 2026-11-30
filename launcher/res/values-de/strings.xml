@@ -2,7 +2,7 @@
 <!-- beacon's on-screen text. Missing keys fall back to English (res/values). -->
 <resources>
     <string name="a11y_desc">Lässt die Home-Taste der Fernbedienung beacon öffnen. Der Dienst sieht nur die Home-Taste und welche App im Vordergrund ist; er liest nie den Bildschirm.</string>
-    <string name="a11y_label">beacon Home-Taste</string>
+    <string name="a11y_label">beacon (über Debugging)</string>
     <string name="about">Über</string>
     <string name="ad_free">Startbildschirm ohne Werbung</string>
     <string name="adb_allow">Erlaube die Netzwerk-Debugging-Anfrage auf dem Bildschirm und versuche es erneut</string>
@@ -341,4 +341,13 @@
     <string name="coll_none">Dieses Nuvio-Beacon-Profil hat noch keine Sammlungen</string>
     <string name="coll_failed">Benötigt die neueste Version von Nuvio Beacon</string>
     <string name="coll_hero_sub">Öffnet in Nuvio Beacon</string>
+    <string name="adb_gtv_title">Debugging-Port einmal öffnen</string>
+    <string name="adb_gtv_msg">Google TV und Android 11+ haben nur kabelloses Debugging, das beacon nicht allein nutzen kann. Einmal von einem Computer im selben WLAN: mit dem Fernseher koppeln (Entwickleroptionen > Kabelloses Debugging > Gerät koppeln), verbinden und  adb tcpip 5555  ausführen. Dann hier erneut versuchen und Immer zulassen wählen. Der Port bleibt bis zum Neustart offen; der Wechsel des Startbildschirms bleibt auch nach einem Neustart.</string>
+    <string name="hb_label">beacon Home-Taste</string>
+    <string name="hb_setup">Einrichten</string>
+    <string name="hb_debug">Debugging verwenden</string>
+    <string name="hb_open">Bedienungshilfen öffnen</string>
+    <string name="hb_msg">beacon fügt eine kleine Hilfs-App hinzu und öffnet die Bedienungshilfen. Schalte dort „%1$s“ ein und bestätige. Kein Computer nötig.</string>
+    <string name="hb_turn_on">Schalte jetzt „%1$s“ ein und bestätige</string>
+    <string name="hb_on_msg">„%1$s“ lässt die Home-Taste beacon öffnen. Zum Beenden schalte es in den Bedienungshilfen aus.</string>
 </resources>

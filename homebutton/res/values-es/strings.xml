@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label">Botón Inicio de beacon</string>
+    <string name="desc">Permite que el botón Inicio del mando abra beacon. Solo ve la tecla Inicio y qué app está en primer plano; nunca lee la pantalla.</string>
+</resources>

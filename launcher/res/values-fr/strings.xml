@@ -2,7 +2,7 @@
 <!-- beacon's on-screen text. Missing keys fall back to English (res/values). -->
 <resources>
     <string name="a11y_desc">Permet au bouton Accueil de la télécommande d’ouvrir beacon. Il ne voit que la touche Accueil et l’appli au premier plan ; il ne lit jamais l’écran.</string>
-    <string name="a11y_label">Bouton Accueil de beacon</string>
+    <string name="a11y_label">beacon (via le débogage)</string>
     <string name="about">À propos</string>
     <string name="ad_free">écran d’accueil sans publicité</string>
     <string name="adb_allow">Acceptez la demande de débogage réseau à l’écran, puis réessayez</string>
@@ -343,4 +343,13 @@
     <string name="coll_none">Ce profil Nuvio Beacon n’a pas encore de collections</string>
     <string name="coll_failed">Nécessite la dernière version de Nuvio Beacon</string>
     <string name="coll_hero_sub">S’ouvre dans Nuvio Beacon</string>
+    <string name="adb_gtv_title">Ouvrez le port de débogage une fois</string>
+    <string name="adb_gtv_msg">Google TV et Android 11+ n\'ont que le débogage sans fil, que beacon ne peut pas utiliser seul. Une fois, depuis un ordinateur sur le même Wi-Fi : associez la TV (Options pour les développeurs > Débogage sans fil > Associer l\'appareil), connectez-vous et lancez  adb tcpip 5555. Réessayez ensuite ici et choisissez Toujours autoriser. Le port reste ouvert jusqu\'au redémarrage de la TV ; le changement d\'écran d\'accueil, lui, reste après un redémarrage.</string>
+    <string name="hb_label">Bouton Accueil de beacon</string>
+    <string name="hb_setup">Configurer</string>
+    <string name="hb_debug">Utiliser le débogage</string>
+    <string name="hb_open">Ouvrir Accessibilité</string>
+    <string name="hb_msg">beacon ajoute une petite appli d’aide, puis ouvre Accessibilité. Activez « %1$s » et confirmez. Aucun ordinateur nécessaire.</string>
+    <string name="hb_turn_on">Activez maintenant « %1$s » et confirmez</string>
+    <string name="hb_on_msg">« %1$s » fait ouvrir beacon par le bouton Accueil. Pour arrêter, désactivez-le dans Accessibilité.</string>
 </resources>

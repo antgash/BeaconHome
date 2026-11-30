@@ -20,5 +20,7 @@ set /p CONN=That IP address and port:
   echo Connected. Saving the address...
   if exist config.bat ( powershell -NoProfile -Command "(Get-Content config.bat) -replace '^set \"IP=.*\"', 'set \"IP=%CONN%\"' | Set-Content config.bat" ) else ( (echo @echo off& echo set "IP=%CONN%") > config.bat )
   echo Done. Note: Google TV may change this port after a restart - run pair-device.bat again if scripts can't connect.
+  echo Opening port 5555 too, so beacon's own Home screen and ad blocking switches work until the TV restarts...
+  "%ADB%" -s %CONN% tcpip 5555 >nul 2>&1
 ) || echo Couldn't connect. Check the address and try again.
 pause

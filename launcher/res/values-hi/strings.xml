@@ -2,7 +2,7 @@
 <!-- beacon's on-screen text. Missing keys fall back to English (res/values). -->
 <resources>
     <string name="a11y_desc">रिमोट के होम बटन से beacon खोलने देता है। यह सिर्फ़ होम बटन और सामने खुला ऐप देखता है; स्क्रीन कभी नहीं पढ़ता।</string>
-    <string name="a11y_label">beacon होम बटन</string>
+    <string name="a11y_label">beacon (डिबगिंग से)</string>
     <string name="about">जानकारी</string>
     <string name="ad_free">बिना विज्ञापन की होम स्क्रीन</string>
     <string name="adb_allow">स्क्रीन पर नेटवर्क डीबगिंग की अनुमति दें, फिर दोबारा कोशिश करें</string>
@@ -341,4 +341,13 @@
     <string name="coll_none">इस Nuvio Beacon प्रोफ़ाइल में अभी कोई कलेक्शन नहीं है</string>
     <string name="coll_failed">Nuvio Beacon का नवीनतम संस्करण चाहिए</string>
     <string name="coll_hero_sub">Nuvio Beacon में खुलता है</string>
+    <string name="adb_gtv_title">डिबगिंग पोर्ट एक बार खोलें</string>
+    <string name="adb_gtv_msg">Google TV और Android 11+ में सिर्फ़ वायरलेस डिबगिंग है, जिसे beacon खुद इस्तेमाल नहीं कर सकता। एक बार, उसी Wi-Fi पर किसी कंप्यूटर से: TV से पेयर करें (डेवलपर विकल्प > वायरलेस डिबगिंग > डिवाइस पेयर करें), कनेक्ट करें और  adb tcpip 5555  चलाएँ। फिर यहाँ दोबारा कोशिश करें और हमेशा अनुमति दें चुनें। पोर्ट TV के रीस्टार्ट होने तक खुला रहता है; होम स्क्रीन का बदलाव रीस्टार्ट के बाद भी बना रहता है।</string>
+    <string name="hb_label">beacon होम बटन</string>
+    <string name="hb_setup">सेट अप करें</string>
+    <string name="hb_debug">इसके बजाय डिबगिंग इस्तेमाल करें</string>
+    <string name="hb_open">सुलभता खोलें</string>
+    <string name="hb_msg">beacon एक छोटा सहायक ऐप जोड़ता है, फिर सुलभता खोलता है। वहाँ “%1$s” चालू करें और पुष्टि करें। कंप्यूटर की ज़रूरत नहीं।</string>
+    <string name="hb_turn_on">अब “%1$s” चालू करें और पुष्टि करें</string>
+    <string name="hb_on_msg">“%1$s” से होम बटन beacon खोलता है। इसे रोकने के लिए सुलभता में इसे बंद करें।</string>
 </resources>

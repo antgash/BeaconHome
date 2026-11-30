@@ -23,6 +23,7 @@ public class HomeButtonService extends AccessibilityService {
     @Override public boolean onKeyEvent(KeyEvent e) {
         android.util.Log.i("BeaconHomeKey", "key " + e.getKeyCode() + " action " + e.getAction());
         if (e.getKeyCode() != KeyEvent.KEYCODE_HOME) return false;
+        if (helperOn()) return false; // the separate Home button helper app does this job
         if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) goHome();
         return true;
     }
@@ -36,11 +37,23 @@ public class HomeButtonService extends AccessibilityService {
         // Only the stock home *screen* itself, not its other screens.
         if ((pkg.equals("com.google.android.tvlauncher") && cls.endsWith("MainActivity"))
                 || (pkg.equals("com.google.android.apps.tv.launcherx") && cls.endsWith("HomeActivity"))) {
-            goHome();
+            if (!helperOn()) goHome();
         }
     }
 
     @Override public void onInterrupt() {}
+
+    /** True while beacon's separate Home button helper app (com.beacon.homebutton) is switched on. */
+    static boolean helperOn(android.content.Context c) {
+        try {
+            String s = android.provider.Settings.Secure.getString(c.getContentResolver(), android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            return s != null && s.contains(NuvioBeaconInstaller.HOME_BUTTON.pkg + "/");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private boolean helperOn() { return helperOn(this); }
 
     private void goHome() {
         try {

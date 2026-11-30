@@ -2,7 +2,7 @@
 <!-- beacon's on-screen text. English is the default; values-es and values-ru hold the same keys. -->
 <resources>
     <string name="a11y_desc">Позволяет кнопке «Домой» на пульте открывать beacon. Видит только нажатие «Домой» и то, какое приложение открыто; экран не читает.</string>
-    <string name="a11y_label">Кнопка «Домой» для beacon</string>
+    <string name="a11y_label">beacon (через отладку)</string>
     <string name="about">О приложении</string>
     <string name="ad_free">главный экран без рекламы</string>
     <string name="adb_allow">Разрешите отладку по сети в окне на экране и повторите попытку</string>
@@ -354,4 +354,13 @@
     <string name="coll_none">В этом профиле Nuvio Beacon пока нет коллекций</string>
     <string name="coll_failed">Нужна последняя версия Nuvio Beacon</string>
     <string name="coll_hero_sub">Открывается в Nuvio Beacon</string>
+    <string name="adb_gtv_title">Один раз откройте порт отладки</string>
+    <string name="adb_gtv_msg">На Google TV и Android 11+ есть только отладка по Wi-Fi, которой beacon не может воспользоваться сам. Один раз с компьютера в той же сети Wi-Fi: выполните сопряжение с ТВ (Для разработчиков > Отладка по Wi-Fi > Подключить устройство), подключитесь и выполните  adb tcpip 5555. Затем повторите здесь и выберите «Всегда разрешать». Порт открыт до перезагрузки ТВ; смена главного экрана сохраняется и после перезагрузки.</string>
+    <string name="hb_label">Кнопка «Домой» для beacon</string>
+    <string name="hb_setup">Настроить</string>
+    <string name="hb_debug">Через отладку</string>
+    <string name="hb_open">Открыть спец. возможности</string>
+    <string name="hb_msg">beacon установит маленькое вспомогательное приложение и откроет Спец. возможности. Включите там «%1$s» и подтвердите. Компьютер не нужен.</string>
+    <string name="hb_turn_on">Теперь включите «%1$s» и подтвердите</string>
+    <string name="hb_on_msg">«%1$s» открывает beacon по кнопке «Домой». Чтобы это отключить, выключите его в Спец. возможностях.</string>
 </resources>

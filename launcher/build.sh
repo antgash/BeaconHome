@@ -16,6 +16,11 @@ VC="${VERSION_CODE:-17}"; VN="${VERSION_NAME:-3.3}"
 KS="${KEYSTORE:-kit.keystore}"; KP="${KEYSTORE_PASS:-horizonkit}"
 echo "SDK: $SDK  build-tools: $BTV  platform: $JAR"
 rm -rf build && mkdir -p build/res build/classes build/dex build/gen/com/beacon/home
+# the Home button helper beacon installs on Google TV (see homebutton/); bundled as an asset, rebuilt every time
+[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass "$KP" -keypass "$KP" -alias horizon \
+    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=beacon Home Kit" >/dev/null 2>&1
+KEYSTORE="$(cd "$(dirname "$KS")" && pwd)/$(basename "$KS")" KEYSTORE_PASS="$KP" BUILD_TOOLS="$BTV" VERSION_CODE="$VC" VERSION_NAME="$VN" bash ../homebutton/build.sh
+cp ../homebutton/build/HomeButton.apk assets/homebutton.apk
 printf 'package com.beacon.home;\nfinal class Keys { static final String TMDB = "%s"; private Keys() {} }\n' "$(printf '%s' "${TMDB_KEY:-}" | tr -cd 'A-Za-z0-9')" > build/gen/com/beacon/home/Keys.java
 "$BT/aapt2" compile --dir res -o build/res/res.zip
 "$BT/aapt2" link -I "$JAR" -A assets --manifest AndroidManifest.xml -o build/base.apk build/res/res.zip \

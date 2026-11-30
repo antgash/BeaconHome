@@ -1427,6 +1427,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private String updateState; // null: not checked yet ("Tap to check for a new build")
     private Updater.Info pendingUpdate;
     private static final String TVLAUNCHER = "com.google.android.tvlauncher", TVREC = "com.google.android.tvrecommendations";
+    /** Google TV's own home (onn, Chromecast, Google TV Streamer) and the setup app that steps in as home when it's off. */
+    private static final String LAUNCHERX = "com.google.android.apps.tv.launcherx", SETUPWRAITH = "com.google.android.tungsten.setupwraith";
 
     /** Opens the beacon menu straight onto one page (the Update available pill uses this). */
     private void openMenuTo(String page) {
@@ -1475,6 +1477,25 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return n;
     }
 
+    /**
+     * The debugging port couldn't be used. Older Android TV only needs Network debugging switched on. Android 11+
+     * and Google TV (onn, Chromecast) only offer Wireless debugging, whose port changes and needs pairing, so a
+     * computer has to open the fixed port once with "adb tcpip 5555" (it stays open until the next restart).
+     */
+    private void adbFailed() {
+        if ("waiting".equals(AdbLocal.state)) {
+            Toast.makeText(this, t(R.string.adb_allow), Toast.LENGTH_LONG).show();
+        } else if (android.os.Build.VERSION.SDK_INT >= 30) {
+            new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle(t(R.string.adb_gtv_title))
+                    .setMessage(t(R.string.adb_gtv_msg))
+                    .setPositiveButton(t(R.string.done), null)
+                    .show();
+        } else {
+            Toast.makeText(this, t(R.string.adb_off), Toast.LENGTH_LONG).show();
+        }
+    }
+
     /** Asks first, then runs the shell command on the device itself (through its network-debugging port). */
     private void confirmRun(String title, String message, final String cmd) {
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -1486,10 +1507,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         final String out = AdbLocal.exec(getApplicationContext(), cmd);
                         U.MAIN.post(() -> {
                             if (out == null) {
-                                Toast.makeText(this, "waiting".equals(AdbLocal.state)
-                                        ? t(R.string.adb_allow)
-                                        : t(R.string.adb_off),
-                                        Toast.LENGTH_LONG).show();
+                                adbFailed();
                             } else {
                                 Toast.makeText(this, t(R.string.done), Toast.LENGTH_SHORT).show();
                             }
@@ -1610,7 +1628,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final String out = AdbLocal.exec(app, (backup ? AdBlock.BACKUP : "") + AdBlock.command(mode, id, prevMode, prevHost));
             U.MAIN.post(() -> {
                 if (out == null) {
-                    Toast.makeText(this, "waiting".equals(AdbLocal.state) ? t(R.string.adb_allow) : t(R.string.adb_off), Toast.LENGTH_LONG).show();
+                    adbFailed();
                     return;
                 }
                 android.content.SharedPreferences.Editor e = prefs.edit().putString(AdBlock.P_MODE, mode);
@@ -1635,19 +1653,74 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
+    /**
+     * System > Home screen. Without a computer, beacon installs its small Home button helper app and opens
+     * Accessibility so it can be switched on (works on Google TV, where beacon's own switch is restricted). The
+     * network-debugging route below also switches Google's home off, where debugging can be reached.
+     */
     private void switchHomeScreen() {
+        final String label = t(R.string.hb_label);
+        if (!beaconIsHome() && HomeButtonService.helperOn(this)) {
+            new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle(t(R.string.home_screen))
+                    .setMessage(t(R.string.hb_on_msg, label))
+                    .setPositiveButton(t(R.string.hb_open), (d, w) -> openAccessibility())
+                    .setNeutralButton(t(R.string.hb_debug), (d, w) -> switchHomeScreenAdb())
+                    .setNegativeButton(t(R.string.cancel), null)
+                    .show();
+            return;
+        }
+        if (beaconIsHome()) { switchHomeScreenAdb(); return; }
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(t(R.string.to_beacon_title))
+                .setMessage(t(R.string.hb_msg, label))
+                .setPositiveButton(t(R.string.hb_setup), (d, w) -> {
+                    if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null) { openAccessibility(); return; }
+                    Toast.makeText(this, t(R.string.working), Toast.LENGTH_SHORT).show();
+                    NuvioBeaconInstaller.installAsset(this, NuvioBeaconInstaller.HOME_BUTTON, ok -> {
+                        if (!ok) Toast.makeText(this, t(R.string.installer_failed), Toast.LENGTH_LONG).show();
+                    });
+                })
+                .setNeutralButton(t(R.string.hb_debug), (d, w) -> switchHomeScreenAdb())
+                .setNegativeButton(t(R.string.cancel), null)
+                .show();
+    }
+
+    private void openAccessibility() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            Toast.makeText(this, t(R.string.hb_turn_on, t(R.string.hb_label)), Toast.LENGTH_LONG).show();
+        } catch (Throwable ignored) {}
+    }
+
+    private void switchHomeScreenAdb() {
+        final String me = getPackageName() + "/" + HomeButtonService.class.getName();
         if (beaconIsHome()) {
             confirmRun(t(R.string.to_google_title), t(R.string.to_google_msg),
-                    "pm enable " + TVLAUNCHER
-                            + "; cmd package set-home-activity " + TVLAUNCHER + "/.MainActivity"
-                            + "; settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0"
+                    "pm enable " + TVLAUNCHER + "; pm enable " + LAUNCHERX + "; pm enable " + SETUPWRAITH
+                            // Google TV's home has no fixed class name, so ask the system for it
+                            + "; H=$(cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME"
+                            + " | grep -oE '(" + LAUNCHERX + "|" + TVLAUNCHER + ")/[^ ]+' | head -n 1)"
+                            + "; [ -n \"$H\" ] && cmd package set-home-activity \"$H\""
+                            // take only beacon's Home-button helper out, keep any other accessibility services
+                            + "; S=$(settings get secure enabled_accessibility_services | tr ':' '\\n' | grep -v '^com[.]beacon[.]home' | grep -v '^null$' | paste -sd ':' -)"
+                            + "; if [ -n \"$S\" ]; then settings put secure enabled_accessibility_services \"$S\"; else settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0; fi"
                             + "; am start -a android.intent.action.MAIN -c android.intent.category.HOME");
         } else {
             confirmRun(t(R.string.to_beacon_title), t(R.string.to_beacon_msg),
-                    "cmd package set-home-activity " + getPackageName() + "/" + HomeActivity.class.getName()
-                            + "; settings put secure enabled_accessibility_services " + getPackageName() + "/" + HomeButtonService.class.getName()
+                    // Android 13+ blocks the accessibility switch for apps installed from a file ("restricted
+                    // setting"): that's why beacon's switch turns itself straight back off in Settings
+                    "appops set " + getPackageName() + " ACCESS_RESTRICTED_SETTINGS allow"
+                            + "; cmd package set-home-activity " + getPackageName() + "/" + HomeActivity.class.getName()
+                            // add beacon's Home-button helper, keeping any other accessibility services
+                            + "; S=$(settings get secure enabled_accessibility_services)"
+                            + "; case \"$S\" in *" + me + "*) ;; ''|null) settings put secure enabled_accessibility_services " + me + ";;"
+                            + " *) settings put secure enabled_accessibility_services \"$S:" + me + "\";; esac"
                             + "; settings put secure accessibility_enabled 1"
+                            // Google TV only lets go of the Home button once its own home is off; with it off, its
+                            // setup app takes over as home instead, so that goes off too
                             + "; pm disable-user --user 0 " + TVREC + "; pm disable-user --user 0 " + TVLAUNCHER
+                            + "; pm disable-user --user 0 " + LAUNCHERX + "; pm disable-user --user 0 " + SETUPWRAITH
                             + "; am start -n " + getPackageName() + "/" + HomeActivity.class.getName());
         }
     }
@@ -2038,7 +2111,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.EYE, t(R.string.svc_row), this::svcRowLabel, this::pickSvcRow), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.LIGHTHOUSE, t(R.string.home_screen), () -> beaconIsHome() ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(valueRow(Icon.LIGHTHOUSE, t(R.string.home_screen), () -> beaconIsHome() || HomeButtonService.helperOn(this) ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.APPS, t(R.string.show_hidden), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
                 android.content.SharedPreferences.Editor e = prefs.edit();

@@ -26,6 +26,12 @@ if not exist "%B%\home.txt" "%ADB%" -s %IP% shell "cmd package resolve-activity 
 if not exist "%B%\a11y-services.txt" "%ADB%" -s %IP% shell settings get secure enabled_accessibility_services > "%B%\a11y-services.txt"
 if not exist "%B%\a11y-enabled.txt" "%ADB%" -s %IP% shell settings get secure accessibility_enabled > "%B%\a11y-enabled.txt"
 rem -- make beacon the home screen; a tiny helper sends the remote's Home button to it --
+rem -- Android 13+: let beacon's Home-button helper stay on (it was a "restricted setting") --
+"%ADB%" -s %IP% shell appops set com.beacon.home ACCESS_RESTRICTED_SETTINGS allow >nul 2>&1
+rem -- Google TV (onn, Chromecast): its own home and setup app keep the Home button, so switch them off --
+"%ADB%" -s %IP% shell pm disable-user --user 0 com.google.android.apps.tv.launcherx >nul 2>&1
+"%ADB%" -s %IP% shell pm disable-user --user 0 com.google.android.tungsten.setupwraith >nul 2>&1
+"%ADB%" -s %IP% shell pm disable-user --user 0 com.google.android.tvlauncher >nul 2>&1
 "%ADB%" -s %IP% shell cmd package set-home-activity %P%/com.beacon.home.HomeActivity
 "%ADB%" -s %IP% shell settings put secure enabled_accessibility_services %P%/com.beacon.home.HomeButtonService
 "%ADB%" -s %IP% shell settings put secure accessibility_enabled 1
