@@ -52,7 +52,7 @@ final class NuvioProfiles {
     static final String CW_REFRESH = "cw_refresh";
     private static final long CW_REFRESH_EVERY_MS = 3 * 60_000L;
     private static final long CW_FORCE_EVERY_MS = 30_000L;
-    private static long cwRefreshAt;
+    private static long cwRefreshAt, cwForceAt;
 
     /**
      * Asks Nuvio Beacon to fetch the active profile's latest progress in the background and republish
@@ -68,8 +68,11 @@ final class NuvioProfiles {
      */
     static void requestCwRefresh(Context c, boolean force) {
         long now = android.os.SystemClock.elapsedRealtime();
-        long wait = force ? CW_FORCE_EVERY_MS : CW_REFRESH_EVERY_MS;
-        if (cwRefreshAt != 0 && now - cwRefreshAt < wait) return;
+        // A wake is only held back by an earlier wake, never by an ordinary refresh moments before.
+        if (force) {
+            if (cwForceAt != 0 && now - cwForceAt < CW_FORCE_EVERY_MS) return;
+            cwForceAt = now;
+        } else if (cwRefreshAt != 0 && now - cwRefreshAt < CW_REFRESH_EVERY_MS) return;
         cwRefreshAt = now;
         final Context app = c.getApplicationContext();
         final Bundle extras = new Bundle();
