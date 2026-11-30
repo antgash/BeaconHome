@@ -288,4 +288,11 @@
     <string name="prof_use_shared">Pakai setelan bersama</string>
     <string name="prof_now_shared">%1$s sekarang memakai setelan bersama</string>
     <string name="prof_is_shared">%1$s sudah memakai setelan bersama</string>
+    <string name="svc_row">Baris streaming</string>
+    <string name="choose_collection">Pilih koleksi</string>
+    <string name="collection">Koleksi</string>
+    <string name="coll_loading">Mengambil koleksi Anda dari Nuvio Beacon…</string>
+    <string name="coll_none">Profil Nuvio Beacon ini belum punya koleksi</string>
+    <string name="coll_failed">Memerlukan Nuvio Beacon versi terbaru</string>
+    <string name="coll_hero_sub">Dibuka di Nuvio Beacon</string>
 </resources>

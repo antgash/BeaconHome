@@ -299,4 +299,11 @@
     <string name="prof_use_shared">Use shared settings</string>
     <string name="prof_now_shared">%1$s now uses the shared settings</string>
     <string name="prof_is_shared">%1$s already uses the shared settings</string>
+    <string name="svc_row">Streaming row</string>
+    <string name="choose_collection">Choose a collection</string>
+    <string name="collection">Collection</string>
+    <string name="coll_loading">Getting your collections from Nuvio Beacon…</string>
+    <string name="coll_none">This Nuvio Beacon profile has no collections yet</string>
+    <string name="coll_failed">Needs the latest Nuvio Beacon</string>
+    <string name="coll_hero_sub">Opens in Nuvio Beacon</string>
 </resources>
