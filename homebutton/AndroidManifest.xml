@@ -9,6 +9,7 @@
 
     <queries>
         <package android:name="com.beacon.home" />
+        <package android:name="com.google.android.apps.tv.dreamx" />
     </queries>
 
     <!-- No screens of its own: beacon installs it and opens Accessibility so it can be switched on. -->

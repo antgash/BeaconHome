@@ -106,9 +106,13 @@ public class HomeKeyService extends AccessibilityService {
         } catch (Throwable ignored) {}
     }
 
-    /** beacon has a screensaver screen and it isn't switched off (beacon disables the component for Off). */
+    /**
+     * beacon has a screensaver screen, it isn't switched off (beacon disables the component for Off), and this is
+     * a Google TV whose screensaver is still Google's. Shield and other Android TV devices pick beacon's real
+     * screensaver in their own Settings, so the helper leaves them alone.
+     */
     private boolean ambientOn() {
-        if (!beaconUsable()) return false;
+        if (!beaconUsable() || !googleAmbient(this)) return false;
         try {
             ActivityInfo ai = getPackageManager().getActivityInfo(new ComponentName(BEACON, AMBIENT), 0);
             return ai != null && ai.enabled;
@@ -150,6 +154,21 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     @Override public void onInterrupt() {}
+
+    /** Google TV's Ambient mode is installed and (as far as can be read) still the chosen screensaver. */
+    static boolean googleAmbient(Context c) {
+        try {
+            int st = c.getPackageManager().getApplicationEnabledSetting(DREAMX);
+            if (st != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && st != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return false;
+        } catch (Throwable notGoogleTv) {
+            return false;
+        }
+        try {
+            String ss = Settings.Secure.getString(c.getContentResolver(), "screensaver_components");
+            if (ss != null && ss.contains(BEACON + "/")) return false; // beacon's own screensaver was set (adb): it runs itself
+        } catch (Throwable unreadable) {}
+        return true;
+    }
 
     private boolean beaconUsable() {
         try {

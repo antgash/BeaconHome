@@ -1676,7 +1676,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 .setTitle(t(R.string.to_beacon_title))
                 .setMessage(t(R.string.hb_msg, label))
                 .setPositiveButton(t(R.string.hb_setup), (d, w) -> {
-                    if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null) { openAccessibility(); return; }
+                    if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null && pkgEnabled("com.google.android.apps.tv.dreamx")) { openAccessibility(); return; }
                     Toast.makeText(this, t(R.string.working), Toast.LENGTH_SHORT).show();
                     NuvioBeaconInstaller.installAsset(this, NuvioBeaconInstaller.HOME_BUTTON, ok -> {
                         if (!ok) Toast.makeText(this, t(R.string.installer_failed), Toast.LENGTH_LONG).show();
@@ -2167,7 +2167,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(chipRow(sNames, selS, i -> prefs.edit().putInt(U.P_HERO_SECS, secs[i]).apply()),
                     lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
 
-            if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null) {
+            if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null && pkgEnabled("com.google.android.apps.tv.dreamx")) {
                 // Google TV: the Home button helper opens beacon's screensaver in place of Ambient mode
                 menuPanel.addView(valueRow(Icon.MOON, t(R.string.ss_gtv), () -> t(ambientActivityOn() ? R.string.ss_on : R.string.off), () -> {
                     getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(this, AmbientActivity.class),
