@@ -93,33 +93,6 @@ final class NuvioBeaconInstaller {
         });
     }
 
-    /**
-     * beacon's Home button helper (homebutton/ in this repo), bundled in beacon's assets. beacon installs it itself
-     * through Android's installer so its Accessibility switch isn't a "restricted setting" the way beacon's own is
-     * when beacon came from a file (Downloader).
-     */
-    static final Target HOME_BUTTON = new Target(null, "com.beacon.homebutton", "beacon Home button", "homebutton.apk");
-
-    /** Copies a bundled APK out of beacon's assets and starts its install; false (on the main thread) if that failed. */
-    static void installAsset(Context c, final Target t, java.util.function.Consumer<Boolean> started) {
-        final Context app = c.getApplicationContext();
-        final boolean first = installed(app, t) == null;
-        U.IO.execute(() -> {
-            File out = new File(app.getCacheDir(), t.cacheFile);
-            boolean ok;
-            try (InputStream in = app.getAssets().open(t.cacheFile); OutputStream o = new FileOutputStream(out)) {
-                byte[] buf = new byte[64 * 1024];
-                int n;
-                while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
-                ok = true;
-            } catch (Throwable x) {
-                ok = false;
-            }
-            final boolean res = ok && install(app, out, first, t);
-            U.MAIN.post(() -> started.accept(res));
-        });
-    }
-
     static final class Release {
         String tag, url;
         long size;
