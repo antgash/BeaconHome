@@ -374,7 +374,7 @@ final class V {
         b.setFocusableInTouchMode(true);
         b.setContentDescription(label);
         b.setBackground(shape(GLASS_STRONG, 15, 0));
-        b.addView(icon, U.flp(dp(13), dp(13), Gravity.CENTER));
+        b.addView(icon, U.flp(dp(17), dp(17), Gravity.CENTER)); // glyph fills more of the 30dp button
         icon.setColor(TEXT);
         b.setOnFocusChangeListener((v, has) -> {
             b.setBackground(shape(has ? TEXT : GLASS_STRONG, 15, 0));

@@ -41,6 +41,8 @@
     <string name="cw_named">%1$s’s continue watching</string>
     <string name="cw_named_s">%1$s’ continue watching</string>
     <string name="cw_updated">Continue watching updated</string>
+    <string name="switched_profile">Switched to %1$s’s profile</string>
+    <string name="switched_profile_s">Switched to %1$s’ profile</string>
     <string name="dock_style">Dock style</string>
     <string name="done">Done</string>
     <string name="download_failed">Download failed · select to retry</string>
@@ -229,7 +231,6 @@
     <string name="svc_hero_sub">Top 10 movies · Popular series · New releases</string>
     <string name="svc_load_failed">Couldn\'t load %1$s right now. Check the internet connection.</string>
     <string name="switch_failed">Couldn\'t switch Nuvio profile</string>
-    <string name="switched_to">Switched to %1$s</string>
     <string name="theme_art">FROM ARTWORK</string>
     <string name="theme_choose">CHOOSE</string>
     <string name="theme_colors">Theme colors</string>
@@ -299,6 +300,7 @@
     <string name="prof_now_shared">%1$s now uses the shared settings</string>
     <string name="prof_is_shared">%1$s already uses the shared settings</string>
     <string name="ad_block">Ad blocking</string>
+    <string name="ad_blocker_btn">Ad Blocker</string>
     <string name="ad_block_adguard">AdGuard DNS (no account needed)</string>
     <string name="ad_block_nextdns">My NextDNS (adds the Sportzx ad list)</string>
     <string name="ad_block_off">Off (normal DNS)</string>

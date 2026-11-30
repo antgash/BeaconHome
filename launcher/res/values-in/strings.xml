@@ -41,6 +41,8 @@
     <string name="cw_named">Lanjutkan menonton %1$s</string>
     <string name="cw_named_s">Lanjutkan menonton %1$s</string>
     <string name="cw_updated">Lanjutkan menonton diperbarui</string>
+    <string name="switched_profile">Beralih ke profil %1$s</string>
+    <string name="switched_profile_s">Beralih ke profil %1$s</string>
     <string name="dock_style">Gaya dock</string>
     <string name="done">Selesai</string>
     <string name="download_failed">Unduhan gagal · pilih untuk mencoba lagi</string>
@@ -221,7 +223,6 @@
     <string name="svc_hero_sub">10 film teratas · Serial populer · Rilis baru</string>
     <string name="svc_load_failed">Tidak bisa memuat %1$s sekarang. Periksa koneksi internet.</string>
     <string name="switch_failed">Tidak bisa mengganti profil Nuvio</string>
-    <string name="switched_to">Beralih ke %1$s</string>
     <string name="theme_art">DARI GAMBAR</string>
     <string name="theme_choose">PILIH</string>
     <string name="theme_colors">Warna tema</string>
@@ -288,6 +289,7 @@
     <string name="prof_now_shared">%1$s sekarang memakai setelan bersama</string>
     <string name="prof_is_shared">%1$s sudah memakai setelan bersama</string>
     <string name="ad_block">Pemblokiran iklan</string>
+    <string name="ad_blocker_btn">Pemblokir iklan</string>
     <string name="ad_block_adguard">AdGuard DNS (tanpa akun)</string>
     <string name="ad_block_nextdns">NextDNS saya (menambahkan daftar iklan Sportzx)</string>
     <string name="ad_block_off">Mati (DNS biasa)</string>

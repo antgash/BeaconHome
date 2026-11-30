@@ -677,8 +677,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /**
-     * The panel under the shield button: the ad-blocking choices (with a tick on the one in use) and, with
-     * NextDNS + API key, what it blocked.
+     * The panel under the shield button: the current ad blocking, an "Ad Blocker" button that slides the
+     * four choices out (and back in once one is picked), and, with NextDNS + API key, what it blocked.
      */
     private void showAdStats() {
         final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
@@ -694,13 +694,28 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             a.y = at[1] + adStatsBtn.getHeight() + V.dp(8);
             w.setAttributes(a);
         }
-        final String mode = AdBlock.mode(this);
-        final boolean next = AdBlock.NEXTDNS.equals(mode);
-        final boolean on = !AdBlock.OFF.equals(mode);
-
         final LinearLayout col = U.col(this);
         col.setPadding(V.dp(16), V.dp(14), V.dp(16), V.dp(12));
         col.setBackground(V.shape(V.MENU_PANEL, 18, V.MENU_PANEL_LINE));
+        final View focus = fillAdPanel(d, col);
+
+        d.setContentView(col, new ViewGroup.LayoutParams(V.dp(300), U.WRAP));
+        d.show();
+        Sfx.watch(d.getWindow());
+        Sfx.open();
+        if (focus != null) focus.requestFocus();
+    }
+
+    /** The open set of choices in the ad-blocking panel (null while folded away). */
+    private Runnable adChoicesFold;
+
+    /** Builds (or rebuilds, after a change) the ad-blocking panel's contents. Returns the view to select. */
+    private View fillAdPanel(final android.app.Dialog d, final LinearLayout col) {
+        col.removeAllViews();
+        adChoicesFold = null;
+        final String mode = AdBlock.mode(this);
+        final boolean next = AdBlock.NEXTDNS.equals(mode);
+        final boolean on = !AdBlock.OFF.equals(mode);
 
         LinearLayout head = U.row(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -718,21 +733,68 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         head.addView(chip);
         col.addView(head, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
-        // The choices, current one ticked.
-        View focus = null;
+        // One "Ad Blocker" button; Select slides the four choices out under it.
+        final Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
+        final View toggle = adChoice(t(R.string.ad_blocker_btn), chev, null);
+        col.addView(toggle, lp(U.MATCH, V.dp(36), 0, 10, 0, 0));
+
+        final LinearLayout choices = U.col(this);
+        choices.setVisibility(View.GONE);
+        col.addView(choices, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+        final View[] current = new View[1];
         String[] modes = {AdBlock.ADGUARD, AdBlock.ADGUARD_ME, AdBlock.NEXTDNS, AdBlock.OFF};
         int[] labels = {R.string.ad_block_adguard, R.string.ad_block_adguard_me, R.string.ad_block_nextdns, R.string.ad_block_off};
+        final boolean[] open = {false};
+        final Runnable fold = () -> {
+            if (!open[0]) return;
+            open[0] = false;
+            adChoicesFold = null;
+            slide(choices, false, null);
+            chev.animate().rotation(0f).setDuration(220).start();
+            toggle.requestFocus();
+        };
         for (int i = 0; i < modes.length; i++) {
             final String m = modes[i];
-            View row = adChoice(t(labels[i]), m.equals(mode), () -> {
-                d.dismiss();
-                if (AdBlock.ADGUARD_ME.equals(m)) editAdGuard();
-                else if (AdBlock.NEXTDNS.equals(m)) editNextDns();
-                else if (!m.equals(AdBlock.mode(this))) applyAdBlock(m, "", "");
+            final Icon check = new Icon(this, Icon.CHECK);
+            check.setVisibility(m.equals(mode) ? View.VISIBLE : View.INVISIBLE);
+            View row = adChoice(t(labels[i]), check, () -> {
+                if (AdBlock.ADGUARD_ME.equals(m) || AdBlock.NEXTDNS.equals(m)) {
+                    // These ask for an ID first: fold the choices away, then hand over to that screen.
+                    open[0] = false;
+                    adChoicesFold = null;
+                    chev.animate().rotation(0f).setDuration(220).start();
+                    slide(choices, false, () -> {
+                        d.dismiss();
+                        if (AdBlock.ADGUARD_ME.equals(m)) editAdGuard(); else editNextDns();
+                    });
+                    return;
+                }
+                fold.run();
+                if (m.equals(AdBlock.mode(this))) return;
+                applyAdBlock(m, "", "", () -> {
+                    if (!d.isShowing()) return;
+                    View f = fillAdPanel(d, col);
+                    if (f != null) f.requestFocus();
+                });
             });
-            col.addView(row, lp(U.MATCH, V.dp(36), 0, i == 0 ? 10 : 3, 0, 0));
-            if (focus == null || m.equals(mode)) focus = row;
+            choices.addView(row, lp(U.MATCH, V.dp(36), 10, 3, 0, 0));
+            if (current[0] == null || m.equals(mode)) current[0] = row;
         }
+        toggle.setOnClickListener(v -> {
+            Sfx.select();
+            if (open[0]) { fold.run(); return; }
+            open[0] = true;
+            adChoicesFold = fold;
+            chev.animate().rotation(180f).setDuration(220).start();
+            slide(choices, true, null);
+            if (current[0] != null) current[0].requestFocus();
+        });
+        // Back folds the choices away before it closes the panel.
+        d.setOnKeyListener((dlg, code, e) -> {
+            if (code != android.view.KeyEvent.KEYCODE_BACK || adChoicesFold == null) return false;
+            if (e.getAction() == android.view.KeyEvent.ACTION_UP) adChoicesFold.run();
+            return true;
+        });
 
         final LinearLayout body = U.col(this);
         if (on) col.addView(body, lp(U.MATCH, U.WRAP, 0, 12, 0, 0));
@@ -746,19 +808,44 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final android.content.Context app = getApplicationContext();
             U.IO.execute(() -> {
                 final NextDnsStats.Stats st = NextDnsStats.load(app);
-                U.MAIN.post(() -> { if (d.isShowing()) fillAdStats(body, st); });
+                U.MAIN.post(() -> { if (d.isShowing() && body.getParent() == col) fillAdStats(body, st); });
             });
         }
-
-        d.setContentView(col, new ViewGroup.LayoutParams(V.dp(320), U.WRAP));
-        d.show();
-        Sfx.watch(d.getWindow());
-        Sfx.open();
-        if (focus != null) focus.requestFocus();
+        return toggle;
     }
 
-    /** One choice in the ad-blocking panel: a pill row like the profile list, ticked when in use. */
-    private View adChoice(String label, boolean current, final Runnable run) {
+    /** Slides a block open (height grows, rows drift down into place) or shut, then runs {@code done}. */
+    private void slide(final View v, final boolean open, final Runnable done) {
+        v.animate().cancel();
+        final ViewGroup.LayoutParams p = v.getLayoutParams();
+        int w = ((View) v.getParent()).getWidth();
+        v.measure(View.MeasureSpec.makeMeasureSpec(Math.max(1, w - ((View) v.getParent()).getPaddingLeft() - ((View) v.getParent()).getPaddingRight()), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        final int full = v.getMeasuredHeight();
+        final int from = open ? 0 : (v.getVisibility() == View.VISIBLE ? v.getHeight() : 0), to = open ? full : 0;
+        p.height = from;
+        v.setLayoutParams(p);
+        v.setVisibility(View.VISIBLE);
+        v.setAlpha(open ? 0f : 1f);
+        v.setTranslationY(open ? -V.dpf(10) : 0f);
+        v.animate().alpha(open ? 1f : 0f).translationY(open ? 0f : -V.dpf(10)).setDuration(220).start();
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofInt(from, to);
+        a.setDuration(220);
+        a.setInterpolator(new android.view.animation.DecelerateInterpolator());
+        a.addUpdateListener(an -> { p.height = (Integer) an.getAnimatedValue(); v.setLayoutParams(p); });
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator an) {
+                p.height = U.WRAP;
+                v.setLayoutParams(p);
+                if (!open) v.setVisibility(View.GONE);
+                if (done != null) done.run();
+            }
+        });
+        a.start();
+    }
+
+    /** One row in the ad-blocking panel: a pill row like the profile list, with an icon on the right (tick or chevron). */
+    private View adChoice(String label, final Icon mark, final Runnable run) {
         final LinearLayout row = U.row(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(V.dp(12), 0, V.dp(12), 0);
@@ -768,16 +855,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final TextView name = V.text(this, label, 12, 600, V.TEXT);
         V.ellipsize(name);
         row.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
-        final Icon check = new Icon(this, Icon.CHECK);
-        check.setColor(V.TEXT);
-        check.setVisibility(current ? View.VISIBLE : View.INVISIBLE);
-        row.addView(check, lp(V.dp(13), V.dp(13), 8, 0, 0, 0));
+        mark.setColor(V.TEXT);
+        row.addView(mark, lp(V.dp(13), V.dp(13), 8, 0, 0, 0));
         row.setOnFocusChangeListener((v, has) -> {
             row.setBackground(V.shape(has ? V.TEXT : 0, 25, 0));
             name.setTextColor(has ? V.INK : V.TEXT);
-            check.setColor(has ? V.INK : V.TEXT);
+            mark.setColor(has ? V.INK : V.TEXT);
         });
-        row.setOnClickListener(v -> { Sfx.select(); run.run(); });
+        if (run != null) row.setOnClickListener(v -> { Sfx.select(); run.run(); });
         return row;
     }
 
@@ -891,7 +976,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         FrameLayout face = new FrameLayout(this);
         face.setBackground(V.shape(0xFF1E88E5, 15, 0));
         V.circle(face);
-        profileInitial = V.text(this, "", 12, 800, V.TEXT);
+        profileInitial = V.text(this, "", 14, 800, V.TEXT);
         profileInitial.setGravity(Gravity.CENTER);
         face.addView(profileInitial, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         profileImg = V.image(this, ImageView.ScaleType.CENTER_CROP);
@@ -1173,7 +1258,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final String r = NuvioProfiles.switchTo(getApplicationContext(), p);
             U.MAIN.post(() -> {
                 if ("ok".equals(r)) {
-                    Toast.makeText(this, t(R.string.switched_to, p.name), Toast.LENGTH_SHORT).show();
                     // Show the new profile's name and colour now, before Continue watching reloads and flashes,
                     // so the flash never lands on the previous profile's colour.
                     activeProfileId = p.id;
@@ -1188,6 +1272,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     paintCwHead(V.accent());
                     refreshProfiles();
                     U.MAIN.postDelayed(profileReload, 1200); // Nuvio can report the new active profile a moment late
+                    // The row's own popup says "Switched to …'s profile"; if the row doesn't visibly change, say it anyway.
+                    final long asked = android.os.SystemClock.elapsedRealtime();
+                    U.MAIN.postDelayed(() -> { if (cwNoticeAt < asked && p.name != null && p.name.equals(cwOwner)) showCwNotice(); }, 6000);
                     nuvioAt = 0;
                     cwSwitchSettleUntil = android.os.SystemClock.elapsedRealtime() + CW_SWITCH_SETTLE_MS;
                     cwSwitchFlashed = false;   // a new switch gets its own flash
@@ -1507,7 +1594,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 .show();
     }
 
-    private void applyAdBlock(final String mode, final String id, final String key) {
+    private void applyAdBlock(final String mode, final String id, final String key) { applyAdBlock(mode, id, key, null); }
+
+    private void applyAdBlock(final String mode, final String id, final String key, final Runnable done) {
         Toast.makeText(this, t(R.string.working), Toast.LENGTH_SHORT).show();
         final android.content.Context app = getApplicationContext();
         final boolean off = AdBlock.OFF.equals(mode);
@@ -1539,6 +1628,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 else if (added < 0) msg += "\n" + t(R.string.ad_block_add_failed);
                 Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
                 refreshMenuValues();
+                if (done != null) done.run();
             });
         });
     }
@@ -4255,8 +4345,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private View cwNotice;
 
-    /** The "Continue watching updated" popup, styled like the long-press sheets and lifted over the row. */
-    private void showCwNotice() { showNotice(t(R.string.cw_updated)); }
+    /** The popup over the row after a profile switch: "Switched to Anthony’s profile" (or "Continue watching updated" with no name). */
+    private long cwNoticeAt;
+
+    private void showCwNotice() {
+        cwNoticeAt = android.os.SystemClock.elapsedRealtime();
+        if (TextUtils.isEmpty(cwOwner)) { showNotice(t(R.string.cw_updated)); return; }
+        String n = cwOwner.trim();
+        showNotice(t(n.toLowerCase(Locale.ROOT).endsWith("s") ? R.string.switched_profile_s : R.string.switched_profile, n));
+    }
 
     private void showNotice(String text) {
         if (cwNotice != null) { ui.removeView(cwNotice); cwNotice = null; }

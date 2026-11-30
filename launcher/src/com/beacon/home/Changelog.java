@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Tidier top bar", "Nov 30", "Bigger symbols in the top-right buttons, a smaller ad blocking panel and one profile pop-up", null,
+                    Icon.SHIELD, "The shield, Wi-Fi and settings symbols are bigger inside the same-size buttons",
+                    Icon.CHEVRON_DOWN, "The ad blocking panel shows one Ad Blocker button: select it and the four choices slide out, then slide away once you pick one",
+                    Icon.CHECK, "Switching profile shows a single pop-up, \"Switched to Anthony's profile\", instead of two"),
             new Entry("Ad blocking", "Nov 30", "A shield button in the top bar blocks ads in every app on the TV", null,
                     Icon.SHIELD, "The shield replaces the input button, right of the profile picture. It's crossed out while ad blocking is off",
                     Icon.CHECK, "Select it to pick AdGuard DNS (no account needed), your own AdGuard DNS server, your own NextDNS, or Off. beacon switches the TV's Private DNS over",

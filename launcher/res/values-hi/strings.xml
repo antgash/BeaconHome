@@ -41,6 +41,8 @@
     <string name="cw_named">%1$s के लिए देखना जारी रखें</string>
     <string name="cw_named_s">%1$s के लिए देखना जारी रखें</string>
     <string name="cw_updated">देखना जारी रखें अपडेट हुआ</string>
+    <string name="switched_profile">%1$s की प्रोफ़ाइल पर स्विच किया</string>
+    <string name="switched_profile_s">%1$s की प्रोफ़ाइल पर स्विच किया</string>
     <string name="dock_style">डॉक की शैली</string>
     <string name="done">हो गया</string>
     <string name="download_failed">डाउनलोड नहीं हुआ · दोबारा कोशिश के लिए चुनें</string>
@@ -221,7 +223,6 @@
     <string name="svc_hero_sub">टॉप 10 फ़िल्में · लोकप्रिय सीरीज़ · नई रिलीज़</string>
     <string name="svc_load_failed">%1$s अभी लोड नहीं हो सका। इंटरनेट कनेक्शन जाँचें।</string>
     <string name="switch_failed">Nuvio प्रोफ़ाइल नहीं बदल सकी</string>
-    <string name="switched_to">%1$s पर बदला</string>
     <string name="theme_art">तस्वीरों से</string>
     <string name="theme_choose">चुनें</string>
     <string name="theme_colors">थीम के रंग</string>
@@ -290,6 +291,7 @@
     <string name="prof_now_shared">%1$s अब साझा सेटिंग इस्तेमाल करता है</string>
     <string name="prof_is_shared">%1$s पहले से साझा सेटिंग इस्तेमाल करता है</string>
     <string name="ad_block">विज्ञापन ब्लॉकिंग</string>
+    <string name="ad_blocker_btn">ऐड ब्लॉकर</string>
     <string name="ad_block_adguard">AdGuard DNS (खाते की ज़रूरत नहीं)</string>
     <string name="ad_block_nextdns">मेरा NextDNS (Sportzx विज्ञापन सूची जोड़ता है)</string>
     <string name="ad_block_off">बंद (सामान्य DNS)</string>

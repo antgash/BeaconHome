@@ -41,6 +41,8 @@
     <string name="cw_named">Seguir viendo de %1$s</string>
     <string name="cw_named_s">Seguir viendo de %1$s</string>
     <string name="cw_updated">Seguir viendo actualizado</string>
+    <string name="switched_profile">Cambiado al perfil de %1$s</string>
+    <string name="switched_profile_s">Cambiado al perfil de %1$s</string>
     <string name="dock_style">Estilo del dock</string>
     <string name="done">Hecho</string>
     <string name="download_failed">La descarga falló · selecciona para reintentar</string>
@@ -229,7 +231,6 @@
     <string name="svc_hero_sub">Top 10 películas · Series populares · Estrenos</string>
     <string name="svc_load_failed">No se pudo cargar %1$s ahora. Revisa la conexión a internet.</string>
     <string name="switch_failed">No se pudo cambiar el perfil de Nuvio</string>
-    <string name="switched_to">Cambiado a %1$s</string>
     <string name="theme_art">DE LAS IMÁGENES</string>
     <string name="theme_choose">ELEGIR</string>
     <string name="theme_colors">Colores del tema</string>
@@ -301,6 +302,7 @@
     <string name="prof_now_shared">%1$s ahora usa los ajustes compartidos</string>
     <string name="prof_is_shared">%1$s ya usa los ajustes compartidos</string>
     <string name="ad_block">Bloqueo de anuncios</string>
+    <string name="ad_blocker_btn">Bloqueador de anuncios</string>
     <string name="ad_block_adguard">AdGuard DNS (sin cuenta)</string>
     <string name="ad_block_nextdns">Mi NextDNS (añade la lista de anuncios de Sportzx)</string>
     <string name="ad_block_off">Desactivado (DNS normal)</string>
