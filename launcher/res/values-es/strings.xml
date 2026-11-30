@@ -82,7 +82,6 @@
     <string name="greet_morning">Buenos días</string>
     <string name="greet_night">Buenas noches</string>
     <string name="has_pin">%1$s tiene PIN: elígelo en Nuvio</string>
-    <string name="hdmi_failed">No se pudo abrir la entrada HDMI</string>
     <string name="hide">Ocultar</string>
     <string name="hide_home">Ocultar de Inicio</string>
     <string name="hide_svc_row">Ocultar fila de servicios de streaming</string>
@@ -299,7 +298,6 @@
     <string name="prof_now_shared">%1$s ahora usa los ajustes compartidos</string>
     <string name="prof_is_shared">%1$s ya usa los ajustes compartidos</string>
     <string name="ad_block">Bloqueo de anuncios</string>
-    <string name="ad_block_sheet">Bloquea anuncios en todas las apps de esta TV</string>
     <string name="ad_block_adguard">AdGuard DNS (sin cuenta)</string>
     <string name="ad_block_nextdns">Mi NextDNS (añade la lista de anuncios de Sportzx)</string>
     <string name="ad_block_off">Desactivado (DNS normal)</string>
@@ -321,14 +319,12 @@
     <string name="phone_scan">Escanea con la cámara del teléfono (misma Wi-Fi que la TV), pega el ID y la clave de API en la página que se abre y toca Aplicar.</string>
     <string name="phone_saved">Guardado. Mira tu TV.</string>
     <string name="phone_no_network">La TV no está en una red doméstica, así que el teléfono no puede conectarse.</string>
-    <string name="ad_stats">Estadísticas del bloqueo de anuncios</string>
     <string name="encrypted_dns">DNS cifrado para todas las apps de esta TV</string>
     <string name="ad_active">ACTIVO</string>
-    <string name="stats_need_key">Añade tu clave de API de NextDNS en Sistema &gt; Bloqueo de anuncios para ver aquí lo que se bloquea.</string>
+    <string name="stats_need_key">Elige Mi NextDNS arriba y añade tu clave de API para ver aquí lo que se bloquea.</string>
     <string name="stats_adguard">Los anuncios se bloquean en todas las apps de esta TV. AdGuard guarda sus cifras en su propio sitio, así que no aparecen aquí.</string>
     <string name="stats_loading">Cargando…</string>
-    <string name="ad_settings">Ajustes del bloqueo de anuncios</string>
-    <string name="stats_error">No se pudieron cargar las estadísticas de NextDNS. Revisa la clave de API en Sistema &gt; Bloqueo de anuncios.</string>
+    <string name="stats_error">No se pudieron cargar las estadísticas de NextDNS. Elige Mi NextDNS arriba para revisar la clave de API.</string>
     <string name="stats_head">%1$s anuncios y rastreadores bloqueados en las últimas 24 horas</string>
     <string name="stat_blocked">Bloqueados</string>
     <string name="stat_lookups">Consultas</string>

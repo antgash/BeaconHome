@@ -591,11 +591,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // The active Nuvio profile's picture; Select lists the profiles to switch to. Hidden until a Nuvio app
         // offers its profiles to launchers (Nuvio Beacon does; official Nuvio doesn't yet).
         right.addView(buildProfileButton(), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        // Only while System > Ad blocking is on: what's been blocked (NextDNS), next to the profile picture.
-        adStatsBtn = roundButton(Icon.SHIELD, t(R.string.ad_stats), v -> showAdStats());
-        adStatsBtn.setVisibility(AdBlock.OFF.equals(AdBlock.mode(this)) ? View.GONE : View.VISIBLE);
+        // Ad blocking: turn it on or off and see what's been blocked. Crossed out while it's off.
+        adIcon = new Icon(this, AdBlock.OFF.equals(AdBlock.mode(this)) ? Icon.SHIELD_OFF : Icon.SHIELD);
+        adStatsBtn = V.iconButton(this, adIcon, t(R.string.ad_block));
+        adStatsBtn.setOnClickListener(v -> showAdStats());
         right.addView(adStatsBtn, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        right.addView(roundButton(Icon.HDMI, "HDMI", v -> openHdmi()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         wifiIcon = new Icon(this, Icon.WIFI);
         View wifi = V.iconButton(this, wifiIcon, t(R.string.wifi));
         wifi.setOnClickListener(v -> openSetting(Settings.ACTION_WIFI_SETTINGS));
@@ -608,15 +608,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // ------------------------------------------------------------------ ad blocking stats
 
     private View adStatsBtn;
+    private Icon adIcon;
 
     private void refreshAdStatsButton() {
-        if (adStatsBtn == null) return;
-        boolean on = !AdBlock.OFF.equals(AdBlock.mode(this));
-        if (!on && adStatsBtn.hasFocus() && menuPill != null) menuPill.requestFocus();
-        adStatsBtn.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (adIcon != null) adIcon.setType(AdBlock.OFF.equals(AdBlock.mode(this)) ? Icon.SHIELD_OFF : Icon.SHIELD);
     }
 
-    /** A panel under the shield button: which ad-blocking DNS is on and, with NextDNS + API key, what it blocked. */
+    /**
+     * The panel under the shield button: the ad-blocking choices (with a tick on the one in use) and, with
+     * NextDNS + API key, what it blocked.
+     */
     private void showAdStats() {
         final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
         android.view.Window w = d.getWindow();
@@ -633,6 +634,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         final String mode = AdBlock.mode(this);
         final boolean next = AdBlock.NEXTDNS.equals(mode);
+        final boolean on = !AdBlock.OFF.equals(mode);
 
         final LinearLayout col = U.col(this);
         col.setPadding(V.dp(16), V.dp(14), V.dp(16), V.dp(12));
@@ -640,23 +642,41 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         LinearLayout head = U.row(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        Icon sh = new Icon(this, Icon.SHIELD);
+        Icon sh = new Icon(this, on ? Icon.SHIELD : Icon.SHIELD_OFF);
         sh.setColor(V.TEXT);
         head.addView(sh, new LinearLayout.LayoutParams(V.dp(18), V.dp(18)));
         LinearLayout names = U.col(this);
-        names.addView(V.text(this, adBlockLabel(), 14, 700, V.TEXT));
+        names.addView(V.text(this, on ? adBlockLabel() : t(R.string.ad_block), 14, 700, V.TEXT));
         names.addView(V.dim(V.text(this, t(R.string.encrypted_dns), 9.5f, 500, V.TEXT), 0.6f));
         head.addView(names, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
         ((LinearLayout.LayoutParams) names.getLayoutParams()).leftMargin = V.dp(10);
-        TextView chip = V.text(this, t(R.string.ad_active), 9, 800, V.INK);
+        TextView chip = V.text(this, on ? t(R.string.ad_active) : t(R.string.off).toUpperCase(L.locale(this)), 9, 800, on ? V.INK : V.TEXT);
         chip.setPadding(V.dp(8), V.dp(3), V.dp(8), V.dp(3));
-        chip.setBackground(V.shape(V.accent(), 10, 0));
+        chip.setBackground(V.shape(on ? V.accent() : U.alpha(V.TEXT, 0.15f), 10, 0));
         head.addView(chip);
         col.addView(head, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
+        // The choices, current one ticked.
+        View focus = null;
+        String[] modes = {AdBlock.ADGUARD, AdBlock.ADGUARD_ME, AdBlock.NEXTDNS, AdBlock.OFF};
+        int[] labels = {R.string.ad_block_adguard, R.string.ad_block_adguard_me, R.string.ad_block_nextdns, R.string.ad_block_off};
+        for (int i = 0; i < modes.length; i++) {
+            final String m = modes[i];
+            View row = adChoice(t(labels[i]), m.equals(mode), () -> {
+                d.dismiss();
+                if (AdBlock.ADGUARD_ME.equals(m)) editAdGuard();
+                else if (AdBlock.NEXTDNS.equals(m)) editNextDns();
+                else if (!m.equals(AdBlock.mode(this))) applyAdBlock(m, "", "");
+            });
+            col.addView(row, lp(U.MATCH, V.dp(36), 0, i == 0 ? 10 : 3, 0, 0));
+            if (focus == null || m.equals(mode)) focus = row;
+        }
+
         final LinearLayout body = U.col(this);
-        col.addView(body, lp(U.MATCH, U.WRAP, 0, 12, 0, 0));
-        if (!next || !NextDnsStats.configured(this)) {
+        if (on) col.addView(body, lp(U.MATCH, U.WRAP, 0, 12, 0, 0));
+        if (!on) {
+            // nothing more to show
+        } else if (!next || !NextDnsStats.configured(this)) {
             body.addView(V.dim(V.text(this, t(next ? R.string.stats_need_key : R.string.stats_adguard), 11, 500, V.TEXT), 0.8f));
         } else {
             body.addView(V.dim(V.text(this, t(R.string.stats_loading), 11, 500, V.TEXT), 0.7f));
@@ -667,13 +687,35 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             });
         }
 
-        LinearLayout set = menuButton(Icon.GEAR, t(R.string.ad_settings), null, () -> { d.dismiss(); openMenuTo("system"); });
-        col.addView(set, lp(U.MATCH, V.dp(40), 0, 12, 0, 0));
         d.setContentView(col, new ViewGroup.LayoutParams(V.dp(320), U.WRAP));
         d.show();
         Sfx.watch(d.getWindow());
         Sfx.open();
-        set.requestFocus();
+        if (focus != null) focus.requestFocus();
+    }
+
+    /** One choice in the ad-blocking panel: a pill row like the profile list, ticked when in use. */
+    private View adChoice(String label, boolean current, final Runnable run) {
+        final LinearLayout row = U.row(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(V.dp(12), 0, V.dp(12), 0);
+        row.setFocusable(true);
+        row.setFocusableInTouchMode(true);
+        row.setBackground(V.shape(0, 25, 0));
+        final TextView name = V.text(this, label, 12, 600, V.TEXT);
+        V.ellipsize(name);
+        row.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+        final Icon check = new Icon(this, Icon.CHECK);
+        check.setColor(V.TEXT);
+        check.setVisibility(current ? View.VISIBLE : View.INVISIBLE);
+        row.addView(check, lp(V.dp(13), V.dp(13), 8, 0, 0, 0));
+        row.setOnFocusChangeListener((v, has) -> {
+            row.setBackground(V.shape(has ? V.TEXT : 0, 25, 0));
+            name.setTextColor(has ? V.INK : V.TEXT);
+            check.setColor(has ? V.INK : V.TEXT);
+        });
+        row.setOnClickListener(v -> { Sfx.select(); run.run(); });
+        return row;
     }
 
     private void fillAdStats(LinearLayout body, NextDnsStats.Stats st) {
@@ -1285,15 +1327,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return AdBlock.ADGUARD.equals(m) || AdBlock.ADGUARD_ME.equals(m) ? t(R.string.adguard_name) : AdBlock.NEXTDNS.equals(m) ? t(R.string.nextdns_name) : t(R.string.off);
     }
 
-    /** System > Ad blocking: switches the TV's Private DNS, so ads are blocked in every app. */
-    private void pickAdBlock() {
-        new ActionSheet(this, t(R.string.ad_block_sheet))
-                .add(t(R.string.ad_block_adguard), Icon.SHIELD, () -> applyAdBlock(AdBlock.ADGUARD, "", ""))
-                .add(t(R.string.ad_block_adguard_me), Icon.SHIELD, this::editAdGuard)
-                .add(t(R.string.ad_block_nextdns), Icon.SHIELD, this::editNextDns)
-                .add(t(R.string.ad_block_off), Icon.SHIELD_OFF, () -> applyAdBlock(AdBlock.OFF, "", ""))
-                .show();
-    }
 
     private void editNextDns() {
         final EditText id = new EditText(this), key = new EditText(this);
@@ -1823,7 +1856,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.EYE, t(R.string.hide_svc_row), "svc_off", false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.SHIELD, t(R.string.ad_block), this::adBlockLabel, this::pickAdBlock), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.LIGHTHOUSE, t(R.string.home_screen), () -> beaconIsHome() ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.APPS, t(R.string.show_hidden), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
@@ -4254,18 +4286,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!Apps.start(this, i)) openSetting(Settings.ACTION_SETTINGS);
     }
 
-    private void openHdmi() {
-        Intent i = new Intent(Intent.ACTION_MAIN);
-        try {
-            TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
-            if (tim != null) for (TvInputInfo info : tim.getTvInputList()) {
-                if (info.isPassthroughInput() && info.getType() == TvInputInfo.TYPE_HDMI) {
-                    if (Apps.start(this, new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(info.getId())))) return;
-                }
-            }
-        } catch (Throwable ignored) {}
-        Toast.makeText(this, t(R.string.hdmi_failed), Toast.LENGTH_SHORT).show();
-    }
 
     /**
      * Rows scroll so the focused card always sits at the left margin (like Google TV / Apple TV),

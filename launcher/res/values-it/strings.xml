@@ -78,7 +78,6 @@
     <string name="github_retry">Impossibile raggiungere GitHub · seleziona per riprovare</string>
     <string name="go_details">Vai ai dettagli</string>
     <string name="has_pin">%1$s ha un PIN: sceglilo in Nuvio</string>
-    <string name="hdmi_failed">Impossibile aprire l’ingresso HDMI</string>
     <string name="hide">Nascondi</string>
     <string name="hide_home">Nascondi dalla Home</string>
     <string name="hide_svc_row">Nascondi la fila dei servizi di streaming</string>
@@ -290,7 +289,6 @@
     <string name="prof_now_shared">%1$s ora usa le impostazioni condivise</string>
     <string name="prof_is_shared">%1$s usa già le impostazioni condivise</string>
     <string name="ad_block">Blocco pubblicità</string>
-    <string name="ad_block_sheet">Blocca la pubblicità in tutte le app di questa TV</string>
     <string name="ad_block_adguard">AdGuard DNS (senza account)</string>
     <string name="ad_block_nextdns">Il mio NextDNS (aggiunge la lista pubblicità di Sportzx)</string>
     <string name="ad_block_off">Disattivato (DNS normale)</string>
@@ -312,14 +310,12 @@
     <string name="phone_scan">Inquadra con la fotocamera del telefono (stessa Wi-Fi della TV), incolla ID e chiave API nella pagina che si apre e tocca Applica.</string>
     <string name="phone_saved">Salvato. Guarda la TV.</string>
     <string name="phone_no_network">La TV non è su una rete domestica, quindi il telefono non può raggiungerla.</string>
-    <string name="ad_stats">Statistiche blocco pubblicità</string>
     <string name="encrypted_dns">DNS crittografato per tutte le app di questa TV</string>
     <string name="ad_active">ATTIVO</string>
-    <string name="stats_need_key">Aggiungi la chiave API di NextDNS in Sistema &gt; Blocco pubblicità per vedere qui cosa viene bloccato.</string>
+    <string name="stats_need_key">Scegli Il mio NextDNS qui sopra e aggiungi la chiave API per vedere qui cosa viene bloccato.</string>
     <string name="stats_adguard">La pubblicità è bloccata in tutte le app di questa TV. AdGuard mostra i suoi numeri solo sul proprio sito, quindi qui non compaiono.</string>
     <string name="stats_loading">Caricamento…</string>
-    <string name="ad_settings">Impostazioni blocco pubblicità</string>
-    <string name="stats_error">Impossibile caricare le statistiche di NextDNS. Controlla la chiave API in Sistema &gt; Blocco pubblicità.</string>
+    <string name="stats_error">Impossibile caricare le statistiche di NextDNS. Scegli Il mio NextDNS qui sopra per controllare la chiave API.</string>
     <string name="stats_head">%1$s annunci e tracker bloccati nelle ultime 24 ore</string>
     <string name="stat_blocked">Bloccati</string>
     <string name="stat_lookups">Richieste</string>

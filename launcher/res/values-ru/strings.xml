@@ -82,7 +82,6 @@
     <string name="greet_morning">Доброе утро</string>
     <string name="greet_night">Доброй ночи</string>
     <string name="has_pin">У профиля %1$s есть PIN — выберите его в Nuvio</string>
-    <string name="hdmi_failed">Не удалось открыть вход HDMI</string>
     <string name="hide">Скрыть</string>
     <string name="hide_home">Скрыть с главного экрана</string>
     <string name="hide_svc_row">Скрыть ряд стриминговых сервисов</string>
@@ -301,7 +300,6 @@
     <string name="prof_now_shared">%1$s теперь использует общие настройки</string>
     <string name="prof_is_shared">%1$s уже использует общие настройки</string>
     <string name="ad_block">Блокировка рекламы</string>
-    <string name="ad_block_sheet">Блокировать рекламу во всех приложениях на этом ТВ</string>
     <string name="ad_block_adguard">AdGuard DNS (без аккаунта)</string>
     <string name="ad_block_nextdns">Мой NextDNS (добавит список рекламы Sportzx)</string>
     <string name="ad_block_off">Выкл. (обычный DNS)</string>
@@ -323,14 +321,12 @@
     <string name="phone_scan">Отсканируйте камерой телефона (та же Wi-Fi, что у ТВ), вставьте ID и API-ключ на открывшейся странице и нажмите «Применить».</string>
     <string name="phone_saved">Сохранено. Посмотрите на ТВ.</string>
     <string name="phone_no_network">ТВ не подключён к домашней сети, телефон не может до него достучаться.</string>
-    <string name="ad_stats">Статистика блокировки рекламы</string>
     <string name="encrypted_dns">Зашифрованный DNS для всех приложений на этом ТВ</string>
     <string name="ad_active">ВКЛ.</string>
-    <string name="stats_need_key">Добавьте API-ключ NextDNS в «Система &gt; Блокировка рекламы», чтобы видеть здесь, что блокируется.</string>
+    <string name="stats_need_key">Выберите выше «Мой NextDNS» и добавьте API-ключ, чтобы видеть здесь, что блокируется.</string>
     <string name="stats_adguard">Реклама блокируется во всех приложениях на этом ТВ. AdGuard хранит статистику на своём сайте, поэтому здесь её нет.</string>
     <string name="stats_loading">Загрузка…</string>
-    <string name="ad_settings">Настройки блокировки рекламы</string>
-    <string name="stats_error">Не удалось загрузить статистику NextDNS. Проверьте API-ключ в «Система &gt; Блокировка рекламы».</string>
+    <string name="stats_error">Не удалось загрузить статистику NextDNS. Выберите выше «Мой NextDNS», чтобы проверить API-ключ.</string>
     <string name="stats_head">Заблокировано рекламы и трекеров за 24 часа: %1$s</string>
     <string name="stat_blocked">Заблокировано</string>
     <string name="stat_lookups">Запросов</string>

@@ -82,7 +82,6 @@
     <string name="greet_morning">Good morning</string>
     <string name="greet_night">Good night</string>
     <string name="has_pin">%1$s has a PIN — choose it in Nuvio</string>
-    <string name="hdmi_failed">Couldn\'t open the HDMI input</string>
     <string name="hide">Hide</string>
     <string name="hide_home">Hide from Home</string>
     <string name="hide_svc_row">Hide streaming services row</string>
@@ -297,7 +296,6 @@
     <string name="prof_now_shared">%1$s now uses the shared settings</string>
     <string name="prof_is_shared">%1$s already uses the shared settings</string>
     <string name="ad_block">Ad blocking</string>
-    <string name="ad_block_sheet">Block ads in every app on this TV</string>
     <string name="ad_block_adguard">AdGuard DNS (no account needed)</string>
     <string name="ad_block_nextdns">My NextDNS (adds the Sportzx ad list)</string>
     <string name="ad_block_off">Off (normal DNS)</string>
@@ -321,14 +319,12 @@
     <string name="phone_scan">Scan with your phone\'s camera (same Wi-Fi as the TV), paste the ID and API key on the page that opens, and tap Apply.</string>
     <string name="phone_saved">Saved. Check your TV.</string>
     <string name="phone_no_network">The TV isn\'t on a home network, so the phone can\'t reach it.</string>
-    <string name="ad_stats">Ad blocking stats</string>
     <string name="encrypted_dns">Encrypted DNS for every app on this TV</string>
     <string name="ad_active">ACTIVE</string>
-    <string name="stats_need_key">Add your NextDNS API key in System &gt; Ad blocking to see what gets blocked here.</string>
+    <string name="stats_need_key">Pick My NextDNS above and add your API key to see what gets blocked here.</string>
     <string name="stats_adguard">Ads are blocked for every app on this TV. AdGuard keeps its counts on its own site, so they don\'t show here.</string>
     <string name="stats_loading">Loading…</string>
-    <string name="ad_settings">Ad blocking settings</string>
-    <string name="stats_error">Couldn\'t load stats from NextDNS. Check the API key in System &gt; Ad blocking.</string>
+    <string name="stats_error">Couldn\'t load stats from NextDNS. Pick My NextDNS above to check the API key.</string>
     <string name="stats_head">%1$s ads and trackers blocked in the last 24 hours</string>
     <string name="stat_blocked">Blocked</string>
     <string name="stat_lookups">Lookups</string>

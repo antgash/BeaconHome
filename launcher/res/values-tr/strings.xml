@@ -78,7 +78,6 @@
     <string name="github_retry">GitHub’a ulaşılamadı · tekrar denemek için seçin</string>
     <string name="go_details">Ayrıntılara git</string>
     <string name="has_pin">%1$s profilinin PIN’i var: Nuvio’da seçin</string>
-    <string name="hdmi_failed">HDMI girişi açılamadı</string>
     <string name="hide">Gizle</string>
     <string name="hide_home">Ana ekrandan gizle</string>
     <string name="hide_svc_row">Yayın hizmetleri satırını gizle</string>
@@ -288,7 +287,6 @@
     <string name="prof_now_shared">%1$s artık ortak ayarları kullanıyor</string>
     <string name="prof_is_shared">%1$s zaten ortak ayarları kullanıyor</string>
     <string name="ad_block">Reklam engelleme</string>
-    <string name="ad_block_sheet">Bu TV\'deki tüm uygulamalarda reklamları engelle</string>
     <string name="ad_block_adguard">AdGuard DNS (hesap gerekmez)</string>
     <string name="ad_block_nextdns">NextDNS\'im (Sportzx reklam listesini ekler)</string>
     <string name="ad_block_off">Kapalı (normal DNS)</string>
@@ -310,14 +308,12 @@
     <string name="phone_scan">Telefon kamerasıyla tarayın (TV ile aynı Wi-Fi), açılan sayfaya kimliği ve API anahtarını yapıştırıp Uygula\'ya dokunun.</string>
     <string name="phone_saved">Kaydedildi. TV\'nize bakın.</string>
     <string name="phone_no_network">TV bir ev ağında değil, bu yüzden telefon ona ulaşamıyor.</string>
-    <string name="ad_stats">Reklam engelleme istatistikleri</string>
     <string name="encrypted_dns">Bu TV\'deki tüm uygulamalar için şifreli DNS</string>
     <string name="ad_active">AKTİF</string>
-    <string name="stats_need_key">Burada neyin engellendiğini görmek için NextDNS API anahtarınızı Sistem &gt; Reklam engelleme bölümüne ekleyin.</string>
+    <string name="stats_need_key">Burada neyin engellendiğini görmek için yukarıdan NextDNS\'im\'i seçip API anahtarınızı ekleyin.</string>
     <string name="stats_adguard">Bu TV\'deki tüm uygulamalarda reklamlar engelleniyor. AdGuard sayılarını kendi sitesinde tutuyor, bu yüzden burada görünmüyor.</string>
     <string name="stats_loading">Yükleniyor…</string>
-    <string name="ad_settings">Reklam engelleme ayarları</string>
-    <string name="stats_error">NextDNS istatistikleri yüklenemedi. Sistem &gt; Reklam engelleme bölümünde API anahtarını kontrol edin.</string>
+    <string name="stats_error">NextDNS istatistikleri yüklenemedi. API anahtarını kontrol etmek için yukarıdan NextDNS\'im\'i seçin.</string>
     <string name="stats_head">Son 24 saatte %1$s reklam ve izleyici engellendi</string>
     <string name="stat_blocked">Engellenen</string>
     <string name="stat_lookups">Sorgu</string>

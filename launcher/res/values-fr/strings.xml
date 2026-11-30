@@ -78,7 +78,6 @@
     <string name="github_retry">Impossible de joindre GitHub · sélectionnez pour réessayer</string>
     <string name="go_details">Voir les détails</string>
     <string name="has_pin">%1$s a un code PIN : choisissez-le dans Nuvio</string>
-    <string name="hdmi_failed">Impossible d’ouvrir l’entrée HDMI</string>
     <string name="hide">Masquer</string>
     <string name="hide_home">Masquer de l’accueil</string>
     <string name="hide_svc_row">Masquer la rangée des services de streaming</string>
@@ -290,7 +289,6 @@
     <string name="prof_now_shared">%1$s utilise maintenant les réglages partagés</string>
     <string name="prof_is_shared">%1$s utilise déjà les réglages partagés</string>
     <string name="ad_block">Blocage des pubs</string>
-    <string name="ad_block_sheet">Bloquer les pubs dans toutes les applis de ce téléviseur</string>
     <string name="ad_block_adguard">AdGuard DNS (sans compte)</string>
     <string name="ad_block_nextdns">Mon NextDNS (ajoute la liste de pubs Sportzx)</string>
     <string name="ad_block_off">Désactivé (DNS normal)</string>
@@ -312,14 +310,12 @@
     <string name="phone_scan">Scannez avec l\'appareil photo du téléphone (même Wi-Fi que le téléviseur), collez l\'ID et la clé API sur la page qui s\'ouvre, puis touchez Appliquer.</string>
     <string name="phone_saved">Enregistré. Regardez votre téléviseur.</string>
     <string name="phone_no_network">Le téléviseur n\'est pas sur un réseau domestique, le téléphone ne peut donc pas le joindre.</string>
-    <string name="ad_stats">Statistiques du blocage des pubs</string>
     <string name="encrypted_dns">DNS chiffré pour toutes les applis de ce téléviseur</string>
     <string name="ad_active">ACTIF</string>
-    <string name="stats_need_key">Ajoutez votre clé API NextDNS dans Système &gt; Blocage des pubs pour voir ici ce qui est bloqué.</string>
+    <string name="stats_need_key">Choisissez Mon NextDNS ci-dessus et ajoutez votre clé API pour voir ici ce qui est bloqué.</string>
     <string name="stats_adguard">Les pubs sont bloquées dans toutes les applis de ce téléviseur. AdGuard garde ses chiffres sur son propre site, ils n\'apparaissent donc pas ici.</string>
     <string name="stats_loading">Chargement…</string>
-    <string name="ad_settings">Réglages du blocage des pubs</string>
-    <string name="stats_error">Impossible de charger les statistiques NextDNS. Vérifiez la clé API dans Système &gt; Blocage des pubs.</string>
+    <string name="stats_error">Impossible de charger les statistiques NextDNS. Choisissez Mon NextDNS ci-dessus pour vérifier la clé API.</string>
     <string name="stats_head">%1$s pubs et traqueurs bloqués ces dernières 24 heures</string>
     <string name="stat_blocked">Bloqués</string>
     <string name="stat_lookups">Requêtes</string>

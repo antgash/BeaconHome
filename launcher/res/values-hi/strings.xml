@@ -78,7 +78,6 @@
     <string name="github_retry">GitHub तक नहीं पहुँच सके · दोबारा कोशिश के लिए चुनें</string>
     <string name="go_details">विवरण देखें</string>
     <string name="has_pin">%1$s पर PIN है: उसे Nuvio में चुनें</string>
-    <string name="hdmi_failed">HDMI इनपुट नहीं खुल सका</string>
     <string name="hide">छिपाएँ</string>
     <string name="hide_home">होम से छिपाएँ</string>
     <string name="hide_svc_row">स्ट्रीमिंग सेवाओं की पंक्ति छिपाएँ</string>
@@ -288,7 +287,6 @@
     <string name="prof_now_shared">%1$s अब साझा सेटिंग इस्तेमाल करता है</string>
     <string name="prof_is_shared">%1$s पहले से साझा सेटिंग इस्तेमाल करता है</string>
     <string name="ad_block">विज्ञापन ब्लॉकिंग</string>
-    <string name="ad_block_sheet">इस टीवी के हर ऐप में विज्ञापन ब्लॉक करें</string>
     <string name="ad_block_adguard">AdGuard DNS (खाते की ज़रूरत नहीं)</string>
     <string name="ad_block_nextdns">मेरा NextDNS (Sportzx विज्ञापन सूची जोड़ता है)</string>
     <string name="ad_block_off">बंद (सामान्य DNS)</string>
@@ -310,14 +308,12 @@
     <string name="phone_scan">फ़ोन के कैमरे से स्कैन करें (टीवी वाला ही Wi-Fi), खुलने वाले पेज पर ID और API कुंजी चिपकाएँ और लागू करें दबाएँ।</string>
     <string name="phone_saved">सेव हो गया। अपना टीवी देखें।</string>
     <string name="phone_no_network">टीवी किसी घरेलू नेटवर्क पर नहीं है, इसलिए फ़ोन उस तक नहीं पहुँच सकता।</string>
-    <string name="ad_stats">विज्ञापन ब्लॉकिंग आँकड़े</string>
     <string name="encrypted_dns">इस टीवी के हर ऐप के लिए एन्क्रिप्टेड DNS</string>
     <string name="ad_active">चालू</string>
-    <string name="stats_need_key">यहाँ ब्लॉक हुई चीज़ें देखने के लिए सिस्टम &gt; विज्ञापन ब्लॉकिंग में अपनी NextDNS API कुंजी जोड़ें।</string>
+    <string name="stats_need_key">यहाँ ब्लॉक हुई चीज़ें देखने के लिए ऊपर मेरा NextDNS चुनें और अपनी API कुंजी जोड़ें।</string>
     <string name="stats_adguard">इस टीवी के हर ऐप में विज्ञापन ब्लॉक हो रहे हैं। AdGuard अपने आँकड़े अपनी साइट पर रखता है, इसलिए वे यहाँ नहीं दिखते।</string>
     <string name="stats_loading">लोड हो रहा है…</string>
-    <string name="ad_settings">विज्ञापन ब्लॉकिंग सेटिंग</string>
-    <string name="stats_error">NextDNS से आँकड़े लोड नहीं हो सके। सिस्टम &gt; विज्ञापन ब्लॉकिंग में API कुंजी जाँचें।</string>
+    <string name="stats_error">NextDNS से आँकड़े लोड नहीं हो सके। API कुंजी जाँचने के लिए ऊपर मेरा NextDNS चुनें।</string>
     <string name="stats_head">पिछले 24 घंटों में %1$s विज्ञापन और ट्रैकर ब्लॉक हुए</string>
     <string name="stat_blocked">ब्लॉक</string>
     <string name="stat_lookups">लुकअप</string>

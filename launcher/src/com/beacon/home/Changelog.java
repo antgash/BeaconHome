@@ -26,13 +26,13 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
-            new Entry("Ad blocking", "Nov 30", "System > Ad blocking blocks ads in every app on the TV", null,
-                    Icon.SHIELD, "While it's on, a shield button sits right of the profile picture: blocked in the last 24 hours, most-blocked domains and the week as bars (NextDNS with an API key). Turn blocking off and it goes away",
-                    Icon.SHIELD, "Choose AdGuard DNS (no account needed), your own AdGuard DNS server, or your own NextDNS, and beacon switches the TV's Private DNS over",
-                    Icon.CHECK, "With a NextDNS API key, the pop-up and redirect ad networks used by Sportzx go on your denylist too. For your own AdGuard server, beacon shows the rules to paste in",
-                    Icon.SHIELD_OFF, "Off puts back the DNS the TV had before. Nothing keeps running in the background",
+            new Entry("Ad blocking", "Nov 30", "A shield button in the top bar blocks ads in every app on the TV", null,
+                    Icon.SHIELD, "The shield replaces the input button, right of the profile picture. It's crossed out while ad blocking is off",
+                    Icon.CHECK, "Select it to pick AdGuard DNS (no account needed), your own AdGuard DNS server, your own NextDNS, or Off. beacon switches the TV's Private DNS over",
+                    Icon.SEARCH, "With NextDNS and an API key, the same panel shows what was blocked in the last 24 hours, the most-blocked domains and the week as bars",
                     Icon.SEARCH, "NextDNS keys are long: Use my phone shows a QR code, so you can paste the ID and key on your phone instead",
-                    Icon.GEAR, "Needs network debugging on, like the Home screen switch"),
+                    Icon.SHIELD_OFF, "The pop-up and redirect ad networks used by Sportzx go on your NextDNS denylist too. Off puts back the DNS the TV had before",
+                    Icon.GEAR, "Needs network debugging on, like the Home screen switch. Nothing keeps running in the background"),
             new Entry("Settings per profile", "Nov 29", "Language, look and sounds follow your Nuvio profile", null,
                     Icon.NUVIO, "Switch profiles and beacon switches to that profile's language, theme, styles, dock, streaming row and sounds",
                     Icon.CHECK, "Changes you make carry over to every profile that hasn't changed that setting itself, so several profiles of your own only need setting up once",
