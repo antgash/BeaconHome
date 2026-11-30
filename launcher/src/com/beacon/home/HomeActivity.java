@@ -212,6 +212,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         build();
         loadApps();
         observeNuvio();
+        watchWake();
         Img.trim(this);
         keepRecommendationsOff();
     }
@@ -252,7 +253,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         lastInput = System.currentTimeMillis();
         observeNuvio();
         if (System.currentTimeMillis() - nuvioAt > 5000) loadNuvio(true);
-        NuvioProfiles.requestCwRefresh(this);
+        if (wakePending) refreshAfterWake(); else NuvioProfiles.requestCwRefresh(this);
         observeProfiles();
         refreshProfilesAfresh(0);
         refreshUpdatePill();
@@ -360,6 +361,58 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.MAIN.removeCallbacks(profileRetry);
         U.MAIN.removeCallbacks(nuvioReload);
         prefs.unregisterOnSharedPreferenceChangeListener(this);
+        try { unregisterReceiver(wakeRx); } catch (Throwable ignored) {}
+    }
+
+    // ------------------------------------------------------------------ wake refresh
+
+    /** The TV woke (screen on, screensaver ended): Continue watching is fetched afresh once it's online. */
+    private boolean wakePending;
+    private final BroadcastReceiver wakeRx = new BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, Intent i) {
+            String a = i.getAction();
+            if (Intent.ACTION_SCREEN_OFF.equals(a)) { wakePending = false; return; }
+            wakePending = true;
+            U.MAIN.removeCallbacks(wakeCheck);
+            U.MAIN.post(wakeCheck);
+        }
+    };
+    /** Wi-Fi often takes a few seconds to come back after sleep, so wait for a working connection first. */
+    private final Runnable wakeCheck = this::refreshAfterWake;
+    private int wakeTries;
+
+    private void watchWake() {
+        wakePending = true;   // a fresh start (after a reboot, or Android closed beacon while asleep) counts too
+        IntentFilter f = new IntentFilter();
+        f.addAction(Intent.ACTION_SCREEN_ON);
+        f.addAction(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_DREAMING_STOPPED);
+        try { registerReceiver(wakeRx, f); } catch (Throwable ignored) {}
+    }
+
+    private void refreshAfterWake() {
+        if (!wakePending) return;
+        U.MAIN.removeCallbacks(wakeCheck);
+        if (online()) {
+            wakePending = false;
+            wakeTries = 0;
+            NuvioProfiles.requestCwRefresh(this, true);
+            return;
+        }
+        // Not online yet: look again shortly (the network callback also calls in while Home is showing).
+        if (++wakeTries <= 20) U.MAIN.postDelayed(wakeCheck, 3000);
+        else wakeTries = 0;   // gave up for now; the next time the network comes back, Home still asks
+    }
+
+    private boolean online() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            Network n = cm.getActiveNetwork();
+            NetworkCapabilities nc = n == null ? null : cm.getNetworkCapabilities(n);
+            return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (Throwable t) {
+            return true;
+        }
     }
 
     @Override protected void onNewIntent(Intent intent) {
@@ -3953,8 +4006,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
             netCb = new ConnectivityManager.NetworkCallback() {
                 @Override public void onAvailable(Network network) { U.MAIN.post(HomeActivity.this::updateNetwork); }
+                @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities c) {
+                    U.MAIN.post(() -> { updateNetwork(); if (wakePending) refreshAfterWake(); });
+                }
                 @Override public void onLost(Network network) { U.MAIN.post(HomeActivity.this::updateNetwork); }
-                @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities c) { U.MAIN.post(HomeActivity.this::updateNetwork); }
             };
             cm.registerDefaultNetworkCallback(netCb);
         } catch (Throwable ignored) {}

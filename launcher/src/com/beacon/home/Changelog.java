@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Continue watching on wake", "Nov 30", "Continue watching catches up as soon as the TV wakes", null,
+                    Icon.PLAY, "Watched half a film on another TV? When this one wakes, beacon asks Nuvio Beacon for your latest progress straight away, without opening Nuvio",
+                    Icon.WIFI, "It waits for the internet to come back first, so the check doesn't fail while Wi-Fi reconnects",
+                    Icon.CHECK, "Nothing runs in the background while the TV sleeps"),
             new Entry("Celsius or Fahrenheit", "Nov 30", "Choose how the weather shows the temperature", null,
                     Icon.SUN, "Menu > Weather > Units switches between Fahrenheit (°F) and Celsius (°C)",
                     Icon.CHECK, "The clock and the screensaver change straight away; Fahrenheit stays the default",
