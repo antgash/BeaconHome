@@ -1183,8 +1183,45 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     if (i.isEmpty()) { Toast.makeText(this, t(R.string.nextdns_need_id), Toast.LENGTH_LONG).show(); return; }
                     applyAdBlock(AdBlock.NEXTDNS, i, key.getText().toString().trim());
                 })
+                .setNeutralButton(t(R.string.use_phone), (d, w) -> nextDnsFromPhone(id.getText().toString(), key.getText().toString()))
                 .setNegativeButton(t(R.string.cancel), null)
                 .show();
+    }
+
+    /** Shows a QR code; the phone that scans it gets a small page to paste the NextDNS ID and API key into. */
+    private void nextDnsFromPhone(String curId, String curKey) {
+        final android.app.AlertDialog[] dlg = new android.app.AlertDialog[1];
+        final PhoneEntry pe = new PhoneEntry(t(R.string.nextdns_name), t(R.string.apply), t(R.string.phone_saved),
+                new PhoneEntry.Field[] {
+                        new PhoneEntry.Field("id", t(R.string.nextdns_id_hint), false, curId),
+                        new PhoneEntry.Field("key", t(R.string.nextdns_key_hint), true, curKey),
+                }, f -> {
+                    if (dlg[0] != null) dlg[0].dismiss();
+                    String i = AdBlock.cleanId(f.get("id"));
+                    if (i.isEmpty()) { Toast.makeText(this, t(R.string.nextdns_need_id), Toast.LENGTH_LONG).show(); return; }
+                    String k = f.get("key");
+                    applyAdBlock(AdBlock.NEXTDNS, i, k == null ? "" : k.trim());
+                });
+        String url = pe.start();
+        android.graphics.Bitmap qr = url == null ? null : Qr.bitmap(url, V.dp(220));
+        if (qr == null) { pe.stop(); Toast.makeText(this, t(R.string.phone_no_network), Toast.LENGTH_LONG).show(); return; }
+        android.widget.ImageView iv = new android.widget.ImageView(this);
+        iv.setImageBitmap(qr);
+        iv.setAdjustViewBounds(true);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        box.setPadding(V.dp(20), V.dp(8), V.dp(20), V.dp(4));
+        box.addView(iv, new LinearLayout.LayoutParams(V.dp(220), V.dp(220)));
+        box.addView(V.dim(V.text(this, url, 9, 500, V.TEXT), 0.6f), lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
+        dlg[0] = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(t(R.string.use_phone))
+                .setMessage(t(R.string.phone_scan))
+                .setView(box)
+                .setNegativeButton(t(R.string.cancel), null)
+                .setOnDismissListener(d -> pe.stop())
+                .create();
+        dlg[0].show();
     }
 
     private void editAdGuard() {
