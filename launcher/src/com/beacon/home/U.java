@@ -49,6 +49,10 @@ final class U {
     static final String P_SOUND = "scene_sound";
     /** Reduced memory mode (System menu, off by default): lighter on pictures, motion and background checks. */
     static final String P_LOW_MEM = "low_mem";
+    /** Weather in Celsius instead of Fahrenheit (per TV, like the rest of the weather settings). */
+    static final String P_WX_CELSIUS = "wx_celsius";
+
+    static boolean celsius(SharedPreferences p) { return p.getBoolean(P_WX_CELSIUS, false); }
 
     static final String MODE_SCENES = "scenes";
     static final String MODE_NUVIO = "nuvio";

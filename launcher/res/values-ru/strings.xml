@@ -275,6 +275,9 @@
     <string name="wx_set">Погода: %1$s</string>
     <string name="wx_show">Показывать погоду рядом с часами</string>
     <string name="wx_shown">Рядом с часами</string>
+    <string name="wx_unit">Температура</string>
+    <string name="wx_fahrenheit">Фаренгейт (°F)</string>
+    <string name="wx_celsius">Цельсий (°C)</string>
     <string name="x_free">%1$s свободно</string>
     <string name="x_guide">с гидом: %1$s</string>
     <string name="x_installed">%1$s: установлено</string>

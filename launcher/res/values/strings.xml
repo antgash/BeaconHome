@@ -275,6 +275,9 @@
     <string name="wx_set">Weather set to %1$s</string>
     <string name="wx_show">Show weather by the clock</string>
     <string name="wx_shown">Shown by the clock</string>
+    <string name="wx_unit">Temperature</string>
+    <string name="wx_fahrenheit">Fahrenheit (°F)</string>
+    <string name="wx_celsius">Celsius (°C)</string>
     <string name="x_free">%1$s free</string>
     <string name="x_guide">%1$s guide</string>
     <string name="x_installed">%1$s installed</string>

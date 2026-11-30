@@ -1486,7 +1486,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.MOON, t(R.string.page_screensaver), t(R.string.hub_ss_sub, mins == 0 ? t(R.string.off) : t(R.string.after_min, mins)), () -> openMenuPage("screensaver")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.SPEAKER, t(R.string.page_sound), t(R.string.hub_sound_sub, t(Sfx.isEnabled() ? R.string.nav_sounds_on : R.string.nav_sounds_off)), () -> openMenuPage("sound")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.SUN, t(R.string.page_weather), t(prefs.getBoolean("weather", true) ? R.string.wx_shown : R.string.wx_hidden) + " \u00b7 " + (TextUtils.isEmpty(city) ? t(R.string.wx_auto_loc) : city), () -> openMenuPage("weather")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(hubRow(Icon.SUN, t(R.string.page_weather), t(prefs.getBoolean("weather", true) ? R.string.wx_shown : R.string.wx_hidden) + " \u00b7 " + ((TextUtils.isEmpty(city) ? t(R.string.wx_auto_loc) : city) + " \u00b7 " + (U.celsius(prefs) ? "\u00b0C" : "\u00b0F"), () -> openMenuPage("weather")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.GEAR, t(R.string.page_system), t(R.string.hub_system_sub), () -> openMenuPage("system")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.CHECK, t(R.string.page_updates), t(Updater.pending(this) ? R.string.hub_updates_pending : R.string.hub_updates_sub), () -> openMenuPage("updates")), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
             menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  \u00b7  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
@@ -1590,6 +1590,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else if ("weather".equals(page)) {
             menuFirst = toggleButton(Icon.SUN, t(R.string.wx_show), "weather", true);
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(cycleRow(Icon.SUN, t(R.string.wx_unit), new String[] {t(R.string.wx_fahrenheit), t(R.string.wx_celsius)},
+                    () -> U.celsius(prefs) ? 1 : 0, i -> { prefs.edit().putBoolean(U.P_WX_CELSIUS, i == 1).apply(); loadWeather(); }, false),
+                    lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             String city = prefs.getString("wx_city", "");
             menuPanel.addView(menuButton(Icon.SEARCH, t(R.string.wx_location), TextUtils.isEmpty(city) ? t(R.string.wx_auto_search) : t(R.string.wx_search_another, city), () -> {
                 closeMenu();
@@ -3815,7 +3818,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                             .putString("wx_city", loc.optString("city")).apply();
                 }
                 JSONObject w = new JSONObject(Http.get("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
-                        + "&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit")).getJSONObject("current");
+                        + "&current=temperature_2m,weather_code,is_day&temperature_unit=" + (U.celsius(prefs) ? "celsius" : "fahrenheit"))).getJSONObject("current");
                 final int temp = (int) Math.round(w.getDouble("temperature_2m"));
                 final int code = w.optInt("weather_code");
                 final boolean day = w.optInt("is_day", 1) == 1;
