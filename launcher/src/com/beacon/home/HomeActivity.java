@@ -1145,6 +1145,70 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 .show();
     }
 
+    private String adBlockLabel() {
+        String m = AdBlock.mode(this);
+        return AdBlock.ADGUARD.equals(m) ? t(R.string.adguard_name) : AdBlock.NEXTDNS.equals(m) ? t(R.string.nextdns_name) : t(R.string.off);
+    }
+
+    /** System > Ad blocking: switches the TV's Private DNS, so ads are blocked in every app. */
+    private void pickAdBlock() {
+        new ActionSheet(this, t(R.string.ad_block_sheet))
+                .add(t(R.string.ad_block_adguard), Icon.SHIELD, () -> applyAdBlock(AdBlock.ADGUARD, "", ""))
+                .add(t(R.string.ad_block_nextdns), Icon.SHIELD, this::editNextDns)
+                .add(t(R.string.ad_block_off), Icon.SHIELD_OFF, () -> applyAdBlock(AdBlock.OFF, "", ""))
+                .show();
+    }
+
+    private void editNextDns() {
+        final EditText id = new EditText(this), key = new EditText(this);
+        id.setSingleLine(true);
+        id.setHint(t(R.string.nextdns_id_hint));
+        id.setText(prefs.getString(AdBlock.P_ID, ""));
+        key.setSingleLine(true);
+        key.setHint(t(R.string.nextdns_key_hint));
+        key.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        key.setText(prefs.getString(AdBlock.P_KEY, ""));
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(V.dp(20), V.dp(4), V.dp(20), 0);
+        box.addView(id);
+        box.addView(key);
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(t(R.string.nextdns_name))
+                .setMessage(t(R.string.nextdns_msg))
+                .setView(box)
+                .setPositiveButton(t(R.string.apply), (d, w) -> {
+                    String i = AdBlock.cleanId(id.getText().toString());
+                    if (i.isEmpty()) { Toast.makeText(this, t(R.string.nextdns_need_id), Toast.LENGTH_LONG).show(); return; }
+                    applyAdBlock(AdBlock.NEXTDNS, i, key.getText().toString().trim());
+                })
+                .setNegativeButton(t(R.string.cancel), null)
+                .show();
+    }
+
+    private void applyAdBlock(final String mode, final String id, final String key) {
+        Toast.makeText(this, t(R.string.working), Toast.LENGTH_SHORT).show();
+        final android.content.Context app = getApplicationContext();
+        U.IO.execute(() -> {
+            final int added = AdBlock.NEXTDNS.equals(mode) && !key.isEmpty() ? AdBlock.addToNextDns(id, key) : 0;
+            final String out = AdbLocal.exec(app, AdBlock.command(mode, id));
+            U.MAIN.post(() -> {
+                if (out == null) {
+                    Toast.makeText(this, "waiting".equals(AdbLocal.state) ? t(R.string.adb_allow) : t(R.string.adb_off), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                android.content.SharedPreferences.Editor e = prefs.edit().putString(AdBlock.P_MODE, mode);
+                if (AdBlock.NEXTDNS.equals(mode)) e.putString(AdBlock.P_ID, id).putString(AdBlock.P_KEY, key);
+                e.apply();
+                String msg = AdBlock.OFF.equals(mode) ? t(R.string.ad_block_off_done) : t(R.string.ad_block_on, adBlockLabel());
+                if (added > 0) msg += "\n" + t(R.string.ad_block_added, added);
+                else if (added < 0) msg += "\n" + t(R.string.ad_block_add_failed);
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                refreshMenuValues();
+            });
+        });
+    }
+
     private void switchHomeScreen() {
         if (beaconIsHome()) {
             confirmRun(t(R.string.to_google_title), t(R.string.to_google_msg),
@@ -1548,6 +1612,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.EYE, t(R.string.hide_svc_row), "svc_off", false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(valueRow(Icon.SHIELD, t(R.string.ad_block), this::adBlockLabel, this::pickAdBlock), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.LIGHTHOUSE, t(R.string.home_screen), () -> beaconIsHome() ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.APPS, t(R.string.show_hidden), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {

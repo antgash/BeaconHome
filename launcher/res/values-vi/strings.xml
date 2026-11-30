@@ -285,4 +285,18 @@
     <string name="prof_use_shared">Dùng cài đặt chung</string>
     <string name="prof_now_shared">%1$s giờ dùng cài đặt chung</string>
     <string name="prof_is_shared">%1$s đã dùng cài đặt chung</string>
+    <string name="ad_block">Chặn quảng cáo</string>
+    <string name="ad_block_sheet">Chặn quảng cáo trong mọi ứng dụng trên TV này</string>
+    <string name="ad_block_adguard">AdGuard DNS (không cần tài khoản)</string>
+    <string name="ad_block_nextdns">NextDNS của tôi (thêm danh sách quảng cáo Sportzx)</string>
+    <string name="ad_block_off">Tắt (DNS thường)</string>
+    <string name="nextdns_msg">Nhập ID cấu hình NextDNS từ nextdns.io. Thêm khóa API (trang Account) để đưa cả các tên miền quảng cáo của Sportzx vào danh sách chặn.</string>
+    <string name="nextdns_id_hint">ID cấu hình, vd. abc123</string>
+    <string name="nextdns_key_hint">Khóa API (tùy chọn)</string>
+    <string name="nextdns_need_id">Nhập ID cấu hình NextDNS</string>
+    <string name="apply">Áp dụng</string>
+    <string name="ad_block_on">Đã bật chặn quảng cáo: %1$s</string>
+    <string name="ad_block_off_done">Đã tắt chặn quảng cáo</string>
+    <string name="ad_block_added">Đã thêm %1$d tên miền quảng cáo vào danh sách chặn NextDNS</string>
+    <string name="ad_block_add_failed">Không thể thêm danh sách. Kiểm tra ID và khóa API trên nextdns.io.</string>
 </resources>

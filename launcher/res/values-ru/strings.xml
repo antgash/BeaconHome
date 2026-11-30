@@ -300,4 +300,18 @@
     <string name="prof_use_shared">Использовать общие настройки</string>
     <string name="prof_now_shared">%1$s теперь использует общие настройки</string>
     <string name="prof_is_shared">%1$s уже использует общие настройки</string>
+    <string name="ad_block">Блокировка рекламы</string>
+    <string name="ad_block_sheet">Блокировать рекламу во всех приложениях на этом ТВ</string>
+    <string name="ad_block_adguard">AdGuard DNS (без аккаунта)</string>
+    <string name="ad_block_nextdns">Мой NextDNS (добавит список рекламы Sportzx)</string>
+    <string name="ad_block_off">Выкл. (обычный DNS)</string>
+    <string name="nextdns_msg">Введите ID конфигурации NextDNS с nextdns.io. Добавьте API-ключ (страница Account), чтобы также внести рекламные домены Sportzx в чёрный список.</string>
+    <string name="nextdns_id_hint">ID конфигурации, напр. abc123</string>
+    <string name="nextdns_key_hint">API-ключ (необязательно)</string>
+    <string name="nextdns_need_id">Введите ID конфигурации NextDNS</string>
+    <string name="apply">Применить</string>
+    <string name="ad_block_on">Блокировка рекламы включена: %1$s</string>
+    <string name="ad_block_off_done">Блокировка рекламы выключена</string>
+    <string name="ad_block_added">Добавлено рекламных доменов в чёрный список NextDNS: %1$d</string>
+    <string name="ad_block_add_failed">Не удалось добавить список. Проверьте ID и API-ключ на nextdns.io.</string>
 </resources>

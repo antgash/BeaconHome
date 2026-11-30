@@ -298,4 +298,18 @@
     <string name="prof_use_shared">Usar ajustes compartidos</string>
     <string name="prof_now_shared">%1$s ahora usa los ajustes compartidos</string>
     <string name="prof_is_shared">%1$s ya usa los ajustes compartidos</string>
+    <string name="ad_block">Bloqueo de anuncios</string>
+    <string name="ad_block_sheet">Bloquea anuncios en todas las apps de esta TV</string>
+    <string name="ad_block_adguard">AdGuard DNS (sin cuenta)</string>
+    <string name="ad_block_nextdns">Mi NextDNS (añade la lista de anuncios de Sportzx)</string>
+    <string name="ad_block_off">Desactivado (DNS normal)</string>
+    <string name="nextdns_msg">Introduce el ID de configuración de NextDNS de nextdns.io. Añade una clave de API (página Account) para poner también los dominios de anuncios de Sportzx en tu lista de bloqueo.</string>
+    <string name="nextdns_id_hint">ID de configuración, p. ej. abc123</string>
+    <string name="nextdns_key_hint">Clave de API (opcional)</string>
+    <string name="nextdns_need_id">Introduce el ID de configuración de NextDNS</string>
+    <string name="apply">Aplicar</string>
+    <string name="ad_block_on">Bloqueo de anuncios activado: %1$s</string>
+    <string name="ad_block_off_done">Bloqueo de anuncios desactivado</string>
+    <string name="ad_block_added">Se añadieron %1$d dominios de anuncios a tu lista de bloqueo de NextDNS</string>
+    <string name="ad_block_add_failed">No se pudo añadir la lista. Revisa el ID y la clave de API en nextdns.io.</string>
 </resources>

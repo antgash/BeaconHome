@@ -287,4 +287,18 @@
     <string name="prof_use_shared">Gemeinsame Einstellungen verwenden</string>
     <string name="prof_now_shared">%1$s verwendet jetzt die gemeinsamen Einstellungen</string>
     <string name="prof_is_shared">%1$s verwendet bereits die gemeinsamen Einstellungen</string>
+    <string name="ad_block">Werbeblocker</string>
+    <string name="ad_block_sheet">Werbung in allen Apps auf diesem TV blockieren</string>
+    <string name="ad_block_adguard">AdGuard DNS (kein Konto nötig)</string>
+    <string name="ad_block_nextdns">Mein NextDNS (fügt die Sportzx-Werbeliste hinzu)</string>
+    <string name="ad_block_off">Aus (normales DNS)</string>
+    <string name="nextdns_msg">Gib deine NextDNS-Konfigurations-ID von nextdns.io ein. Mit einem API-Schlüssel (Seite Account) kommen auch die Sportzx-Werbedomains auf deine Sperrliste.</string>
+    <string name="nextdns_id_hint">Konfigurations-ID, z. B. abc123</string>
+    <string name="nextdns_key_hint">API-Schlüssel (optional)</string>
+    <string name="nextdns_need_id">Gib deine NextDNS-Konfigurations-ID ein</string>
+    <string name="apply">Übernehmen</string>
+    <string name="ad_block_on">Werbeblocker an: %1$s</string>
+    <string name="ad_block_off_done">Werbeblocker aus</string>
+    <string name="ad_block_added">%1$d Werbedomains zu deiner NextDNS-Sperrliste hinzugefügt</string>
+    <string name="ad_block_add_failed">Liste konnte nicht hinzugefügt werden. Prüfe ID und API-Schlüssel auf nextdns.io.</string>
 </resources>

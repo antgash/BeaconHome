@@ -287,4 +287,18 @@
     <string name="prof_use_shared">Ortak ayarları kullan</string>
     <string name="prof_now_shared">%1$s artık ortak ayarları kullanıyor</string>
     <string name="prof_is_shared">%1$s zaten ortak ayarları kullanıyor</string>
+    <string name="ad_block">Reklam engelleme</string>
+    <string name="ad_block_sheet">Bu TV\'deki tüm uygulamalarda reklamları engelle</string>
+    <string name="ad_block_adguard">AdGuard DNS (hesap gerekmez)</string>
+    <string name="ad_block_nextdns">NextDNS\'im (Sportzx reklam listesini ekler)</string>
+    <string name="ad_block_off">Kapalı (normal DNS)</string>
+    <string name="nextdns_msg">nextdns.io\'daki NextDNS yapılandırma kimliğini girin. Sportzx reklam alan adlarını da engel listenize eklemek için bir API anahtarı (Account sayfası) ekleyin.</string>
+    <string name="nextdns_id_hint">Yapılandırma kimliği, ör. abc123</string>
+    <string name="nextdns_key_hint">API anahtarı (isteğe bağlı)</string>
+    <string name="nextdns_need_id">NextDNS yapılandırma kimliğini girin</string>
+    <string name="apply">Uygula</string>
+    <string name="ad_block_on">Reklam engelleme açık: %1$s</string>
+    <string name="ad_block_off_done">Reklam engelleme kapalı</string>
+    <string name="ad_block_added">NextDNS engel listenize %1$d reklam alan adı eklendi</string>
+    <string name="ad_block_add_failed">Liste eklenemedi. nextdns.io\'da kimliği ve API anahtarını kontrol edin.</string>
 </resources>

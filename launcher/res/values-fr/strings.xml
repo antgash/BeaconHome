@@ -289,4 +289,18 @@
     <string name="prof_use_shared">Utiliser les réglages partagés</string>
     <string name="prof_now_shared">%1$s utilise maintenant les réglages partagés</string>
     <string name="prof_is_shared">%1$s utilise déjà les réglages partagés</string>
+    <string name="ad_block">Blocage des pubs</string>
+    <string name="ad_block_sheet">Bloquer les pubs dans toutes les applis de ce téléviseur</string>
+    <string name="ad_block_adguard">AdGuard DNS (sans compte)</string>
+    <string name="ad_block_nextdns">Mon NextDNS (ajoute la liste de pubs Sportzx)</string>
+    <string name="ad_block_off">Désactivé (DNS normal)</string>
+    <string name="nextdns_msg">Saisissez l\'ID de configuration NextDNS indiqué sur nextdns.io. Ajoutez une clé API (page Account) pour mettre aussi les domaines publicitaires de Sportzx sur votre liste de blocage.</string>
+    <string name="nextdns_id_hint">ID de configuration, ex. abc123</string>
+    <string name="nextdns_key_hint">Clé API (facultatif)</string>
+    <string name="nextdns_need_id">Saisissez l\'ID de configuration NextDNS</string>
+    <string name="apply">Appliquer</string>
+    <string name="ad_block_on">Blocage des pubs activé : %1$s</string>
+    <string name="ad_block_off_done">Blocage des pubs désactivé</string>
+    <string name="ad_block_added">%1$d domaines publicitaires ajoutés à votre liste de blocage NextDNS</string>
+    <string name="ad_block_add_failed">Impossible d\'ajouter la liste. Vérifiez l\'ID et la clé API sur nextdns.io.</string>
 </resources>

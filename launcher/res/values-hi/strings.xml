@@ -287,4 +287,18 @@
     <string name="prof_use_shared">साझा सेटिंग इस्तेमाल करें</string>
     <string name="prof_now_shared">%1$s अब साझा सेटिंग इस्तेमाल करता है</string>
     <string name="prof_is_shared">%1$s पहले से साझा सेटिंग इस्तेमाल करता है</string>
+    <string name="ad_block">विज्ञापन ब्लॉकिंग</string>
+    <string name="ad_block_sheet">इस टीवी के हर ऐप में विज्ञापन ब्लॉक करें</string>
+    <string name="ad_block_adguard">AdGuard DNS (खाते की ज़रूरत नहीं)</string>
+    <string name="ad_block_nextdns">मेरा NextDNS (Sportzx विज्ञापन सूची जोड़ता है)</string>
+    <string name="ad_block_off">बंद (सामान्य DNS)</string>
+    <string name="nextdns_msg">nextdns.io से अपना NextDNS कॉन्फ़िगरेशन ID डालें। Sportzx के विज्ञापन डोमेन भी ब्लॉक सूची में जोड़ने के लिए API कुंजी (Account पेज) डालें।</string>
+    <string name="nextdns_id_hint">कॉन्फ़िगरेशन ID, जैसे abc123</string>
+    <string name="nextdns_key_hint">API कुंजी (वैकल्पिक)</string>
+    <string name="nextdns_need_id">अपना NextDNS कॉन्फ़िगरेशन ID डालें</string>
+    <string name="apply">लागू करें</string>
+    <string name="ad_block_on">विज्ञापन ब्लॉकिंग चालू: %1$s</string>
+    <string name="ad_block_off_done">विज्ञापन ब्लॉकिंग बंद</string>
+    <string name="ad_block_added">आपकी NextDNS ब्लॉक सूची में %1$d विज्ञापन डोमेन जोड़े गए</string>
+    <string name="ad_block_add_failed">सूची नहीं जोड़ी जा सकी। nextdns.io पर ID और API कुंजी जाँचें।</string>
 </resources>

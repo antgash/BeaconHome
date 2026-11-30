@@ -285,4 +285,18 @@
     <string name="prof_use_shared">Pakai setelan bersama</string>
     <string name="prof_now_shared">%1$s sekarang memakai setelan bersama</string>
     <string name="prof_is_shared">%1$s sudah memakai setelan bersama</string>
+    <string name="ad_block">Pemblokiran iklan</string>
+    <string name="ad_block_sheet">Blokir iklan di semua aplikasi di TV ini</string>
+    <string name="ad_block_adguard">AdGuard DNS (tanpa akun)</string>
+    <string name="ad_block_nextdns">NextDNS saya (menambahkan daftar iklan Sportzx)</string>
+    <string name="ad_block_off">Mati (DNS biasa)</string>
+    <string name="nextdns_msg">Masukkan ID konfigurasi NextDNS dari nextdns.io. Tambahkan kunci API (halaman Account) agar domain iklan Sportzx juga masuk daftar blokir.</string>
+    <string name="nextdns_id_hint">ID konfigurasi, mis. abc123</string>
+    <string name="nextdns_key_hint">Kunci API (opsional)</string>
+    <string name="nextdns_need_id">Masukkan ID konfigurasi NextDNS</string>
+    <string name="apply">Terapkan</string>
+    <string name="ad_block_on">Pemblokiran iklan aktif: %1$s</string>
+    <string name="ad_block_off_done">Pemblokiran iklan mati</string>
+    <string name="ad_block_added">%1$d domain iklan ditambahkan ke daftar blokir NextDNS</string>
+    <string name="ad_block_add_failed">Tidak dapat menambahkan daftar. Periksa ID dan kunci API di nextdns.io.</string>
 </resources>
