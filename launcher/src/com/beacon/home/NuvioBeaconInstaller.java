@@ -56,8 +56,8 @@ final class NuvioBeaconInstaller {
      * when beacon came from a file (Downloader).
      */
     static final Target HOME_BUTTON = new Target(null, "com.beacon.homebutton", "beacon Home button", "homebutton.apk");
-    /** The bundled helper's versionCode (homebutton/build.sh). 1002: also stands in for Google TV's screensaver. */
-    static final int HOME_BUTTON_VERSION = 1002;
+    /** The bundled helper's versionCode (homebutton/build.sh). 1003: stands in (Google TV only) for Google TV's screensaver. */
+    static final int HOME_BUTTON_VERSION = 1003;
 
     /**
      * An older helper is installed: update it from the bundled copy. beacon installed it, so on Android 12+ this

@@ -10,7 +10,7 @@ JAR="$SDK/platforms/android-30/android.jar"
 [ -f "$JAR" ] || JAR="$(ls -d "$SDK"/platforms/android-3*/android.jar | sort -V | tail -1)"
 # The helper has its own version: beacon updates it on the TV when the bundled one is newer, so only raise this
 # (and NuvioBeaconInstaller.HOME_BUTTON_VERSION) when the helper itself changes.
-VC=1002; VN="2"
+VC=1003; VN="3"
 KS="${KEYSTORE:-../launcher/kit.keystore}"; KP="${KEYSTORE_PASS:-horizonkit}"
 rm -rf build && mkdir -p build/res build/classes build/dex build/gen
 "$BT/aapt2" compile --dir res -o build/res/res.zip
