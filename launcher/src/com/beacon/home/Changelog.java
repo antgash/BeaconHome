@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Continue watching on wake", "Nov 30", "Continue watching catches up as soon as the TV wakes", null,
+                    Icon.PLAY, "Watched half a film on another TV? When this one wakes, beacon asks Nuvio Beacon for your latest progress straight away, without opening Nuvio",
+                    Icon.WIFI, "It waits for the internet to come back first, so the check doesn't fail while Wi-Fi reconnects",
+                    Icon.CHECK, "Nothing runs in the background while the TV sleeps"),
             new Entry("Your Nuvio collections on Home", "Nov 30", "Show one of your Nuvio collections in place of the streaming services", null,
                     Icon.EYE, "System > Streaming row: Off, Streaming services, or Choose a collection",
                     Icon.NUVIO, "Choose lists the collections of your current Nuvio Beacon profile, fresh from your Nuvio account",

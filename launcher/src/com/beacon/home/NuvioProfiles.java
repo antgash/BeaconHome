@@ -51,6 +51,7 @@ final class NuvioProfiles {
 
     static final String CW_REFRESH = "cw_refresh";
     private static final long CW_REFRESH_EVERY_MS = 3 * 60_000L;
+    private static final long CW_FORCE_EVERY_MS = 30_000L;
     private static long cwRefreshAt;
 
     /**
@@ -59,15 +60,24 @@ final class NuvioProfiles {
      * row updates by itself when it lands (it watches the TV provider). At most every few minutes;
      * Nuvio builds without it simply ignore the call.
      */
-    static void requestCwRefresh(Context c) {
+    static void requestCwRefresh(Context c) { requestCwRefresh(c, false); }
+
+    /**
+     * {@code force} (the TV just woke up) skips both beacon's and Nuvio's few-minute wait, so a film watched
+     * elsewhere while this TV slept shows straight away. Even forced, it goes at most every 30 seconds.
+     */
+    static void requestCwRefresh(Context c, boolean force) {
         long now = android.os.SystemClock.elapsedRealtime();
-        if (cwRefreshAt != 0 && now - cwRefreshAt < CW_REFRESH_EVERY_MS) return;
+        long wait = force ? CW_FORCE_EVERY_MS : CW_REFRESH_EVERY_MS;
+        if (cwRefreshAt != 0 && now - cwRefreshAt < wait) return;
         cwRefreshAt = now;
         final Context app = c.getApplicationContext();
+        final Bundle extras = new Bundle();
+        if (force) extras.putBoolean("force", true);
         U.IO.execute(() -> {
             for (String pkg : sources()) {
                 try {
-                    Bundle r = app.getContentResolver().call(uri(pkg), CW_REFRESH, null, null);
+                    Bundle r = app.getContentResolver().call(uri(pkg), CW_REFRESH, null, extras);
                     if (r != null) {
                         Log.d(TAG, "Continue watching refresh: " + r.getString("result") + " (" + pkg + ")");
                         return;
