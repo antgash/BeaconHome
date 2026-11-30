@@ -22,7 +22,7 @@ final class AdBlock {
     /** Pop-under / redirect ("Autoclick") and web-ad domains used by Sportzx 3.2 (static review, Nov 2026). */
     static final String[] SPORTZX_ADS = {
             "amrox.org", "elementarywhole.com", "prahmnatured.com", "hai8g.com", "scatteramarth.com",
-            "goldfishouncereburial.com", "predictivadnetwork.com", "sportzxads.pages.dev",
+            "goldfishouncereburial.com", "predictivadnetwork.com", "crowdsynonym.com", "sportzxads.pages.dev",
     };
 
     private AdBlock() {}
