@@ -323,4 +323,5 @@
     <string name="week_blocked">%1$s ब्लॉक</string>
     <string name="week_top">सबसे ऊपर: %1$s</string>
     <string name="list_hits">Sportzx विज्ञापन सूची: इस हफ़्ते %1$s ब्लॉक</string>
+    <string name="adguard_misses">AdGuard की सार्वजनिक सूची Sportzx के 4 विज्ञापन डोमेन छोड़ देती है, जिनमें उसका मुख्य पॉप-अप लिंक भी है। सभी ब्लॉक करने के लिए मेरा NextDNS या मेरा AdGuard DNS चुनें।</string>
 </resources>

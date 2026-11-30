@@ -323,4 +323,5 @@
     <string name="week_blocked">%1$s engellendi</string>
     <string name="week_top">En çok: %1$s</string>
     <string name="list_hits">Sportzx reklam listesi: bu hafta %1$s engellendi</string>
+    <string name="adguard_misses">AdGuard\'ın genel listesi, ana açılır pencere bağlantısı dahil 4 Sportzx reklam alan adını kaçırıyor. Hepsini engellemek için NextDNS\'im veya AdGuard DNS\'im seçeneğini seçin.</string>
 </resources>

@@ -334,4 +334,5 @@
     <string name="week_blocked">%1$s blocked</string>
     <string name="week_top">Top: %1$s</string>
     <string name="list_hits">Sportzx ad list: %1$s blocked this week</string>
+    <string name="adguard_misses">AdGuard\'s public list misses 4 of the Sportzx ad domains, including its main pop-up link. Pick My NextDNS or My AdGuard DNS to block all of them.</string>
 </resources>

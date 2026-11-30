@@ -66,7 +66,7 @@ beacon updates itself from this repo's Releases:
 **Ad blocking**
 - The **shield button** in the top bar, right of the profile picture, blocks ads and trackers in **every app** on the TV, not only beacon, by switching the TV's encrypted Private DNS. Select it and pick **AdGuard DNS** (no account needed), **My AdGuard DNS** (your own free AdGuard DNS server and rules), **My NextDNS** (your own NextDNS list) or **Off**, which puts back whatever DNS the TV had before. The shield is crossed out while blocking is off. It's set once through network debugging, so nothing keeps running in the background.
 - The NextDNS API key is long, so **Use my phone** shows a QR code: scan it, paste the ID and key on your phone, and the TV fills them in.
-- With NextDNS and an API key, the same panel shows the stats: what was blocked in the last 24 hours, the most-blocked domains and the week at a glance. AdGuard keeps its numbers on its own site.
+- With NextDNS and an API key, the same panel shows the stats: what was blocked in the last 24 hours, the most-blocked domains and the week at a glance. AdGuard keeps its numbers on its own site. Public AdGuard DNS already blocks 6 of the 10 Sportzx domains but not the main pop-up link, so use My NextDNS or My AdGuard DNS to block them all.
 - **Custom blocklist for Sportzx.** beacon includes a small list of the pop-under and redirect ad networks that the third-party **Sportzx** app is set up to open (found in a safety review of Sportzx 3.2). With NextDNS and an API key, beacon adds them to your denylist for you; for your own AdGuard server it shows the rules to paste in. beacon **doesn't include, endorse or link to Sportzx**. The list only protects devices on which someone has installed it themselves.
 
 **Updates**

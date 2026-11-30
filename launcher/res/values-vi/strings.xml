@@ -321,4 +321,5 @@
     <string name="week_blocked">Đã chặn %1$s</string>
     <string name="week_top">Nhiều nhất: %1$s</string>
     <string name="list_hits">Danh sách quảng cáo Sportzx: đã chặn %1$s tuần này</string>
+    <string name="adguard_misses">Danh sách công khai của AdGuard bỏ sót 4 tên miền quảng cáo của Sportzx, kể cả liên kết bật lên chính. Chọn NextDNS của tôi hoặc AdGuard DNS của tôi để chặn tất cả.</string>
 </resources>

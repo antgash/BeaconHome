@@ -678,6 +678,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // nothing more to show
         } else if (!next || !NextDnsStats.configured(this)) {
             body.addView(V.dim(V.text(this, t(next ? R.string.stats_need_key : R.string.stats_adguard), 11, 500, V.TEXT), 0.8f));
+            if (AdBlock.ADGUARD.equals(mode)) body.addView(V.dim(V.text(this, t(R.string.adguard_misses), 11, 500, V.TEXT), 0.8f), lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
         } else {
             body.addView(V.dim(V.text(this, t(R.string.stats_loading), 11, 500, V.TEXT), 0.7f));
             final android.content.Context app = getApplicationContext();

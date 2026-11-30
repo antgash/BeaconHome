@@ -327,4 +327,5 @@
     <string name="week_blocked">Zablokowano: %1$s</string>
     <string name="week_top">Na czele: %1$s</string>
     <string name="list_hits">Lista reklam Sportzx: zablokowano w tym tygodniu %1$s</string>
+    <string name="adguard_misses">Publiczna lista AdGuard pomija 4 domeny reklamowe Sportzx, w tym główny link wyskakujący. Wybierz Mój NextDNS lub Mój AdGuard DNS, aby blokować wszystkie.</string>
 </resources>
