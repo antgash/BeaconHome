@@ -308,4 +308,21 @@
     <string name="phone_scan">Quét bằng camera điện thoại (cùng Wi-Fi với TV), dán ID và khóa API vào trang vừa mở rồi nhấn Áp dụng.</string>
     <string name="phone_saved">Đã lưu. Hãy xem TV của bạn.</string>
     <string name="phone_no_network">TV không ở trong mạng gia đình nên điện thoại không kết nối được.</string>
+    <string name="ad_stats">Thống kê chặn quảng cáo</string>
+    <string name="encrypted_dns">DNS mã hóa cho mọi ứng dụng trên TV này</string>
+    <string name="ad_active">ĐANG BẬT</string>
+    <string name="stats_need_key">Thêm khóa API NextDNS trong Hệ thống &gt; Chặn quảng cáo để xem những gì bị chặn tại đây.</string>
+    <string name="stats_adguard">Quảng cáo bị chặn trong mọi ứng dụng trên TV này. AdGuard chỉ hiển thị số liệu trên trang của họ nên không có ở đây.</string>
+    <string name="stats_loading">Đang tải…</string>
+    <string name="ad_settings">Cài đặt chặn quảng cáo</string>
+    <string name="stats_error">Không tải được thống kê NextDNS. Kiểm tra khóa API trong Hệ thống &gt; Chặn quảng cáo.</string>
+    <string name="stats_head">Đã chặn %1$s quảng cáo và trình theo dõi trong 24 giờ qua</string>
+    <string name="stat_blocked">Đã chặn</string>
+    <string name="stat_lookups">Truy vấn</string>
+    <string name="stat_pct">Đã chặn</string>
+    <string name="most_blocked">Bị chặn nhiều nhất · 24 giờ</string>
+    <string name="this_week">Tuần này</string>
+    <string name="week_blocked">Đã chặn %1$s</string>
+    <string name="week_top">Nhiều nhất: %1$s</string>
+    <string name="list_hits">Danh sách quảng cáo Sportzx: đã chặn %1$s tuần này</string>
 </resources>

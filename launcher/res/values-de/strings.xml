@@ -310,4 +310,21 @@
     <string name="phone_scan">Mit der Handykamera scannen (gleiches WLAN wie der TV), ID und API-Schlüssel auf der Seite einfügen und auf Übernehmen tippen.</string>
     <string name="phone_saved">Gespeichert. Schau auf deinen TV.</string>
     <string name="phone_no_network">Der TV ist in keinem Heimnetz, daher erreicht ihn das Handy nicht.</string>
+    <string name="ad_stats">Werbeblocker-Statistik</string>
+    <string name="encrypted_dns">Verschlüsseltes DNS für alle Apps auf diesem TV</string>
+    <string name="ad_active">AKTIV</string>
+    <string name="stats_need_key">Füge deinen NextDNS-API-Schlüssel unter System &gt; Werbeblocker hinzu, um hier zu sehen, was blockiert wird.</string>
+    <string name="stats_adguard">Werbung wird in allen Apps auf diesem TV blockiert. AdGuard zeigt seine Zahlen nur auf der eigenen Website, daher erscheinen sie hier nicht.</string>
+    <string name="stats_loading">Wird geladen…</string>
+    <string name="ad_settings">Werbeblocker-Einstellungen</string>
+    <string name="stats_error">NextDNS-Statistik konnte nicht geladen werden. Prüfe den API-Schlüssel unter System &gt; Werbeblocker.</string>
+    <string name="stats_head">%1$s Werbeanzeigen und Tracker in den letzten 24 Stunden blockiert</string>
+    <string name="stat_blocked">Blockiert</string>
+    <string name="stat_lookups">Anfragen</string>
+    <string name="stat_pct">Blockiert</string>
+    <string name="most_blocked">Am häufigsten blockiert · 24 h</string>
+    <string name="this_week">Diese Woche</string>
+    <string name="week_blocked">%1$s blockiert</string>
+    <string name="week_top">Spitze: %1$s</string>
+    <string name="list_hits">Sportzx-Werbeliste: diese Woche %1$s blockiert</string>
 </resources>

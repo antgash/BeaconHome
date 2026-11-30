@@ -312,4 +312,21 @@
     <string name="phone_scan">Inquadra con la fotocamera del telefono (stessa Wi-Fi della TV), incolla ID e chiave API nella pagina che si apre e tocca Applica.</string>
     <string name="phone_saved">Salvato. Guarda la TV.</string>
     <string name="phone_no_network">La TV non è su una rete domestica, quindi il telefono non può raggiungerla.</string>
+    <string name="ad_stats">Statistiche blocco pubblicità</string>
+    <string name="encrypted_dns">DNS crittografato per tutte le app di questa TV</string>
+    <string name="ad_active">ATTIVO</string>
+    <string name="stats_need_key">Aggiungi la chiave API di NextDNS in Sistema &gt; Blocco pubblicità per vedere qui cosa viene bloccato.</string>
+    <string name="stats_adguard">La pubblicità è bloccata in tutte le app di questa TV. AdGuard mostra i suoi numeri solo sul proprio sito, quindi qui non compaiono.</string>
+    <string name="stats_loading">Caricamento…</string>
+    <string name="ad_settings">Impostazioni blocco pubblicità</string>
+    <string name="stats_error">Impossibile caricare le statistiche di NextDNS. Controlla la chiave API in Sistema &gt; Blocco pubblicità.</string>
+    <string name="stats_head">%1$s annunci e tracker bloccati nelle ultime 24 ore</string>
+    <string name="stat_blocked">Bloccati</string>
+    <string name="stat_lookups">Richieste</string>
+    <string name="stat_pct">Bloccato</string>
+    <string name="most_blocked">Più bloccati · 24 h</string>
+    <string name="this_week">Questa settimana</string>
+    <string name="week_blocked">%1$s bloccati</string>
+    <string name="week_top">In testa: %1$s</string>
+    <string name="list_hits">Lista pubblicità Sportzx: %1$s bloccati questa settimana</string>
 </resources>

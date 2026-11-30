@@ -323,4 +323,21 @@
     <string name="phone_scan">Отсканируйте камерой телефона (та же Wi-Fi, что у ТВ), вставьте ID и API-ключ на открывшейся странице и нажмите «Применить».</string>
     <string name="phone_saved">Сохранено. Посмотрите на ТВ.</string>
     <string name="phone_no_network">ТВ не подключён к домашней сети, телефон не может до него достучаться.</string>
+    <string name="ad_stats">Статистика блокировки рекламы</string>
+    <string name="encrypted_dns">Зашифрованный DNS для всех приложений на этом ТВ</string>
+    <string name="ad_active">ВКЛ.</string>
+    <string name="stats_need_key">Добавьте API-ключ NextDNS в «Система &gt; Блокировка рекламы», чтобы видеть здесь, что блокируется.</string>
+    <string name="stats_adguard">Реклама блокируется во всех приложениях на этом ТВ. AdGuard хранит статистику на своём сайте, поэтому здесь её нет.</string>
+    <string name="stats_loading">Загрузка…</string>
+    <string name="ad_settings">Настройки блокировки рекламы</string>
+    <string name="stats_error">Не удалось загрузить статистику NextDNS. Проверьте API-ключ в «Система &gt; Блокировка рекламы».</string>
+    <string name="stats_head">Заблокировано рекламы и трекеров за 24 часа: %1$s</string>
+    <string name="stat_blocked">Заблокировано</string>
+    <string name="stat_lookups">Запросов</string>
+    <string name="stat_pct">Доля</string>
+    <string name="most_blocked">Чаще всего блокировались · 24 ч</string>
+    <string name="this_week">Эта неделя</string>
+    <string name="week_blocked">Заблокировано: %1$s</string>
+    <string name="week_top">Лидер: %1$s</string>
+    <string name="list_hits">Список рекламы Sportzx: заблокировано за неделю %1$s</string>
 </resources>

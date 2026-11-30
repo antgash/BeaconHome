@@ -27,6 +27,7 @@ final class Changelog {
 
     static final Entry[] ENTRIES = {
             new Entry("Ad blocking", "Nov 30", "System > Ad blocking blocks ads in every app on the TV", null,
+                    Icon.SHIELD, "While it's on, a shield button sits right of the profile picture: blocked in the last 24 hours, most-blocked domains and the week as bars (NextDNS with an API key). Turn blocking off and it goes away",
                     Icon.SHIELD, "Choose AdGuard DNS (no account needed), your own AdGuard DNS server, or your own NextDNS, and beacon switches the TV's Private DNS over",
                     Icon.CHECK, "With a NextDNS API key, the pop-up and redirect ad networks used by Sportzx go on your denylist too. For your own AdGuard server, beacon shows the rules to paste in",
                     Icon.SHIELD_OFF, "Off puts back the DNS the TV had before. Nothing keeps running in the background",

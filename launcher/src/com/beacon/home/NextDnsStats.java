@@ -21,6 +21,7 @@ final class NextDnsStats {
         long[] week = new long[7];
         long weekBlocked;
         String topWeek;
+        long listHits;   // blocked lookups of the Sportzx ad list, last 7 days
         String error;
     }
 
@@ -67,6 +68,14 @@ final class NextDnsStats {
             }
             JSONArray top7 = get(c, base + "domains?status=blocked&from=-7d&limit=1").getJSONArray("data");
             if (top7.length() > 0) s.topWeek = top7.getJSONObject(0).optString("domain");
+            // How often the Sportzx ad list (System > Ad blocking) was hit this week.
+            JSONArray many = get(c, base + "domains?status=blocked&from=-7d&limit=500").getJSONArray("data");
+            for (int i = 0; i < many.length(); i++) {
+                JSONObject o = many.getJSONObject(i);
+                String d = o.optString("domain");
+                for (String bad : AdBlock.SPORTZX_ADS)
+                    if (d.equals(bad) || d.endsWith("." + bad)) { s.listHits += o.optLong("queries"); break; }
+            }
         } catch (Throwable t) {
             s.error = t.getMessage();
         }

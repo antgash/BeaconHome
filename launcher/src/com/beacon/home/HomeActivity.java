@@ -591,6 +591,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // The active Nuvio profile's picture; Select lists the profiles to switch to. Hidden until a Nuvio app
         // offers its profiles to launchers (Nuvio Beacon does; official Nuvio doesn't yet).
         right.addView(buildProfileButton(), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
+        // Only while System > Ad blocking is on: what's been blocked (NextDNS), next to the profile picture.
+        adStatsBtn = roundButton(Icon.SHIELD, t(R.string.ad_stats), v -> showAdStats());
+        adStatsBtn.setVisibility(AdBlock.OFF.equals(AdBlock.mode(this)) ? View.GONE : View.VISIBLE);
+        right.addView(adStatsBtn, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         right.addView(roundButton(Icon.HDMI, "HDMI", v -> openHdmi()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         wifiIcon = new Icon(this, Icon.WIFI);
         View wifi = V.iconButton(this, wifiIcon, t(R.string.wifi));
@@ -600,6 +604,137 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         bar.addView(right, U.flp(U.WRAP, U.WRAP, Gravity.END | Gravity.CENTER_VERTICAL));
     }
 
+
+    // ------------------------------------------------------------------ ad blocking stats
+
+    private View adStatsBtn;
+
+    private void refreshAdStatsButton() {
+        if (adStatsBtn == null) return;
+        boolean on = !AdBlock.OFF.equals(AdBlock.mode(this));
+        if (!on && adStatsBtn.hasFocus() && menuPill != null) menuPill.requestFocus();
+        adStatsBtn.setVisibility(on ? View.VISIBLE : View.GONE);
+    }
+
+    /** A panel under the shield button: which ad-blocking DNS is on and, with NextDNS + API key, what it blocked. */
+    private void showAdStats() {
+        final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
+        android.view.Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            w.setGravity(Gravity.TOP | Gravity.END);
+            android.view.WindowManager.LayoutParams a = w.getAttributes();
+            int[] at = new int[2];
+            adStatsBtn.getLocationOnScreen(at);
+            int screenW = getResources().getDisplayMetrics().widthPixels;
+            a.x = Math.max(0, screenW - (at[0] + adStatsBtn.getWidth()) - V.dp(8));
+            a.y = at[1] + adStatsBtn.getHeight() + V.dp(8);
+            w.setAttributes(a);
+        }
+        final String mode = AdBlock.mode(this);
+        final boolean next = AdBlock.NEXTDNS.equals(mode);
+
+        final LinearLayout col = U.col(this);
+        col.setPadding(V.dp(16), V.dp(14), V.dp(16), V.dp(12));
+        col.setBackground(V.shape(V.MENU_PANEL, 18, V.MENU_PANEL_LINE));
+
+        LinearLayout head = U.row(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        Icon sh = new Icon(this, Icon.SHIELD);
+        sh.setColor(V.TEXT);
+        head.addView(sh, new LinearLayout.LayoutParams(V.dp(18), V.dp(18)));
+        LinearLayout names = U.col(this);
+        names.addView(V.text(this, adBlockLabel(), 14, 700, V.TEXT));
+        names.addView(V.dim(V.text(this, t(R.string.encrypted_dns), 9.5f, 500, V.TEXT), 0.6f));
+        head.addView(names, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+        ((LinearLayout.LayoutParams) names.getLayoutParams()).leftMargin = V.dp(10);
+        TextView chip = V.text(this, t(R.string.ad_active), 9, 800, V.INK);
+        chip.setPadding(V.dp(8), V.dp(3), V.dp(8), V.dp(3));
+        chip.setBackground(V.shape(V.accent(), 10, 0));
+        head.addView(chip);
+        col.addView(head, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+
+        final LinearLayout body = U.col(this);
+        col.addView(body, lp(U.MATCH, U.WRAP, 0, 12, 0, 0));
+        if (!next || !NextDnsStats.configured(this)) {
+            body.addView(V.dim(V.text(this, t(next ? R.string.stats_need_key : R.string.stats_adguard), 11, 500, V.TEXT), 0.8f));
+        } else {
+            body.addView(V.dim(V.text(this, t(R.string.stats_loading), 11, 500, V.TEXT), 0.7f));
+            final android.content.Context app = getApplicationContext();
+            U.IO.execute(() -> {
+                final NextDnsStats.Stats st = NextDnsStats.load(app);
+                U.MAIN.post(() -> { if (d.isShowing()) fillAdStats(body, st); });
+            });
+        }
+
+        LinearLayout set = menuButton(Icon.GEAR, t(R.string.ad_settings), null, () -> { d.dismiss(); openMenuTo("system"); });
+        col.addView(set, lp(U.MATCH, V.dp(40), 0, 12, 0, 0));
+        d.setContentView(col, new ViewGroup.LayoutParams(V.dp(320), U.WRAP));
+        d.show();
+        Sfx.watch(d.getWindow());
+        Sfx.open();
+        set.requestFocus();
+    }
+
+    private void fillAdStats(LinearLayout body, NextDnsStats.Stats st) {
+        body.removeAllViews();
+        if (st.error != null) {
+            body.addView(V.dim(V.text(this, t(R.string.stats_error), 11, 500, V.TEXT), 0.8f));
+            return;
+        }
+        java.text.NumberFormat nf = java.text.NumberFormat.getIntegerInstance(L.locale(this));
+        body.addView(V.text(this, t(R.string.stats_head, nf.format(st.blocked)), 15, 700, V.TEXT));
+        LinearLayout tiles = U.row(this);
+        long pct = st.total == 0 ? 0 : Math.round(st.blocked * 100.0 / st.total);
+        String[][] vals = {{nf.format(st.blocked), t(R.string.stat_blocked)}, {nf.format(st.total), t(R.string.stat_lookups)}, {pct + "%", t(R.string.stat_pct)}};
+        for (int i = 0; i < vals.length; i++) {
+            LinearLayout tile = U.col(this);
+            tile.setPadding(V.dp(10), V.dp(8), V.dp(10), V.dp(8));
+            tile.setBackground(V.shape(U.alpha(V.TEXT, 0.08f), 12, 0));
+            tile.addView(V.text(this, vals[i][0], 15, 700, i == 0 ? V.accent() : V.TEXT));
+            tile.addView(V.dim(V.text(this, vals[i][1], 9.5f, 500, V.TEXT), 0.65f));
+            tiles.addView(tile, lp(0, U.WRAP, i == 0 ? 0 : 6, 0, 0, 0));
+            ((LinearLayout.LayoutParams) tile.getLayoutParams()).weight = 1f;
+        }
+        body.addView(tiles, lp(U.MATCH, U.WRAP, 0, 10, 0, 0));
+        if (!st.topBlocked.isEmpty()) {
+            body.addView(V.dim(V.caps(this, t(R.string.most_blocked), 8.5f, V.TEXT), 0.6f), lp(U.WRAP, U.WRAP, 0, 12, 0, 4));
+            for (String[] dmn : st.topBlocked) {
+                LinearLayout r = U.row(this);
+                TextView dn = V.text(this, dmn[0], 11, 500, V.TEXT);
+                V.ellipsize(dn);
+                r.addView(dn, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+                r.addView(V.dim(V.text(this, dmn[1], 11, 600, V.TEXT), 0.7f));
+                body.addView(r, lp(U.MATCH, U.WRAP, 0, 2, 0, 0));
+            }
+        }
+        body.addView(V.dim(V.caps(this, t(R.string.this_week), 8.5f, V.TEXT), 0.6f), lp(U.WRAP, U.WRAP, 0, 12, 0, 4));
+        LinearLayout wk = U.row(this);
+        wk.setGravity(Gravity.BOTTOM);
+        LinearLayout wkText = U.col(this);
+        wkText.addView(V.text(this, t(R.string.week_blocked, nf.format(st.weekBlocked)), 12, 600, V.TEXT));
+        if (!TextUtils.isEmpty(st.topWeek)) {
+            TextView tw = V.dim(V.text(this, t(R.string.week_top, st.topWeek), 10, 500, V.TEXT), 0.65f);
+            V.ellipsize(tw);
+            wkText.addView(tw);
+        }
+        wk.addView(wkText, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+        // Seven bars, oldest to today, scaled to the busiest day (today in the accent colour).
+        long max = 1;
+        for (long v : st.week) max = Math.max(max, v);
+        LinearLayout bars = U.row(this);
+        bars.setGravity(Gravity.BOTTOM);
+        for (int i = 0; i < 7; i++) {
+            View bar = new View(this);
+            bar.setBackground(V.shape(i == 6 ? V.accent() : U.alpha(V.TEXT, 0.35f), 2, 0));
+            int h = Math.max(V.dp(2), (int) (V.dp(26) * st.week[i] / max));
+            bars.addView(bar, lp(V.dp(6), 0, i == 0 ? 0 : 4, 0, 0, 0));
+            bar.getLayoutParams().height = h;
+        }
+        wk.addView(bars, lp(U.WRAP, V.dp(26), 10, 0, 0, 0));
+        body.addView(wk, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+        if (st.listHits > 0) body.addView(V.dim(V.text(this, t(R.string.list_hits, nf.format(st.listHits)), 10, 500, V.TEXT), 0.75f), lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
+    }
 
     // ------------------------------------------------------------------ Nuvio profile button
 
@@ -1275,6 +1410,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
                 if (off) e.remove(AdBlock.P_PREV_MODE).remove(AdBlock.P_PREV_HOST);
                 e.apply();
+                refreshAdStatsButton();
                 String msg = AdBlock.OFF.equals(mode) ? t(R.string.ad_block_off_done) : t(R.string.ad_block_on, adBlockLabel());
                 if (added > 0) msg += "\n" + t(R.string.ad_block_added, added);
                 else if (added < 0) msg += "\n" + t(R.string.ad_block_add_failed);

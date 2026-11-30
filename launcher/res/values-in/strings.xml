@@ -308,4 +308,21 @@
     <string name="phone_scan">Pindai dengan kamera ponsel (Wi-Fi sama dengan TV), tempel ID dan kunci API di halaman yang terbuka, lalu ketuk Terapkan.</string>
     <string name="phone_saved">Tersimpan. Lihat TV Anda.</string>
     <string name="phone_no_network">TV tidak terhubung ke jaringan rumah, jadi ponsel tidak dapat menjangkaunya.</string>
+    <string name="ad_stats">Statistik pemblokiran iklan</string>
+    <string name="encrypted_dns">DNS terenkripsi untuk semua aplikasi di TV ini</string>
+    <string name="ad_active">AKTIF</string>
+    <string name="stats_need_key">Tambahkan kunci API NextDNS di Sistem &gt; Pemblokiran iklan untuk melihat apa yang diblokir di sini.</string>
+    <string name="stats_adguard">Iklan diblokir di semua aplikasi di TV ini. AdGuard menyimpan angkanya di situsnya sendiri, jadi tidak tampil di sini.</string>
+    <string name="stats_loading">Memuat…</string>
+    <string name="ad_settings">Setelan pemblokiran iklan</string>
+    <string name="stats_error">Tidak dapat memuat statistik NextDNS. Periksa kunci API di Sistem &gt; Pemblokiran iklan.</string>
+    <string name="stats_head">%1$s iklan dan pelacak diblokir dalam 24 jam terakhir</string>
+    <string name="stat_blocked">Diblokir</string>
+    <string name="stat_lookups">Pencarian</string>
+    <string name="stat_pct">Diblokir</string>
+    <string name="most_blocked">Paling sering diblokir · 24 j</string>
+    <string name="this_week">Minggu ini</string>
+    <string name="week_blocked">%1$s diblokir</string>
+    <string name="week_top">Teratas: %1$s</string>
+    <string name="list_hits">Daftar iklan Sportzx: %1$s diblokir minggu ini</string>
 </resources>

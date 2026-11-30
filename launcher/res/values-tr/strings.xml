@@ -310,4 +310,21 @@
     <string name="phone_scan">Telefon kamerasıyla tarayın (TV ile aynı Wi-Fi), açılan sayfaya kimliği ve API anahtarını yapıştırıp Uygula\'ya dokunun.</string>
     <string name="phone_saved">Kaydedildi. TV\'nize bakın.</string>
     <string name="phone_no_network">TV bir ev ağında değil, bu yüzden telefon ona ulaşamıyor.</string>
+    <string name="ad_stats">Reklam engelleme istatistikleri</string>
+    <string name="encrypted_dns">Bu TV\'deki tüm uygulamalar için şifreli DNS</string>
+    <string name="ad_active">AKTİF</string>
+    <string name="stats_need_key">Burada neyin engellendiğini görmek için NextDNS API anahtarınızı Sistem &gt; Reklam engelleme bölümüne ekleyin.</string>
+    <string name="stats_adguard">Bu TV\'deki tüm uygulamalarda reklamlar engelleniyor. AdGuard sayılarını kendi sitesinde tutuyor, bu yüzden burada görünmüyor.</string>
+    <string name="stats_loading">Yükleniyor…</string>
+    <string name="ad_settings">Reklam engelleme ayarları</string>
+    <string name="stats_error">NextDNS istatistikleri yüklenemedi. Sistem &gt; Reklam engelleme bölümünde API anahtarını kontrol edin.</string>
+    <string name="stats_head">Son 24 saatte %1$s reklam ve izleyici engellendi</string>
+    <string name="stat_blocked">Engellenen</string>
+    <string name="stat_lookups">Sorgu</string>
+    <string name="stat_pct">Engellenen</string>
+    <string name="most_blocked">En çok engellenen · 24 sa</string>
+    <string name="this_week">Bu hafta</string>
+    <string name="week_blocked">%1$s engellendi</string>
+    <string name="week_top">En çok: %1$s</string>
+    <string name="list_hits">Sportzx reklam listesi: bu hafta %1$s engellendi</string>
 </resources>
