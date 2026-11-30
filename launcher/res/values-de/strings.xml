@@ -353,4 +353,6 @@
     <string name="hb_msg">beacon fügt eine kleine Hilfs-App hinzu und öffnet die Bedienungshilfen. Schalte dort „%1$s“ ein und bestätige. Kein Computer nötig.</string>
     <string name="hb_turn_on">Schalte jetzt „%1$s“ ein und bestätige</string>
     <string name="hb_on_msg">„%1$s“ lässt die Home-Taste beacon öffnen. Zum Beenden schalte es in den Bedienungshilfen aus.</string>
+    <string name="ss_gtv">Statt des Ambient-Modus von Google TV</string>
+    <string name="ss_on">An</string>
 </resources>

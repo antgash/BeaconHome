@@ -353,4 +353,6 @@
     <string name="hb_msg">beacon küçük bir yardımcı uygulama ekler ve Erişilebilirlik ayarlarını açar. Orada “%1$s” seçeneğini açıp onaylayın. Bilgisayar gerekmez.</string>
     <string name="hb_turn_on">Şimdi “%1$s” seçeneğini açıp onaylayın</string>
     <string name="hb_on_msg">“%1$s”, Ana ekran tuşunun beacon\'u açmasını sağlar. Durdurmak için Erişilebilirlik\'te kapatın.</string>
+    <string name="ss_gtv">Google TV Ortam modu yerine</string>
+    <string name="ss_on">Açık</string>
 </resources>

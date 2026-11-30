@@ -26,6 +26,11 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Screensaver on Google TV", "Nov 30", "beacon's screensaver shows on onn and other Google TV devices, in place of Ambient mode", null,
+                    Icon.MOON, "Google TV's Settings only offer Ambient mode, so the beacon Home button helper opens beacon's screensaver when Ambient mode would start",
+                    Icon.CHECK, "Any key closes it and goes back to what was on screen; Select opens the title in Nuvio",
+                    Icon.PLAY, "It waits while anything is playing, and lets the TV sleep at its usual time",
+                    Icon.GEAR, "Menu > Screensaver > Instead of Google TV's Ambient mode switches it off. beacon updates the helper by itself"),
             new Entry("Download TizenTube", "Nov 30", "Install and update TizenTube from Updates & downloads", null,
                     Icon.DOWNLOAD, "A Download TizenTube row under the Live TV app downloads the newest release (the 32-bit cobalt-arm build, which suits nearly every TV)",
                     Icon.CHECK, "Once installed, the row checks GitHub for a newer TizenTube and says Update TizenTube when one is out"),

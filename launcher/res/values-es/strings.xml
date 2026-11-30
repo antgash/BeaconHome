@@ -364,4 +364,6 @@
     <string name="hb_msg">beacon añade una pequeña app auxiliar y abre Accesibilidad. Activa “%1$s” allí y confirma. No hace falta ordenador.</string>
     <string name="hb_turn_on">Ahora activa “%1$s” y confirma</string>
     <string name="hb_on_msg">“%1$s” hace que el botón Inicio abra beacon. Para dejarlo, desactívalo en Accesibilidad.</string>
+    <string name="ss_gtv">En lugar del Modo Ambiente de Google TV</string>
+    <string name="ss_on">Activado</string>
 </resources>

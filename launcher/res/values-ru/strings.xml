@@ -366,4 +366,6 @@
     <string name="hb_msg">beacon установит маленькое вспомогательное приложение и откроет Спец. возможности. Включите там «%1$s» и подтвердите. Компьютер не нужен.</string>
     <string name="hb_turn_on">Теперь включите «%1$s» и подтвердите</string>
     <string name="hb_on_msg">«%1$s» открывает beacon по кнопке «Домой». Чтобы это отключить, выключите его в Спец. возможностях.</string>
+    <string name="ss_gtv">Вместо режима Ambient Google TV</string>
+    <string name="ss_on">Вкл.</string>
 </resources>
