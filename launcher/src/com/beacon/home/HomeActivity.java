@@ -378,7 +378,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final BroadcastReceiver wakeRx = new BroadcastReceiver() {
         @Override public void onReceive(android.content.Context c, Intent i) {
             String a = i.getAction();
-            if (Intent.ACTION_SCREEN_OFF.equals(a)) { wakePending = false; return; }
+            // Screen off: the next time Home shows counts as a wake. Home often resumes before the
+            // screen-on broadcast arrives, and its ordinary refresh must not stand in for the wake one.
+            if (Intent.ACTION_SCREEN_OFF.equals(a)) { wakePending = true; wakeTries = 0; U.MAIN.removeCallbacks(wakeCheck); return; }
             wakePending = true;
             U.MAIN.removeCallbacks(wakeCheck);
             U.MAIN.post(wakeCheck);
