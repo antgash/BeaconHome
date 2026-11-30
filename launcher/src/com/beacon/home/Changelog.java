@@ -26,6 +26,11 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Home screen on Google TV", "Nov 30", "System > Home screen now works on onn and other Google TV devices", null,
+                    Icon.LIGHTHOUSE, "Switches off Google TV's own home and its setup app too, so the remote's Home button opens beacon",
+                    Icon.CHECK, "Unblocks beacon's Home-button helper, which Android 13+ kept switching back off in Accessibility",
+                    Icon.GEAR, "Google TV only has Wireless debugging: beacon now explains the one-time computer step instead of just failing",
+                    Icon.EYE, "Other accessibility services you use stay on when you switch either way"),
             new Entry("Tidier top bar", "Nov 30", "Bigger symbols in the top-right buttons, a smaller ad blocking panel and one profile pop-up", null,
                     Icon.SHIELD, "The shield, Wi-Fi and settings symbols are bigger inside the same-size buttons",
                     Icon.CHEVRON_DOWN, "The ad blocking panel shows one Ad Blocker button: select it and the four choices slide out, then slide away once you pick one",

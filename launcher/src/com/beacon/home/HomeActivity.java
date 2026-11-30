@@ -1425,6 +1425,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private String updateState; // null: not checked yet ("Tap to check for a new build")
     private Updater.Info pendingUpdate;
     private static final String TVLAUNCHER = "com.google.android.tvlauncher", TVREC = "com.google.android.tvrecommendations";
+    /** Google TV's own home (onn, Chromecast, Google TV Streamer) and the setup app that steps in as home when it's off. */
+    private static final String LAUNCHERX = "com.google.android.apps.tv.launcherx", SETUPWRAITH = "com.google.android.tungsten.setupwraith";
 
     /** Opens the beacon menu straight onto one page (the Update available pill uses this). */
     private void openMenuTo(String page) {
@@ -1473,6 +1475,25 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return n;
     }
 
+    /**
+     * The debugging port couldn't be used. Older Android TV only needs Network debugging switched on. Android 11+
+     * and Google TV (onn, Chromecast) only offer Wireless debugging, whose port changes and needs pairing, so a
+     * computer has to open the fixed port once with "adb tcpip 5555" (it stays open until the next restart).
+     */
+    private void adbFailed() {
+        if ("waiting".equals(AdbLocal.state)) {
+            Toast.makeText(this, t(R.string.adb_allow), Toast.LENGTH_LONG).show();
+        } else if (android.os.Build.VERSION.SDK_INT >= 30) {
+            new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle(t(R.string.adb_gtv_title))
+                    .setMessage(t(R.string.adb_gtv_msg))
+                    .setPositiveButton(t(R.string.done), null)
+                    .show();
+        } else {
+            Toast.makeText(this, t(R.string.adb_off), Toast.LENGTH_LONG).show();
+        }
+    }
+
     /** Asks first, then runs the shell command on the device itself (through its network-debugging port). */
     private void confirmRun(String title, String message, final String cmd) {
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -1484,10 +1505,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         final String out = AdbLocal.exec(getApplicationContext(), cmd);
                         U.MAIN.post(() -> {
                             if (out == null) {
-                                Toast.makeText(this, "waiting".equals(AdbLocal.state)
-                                        ? t(R.string.adb_allow)
-                                        : t(R.string.adb_off),
-                                        Toast.LENGTH_LONG).show();
+                                adbFailed();
                             } else {
                                 Toast.makeText(this, t(R.string.done), Toast.LENGTH_SHORT).show();
                             }
@@ -1608,7 +1626,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final String out = AdbLocal.exec(app, (backup ? AdBlock.BACKUP : "") + AdBlock.command(mode, id, prevMode, prevHost));
             U.MAIN.post(() -> {
                 if (out == null) {
-                    Toast.makeText(this, "waiting".equals(AdbLocal.state) ? t(R.string.adb_allow) : t(R.string.adb_off), Toast.LENGTH_LONG).show();
+                    adbFailed();
                     return;
                 }
                 android.content.SharedPreferences.Editor e = prefs.edit().putString(AdBlock.P_MODE, mode);
@@ -1634,18 +1652,33 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void switchHomeScreen() {
+        final String me = getPackageName() + "/" + HomeButtonService.class.getName();
         if (beaconIsHome()) {
             confirmRun(t(R.string.to_google_title), t(R.string.to_google_msg),
-                    "pm enable " + TVLAUNCHER
-                            + "; cmd package set-home-activity " + TVLAUNCHER + "/.MainActivity"
-                            + "; settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0"
+                    "pm enable " + TVLAUNCHER + "; pm enable " + LAUNCHERX + "; pm enable " + SETUPWRAITH
+                            // Google TV's home has no fixed class name, so ask the system for it
+                            + "; H=$(cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME"
+                            + " | grep -oE '(" + LAUNCHERX + "|" + TVLAUNCHER + ")/[^ ]+' | head -n 1)"
+                            + "; [ -n \"$H\" ] && cmd package set-home-activity \"$H\""
+                            // take only beacon's Home-button helper out, keep any other accessibility services
+                            + "; S=$(settings get secure enabled_accessibility_services | tr ':' '\\n' | grep -v '^" + me + "$' | grep -v '^null$' | paste -sd ':' -)"
+                            + "; if [ -n \"$S\" ]; then settings put secure enabled_accessibility_services \"$S\"; else settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0; fi"
                             + "; am start -a android.intent.action.MAIN -c android.intent.category.HOME");
         } else {
             confirmRun(t(R.string.to_beacon_title), t(R.string.to_beacon_msg),
-                    "cmd package set-home-activity " + getPackageName() + "/" + HomeActivity.class.getName()
-                            + "; settings put secure enabled_accessibility_services " + getPackageName() + "/" + HomeButtonService.class.getName()
+                    // Android 13+ blocks the accessibility switch for apps installed from a file ("restricted
+                    // setting"): that's why beacon's switch turns itself straight back off in Settings
+                    "appops set " + getPackageName() + " ACCESS_RESTRICTED_SETTINGS allow"
+                            + "; cmd package set-home-activity " + getPackageName() + "/" + HomeActivity.class.getName()
+                            // add beacon's Home-button helper, keeping any other accessibility services
+                            + "; S=$(settings get secure enabled_accessibility_services)"
+                            + "; case \"$S\" in *" + me + "*) ;; ''|null) settings put secure enabled_accessibility_services " + me + ";;"
+                            + " *) settings put secure enabled_accessibility_services \"$S:" + me + "\";; esac"
                             + "; settings put secure accessibility_enabled 1"
+                            // Google TV only lets go of the Home button once its own home is off; with it off, its
+                            // setup app takes over as home instead, so that goes off too
                             + "; pm disable-user --user 0 " + TVREC + "; pm disable-user --user 0 " + TVLAUNCHER
+                            + "; pm disable-user --user 0 " + LAUNCHERX + "; pm disable-user --user 0 " + SETUPWRAITH
                             + "; am start -n " + getPackageName() + "/" + HomeActivity.class.getName());
         }
     }

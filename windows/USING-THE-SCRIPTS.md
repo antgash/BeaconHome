@@ -19,7 +19,9 @@
    - On Android 11+ or Google TV (such as the Chromecast), run `pair-device.bat` first.
    - Otherwise run `find-device.bat`, then `setup-config.bat`.
    - Allow the USB or network debugging prompt on the TV if it appears.
-5. It then does four things on the TV:
+5. It then does these things on the TV:
+   - on Google TV (onn, Chromecast), switches off Google TV's own home and setup app, which otherwise keep the Home button;
+   - lets beacon's Home-button helper stay on (Android 13+ blocks it for apps installed from a file, so the Accessibility switch flips back off);
    - sets beacon as the default home app;
    - turns on beacon's Home-button accessibility service;
    - sends a Home key press;
