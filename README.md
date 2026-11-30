@@ -63,6 +63,12 @@ beacon updates itself from this repo's Releases:
 **Screensaver**
 - A drifting-artwork screen used both for Home's idle mode and as the real Android TV screensaver. It shuffles Continue watching, Nuvio's rows and titles from your streaming services, and press OK on any title to open its details in Nuvio and play it. See *Using the screensaver* below.
 
+**Ad blocking**
+- The **shield button** in the top bar, right of the profile picture, blocks ads and trackers in **every app** on the TV, not only beacon, by switching the TV's encrypted Private DNS. Select it and pick **AdGuard DNS** (no account needed), **My AdGuard DNS** (your own free AdGuard DNS server and rules), **My NextDNS** (your own NextDNS list) or **Off**, which puts back whatever DNS the TV had before. The shield is crossed out while blocking is off. It's set once through network debugging, so nothing keeps running in the background.
+- The NextDNS API key is long, so **Use my phone** shows a QR code: scan it, paste the ID and key on your phone, and the TV fills them in.
+- With NextDNS and an API key, the same panel shows the stats: what was blocked in the last 24 hours, the most-blocked domains and the week at a glance. AdGuard keeps its numbers on its own site. Public AdGuard DNS already blocks 6 of the 10 Sportzx domains but not the main pop-up link, so use My NextDNS or My AdGuard DNS to block them all.
+- **Custom blocklist for Sportzx.** beacon includes a small list of the pop-under and redirect ad networks that the third-party **Sportzx** app is set up to open (found in a safety review of Sportzx 3.2). With NextDNS and an API key, beacon adds them to your denylist for you; for your own AdGuard server it shows the rules to paste in. beacon **doesn't include, endorse or link to Sportzx**. The list only protects devices on which someone has installed it themselves.
+
 **Updates**
 - *beacon menu → Updates & downloads* updates beacon, installs **Nuvio Beacon** and the **Live TV** app, and shows a changelog. beacon checks about twice a day and tells you on Home when a build is out.
 
@@ -84,7 +90,7 @@ To give the streaming service pages more titles, add a free TMDB v3 API key as a
 
 - Renamed to **beacon** everywhere, with its own app id (`com.beacon.home`), so it installs next to Horizon instead of replacing it. Live TV guide links work with `beacon://guide` and the old `horizon://guide`.
 - New top bar and menu (Appearance, Screensaver, Sound, Weather, System, Updates & downloads), theme colours, three card styles and three dock styles, Nuvio profile switching, Continue watching actions, a built-in updater and a new Veil-style screensaver.
-- All ad-blocking features (the NextDNS code, its settings and scripts) and the memory pill were removed.
+- Horizon's ad blocking (a NextDNS pill set up from PC scripts) is back as the shield button in the top bar (in place of the input button), set from the TV itself, with AdGuard as a no-account option and the stats in the same panel. The memory pill was removed.
 - GitHub Actions builds with `bash launcher/build.sh` and publishes each build as its own numbered release (the newest 10 are kept).
 
 ## Using the screensaver

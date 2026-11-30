@@ -26,6 +26,13 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Ad blocking", "Nov 30", "A shield button in the top bar blocks ads in every app on the TV", null,
+                    Icon.SHIELD, "The shield replaces the input button, right of the profile picture. It's crossed out while ad blocking is off",
+                    Icon.CHECK, "Select it to pick AdGuard DNS (no account needed), your own AdGuard DNS server, your own NextDNS, or Off. beacon switches the TV's Private DNS over",
+                    Icon.SEARCH, "With NextDNS and an API key, the same panel shows what was blocked in the last 24 hours, the most-blocked domains and the week as bars",
+                    Icon.SEARCH, "NextDNS keys are long: Use my phone shows a QR code, so you can paste the ID and key on your phone instead",
+                    Icon.SHIELD_OFF, "The pop-up and redirect ad networks used by Sportzx go on your NextDNS denylist too. Off puts back the DNS the TV had before",
+                    Icon.GEAR, "Needs network debugging on, like the Home screen switch. Nothing keeps running in the background"),
             new Entry("Favourites from every country", "Nov 30", "Live TV Favourites now show every channel you've starred", null,
                     Icon.GLOBE, "Favourites list your starred channels from every country, with a small flag on the ones from other countries",
                     Icon.CHECK, "Language and source filters no longer hide favourites; picking a language or source from Favourites switches back to all channels",
