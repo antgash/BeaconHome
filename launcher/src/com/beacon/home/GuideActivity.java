@@ -87,6 +87,10 @@ public class GuideActivity extends Activity {
     }
 
     private final List<Ch> all = new ArrayList<>();
+    /** Favourite channels from countries other than the one being shown (key -> channel). */
+    private final Map<String, Ch> favOther = new LinkedHashMap<>();
+    /** When each other country's favourites were last read (so their listings stay fresh). */
+    private final Map<String, Long> favAt = new HashMap<>();
     private final List<Ch> rows = new ArrayList<>();
     private final Map<String, String> catNames = new HashMap<>();
     private SharedPreferences prefs;
@@ -460,6 +464,23 @@ public class GuideActivity extends Activity {
             Ch keepFocus = grid.sel();
             Map<String, Ch> old = new HashMap<>();
             for (Ch c : all) old.put(c.key(), c);
+            List<Ch> list = parseList(cc, chJson, nowJson, old);
+            all.clear();
+            all.addAll(list);
+            if (pendingCh == null && keepFocus != null) pendingCh = keepFocus.key();
+            if (pendingCh == null) { pendingCh = prefs.getString(P_LAST, null); softPending = true; }
+            // start from the saved choices (an earlier empty view may have widened them)
+            srcF = prefs.getString(P_SRC_F, "working");
+            loadFilters();
+            applyGroup();
+            focusPending();
+            loadFavOthers();
+        } catch (Exception e) {
+            Log.w(TAG, "apply", e);
+        }
+    }
+
+    private static List<Ch> parseList(String cc, String chJson, String nowJson, Map<String, Ch> old) throws Exception {
             JSONArray a = new JSONArray(chJson);
             JSONObject now = nowJson != null ? new JSONObject(nowJson).optJSONObject("p") : null;
             if (now == null) now = new JSONObject();
@@ -489,18 +510,75 @@ public class GuideActivity extends Activity {
             Collections.sort(list, (x, y) -> x.works != y.works ? (x.works ? -1 : 1)
                     : x.guide != y.guide ? (x.guide ? -1 : 1) : x.name.compareToIgnoreCase(y.name));
             for (int i = 0; i < list.size(); i++) list.get(i).num = i + 1;
-            all.clear();
-            all.addAll(list);
-            if (pendingCh == null && keepFocus != null) pendingCh = keepFocus.key();
-            if (pendingCh == null) { pendingCh = prefs.getString(P_LAST, null); softPending = true; }
-            // start from the saved choices (an earlier empty view may have widened them)
-            srcF = prefs.getString(P_SRC_F, "working");
-            loadFilters();
-            applyGroup();
-            focusPending();
-        } catch (Exception e) {
-            Log.w(TAG, "apply", e);
+            return list;
+    }
+
+    /** Favourites cover every country: read the other countries' lists (cache first) and keep just the starred channels. */
+    private void loadFavOthers() {
+        final long nowMs = System.currentTimeMillis();
+        final java.util.Set<String> need = new java.util.TreeSet<>();
+        for (String k : favs) {
+            int i = k.indexOf(':');
+            if (i <= 0) continue;
+            String cc = k.substring(0, i);
+            Long at = favAt.get(cc);
+            if (!cc.equals(country) && (at == null || nowMs - at > 30 * 60 * 1000L)) need.add(cc);
         }
+        if (need.isEmpty()) return;
+        for (String cc : need) favAt.put(cc, nowMs);
+        final java.util.Set<String> starred = new HashSet<>(favs);
+        U.IO.execute(() -> {
+            for (final String cc : need) {
+                File fc = cacheFile("c_" + cc), fn = cacheFile("now_" + cc);
+                String c1 = null, n1 = null;
+                try {
+                    // fresh copy unless the cached one is recent
+                    if (fc.exists() && nowMs - fc.lastModified() < 30 * 60 * 1000L) {
+                        c1 = new String(Files.readAllBytes(fc.toPath()), StandardCharsets.UTF_8);
+                        if (fn.exists()) n1 = new String(Files.readAllBytes(fn.toPath()), StandardCharsets.UTF_8);
+                    } else {
+                        c1 = Http.get(RAW + "c/" + cc + ".json");
+                        n1 = Http.get(RAW + "now/" + cc + ".json");
+                        write(fc, c1); write(fn, n1);
+                    }
+                } catch (Exception e) {
+                    try {
+                        if (fc.exists()) c1 = new String(Files.readAllBytes(fc.toPath()), StandardCharsets.UTF_8);
+                        if (fn.exists()) n1 = new String(Files.readAllBytes(fn.toPath()), StandardCharsets.UTF_8);
+                    } catch (Exception ignored) {}
+                }
+                if (c1 == null) { U.MAIN.post(() -> favAt.remove(cc)); continue; }
+                final List<Ch> keep = new ArrayList<>();
+                try {
+                    for (Ch c : parseList(cc, c1, n1, new HashMap<>())) if (starred.contains(c.key())) keep.add(c);
+                } catch (Exception e) { Log.w(TAG, "favourites " + cc, e); }
+                U.MAIN.post(() -> {
+                    for (java.util.Iterator<Ch> it = favOther.values().iterator(); it.hasNext(); ) if (it.next().cc.equals(cc)) it.remove();
+                    for (Ch c : keep) favOther.put(c.key(), c);
+                    if ("fav".equals(cat) && !all.isEmpty()) {
+                        Ch sel = grid.sel();
+                        applyGroup();
+                        if (sel != null) grid.focus(sel);
+                        onFocusChanged();
+                    }
+                });
+            }
+        });
+    }
+
+    /** Starred channels from the other countries, grouped by country. */
+    private List<Ch> otherFavs() {
+        List<Ch> l = new ArrayList<>();
+        for (Ch c : favOther.values()) if (!c.cc.equals(country) && favs.contains(c.key())) l.add(c);
+        Collections.sort(l, (x, y) -> !x.cc.equals(y.cc) ? x.cc.compareTo(y.cc) : x.name.compareToIgnoreCase(y.name));
+        return l;
+    }
+
+    /** Flag in front of a channel from another country. */
+    private String flag(Ch c) {
+        if (c.cc.equals(country)) return "";
+        String[] f = countries.get(c.cc);
+        return (f != null && !TextUtils.isEmpty(f[0]) ? f[0] : c.cc.toUpperCase(Locale.ROOT)) + " ";
     }
 
     private static String clean(String n) {
@@ -573,7 +651,11 @@ public class GuideActivity extends Activity {
 
     private void applyGroup() {
         rows.clear();
-        for (Ch c : all) if (matchCat(c, cat) && matchLang(c, lang) && matchSrc(c, srcF)) rows.add(c);
+        if ("fav".equals(cat)) {
+            // every starred channel, whatever the language, source or country
+            for (Ch c : all) if (favs.contains(c.key())) rows.add(c);
+            rows.addAll(otherFavs());
+        } else for (Ch c : all) if (matchCat(c, cat) && matchLang(c, lang) && matchSrc(c, srcF)) rows.add(c);
         if (rows.isEmpty() && !all.isEmpty() && !"fav".equals(cat)) {
             if (!"all".equals(srcF)) { srcF = "all"; applyGroup(); return; }
             // nothing for this country with these filters: widen, without changing what's saved
@@ -597,8 +679,9 @@ public class GuideActivity extends Activity {
         String[] c = countries.get(country);
         chipCc.setText((c != null ? c[0] + "  " + c[1] : country.toUpperCase(Locale.ROOT)) + "  ▾");
         chipCat.setText(catName(cat) + "  ▾");
-        chipLang.setText(langName(lang) + "  ▾");
-        chipSrc.setText(srcName(srcF) + "  ▾");
+        boolean favView = "fav".equals(cat);
+        chipLang.setText(langName(favView ? "all" : lang) + "  ▾");
+        chipSrc.setText(srcName(favView ? "all" : srcF) + "  ▾");
     }
 
     private String srcName(String k) {
@@ -638,11 +721,14 @@ public class GuideActivity extends Activity {
         // counts follow the other filter, so the numbers match what you'll see
         LinkedHashMap<String, Integer> opts = new LinkedHashMap<>();
         Map<String, Integer> cnt = new HashMap<>();
-        int total = 0, fav = 0;
+        int total = 0, fav = otherFavs().size();
+        final boolean favView = "fav".equals(cat);
+        // favourites ignore the other filters, so from there the counts are for leaving them
+        final String catFor = favView ? "all" : cat;
         for (Ch c : all) {
-            if (!matchSrc(c, srcF) || (isCat ? !matchLang(c, lang) : !matchCat(c, cat))) continue;
-            total++;
             if (favs.contains(c.key())) fav++;
+            if (!matchSrc(c, srcF) || (isCat ? !matchLang(c, lang) : !matchCat(c, catFor))) continue;
+            total++;
             for (String k : isCat ? c.cats : c.langs) cnt.put(k, cnt.containsKey(k) ? cnt.get(k) + 1 : 1);
         }
         if (isCat) { opts.put("fav", fav); opts.put("all", total); }
@@ -677,7 +763,11 @@ public class GuideActivity extends Activity {
             r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
             r.setOnClickListener(v -> {
                 if (isCat) { cat = e.getKey(); prefs.edit().putString(P_CAT + "_" + country, cat).apply(); }
-                else { lang = e.getKey(); prefs.edit().putString(P_LANG + "_" + country, lang).apply(); }
+                else {
+                    lang = e.getKey(); prefs.edit().putString(P_LANG + "_" + country, lang).apply();
+                    // favourites show every language; choosing one means leaving them
+                    if ("fav".equals(cat)) { cat = "all"; prefs.edit().putString(P_CAT + "_" + country, cat).apply(); }
+                }
                 Ch keep = grid.sel();
                 applyGroup();
                 if (keep != null) grid.focus(keep);
@@ -710,8 +800,9 @@ public class GuideActivity extends Activity {
         LinkedHashMap<String, Integer> opts = new LinkedHashMap<>();
         int total = 0, ok = 0;
         Map<String, Integer> cnt = new HashMap<>();
+        final String catFor = "fav".equals(cat) ? "all" : cat;
         for (Ch c : all) {
-            if (!matchCat(c, cat) || !matchLang(c, lang)) continue;
+            if (!matchCat(c, catFor) || !matchLang(c, lang)) continue;
             total++;
             if (c.works) ok++;
             for (String x : c.srcs) cnt.put(x, cnt.containsKey(x) ? cnt.get(x) + 1 : 1);
@@ -732,6 +823,8 @@ public class GuideActivity extends Activity {
             r.setOnClickListener(v -> {
                 srcF = e.getKey();
                 prefs.edit().putString(P_SRC_F, srcF).apply();
+                // favourites show every source; choosing one means leaving them
+                if ("fav".equals(cat)) { cat = "all"; prefs.edit().putString(P_CAT + "_" + country, cat).apply(); }
                 Ch keep = grid.sel();
                 applyGroup();
                 if (keep != null) grid.focus(keep);
@@ -802,6 +895,7 @@ public class GuideActivity extends Activity {
         menuItem(t(fav ? R.string.fav_remove : R.string.fav_add), () -> {
             if (fav) favs.remove(c.key()); else favs.add(c.key());
             prefs.edit().putStringSet(P_FAV, new HashSet<>(favs)).apply();
+            if (!fav && !c.cc.equals(country)) favOther.put(c.key(), c);
             if ("fav".equals(cat)) applyGroup();
             grid.invalidate();
         });
@@ -1014,7 +1108,7 @@ public class GuideActivity extends Activity {
         if (c == null) return;
         Prog p = grid.selProg();
         long t = System.currentTimeMillis() / 1000;
-        iChan.setText(c.num + "  ·  " + c.name + (favs.contains(c.key()) ? "  ★" : ""));
+        iChan.setText(flag(c) + c.num + "  ·  " + c.name + (favs.contains(c.key()) ? "  ★" : ""));
         if (p == null) {
             iTitle.setText(c.name);
             iMeta.setText(t(c.guide ? R.string.no_listing : R.string.no_guide));
@@ -1308,7 +1402,7 @@ public class GuideActivity extends Activity {
                     }
                 }
                 txt.setColor(isSel ? V.TEXT : 0xD9FFFFFF);
-                String nm = (favs.contains(c.key()) ? "★ " : "") + c.name;
+                String nm = (favs.contains(c.key()) ? "★ " : "") + flag(c) + c.name;
                 cv.drawText(TextUtils.ellipsize(nm, txt, chanW - V.dpf(98), TextUtils.TruncateAt.END).toString(),
                         lx + V.dpf(50), y + rowH / 2 + V.dpf(4.5f), txt);
 
