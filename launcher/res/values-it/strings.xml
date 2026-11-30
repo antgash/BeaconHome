@@ -265,6 +265,9 @@
     <string name="wx_set">Meteo per %1$s</string>
     <string name="wx_show">Mostra il meteo vicino all’orologio</string>
     <string name="wx_shown">Vicino all’orologio</string>
+    <string name="wx_unit">Unità</string>
+    <string name="wx_fahrenheit">Fahrenheit (°F)</string>
+    <string name="wx_celsius">Celsius (°C)</string>
     <string name="x_free">%1$s liberi</string>
     <string name="x_guide">%1$s con guida</string>
     <string name="x_installed">%1$s installata</string>
@@ -331,4 +334,11 @@
     <string name="stats_bad_key">NextDNS ha rifiutato la chiave API. Scegli Il mio NextDNS qui sopra per correggerla.</string>
     <string name="stats_bad_id">NextDNS non riconosce questo ID di configurazione. Scegli Il mio NextDNS qui sopra per correggerlo.</string>
     <string name="stats_offline">Impossibile raggiungere NextDNS. Controlla la connessione internet della TV.</string>
+    <string name="svc_row">Riga streaming</string>
+    <string name="choose_collection">Scegli una raccolta</string>
+    <string name="collection">Raccolta</string>
+    <string name="coll_loading">Recupero delle tue raccolte da Nuvio Beacon…</string>
+    <string name="coll_none">Questo profilo di Nuvio Beacon non ha ancora raccolte</string>
+    <string name="coll_failed">Richiede l’ultima versione di Nuvio Beacon</string>
+    <string name="coll_hero_sub">Si apre in Nuvio Beacon</string>
 </resources>

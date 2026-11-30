@@ -274,6 +274,9 @@
     <string name="wx_set">Погода: %1$s</string>
     <string name="wx_show">Показывать погоду рядом с часами</string>
     <string name="wx_shown">Рядом с часами</string>
+    <string name="wx_unit">Единицы</string>
+    <string name="wx_fahrenheit">Фаренгейт (°F)</string>
+    <string name="wx_celsius">Цельсий (°C)</string>
     <string name="x_free">%1$s свободно</string>
     <string name="x_guide">с гидом: %1$s</string>
     <string name="x_installed">%1$s: установлено</string>
@@ -342,4 +345,11 @@
     <string name="stats_bad_key">NextDNS отклонил API-ключ. Выберите выше «Мой NextDNS», чтобы исправить.</string>
     <string name="stats_bad_id">NextDNS не знает этот ID конфигурации. Выберите выше «Мой NextDNS», чтобы исправить.</string>
     <string name="stats_offline">Не удалось связаться с NextDNS. Проверьте подключение ТВ к интернету.</string>
+    <string name="svc_row">Ряд стриминга</string>
+    <string name="choose_collection">Выбрать коллекцию</string>
+    <string name="collection">Коллекция</string>
+    <string name="coll_loading">Загружаем ваши коллекции из Nuvio Beacon…</string>
+    <string name="coll_none">В этом профиле Nuvio Beacon пока нет коллекций</string>
+    <string name="coll_failed">Нужна последняя версия Nuvio Beacon</string>
+    <string name="coll_hero_sub">Открывается в Nuvio Beacon</string>
 </resources>

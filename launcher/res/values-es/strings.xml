@@ -274,6 +274,9 @@
     <string name="wx_set">Tiempo para %1$s</string>
     <string name="wx_show">Mostrar el tiempo junto al reloj</string>
     <string name="wx_shown">Junto al reloj</string>
+    <string name="wx_unit">Unidades</string>
+    <string name="wx_fahrenheit">Fahrenheit (°F)</string>
+    <string name="wx_celsius">Celsius (°C)</string>
     <string name="x_free">%1$s libres</string>
     <string name="x_guide">%1$s con guía</string>
     <string name="x_installed">%1$s instalada</string>
@@ -340,4 +343,11 @@
     <string name="stats_bad_key">NextDNS rechazó la clave de API. Elige Mi NextDNS arriba para corregirla.</string>
     <string name="stats_bad_id">NextDNS no reconoce ese ID de configuración. Elige Mi NextDNS arriba para corregirlo.</string>
     <string name="stats_offline">No se pudo conectar con NextDNS. Revisa la conexión a internet de la TV.</string>
+    <string name="svc_row">Fila de streaming</string>
+    <string name="choose_collection">Elegir una colección</string>
+    <string name="collection">Colección</string>
+    <string name="coll_loading">Obteniendo tus colecciones de Nuvio Beacon…</string>
+    <string name="coll_none">Este perfil de Nuvio Beacon aún no tiene colecciones</string>
+    <string name="coll_failed">Necesita la última versión de Nuvio Beacon</string>
+    <string name="coll_hero_sub">Se abre en Nuvio Beacon</string>
 </resources>

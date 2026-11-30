@@ -274,6 +274,9 @@
     <string name="wx_set">Weather set to %1$s</string>
     <string name="wx_show">Show weather by the clock</string>
     <string name="wx_shown">Shown by the clock</string>
+    <string name="wx_unit">Units</string>
+    <string name="wx_fahrenheit">Fahrenheit (°F)</string>
+    <string name="wx_celsius">Celsius (°C)</string>
     <string name="x_free">%1$s free</string>
     <string name="x_guide">%1$s guide</string>
     <string name="x_installed">%1$s installed</string>
@@ -340,4 +343,11 @@
     <string name="stats_bad_key">NextDNS refused the API key. Pick My NextDNS above to fix it.</string>
     <string name="stats_bad_id">NextDNS doesn\'t know that configuration ID. Pick My NextDNS above to fix it.</string>
     <string name="stats_offline">Couldn\'t reach NextDNS. Check the TV\'s internet connection.</string>
+    <string name="svc_row">Streaming row</string>
+    <string name="choose_collection">Choose a collection</string>
+    <string name="collection">Collection</string>
+    <string name="coll_loading">Getting your collections from Nuvio Beacon…</string>
+    <string name="coll_none">This Nuvio Beacon profile has no collections yet</string>
+    <string name="coll_failed">Needs the latest Nuvio Beacon</string>
+    <string name="coll_hero_sub">Opens in Nuvio Beacon</string>
 </resources>

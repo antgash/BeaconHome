@@ -265,6 +265,9 @@
     <string name="wx_set">मौसम: %1$s</string>
     <string name="wx_show">घड़ी के पास मौसम दिखाएँ</string>
     <string name="wx_shown">घड़ी के पास</string>
+    <string name="wx_unit">इकाई</string>
+    <string name="wx_fahrenheit">फ़ारेनहाइट (°F)</string>
+    <string name="wx_celsius">सेल्सियस (°C)</string>
     <string name="x_free">%1$s खाली</string>
     <string name="x_guide">%1$s गाइड वाले</string>
     <string name="x_installed">%1$s इंस्टॉल हुआ</string>
@@ -329,4 +332,11 @@
     <string name="stats_bad_key">NextDNS ने API कुंजी अस्वीकार कर दी। ठीक करने के लिए ऊपर मेरा NextDNS चुनें।</string>
     <string name="stats_bad_id">NextDNS यह कॉन्फ़िगरेशन ID नहीं पहचानता। ठीक करने के लिए ऊपर मेरा NextDNS चुनें।</string>
     <string name="stats_offline">NextDNS तक नहीं पहुँच सके। टीवी का इंटरनेट कनेक्शन जाँचें।</string>
+    <string name="svc_row">स्ट्रीमिंग पंक्ति</string>
+    <string name="choose_collection">एक कलेक्शन चुनें</string>
+    <string name="collection">कलेक्शन</string>
+    <string name="coll_loading">Nuvio Beacon से आपके कलेक्शन लाए जा रहे हैं…</string>
+    <string name="coll_none">इस Nuvio Beacon प्रोफ़ाइल में अभी कोई कलेक्शन नहीं है</string>
+    <string name="coll_failed">Nuvio Beacon का नवीनतम संस्करण चाहिए</string>
+    <string name="coll_hero_sub">Nuvio Beacon में खुलता है</string>
 </resources>
