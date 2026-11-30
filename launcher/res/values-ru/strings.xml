@@ -303,4 +303,11 @@
     <string name="prof_use_shared">Использовать общие настройки</string>
     <string name="prof_now_shared">%1$s теперь использует общие настройки</string>
     <string name="prof_is_shared">%1$s уже использует общие настройки</string>
+    <string name="svc_row">Ряд стриминга</string>
+    <string name="choose_collection">Выбрать коллекцию</string>
+    <string name="collection">Коллекция</string>
+    <string name="coll_loading">Загружаем ваши коллекции из Nuvio Beacon…</string>
+    <string name="coll_none">В этом профиле Nuvio Beacon пока нет коллекций</string>
+    <string name="coll_failed">Нужна последняя версия Nuvio Beacon</string>
+    <string name="coll_hero_sub">Открывается в Nuvio Beacon</string>
 </resources>

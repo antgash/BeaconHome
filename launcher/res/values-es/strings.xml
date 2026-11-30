@@ -301,4 +301,11 @@
     <string name="prof_use_shared">Usar ajustes compartidos</string>
     <string name="prof_now_shared">%1$s ahora usa los ajustes compartidos</string>
     <string name="prof_is_shared">%1$s ya usa los ajustes compartidos</string>
+    <string name="svc_row">Fila de streaming</string>
+    <string name="choose_collection">Elegir una colección</string>
+    <string name="collection">Colección</string>
+    <string name="coll_loading">Obteniendo tus colecciones de Nuvio Beacon…</string>
+    <string name="coll_none">Este perfil de Nuvio Beacon aún no tiene colecciones</string>
+    <string name="coll_failed">Necesita la última versión de Nuvio Beacon</string>
+    <string name="coll_hero_sub">Se abre en Nuvio Beacon</string>
 </resources>

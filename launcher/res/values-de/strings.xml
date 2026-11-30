@@ -290,4 +290,11 @@
     <string name="prof_use_shared">Gemeinsame Einstellungen verwenden</string>
     <string name="prof_now_shared">%1$s verwendet jetzt die gemeinsamen Einstellungen</string>
     <string name="prof_is_shared">%1$s verwendet bereits die gemeinsamen Einstellungen</string>
+    <string name="svc_row">Streaming-Reihe</string>
+    <string name="choose_collection">Sammlung auswählen</string>
+    <string name="collection">Sammlung</string>
+    <string name="coll_loading">Deine Sammlungen werden aus Nuvio Beacon geladen…</string>
+    <string name="coll_none">Dieses Nuvio-Beacon-Profil hat noch keine Sammlungen</string>
+    <string name="coll_failed">Benötigt die neueste Version von Nuvio Beacon</string>
+    <string name="coll_hero_sub">Öffnet in Nuvio Beacon</string>
 </resources>

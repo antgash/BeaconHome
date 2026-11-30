@@ -292,4 +292,11 @@
     <string name="prof_use_shared">Utiliser les réglages partagés</string>
     <string name="prof_now_shared">%1$s utilise maintenant les réglages partagés</string>
     <string name="prof_is_shared">%1$s utilise déjà les réglages partagés</string>
+    <string name="svc_row">Rangée streaming</string>
+    <string name="choose_collection">Choisir une collection</string>
+    <string name="collection">Collection</string>
+    <string name="coll_loading">Récupération de vos collections depuis Nuvio Beacon…</string>
+    <string name="coll_none">Ce profil Nuvio Beacon n’a pas encore de collections</string>
+    <string name="coll_failed">Nécessite la dernière version de Nuvio Beacon</string>
+    <string name="coll_hero_sub">S’ouvre dans Nuvio Beacon</string>
 </resources>

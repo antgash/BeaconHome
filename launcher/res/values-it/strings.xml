@@ -292,4 +292,11 @@
     <string name="prof_use_shared">Usa impostazioni condivise</string>
     <string name="prof_now_shared">%1$s ora usa le impostazioni condivise</string>
     <string name="prof_is_shared">%1$s usa già le impostazioni condivise</string>
+    <string name="svc_row">Riga streaming</string>
+    <string name="choose_collection">Scegli una raccolta</string>
+    <string name="collection">Raccolta</string>
+    <string name="coll_loading">Recupero delle tue raccolte da Nuvio Beacon…</string>
+    <string name="coll_none">Questo profilo di Nuvio Beacon non ha ancora raccolte</string>
+    <string name="coll_failed">Richiede l’ultima versione di Nuvio Beacon</string>
+    <string name="coll_hero_sub">Si apre in Nuvio Beacon</string>
 </resources>
