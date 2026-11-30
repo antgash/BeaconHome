@@ -299,4 +299,9 @@
     <string name="ad_block_off_done">Đã tắt chặn quảng cáo</string>
     <string name="ad_block_added">Đã thêm %1$d tên miền quảng cáo vào danh sách chặn NextDNS</string>
     <string name="ad_block_add_failed">Không thể thêm danh sách. Kiểm tra ID và khóa API trên nextdns.io.</string>
+    <string name="ad_block_adguard_me">AdGuard DNS của tôi (tài khoản miễn phí, quy tắc riêng)</string>
+    <string name="adguard_me_title">AdGuard DNS cá nhân</string>
+    <string name="adguard_me_msg">Tạo tài khoản miễn phí tại adguard-dns.io, thêm một máy chủ và nhập ID của nó (phần trước .d.adguard-dns.com). Để chặn cả các tên miền quảng cáo của Sportzx, hãy dán các dòng này vào Quy tắc người dùng của máy chủ:</string>
+    <string name="adguard_id_hint">ID máy chủ, vd. a1b2c3d4</string>
+    <string name="adguard_need_id">Nhập ID máy chủ AdGuard DNS</string>
 </resources>

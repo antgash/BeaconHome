@@ -301,4 +301,9 @@
     <string name="ad_block_off_done">विज्ञापन ब्लॉकिंग बंद</string>
     <string name="ad_block_added">आपकी NextDNS ब्लॉक सूची में %1$d विज्ञापन डोमेन जोड़े गए</string>
     <string name="ad_block_add_failed">सूची नहीं जोड़ी जा सकी। nextdns.io पर ID और API कुंजी जाँचें।</string>
+    <string name="ad_block_adguard_me">मेरा AdGuard DNS (मुफ़्त खाता, अपने नियम)</string>
+    <string name="adguard_me_title">निजी AdGuard DNS</string>
+    <string name="adguard_me_msg">adguard-dns.io पर मुफ़्त खाता बनाएँ, एक सर्वर जोड़ें और उसका ID डालें (.d.adguard-dns.com से पहले वाला हिस्सा)। Sportzx के विज्ञापन डोमेन भी ब्लॉक करने के लिए ये पंक्तियाँ सर्वर के User rules में चिपकाएँ:</string>
+    <string name="adguard_id_hint">सर्वर ID, जैसे a1b2c3d4</string>
+    <string name="adguard_need_id">अपना AdGuard DNS सर्वर ID डालें</string>
 </resources>

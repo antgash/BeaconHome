@@ -312,4 +312,9 @@
     <string name="ad_block_off_done">Bloqueo de anuncios desactivado</string>
     <string name="ad_block_added">Se añadieron %1$d dominios de anuncios a tu lista de bloqueo de NextDNS</string>
     <string name="ad_block_add_failed">No se pudo añadir la lista. Revisa el ID y la clave de API en nextdns.io.</string>
+    <string name="ad_block_adguard_me">Mi AdGuard DNS (cuenta gratis, tus propias reglas)</string>
+    <string name="adguard_me_title">AdGuard DNS personal</string>
+    <string name="adguard_me_msg">Crea una cuenta gratis en adguard-dns.io, añade un servidor e introduce su ID (la parte antes de .d.adguard-dns.com). Para bloquear también los dominios de anuncios de Sportzx, pega estas líneas en las Reglas de usuario del servidor:</string>
+    <string name="adguard_id_hint">ID del servidor, p. ej. a1b2c3d4</string>
+    <string name="adguard_need_id">Introduce el ID de tu servidor de AdGuard DNS</string>
 </resources>

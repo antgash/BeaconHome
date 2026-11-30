@@ -314,4 +314,9 @@
     <string name="ad_block_off_done">Блокировка рекламы выключена</string>
     <string name="ad_block_added">Добавлено рекламных доменов в чёрный список NextDNS: %1$d</string>
     <string name="ad_block_add_failed">Не удалось добавить список. Проверьте ID и API-ключ на nextdns.io.</string>
+    <string name="ad_block_adguard_me">Мой AdGuard DNS (бесплатный аккаунт, свои правила)</string>
+    <string name="adguard_me_title">Личный AdGuard DNS</string>
+    <string name="adguard_me_msg">Создайте бесплатный аккаунт на adguard-dns.io, добавьте сервер и введите его ID (часть перед .d.adguard-dns.com). Чтобы блокировать и рекламные домены Sportzx, вставьте эти строки в пользовательские правила сервера:</string>
+    <string name="adguard_id_hint">ID сервера, напр. a1b2c3d4</string>
+    <string name="adguard_need_id">Введите ID сервера AdGuard DNS</string>
 </resources>

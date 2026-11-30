@@ -1147,13 +1147,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private String adBlockLabel() {
         String m = AdBlock.mode(this);
-        return AdBlock.ADGUARD.equals(m) ? t(R.string.adguard_name) : AdBlock.NEXTDNS.equals(m) ? t(R.string.nextdns_name) : t(R.string.off);
+        return AdBlock.ADGUARD.equals(m) || AdBlock.ADGUARD_ME.equals(m) ? t(R.string.adguard_name) : AdBlock.NEXTDNS.equals(m) ? t(R.string.nextdns_name) : t(R.string.off);
     }
 
     /** System > Ad blocking: switches the TV's Private DNS, so ads are blocked in every app. */
     private void pickAdBlock() {
         new ActionSheet(this, t(R.string.ad_block_sheet))
                 .add(t(R.string.ad_block_adguard), Icon.SHIELD, () -> applyAdBlock(AdBlock.ADGUARD, "", ""))
+                .add(t(R.string.ad_block_adguard_me), Icon.SHIELD, this::editAdGuard)
                 .add(t(R.string.ad_block_nextdns), Icon.SHIELD, this::editNextDns)
                 .add(t(R.string.ad_block_off), Icon.SHIELD_OFF, () -> applyAdBlock(AdBlock.OFF, "", ""))
                 .show();
@@ -1186,12 +1187,41 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 .show();
     }
 
+    private void editAdGuard() {
+        final EditText id = new EditText(this);
+        id.setSingleLine(true);
+        id.setHint(t(R.string.adguard_id_hint));
+        id.setText(prefs.getString(AdBlock.P_AG_ID, ""));
+        final TextView rules = V.text(this, AdBlock.adGuardRules(), 11, 500, V.TEXT);
+        rules.setTextIsSelectable(true);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(V.dp(20), V.dp(4), V.dp(20), 0);
+        box.addView(id);
+        box.addView(rules, lp(U.MATCH, U.WRAP, 0, 8, 0, 0));
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(t(R.string.adguard_me_title))
+                .setMessage(t(R.string.adguard_me_msg))
+                .setView(box)
+                .setPositiveButton(t(R.string.apply), (d, w) -> {
+                    String i = AdBlock.cleanAdGuardId(id.getText().toString());
+                    if (i.isEmpty()) { Toast.makeText(this, t(R.string.adguard_need_id), Toast.LENGTH_LONG).show(); return; }
+                    applyAdBlock(AdBlock.ADGUARD_ME, i, "");
+                })
+                .setNegativeButton(t(R.string.cancel), null)
+                .show();
+    }
+
     private void applyAdBlock(final String mode, final String id, final String key) {
         Toast.makeText(this, t(R.string.working), Toast.LENGTH_SHORT).show();
         final android.content.Context app = getApplicationContext();
+        final boolean off = AdBlock.OFF.equals(mode);
+        // The first switch away from the TV's own DNS saves it, so Off can put it back.
+        final boolean backup = !off && AdBlock.OFF.equals(AdBlock.mode(this));
+        final String prevMode = prefs.getString(AdBlock.P_PREV_MODE, ""), prevHost = prefs.getString(AdBlock.P_PREV_HOST, "");
         U.IO.execute(() -> {
             final int added = AdBlock.NEXTDNS.equals(mode) && !key.isEmpty() ? AdBlock.addToNextDns(id, key) : 0;
-            final String out = AdbLocal.exec(app, AdBlock.command(mode, id));
+            final String out = AdbLocal.exec(app, (backup ? AdBlock.BACKUP : "") + AdBlock.command(mode, id, prevMode, prevHost));
             U.MAIN.post(() -> {
                 if (out == null) {
                     Toast.makeText(this, "waiting".equals(AdbLocal.state) ? t(R.string.adb_allow) : t(R.string.adb_off), Toast.LENGTH_LONG).show();
@@ -1199,6 +1229,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
                 android.content.SharedPreferences.Editor e = prefs.edit().putString(AdBlock.P_MODE, mode);
                 if (AdBlock.NEXTDNS.equals(mode)) e.putString(AdBlock.P_ID, id).putString(AdBlock.P_KEY, key);
+                if (AdBlock.ADGUARD_ME.equals(mode)) e.putString(AdBlock.P_AG_ID, id);
+                if (backup) {
+                    String[] prev = AdBlock.parseBackup(out);
+                    // Never save one of beacon's own servers as "the TV's DNS".
+                    if (prev[1].endsWith("adguard-dns.com") || prev[1].endsWith("nextdns.io")) prev = new String[] {"", ""};
+                    e.putString(AdBlock.P_PREV_MODE, prev[0]).putString(AdBlock.P_PREV_HOST, prev[1]);
+                }
+                if (off) e.remove(AdBlock.P_PREV_MODE).remove(AdBlock.P_PREV_HOST);
                 e.apply();
                 String msg = AdBlock.OFF.equals(mode) ? t(R.string.ad_block_off_done) : t(R.string.ad_block_on, adBlockLabel());
                 if (added > 0) msg += "\n" + t(R.string.ad_block_added, added);

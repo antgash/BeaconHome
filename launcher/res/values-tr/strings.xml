@@ -301,4 +301,9 @@
     <string name="ad_block_off_done">Reklam engelleme kapalı</string>
     <string name="ad_block_added">NextDNS engel listenize %1$d reklam alan adı eklendi</string>
     <string name="ad_block_add_failed">Liste eklenemedi. nextdns.io\'da kimliği ve API anahtarını kontrol edin.</string>
+    <string name="ad_block_adguard_me">AdGuard DNS\'im (ücretsiz hesap, kendi kuralların)</string>
+    <string name="adguard_me_title">Kişisel AdGuard DNS</string>
+    <string name="adguard_me_msg">adguard-dns.io\'da ücretsiz hesap açın, bir sunucu ekleyin ve kimliğini girin (.d.adguard-dns.com\'dan önceki kısım). Sportzx reklam alan adlarını da engellemek için bu satırları sunucunun Kullanıcı kurallarına yapıştırın:</string>
+    <string name="adguard_id_hint">Sunucu kimliği, ör. a1b2c3d4</string>
+    <string name="adguard_need_id">AdGuard DNS sunucu kimliğini girin</string>
 </resources>

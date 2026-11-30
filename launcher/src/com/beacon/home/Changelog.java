@@ -27,9 +27,9 @@ final class Changelog {
 
     static final Entry[] ENTRIES = {
             new Entry("Ad blocking", "Nov 30", "System > Ad blocking blocks ads in every app on the TV", null,
-                    Icon.SHIELD, "Choose AdGuard DNS (no account needed) or your own NextDNS, and beacon switches the TV's Private DNS over",
-                    Icon.CHECK, "With a NextDNS API key, the pop-up and redirect ad networks used by Sportzx go on your denylist too",
-                    Icon.SHIELD_OFF, "Off puts the TV back on its normal DNS. Nothing keeps running in the background",
+                    Icon.SHIELD, "Choose AdGuard DNS (no account needed), your own AdGuard DNS server, or your own NextDNS, and beacon switches the TV's Private DNS over",
+                    Icon.CHECK, "With a NextDNS API key, the pop-up and redirect ad networks used by Sportzx go on your denylist too. For your own AdGuard server, beacon shows the rules to paste in",
+                    Icon.SHIELD_OFF, "Off puts back the DNS the TV had before. Nothing keeps running in the background",
                     Icon.GEAR, "Needs network debugging on, like the Home screen switch"),
             new Entry("Settings per profile", "Nov 29", "Language, look and sounds follow your Nuvio profile", null,
                     Icon.NUVIO, "Switch profiles and beacon switches to that profile's language, theme, styles, dock, streaming row and sounds",

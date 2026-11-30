@@ -14,8 +14,10 @@ import java.nio.charset.StandardCharsets;
  * user's NextDNS denylist as well.
  */
 final class AdBlock {
-    static final String OFF = "off", ADGUARD = "adguard", NEXTDNS = "nextdns";
-    static final String P_MODE = "adblock_mode", P_ID = "nextdns_id", P_KEY = "nextdns_key";   // per device
+    static final String OFF = "off", ADGUARD = "adguard", ADGUARD_ME = "adguard_personal", NEXTDNS = "nextdns";
+    static final String P_MODE = "adblock_mode", P_ID = "nextdns_id", P_KEY = "nextdns_key", P_AG_ID = "adguard_id";   // per device
+    /** The Private DNS the TV had before beacon first switched it, put back by Off. */
+    static final String P_PREV_MODE = "adblock_prev_mode", P_PREV_HOST = "adblock_prev_host";
 
     /** Pop-under / redirect ("Autoclick") and web-ad domains used by Sportzx 3.2 (static review, Nov 2026). */
     static final String[] SPORTZX_ADS = {
@@ -35,11 +37,50 @@ final class AdBlock {
         return s.replaceAll("[^a-z0-9]", "");
     }
 
-    /** The shell command that switches Private DNS. */
-    static String command(String mode, String id) {
+    /** An AdGuard DNS personal server id (as typed, or its full xxxx.d.adguard-dns.com address). */
+    static String cleanAdGuardId(String s) {
+        s = s == null ? "" : s.trim().toLowerCase(java.util.Locale.ROOT);
+        int dot = s.indexOf(".d.adguard-dns.com");
+        if (dot > 0) s = s.substring(0, dot);
+        int slash = s.lastIndexOf('/');
+        if (slash >= 0) s = s.substring(slash + 1);
+        return s.replaceAll("[^a-z0-9]", "");
+    }
+
+    /** The Sportzx domains as AdGuard user rules, one per line, to paste into the AdGuard DNS dashboard. */
+    static String adGuardRules() {
+        StringBuilder b = new StringBuilder();
+        for (String d : SPORTZX_ADS) b.append(b.length() == 0 ? "" : "\n").append("||").append(d).append('^');
+        return b.toString();
+    }
+
+    /** Printed before switching, so Off can put back what the TV had. */
+    static final String BACKUP = "echo PREV_MODE=$(settings get global private_dns_mode); echo PREV_HOST=$(settings get global private_dns_specifier); ";
+
+    /** Reads BACKUP's output: {mode, host}, either may be "" when unset. */
+    static String[] parseBackup(String out) {
+        String m = "", h = "";
+        if (out != null) for (String line : out.split("\n")) {
+            line = line.trim();
+            if (line.startsWith("PREV_MODE=")) m = line.substring(10).trim();
+            else if (line.startsWith("PREV_HOST=")) h = line.substring(10).trim();
+        }
+        if ("null".equals(m)) m = "";
+        if ("null".equals(h)) h = "";
+        return new String[] {m, h};
+    }
+
+    /** The shell command that switches Private DNS. For Off, prevMode/prevHost (may be empty) are put back. */
+    static String command(String mode, String id, String prevMode, String prevHost) {
         if (ADGUARD.equals(mode)) return dns("dns.adguard-dns.com");
+        if (ADGUARD_ME.equals(mode)) return dns(cleanAdGuardId(id) + ".d.adguard-dns.com");
         if (NEXTDNS.equals(mode)) return dns(cleanId(id) + ".dns.nextdns.io");
-        return "settings put global private_dns_mode opportunistic; settings delete global private_dns_specifier";
+        String m = prevMode == null ? "" : prevMode.replaceAll("[^a-z]", "");
+        String h = prevHost == null ? "" : prevHost.replaceAll("[^A-Za-z0-9.-]", "");
+        if (!m.equals("off") && !m.equals("hostname")) m = "opportunistic";
+        if (m.equals("hostname") && h.isEmpty()) m = "opportunistic";
+        return "settings put global private_dns_mode " + m + "; "
+                + (h.isEmpty() ? "settings delete global private_dns_specifier" : "settings put global private_dns_specifier " + h);
     }
 
     private static String dns(String host) {

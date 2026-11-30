@@ -299,4 +299,9 @@
     <string name="ad_block_off_done">Pemblokiran iklan mati</string>
     <string name="ad_block_added">%1$d domain iklan ditambahkan ke daftar blokir NextDNS</string>
     <string name="ad_block_add_failed">Tidak dapat menambahkan daftar. Periksa ID dan kunci API di nextdns.io.</string>
+    <string name="ad_block_adguard_me">AdGuard DNS saya (akun gratis, aturan sendiri)</string>
+    <string name="adguard_me_title">AdGuard DNS pribadi</string>
+    <string name="adguard_me_msg">Buat akun gratis di adguard-dns.io, tambahkan server, lalu masukkan ID-nya (bagian sebelum .d.adguard-dns.com). Agar domain iklan Sportzx juga diblokir, tempel baris-baris ini ke Aturan pengguna server:</string>
+    <string name="adguard_id_hint">ID server, mis. a1b2c3d4</string>
+    <string name="adguard_need_id">Masukkan ID server AdGuard DNS</string>
 </resources>

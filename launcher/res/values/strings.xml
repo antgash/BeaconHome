@@ -312,4 +312,9 @@
     <string name="ad_block_add_failed">Couldn\'t add the ad list. Check the ID and API key on nextdns.io.</string>
     <string name="adguard_name" translatable="false">AdGuard</string>
     <string name="nextdns_name" translatable="false">NextDNS</string>
+    <string name="ad_block_adguard_me">My AdGuard DNS (free account, your own rules)</string>
+    <string name="adguard_me_title">AdGuard DNS personal</string>
+    <string name="adguard_me_msg">Make a free account at adguard-dns.io, add a server, and enter its ID (the part before .d.adguard-dns.com). To block the Sportzx ad domains too, paste these lines into the server\'s User rules:</string>
+    <string name="adguard_id_hint">Server ID, e.g. a1b2c3d4</string>
+    <string name="adguard_need_id">Enter your AdGuard DNS server ID</string>
 </resources>
