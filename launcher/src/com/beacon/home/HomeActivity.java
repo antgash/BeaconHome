@@ -89,6 +89,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // rows
     private LinearLayout cwBlock, cwRow, svcRow, appsRow;
+    /** The streaming row's heading ("Streaming services", or the Nuvio collection shown there). */
+    private TextView svcHead;
+    /** The streaming row shows a Nuvio collection's folders (not the streaming services). */
+    private boolean svcShowsCollection;
+    /** The profile whose collection the row was drawn for. */
+    private int svcDrawnFor = Integer.MIN_VALUE;
     private boolean appCircle, appCards;
     private String pendingFocusPkg;
     private boolean pendingFocusMenu;
@@ -253,6 +259,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         observeNuvio();
         if (System.currentTimeMillis() - nuvioAt > 5000) loadNuvio(true);
         NuvioProfiles.requestCwRefresh(this);
+        loadCollections();
         observeProfiles();
         refreshProfilesAfresh(0);
         refreshUpdatePill();
@@ -412,6 +419,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if ("theme_mode".equals(key)) { applyThemeMode(); return; }
         if ("theme".equals(key)) { applyThemeInstant(); return; }
         if (U.P_LOW_MEM.equals(key)) { applyLowMem(); return; }
+        if (NuvioCollections.P_SRC.equals(key)) { refillServicesKeepingFocus(); loadCollections(); if (menuOpen) refreshMenuValues(); return; }
+        if (NuvioCollections.P_SRC_TITLE.equals(key)) return;
         if (L.P_LANG.equals(key)) { L.reset(); Streaming.forgetRows(); }
         if (L.P_LANG.equals(key) || U.P_MODE.equals(key) || "edge".equals(key) || "svc_off".equals(key) || "theme".equals(key) || "focus_glow".equals(key) || "surface".equals(key) || "app_style".equals(key)) {
             V.loadTheme(this);
@@ -741,8 +750,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         boolean stale = p != null && switchingTo >= 0 && p.id != switchingTo && android.os.SystemClock.elapsedRealtime() < switchingUntil;
         if (p != null && !stale) useProfileSettings(p.id);
         cwOwner = p == null ? null : p.name;
+        int wasProfile = activeProfileId;
         activeProfileId = p == null ? -1 : p.id;
         if (p != null) rememberProfileColour(p);
+        if (activeProfileId != wasProfile) syncCollectionProfile();
+        loadCollections();
         paintCwHead(V.accent());
         paintProfileButton(p);
     }
@@ -796,6 +808,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (ch.contains("theme_mode") || ch.contains("art_colours")) applyThemeMode();
         if (ch.contains("cw_style") || ch.contains("cw_rings")) { cwSig = ""; fillContinue(); }
         if (ch.contains("svc_order") || ch.contains("svc_hidden") || ch.contains("live_pos") || ch.contains("live_hidden")) refreshServices(null);
+        else if (ch.contains(NuvioCollections.P_SRC)) refillServicesKeepingFocus();
         if (ch.contains("pins")) loadApps();
     }
 
@@ -916,6 +929,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     switchingTo = p.id;
                     switchingUntil = android.os.SystemClock.elapsedRealtime() + 5000;
                     useProfileSettings(p.id);
+                    syncCollectionProfile();
+                    loadCollections();
                     paintProfileButton(p);
                     rememberProfileColour(p);
                     paintCwHead(V.accent());
@@ -1546,7 +1561,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 return 0;
             }, i -> prefs.edit().putInt("edge", edges[i]).apply(), true);
             menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(toggleButton(Icon.EYE, t(R.string.hide_svc_row), "svc_off", false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(valueRow(Icon.EYE, t(R.string.svc_row), this::svcRowLabel, this::pickSvcRow), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.LIGHTHOUSE, t(R.string.home_screen), () -> beaconIsHome() ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
@@ -2636,7 +2651,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildServices(LinearLayout col) {
         LinearLayout block = U.col(this);
-        header(block, t(R.string.svc_header)).setText(t(R.string.on_nuvio));
+        TextView svcExtra = header(block, t(R.string.svc_header));
+        svcExtra.setText(t(R.string.on_nuvio));
+        svcHead = (TextView) ((LinearLayout) svcExtra.getParent()).getChildAt(0);
         svcRow = row(block, 12);
         if (prefs.getBoolean("svc_off", false)) block.setVisibility(View.GONE); // gone, not just invisible: the rows above move down
         col.addView(block, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
@@ -3009,8 +3026,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void fillServices() {
         svcRow.removeAllViews();
+        svcShowsCollection = false;
         if (prefs.getBoolean("svc_off", false)) return;
         int th = V.dp(63), tw = V.dp(112);
+        if (collMode()) {
+            List<NuvioCollections.Collection> list = NuvioCollections.cached(this, activeProfileId);
+            NuvioCollections.Collection coll = NuvioCollections.find(list, prefs.getString(NuvioCollections.P_SRC, ""));
+            // Not heard from Nuvio Beacon yet: the row waits for it. A collection that's gone: the services come back.
+            if (coll != null || list == null) { fillCollection(coll, tw, th); return; }
+        }
+        if (svcHead != null) svcHead.setText(t(R.string.svc_header));
         prefetchServiceLogos();
         for (final String key : homeServiceKeys()) {
             if (LIVE_KEY.equals(key)) { addLiveTile(tw, th); continue; }
@@ -3056,6 +3081,156 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             addToRow(svcRow, t);
         }
         if (!Streaming.hidden(this).isEmpty() || liveHidden()) addPlusTile(tw, th);
+    }
+
+    // --- a Nuvio collection in the streaming row (System > Streaming row > Choose a collection)
+
+    /** The streaming row is set to a Nuvio collection rather than the streaming services. */
+    private boolean collMode() {
+        return !prefs.getBoolean("svc_off", false) && !TextUtils.isEmpty(prefs.getString(NuvioCollections.P_SRC, ""));
+    }
+
+    /** The collection's folders, after the Live TV tile. [coll] null: Nuvio Beacon hasn't answered yet. */
+    private void fillCollection(NuvioCollections.Collection coll, int tw, int th) {
+        svcShowsCollection = true;
+        svcDrawnFor = activeProfileId;
+        if (svcHead != null) {
+            String title = coll != null ? coll.title : prefs.getString(NuvioCollections.P_SRC_TITLE, "");
+            svcHead.setText(TextUtils.isEmpty(title) ? t(R.string.svc_header) : title);
+        }
+        if (!liveHidden()) addLiveTile(tw, th);
+        if (coll != null) for (NuvioCollections.Folder f : coll.folders) addFolderTile(coll, f, tw, th);
+        if (liveHidden()) addPlusTile(tw, th);
+    }
+
+    private void addFolderTile(final NuvioCollections.Collection coll, final NuvioCollections.Folder f, int tw, int th) {
+        final int w = f.landscape() ? tw : th;   // landscape folders as wide as a service tile, square and poster ones square
+        final FrameLayout t = new FrameLayout(this);
+        t.setTag("f:" + f.id);
+        t.setOnLongClickListener(v -> { pickSvcRow(); return true; });
+        t.setFocusable(true);
+        t.setFocusableInTouchMode(true);
+        t.setLayoutParams(new LinearLayout.LayoutParams(w, th));
+        V.round(t, 12);
+        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF20242E, 0xFF08090C}));
+        // No picture (or until it loads): the emoji and/or the name.
+        final LinearLayout label = U.col(this);
+        label.setGravity(Gravity.CENTER);
+        if (!TextUtils.isEmpty(f.emoji)) label.addView(V.text(this, f.emoji, f.hideTitle ? 24 : 18, 400, V.TEXT));
+        if (!f.hideTitle || TextUtils.isEmpty(f.emoji)) {
+            TextView name = V.text(this, f.title, 11, 800, V.TEXT);
+            name.setGravity(Gravity.CENTER);
+            name.setMaxLines(2);
+            label.addView(name);
+        }
+        t.addView(label, U.flp(U.MATCH, U.WRAP, Gravity.CENTER, 4, 0, 4, 0));
+        final ImageView cover = V.image(this, ImageView.ScaleType.CENTER_CROP);
+        t.addView(cover, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        if (!TextUtils.isEmpty(f.cover)) {
+            Img.load(this, f.cover, w, b -> { if (b != null) { cover.setImageBitmap(b); label.setVisibility(View.GONE); } });
+        }
+        final ImageView gif = V.image(this, ImageView.ScaleType.CENTER_CROP);
+        gif.setTag("gif");
+        gif.setAlpha(0f);
+        t.addView(gif, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        final View ring = new View(this);
+        ring.setBackground(new V.Glow(11, 0f, 1));
+        ring.setAlpha(0f);
+        t.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        t.setContentDescription(f.title);
+        t.setOnFocusChangeListener((v, has) -> {
+            t.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f)
+                    .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
+            ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
+            V.tileGlow(t, has, 12, 1.08f);
+            if (has) {
+                // Reduced memory mode keeps the still cover (no animated focus GIF).
+                playGif(t, gif, U.lowMem(this) ? null : f.gif, w, th);
+                setHero("coll:" + coll.id + "/" + f.id, coll.title, f.title, f.logo,
+                        t(R.string.coll_hero_sub), 0, null, f.backdrop != null ? f.backdrop : f.cover);
+            } else if (gifHost == t) {
+                stopGif();
+            }
+        });
+        t.setOnClickListener(v -> {
+            if (!NuvioCollections.open(this, coll.id, f.id)) Toast.makeText(this, t(R.string.coll_failed), Toast.LENGTH_SHORT).show();
+        });
+        addToRow(svcRow, t);
+    }
+
+    /** Asks Nuvio Beacon for the profile's collections (at most every few minutes) and redraws the row if they changed. */
+    private void loadCollections() {
+        if (!collMode()) return;
+        NuvioCollections.refresh(this, activeProfileId, r -> {
+            if (r != null && r.changed && collMode() && !isFinishing()) refillServicesKeepingFocus();
+        });
+    }
+
+    /** After a profile switch: a row showing a collection shows the new profile's (its own choice, from its own list). */
+    private void syncCollectionProfile() {
+        if (svcShowsCollection ? svcDrawnFor != activeProfileId : collMode()) refillServicesKeepingFocus();
+    }
+
+    /** Redraws the streaming row; focus stays on the same tile when it was in the row. */
+    private void refillServicesKeepingFocus() {
+        if (svcRow == null || picturesFreed) return;
+        View f = getCurrentFocus();
+        Object tag = f != null && f.getParent() == svcRow ? f.getTag() : null;
+        int idx = f != null && f.getParent() == svcRow ? svcRow.indexOfChild(f) : -1;
+        fillServices();
+        stopAtEdges(svcRow);
+        if (idx < 0 || svcRow.getChildCount() == 0) return;
+        View target = null;
+        for (int i = 0; i < svcRow.getChildCount(); i++) if (tag != null && tag.equals(svcRow.getChildAt(i).getTag())) target = svcRow.getChildAt(i);
+        if (target == null) target = svcRow.getChildAt(Math.min(idx, svcRow.getChildCount() - 1));
+        final View tf = target;
+        tf.post(tf::requestFocus);
+    }
+
+    /** What System > Streaming row shows: Off, Streaming services, or the collection's name. */
+    private String svcRowLabel() {
+        if (prefs.getBoolean("svc_off", false)) return t(R.string.off);
+        if (!collMode()) return t(R.string.svc_header);
+        String title = prefs.getString(NuvioCollections.P_SRC_TITLE, "");
+        return TextUtils.isEmpty(title) ? t(R.string.collection) : title;
+    }
+
+    private void pickSvcRow() {
+        boolean off = prefs.getBoolean("svc_off", false), coll = collMode();
+        ActionSheet sh = new ActionSheet(this, t(R.string.svc_row));
+        sh.add((off ? "\u2713 " : "") + t(R.string.off), Icon.EYE, () -> setSvcRow(true, null, null));
+        sh.add((!off && !coll ? "\u2713 " : "") + t(R.string.svc_header), Icon.NUVIO, () -> setSvcRow(false, "", ""));
+        sh.add((coll ? "\u2713 " + svcRowLabel() + "  \u00b7  " : "") + t(R.string.choose_collection), Icon.APPS, this::chooseCollection);
+        sh.show();
+    }
+
+    /** Lists the active Nuvio Beacon profile's collections (fresh from the account) to pick one for the streaming row. */
+    private void chooseCollection() {
+        Toast.makeText(this, t(R.string.coll_loading), Toast.LENGTH_SHORT).show();
+        NuvioCollections.fetch(this, true, true, r -> {
+            if (isFinishing()) return;
+            if (r == null) { Toast.makeText(this, t(R.string.coll_failed), Toast.LENGTH_LONG).show(); return; }
+            if (r.list.isEmpty()) { Toast.makeText(this, t(R.string.coll_none), Toast.LENGTH_LONG).show(); return; }
+            String cur = collMode() ? prefs.getString(NuvioCollections.P_SRC, "") : "";
+            ActionSheet sh = new ActionSheet(this, t(R.string.choose_collection));
+            for (final NuvioCollections.Collection c : r.list) {
+                String name = TextUtils.isEmpty(c.title) ? t(R.string.collection) : c.title;
+                sh.add((c.id.equals(cur) ? "\u2713 " : "") + name, Icon.APPS, () -> setSvcRow(false, c.id, c.title));
+            }
+            sh.show();
+            if (r.changed && collMode()) refillServicesKeepingFocus();
+        });
+    }
+
+    /** Off, the streaming services (src "") or a collection (its id and name). */
+    private void setSvcRow(boolean off, String src, String title) {
+        boolean wasOff = prefs.getBoolean("svc_off", false);
+        SharedPreferences.Editor e = prefs.edit();
+        if (!off) e.putString(NuvioCollections.P_SRC, src).putString(NuvioCollections.P_SRC_TITLE, title == null ? "" : title);
+        e.putBoolean("svc_off", off);
+        if (wasOff != off) reopenMenu = true; // the row appears or disappears: Home is rebuilt and the menu reopened
+        e.apply();
+        refreshMenuValues();
     }
 
     /** The Live TV tile's key in the streaming row (it isn't a Nuvio service, so its place and hiding are kept apart). */
@@ -3108,7 +3283,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void hiddenMenu() {
         final List<Streaming.Service> hid = new ArrayList<>();
         java.util.Set<String> h = Streaming.hidden(this);
-        for (Streaming.Service s : Streaming.ordered(this)) if (h.contains(s.key)) hid.add(s);
+        if (!svcShowsCollection) for (Streaming.Service s : Streaming.ordered(this)) if (h.contains(s.key)) hid.add(s);
         final boolean live = liveHidden();
         if (hid.isEmpty() && !live) return;
         ActionSheet sheet = new ActionSheet(this, t(R.string.add_back_home));
@@ -3289,8 +3464,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         List<String> l = homeServiceKeys();
         final int at = l.indexOf(key);
         ActionSheet sheet = new ActionSheet(this, title);
-        if (l.size() > 1 && at >= 0) sheet.add(t(R.string.rearrange), Icon.APPS, () -> startRearrange(svcRow, key));
+        if (l.size() > 1 && at >= 0 && !svcShowsCollection) sheet.add(t(R.string.rearrange), Icon.APPS, () -> startRearrange(svcRow, key));
         final String next = at >= 0 && at + 1 < l.size() ? l.get(at + 1) : at > 0 ? l.get(at - 1) : null;
+        if (svcShowsCollection) sheet.add(t(R.string.svc_row), Icon.EYE, this::pickSvcRow);
         sheet.add(t(R.string.hide_home), Icon.UNPIN, () -> {
             if (LIVE_KEY.equals(key)) {
                 // keep its place for when it comes back

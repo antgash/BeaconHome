@@ -26,6 +26,11 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Your Nuvio collections on Home", "Nov 30", "Show one of your Nuvio collections in place of the streaming services", null,
+                    Icon.EYE, "System > Streaming row: Off, Streaming services, or Choose a collection",
+                    Icon.NUVIO, "Choose lists the collections of your current Nuvio Beacon profile, fresh from your Nuvio account",
+                    Icon.PLAY, "Select a folder to open it straight in Nuvio Beacon; Live TV stays first in the row",
+                    Icon.CHECK, "Each profile keeps its own choice; needs the latest Nuvio Beacon"),
             new Entry("Celsius or Fahrenheit", "Nov 30", "Choose how the weather shows the temperature", null,
                     Icon.SUN, "Menu > Weather > Units switches between Fahrenheit (°F) and Celsius (°C)",
                     Icon.CHECK, "The clock and the screensaver change straight away; Fahrenheit stays the default",

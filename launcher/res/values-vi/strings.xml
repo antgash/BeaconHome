@@ -288,4 +288,11 @@
     <string name="prof_use_shared">Dùng cài đặt chung</string>
     <string name="prof_now_shared">%1$s giờ dùng cài đặt chung</string>
     <string name="prof_is_shared">%1$s đã dùng cài đặt chung</string>
+    <string name="svc_row">Hàng streaming</string>
+    <string name="choose_collection">Chọn một bộ sưu tập</string>
+    <string name="collection">Bộ sưu tập</string>
+    <string name="coll_loading">Đang lấy bộ sưu tập của bạn từ Nuvio Beacon…</string>
+    <string name="coll_none">Hồ sơ Nuvio Beacon này chưa có bộ sưu tập nào</string>
+    <string name="coll_failed">Cần phiên bản Nuvio Beacon mới nhất</string>
+    <string name="coll_hero_sub">Mở trong Nuvio Beacon</string>
 </resources>

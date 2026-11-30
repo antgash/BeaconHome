@@ -290,4 +290,11 @@
     <string name="prof_use_shared">Ortak ayarları kullan</string>
     <string name="prof_now_shared">%1$s artık ortak ayarları kullanıyor</string>
     <string name="prof_is_shared">%1$s zaten ortak ayarları kullanıyor</string>
+    <string name="svc_row">Yayın satırı</string>
+    <string name="choose_collection">Bir koleksiyon seç</string>
+    <string name="collection">Koleksiyon</string>
+    <string name="coll_loading">Koleksiyonların Nuvio Beacon\'dan alınıyor…</string>
+    <string name="coll_none">Bu Nuvio Beacon profilinde henüz koleksiyon yok</string>
+    <string name="coll_failed">Nuvio Beacon\'ın en son sürümü gerekli</string>
+    <string name="coll_hero_sub">Nuvio Beacon\'da açılır</string>
 </resources>

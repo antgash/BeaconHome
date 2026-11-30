@@ -290,4 +290,11 @@
     <string name="prof_use_shared">साझा सेटिंग इस्तेमाल करें</string>
     <string name="prof_now_shared">%1$s अब साझा सेटिंग इस्तेमाल करता है</string>
     <string name="prof_is_shared">%1$s पहले से साझा सेटिंग इस्तेमाल करता है</string>
+    <string name="svc_row">स्ट्रीमिंग पंक्ति</string>
+    <string name="choose_collection">एक कलेक्शन चुनें</string>
+    <string name="collection">कलेक्शन</string>
+    <string name="coll_loading">Nuvio Beacon से आपके कलेक्शन लाए जा रहे हैं…</string>
+    <string name="coll_none">इस Nuvio Beacon प्रोफ़ाइल में अभी कोई कलेक्शन नहीं है</string>
+    <string name="coll_failed">Nuvio Beacon का नवीनतम संस्करण चाहिए</string>
+    <string name="coll_hero_sub">Nuvio Beacon में खुलता है</string>
 </resources>
