@@ -25,7 +25,7 @@ public class HomeKeyService extends AccessibilityService {
     private final BroadcastReceiver replaced = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             if (i.getData() != null && BEACON.equals(i.getData().getSchemeSpecificPart())) {
-                main.postDelayed(HomeKeyService.this::goHome, 1500);
+                main.postDelayed(new Runnable() { @Override public void run() { goHome(); } }, 1500);
             }
         }
     };
