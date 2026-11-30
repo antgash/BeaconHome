@@ -2,7 +2,7 @@
 <!-- beacon's on-screen text. Missing keys fall back to English (res/values). -->
 <resources>
     <string name="a11y_desc">Membuat tombol Beranda di remote membuka beacon. Hanya melihat tombol Beranda dan aplikasi yang sedang di depan; tidak pernah membaca layar.</string>
-    <string name="a11y_label">Tombol Beranda beacon</string>
+    <string name="a11y_label">beacon (lewat debugging)</string>
     <string name="about">Tentang</string>
     <string name="ad_free">layar utama tanpa iklan</string>
     <string name="adb_allow">Izinkan permintaan debug jaringan di layar, lalu coba lagi</string>
@@ -341,4 +341,11 @@
     <string name="coll_hero_sub">Dibuka di Nuvio Beacon</string>
     <string name="adb_gtv_title">Buka port debugging sekali</string>
     <string name="adb_gtv_msg">Google TV dan Android 11+ hanya punya Debugging nirkabel, yang tidak bisa dipakai beacon sendiri. Sekali saja, dari komputer di Wi-Fi yang sama: sambungkan dengan TV (Opsi developer > Debugging nirkabel > Sambungkan perangkat), hubungkan, lalu jalankan  adb tcpip 5555. Lalu coba lagi di sini dan pilih Selalu izinkan. Port tetap terbuka sampai TV dimulai ulang; pergantian layar utama tetap ada setelah mulai ulang.</string>
+    <string name="hb_label">Tombol Beranda beacon</string>
+    <string name="hb_setup">Siapkan</string>
+    <string name="hb_debug">Pakai debugging</string>
+    <string name="hb_open">Buka Aksesibilitas</string>
+    <string name="hb_msg">beacon menambahkan aplikasi bantu kecil, lalu membuka Aksesibilitas. Aktifkan “%1$s” di sana dan konfirmasi. Tidak perlu komputer.</string>
+    <string name="hb_turn_on">Sekarang aktifkan “%1$s” dan konfirmasi</string>
+    <string name="hb_on_msg">“%1$s” membuat tombol Beranda membuka beacon. Untuk menghentikannya, matikan di Aksesibilitas.</string>
 </resources>

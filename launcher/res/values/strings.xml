@@ -2,7 +2,7 @@
 <!-- beacon's on-screen text. English is the default; values-es and values-ru hold the same keys. -->
 <resources>
     <string name="a11y_desc">Lets the remote\'s Home button open beacon. It only sees the Home key and which app is in front; it never reads the screen.</string>
-    <string name="a11y_label">beacon Home button</string>
+    <string name="a11y_label">beacon (via debugging)</string>
     <string name="about">About</string>
     <string name="ad_free">ad-free home screen</string>
     <string name="adb_allow">Allow the network debugging prompt on screen, then try again</string>
@@ -354,4 +354,11 @@
     <string name="coll_hero_sub">Opens in Nuvio Beacon</string>
     <string name="adb_gtv_title">Open the debugging port once</string>
     <string name="adb_gtv_msg">Google TV and Android 11+ only have Wireless debugging, which beacon can\'t use by itself. Once, from a computer on the same Wi-Fi: pair with the TV (Developer options > Wireless debugging > Pair device), connect, and run  adb tcpip 5555. Then try again here and choose Always allow. The port stays open until the TV restarts; the home screen switch itself stays after a restart.</string>
+    <string name="hb_label">beacon Home button</string>
+    <string name="hb_setup">Set up</string>
+    <string name="hb_debug">Use debugging instead</string>
+    <string name="hb_open">Open Accessibility</string>
+    <string name="hb_msg">beacon adds a small helper app, then opens Accessibility. Turn on “%1$s” there and confirm. No computer needed.</string>
+    <string name="hb_turn_on">Now turn on “%1$s” and confirm</string>
+    <string name="hb_on_msg">“%1$s” makes the Home button open beacon. To stop that, turn it off in Accessibility.</string>
 </resources>

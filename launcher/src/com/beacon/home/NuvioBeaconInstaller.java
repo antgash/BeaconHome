@@ -42,6 +42,33 @@ final class NuvioBeaconInstaller {
     /** The stand-alone Live TV app (antgash/LiveTV); each release has a single LiveTV.apk. */
     static final Target LIVE_TV = new Target("antgash/LiveTV", "com.horizon.livetv", "Live TV", "livetv.apk");
 
+    /**
+     * beacon's Home button helper (homebutton/ in this repo), bundled in beacon's assets. beacon installs it itself
+     * through Android's installer so its Accessibility switch isn't a "restricted setting" the way beacon's own is
+     * when beacon came from a file (Downloader).
+     */
+    static final Target HOME_BUTTON = new Target(null, "com.beacon.homebutton", "beacon Home button", "homebutton.apk");
+
+    /** Copies a bundled APK out of beacon's assets and starts its install; false (on the main thread) if that failed. */
+    static void installAsset(Context c, final Target t, java.util.function.Consumer<Boolean> started) {
+        final Context app = c.getApplicationContext();
+        final boolean first = installed(app, t) == null;
+        U.IO.execute(() -> {
+            File out = new File(app.getCacheDir(), t.cacheFile);
+            boolean ok;
+            try (InputStream in = app.getAssets().open(t.cacheFile); OutputStream o = new FileOutputStream(out)) {
+                byte[] buf = new byte[64 * 1024];
+                int n;
+                while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+                ok = true;
+            } catch (Throwable x) {
+                ok = false;
+            }
+            final boolean res = ok && install(app, out, first, t);
+            U.MAIN.post(() -> started.accept(res));
+        });
+    }
+
     static final class Release {
         String tag, url;
         long size;
@@ -210,7 +237,13 @@ final class NuvioBeaconInstaller {
                 String cache = i.getStringExtra("app_cache");
                 new File(c.getCacheDir(), cache == null ? "nuvio-beacon.apk" : cache).delete();
                 boolean first = i.getBooleanExtra(EXTRA_FIRST, false);
-                if (pkg == null || U.NUVIO_BEACON.equals(pkg)) {
+                if (HOME_BUTTON.pkg.equals(pkg)) {
+                    // straight on to the switch that makes the Home button open beacon
+                    try {
+                        c.startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    } catch (Throwable ignored) {}
+                    Toast.makeText(c, L.s(c, R.string.hb_turn_on, L.s(c, R.string.hb_label)), Toast.LENGTH_LONG).show();
+                } else if (pkg == null || U.NUVIO_BEACON.equals(pkg)) {
                     if (first) {
                         U.setNuvio(c, U.NUVIO_BEACON);
                         Toast.makeText(c, L.s(c, R.string.nb_installed), Toast.LENGTH_LONG).show();

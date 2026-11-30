@@ -1,7 +1,7 @@
 name: Build beacon APK
 on:
   push:
-    paths: ["launcher/**", ".github/workflows/build-apk.yml"]
+    paths: ["launcher/**", "homebutton/**", ".github/workflows/build-apk.yml"]
   workflow_dispatch:
 permissions:
   contents: write

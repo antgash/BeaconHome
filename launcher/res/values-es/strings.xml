@@ -2,7 +2,7 @@
 <!-- beacon's on-screen text. English is the default; values-es and values-ru hold the same keys. -->
 <resources>
     <string name="a11y_desc">Permite que el botón Inicio del mando abra beacon. Solo ve la tecla Inicio y qué app está en primer plano; nunca lee la pantalla.</string>
-    <string name="a11y_label">Botón Inicio de beacon</string>
+    <string name="a11y_label">beacon (por depuración)</string>
     <string name="about">Acerca de</string>
     <string name="ad_free">pantalla de inicio sin anuncios</string>
     <string name="adb_allow">Acepta el aviso de depuración de red en pantalla y vuelve a intentarlo</string>
@@ -354,4 +354,11 @@
     <string name="coll_hero_sub">Se abre en Nuvio Beacon</string>
     <string name="adb_gtv_title">Abre el puerto de depuración una vez</string>
     <string name="adb_gtv_msg">Google TV y Android 11+ solo tienen Depuración inalámbrica, que beacon no puede usar por sí solo. Una vez, desde un ordenador en la misma Wi-Fi: vincúlalo con la TV (Opciones de desarrollador > Depuración inalámbrica > Vincular dispositivo), conéctate y ejecuta  adb tcpip 5555. Luego vuelve a intentarlo aquí y elige Permitir siempre. El puerto sigue abierto hasta que la TV se reinicie; el cambio de pantalla de inicio se mantiene tras reiniciar.</string>
+    <string name="hb_label">Botón Inicio de beacon</string>
+    <string name="hb_setup">Configurar</string>
+    <string name="hb_debug">Usar depuración</string>
+    <string name="hb_open">Abrir Accesibilidad</string>
+    <string name="hb_msg">beacon añade una pequeña app auxiliar y abre Accesibilidad. Activa “%1$s” allí y confirma. No hace falta ordenador.</string>
+    <string name="hb_turn_on">Ahora activa “%1$s” y confirma</string>
+    <string name="hb_on_msg">“%1$s” hace que el botón Inicio abra beacon. Para dejarlo, desactívalo en Accesibilidad.</string>
 </resources>

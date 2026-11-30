@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label">Tasto Home di beacon</string>
+    <string name="desc">Permette al tasto Home del telecomando di aprire beacon. Vede solo il tasto Home e quale app è in primo piano; non legge mai lo schermo.</string>
+</resources>
