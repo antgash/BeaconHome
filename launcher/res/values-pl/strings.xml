@@ -266,7 +266,7 @@
     <string name="wx_set">Pogoda: %1$s</string>
     <string name="wx_show">Pokazuj pogodę obok zegara</string>
     <string name="wx_shown">Obok zegara</string>
-    <string name="wx_unit">Temperatura</string>
+    <string name="wx_unit">Jednostki</string>
     <string name="wx_fahrenheit">Fahrenheit (°F)</string>
     <string name="wx_celsius">Celsjusz (°C)</string>
     <string name="x_free">Wolne: %1$s</string>

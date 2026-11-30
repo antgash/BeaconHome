@@ -27,7 +27,7 @@ final class Changelog {
 
     static final Entry[] ENTRIES = {
             new Entry("Celsius or Fahrenheit", "Nov 30", "Choose how the weather shows the temperature", null,
-                    Icon.SUN, "Menu > Weather > Temperature switches between Fahrenheit (°F) and Celsius (°C)",
+                    Icon.SUN, "Menu > Weather > Units switches between Fahrenheit (°F) and Celsius (°C)",
                     Icon.CHECK, "The clock and the screensaver change straight away; Fahrenheit stays the default",
                     Icon.SHIELD, "Like the rest of the weather settings, it's the same for every profile on the TV"),
             new Entry("Settings per profile", "Nov 29", "Language, look and sounds follow your Nuvio profile", null,

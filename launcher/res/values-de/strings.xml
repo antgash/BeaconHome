@@ -266,7 +266,7 @@
     <string name="wx_set">Wetter für %1$s</string>
     <string name="wx_show">Wetter neben der Uhr zeigen</string>
     <string name="wx_shown">Neben der Uhr</string>
-    <string name="wx_unit">Temperatur</string>
+    <string name="wx_unit">Einheiten</string>
     <string name="wx_fahrenheit">Fahrenheit (°F)</string>
     <string name="wx_celsius">Celsius (°C)</string>
     <string name="x_free">%1$s frei</string>
