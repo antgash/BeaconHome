@@ -134,6 +134,9 @@
     <string name="nb_installed">Đã cài Nuvio Beacon · beacon giờ dùng nó cho Xem tiếp và hồ sơ</string>
     <string name="nb_sub">Làm cho beacon</string>
     <string name="nb_updated">Đã cập nhật Nuvio Beacon</string>
+    <string name="nbi_download">Tải Nuvio Beacon + IPTV</string>
+    <string name="nbi_sub">Nuvio + IPTV, làm cho beacon</string>
+    <string name="nbi_installed">Đã cài Nuvio Beacon + IPTV · beacon giờ dùng nó cho Xem tiếp và hồ sơ</string>
     <string name="new_build">Có phiên bản mới (%1$s) · chọn để cài</string>
     <string name="next_prog">Tiếp theo  %1$s  %2$s</string>
     <string name="no_build">Chưa có phiên bản cho TV này</string>

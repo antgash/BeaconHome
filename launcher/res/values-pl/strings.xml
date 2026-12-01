@@ -134,6 +134,9 @@
     <string name="nb_installed">Zainstalowano Nuvio Beacon · beacon używa go teraz do Oglądaj dalej i profili</string>
     <string name="nb_sub">Stworzone dla beacon</string>
     <string name="nb_updated">Zaktualizowano Nuvio Beacon</string>
+    <string name="nbi_download">Pobierz Nuvio Beacon + IPTV</string>
+    <string name="nbi_sub">Nuvio + IPTV, stworzone dla beacon</string>
+    <string name="nbi_installed">Zainstalowano Nuvio Beacon + IPTV · beacon używa go teraz do Oglądaj dalej i profili</string>
     <string name="new_build">Dostępna nowa wersja (%1$s) · wybierz, aby zainstalować</string>
     <string name="next_prog">Następnie  %1$s  %2$s</string>
     <string name="no_build">Brak jeszcze wersji dla tego telewizora</string>

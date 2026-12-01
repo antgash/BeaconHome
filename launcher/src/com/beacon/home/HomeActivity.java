@@ -189,7 +189,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             loadApps();
             if (menuOpen) refreshMenuValues();   // e.g. the Live TV row after an update installs
             String pkg = i.getData() == null ? null : i.getData().getSchemeSpecificPart();
-            if (pkg != null && (pkg.equals(U.nuvio()) || pkg.equals(U.NUVIO_BEACON))) {
+            if (pkg != null && (pkg.equals(U.nuvio()) || U.beaconBuild(pkg))) {
                 profilePkg = null;            // observe it again
                 observeProfiles();
                 refreshProfilesAfresh(1500);  // give the new version a moment to start
@@ -1196,7 +1196,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout col = U.col(this);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
         col.setBackground(V.shape(V.MENU_PANEL, 18, V.MENU_PANEL_LINE));
-        TextView title = V.text(this, t(U.NUVIO_BEACON.equals(list.get(0).pkg) ? R.string.profiles_nb : R.string.profiles_nuvio), 10, 500, U.alpha(V.TEXT, 0.65f));
+        TextView title = V.text(this, t(U.beaconBuild(list.get(0).pkg) ? R.string.profiles_nb : R.string.profiles_nuvio), 10, 500, U.alpha(V.TEXT, 0.65f));
         title.setPadding(V.dp(8), V.dp(4), 0, V.dp(6));
         col.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
@@ -1802,7 +1802,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (!hay.contains("nuvio") || !seen.add(a.pkg)) continue;
             final String pkg = a.pkg;
             // The fork is called Nuvio Beacon (older builds were labelled just "Nuvio").
-            String label = U.NUVIO_BEACON.equals(pkg) ? "Nuvio Beacon" : a.label;
+            String label = U.NUVIO_BEACON.equals(pkg) ? "Nuvio Beacon" : U.NUVIO_BEACON_IPTV.equals(pkg) ? "Nuvio Beacon + IPTV" : a.label;
             sh.add((pkg.equals(cur) ? "\u2713 " : "") + label, Icon.NUVIO, () -> setNuvioApp(pkg));
         }
         sh.add(t(R.string.another_app), Icon.APPS, this::pickAnyApp);
@@ -1864,6 +1864,35 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             NuvioBeaconInstaller.downloadAndInstall(this, r, pct -> setNbState(t(R.string.downloading, pct)), msg -> {
                 nbBusy = false;
                 setNbState(msg);
+            });
+        });
+    }
+
+    private TextView nbiSub;
+    private String nbiState;
+    private boolean nbiBusy;
+
+    private void setNbiState(String t) {
+        nbiState = t;
+        if (nbiSub != null) nbiSub.setText(t);
+    }
+
+    /** Downloads and installs Nuvio Beacon + IPTV when it isn't installed yet; once it is, it updates itself. */
+    private void downloadNuvioBeaconIptv() {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.NUVIO_IPTV;
+        if (nbiBusy || NuvioBeaconInstaller.installed(this, t) != null) return;
+        nbiBusy = true;
+        setNbiState(t(R.string.checking_github));
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            if (!ok || r == null) {
+                nbiBusy = false;
+                setNbiState(t(!ok ? R.string.github_retry : R.string.no_build));
+                return;
+            }
+            setNbiState(t(R.string.downloading, 0));
+            NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setNbiState(t(R.string.downloading, pct)), msg -> {
+                nbiBusy = false;
+                setNbiState(msg);
             });
         });
     }
@@ -2224,17 +2253,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             V.tint(nb, V.TEXT);
             menuRefreshers.add(() -> nbMark.setText(NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : ""));
             menuPanel.addView(nb, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            LinearLayout lt = menuButton(Icon.DOWNLOAD, t(R.string.lt_download), ltBusy ? ltState : t(R.string.lt_sub), this::downloadLiveTv);
-            ltTitle = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(0);
-            ltSub = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(1);
-            lt.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-            ltMark = V.text(this, "", 10, 800, V.TEXT);
-            lt.addView(ltMark);
-            V.tint(lt, V.TEXT);
-            refreshLiveTvRow();
-            menuRefreshers.add(this::refreshLiveTvRow);
-            menuPanel.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            checkLiveTvUpdate(false);
+            if (!nbiBusy) nbiState = t(R.string.nbi_sub);
+            LinearLayout nbi = menuButton(Icon.DOWNLOAD, t(R.string.nbi_download), nbiState, this::downloadNuvioBeaconIptv);
+            nbiSub = (TextView) ((LinearLayout) nbi.getChildAt(1)).getChildAt(1);
+            nbi.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+            final TextView nbiMark = V.text(this, NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV) != null ? t(R.string.mark_installed) : "", 10, 800, V.TEXT);
+            nbi.addView(nbiMark);
+            V.tint(nbi, V.TEXT);
+            menuRefreshers.add(() -> nbiMark.setText(NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV) != null ? t(R.string.mark_installed) : ""));
+            menuPanel.addView(nbi, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             LinearLayout tt = menuButton(Icon.DOWNLOAD, t(R.string.tt_download), ttBusy ? ttState : t(R.string.tt_sub), this::downloadTizenTube);
             ttTitle = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(0);
             ttSub = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(1);

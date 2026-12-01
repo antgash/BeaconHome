@@ -81,7 +81,7 @@ final class NuvioCollections {
                 Bundle ex = new Bundle();
                 ex.putBoolean("pull", pull);
                 ex.putBoolean("force", force);
-                Uri uri = NuvioProfiles.uri(U.NUVIO_BEACON);
+                Uri uri = NuvioProfiles.uri(U.beaconApp());
                 Bundle b = app.getContentResolver().call(uri, METHOD, null, ex);
                 String json = b == null ? null : b.getString("json");
                 if (json != null) {
@@ -124,8 +124,8 @@ final class NuvioCollections {
 
     /** Opens the folder in Nuvio Beacon (in the active profile, without asking who's watching). */
     static boolean open(Context c, String collectionId, String folderId) {
-        Intent i = c.getPackageManager().getLeanbackLaunchIntentForPackage(U.NUVIO_BEACON);
-        if (i == null) i = c.getPackageManager().getLaunchIntentForPackage(U.NUVIO_BEACON);
+        Intent i = c.getPackageManager().getLeanbackLaunchIntentForPackage(U.beaconApp());
+        if (i == null) i = c.getPackageManager().getLaunchIntentForPackage(U.beaconApp());
         if (i == null) return false;
         i.putExtra("launchMode", "folder");
         i.putExtra("collectionId", collectionId);
@@ -133,7 +133,7 @@ final class NuvioCollections {
         // CLEAR_TOP + SINGLE_TOP: a Nuvio Beacon that is already open still gets it (onNewIntent).
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         if (!Apps.start(c, i)) return false;
-        Apps.noteLaunch(c, U.NUVIO_BEACON);
+        Apps.noteLaunch(c, U.beaconApp());
         return true;
     }
 

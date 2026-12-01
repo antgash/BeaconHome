@@ -61,6 +61,14 @@ final class U {
     static final String NUVIO = "com.nuvio.tv";
     /** antgash/NuvioTVbeacon: official Nuvio plus the launcher profile provider, installed next to it. */
     static final String NUVIO_BEACON = "com.nuvio.tv.beacon";
+    /** antgash/NuvioBeacon-IPTV: Nuvio + IPTV with the same launcher integration, installed next to both. */
+    static final String NUVIO_BEACON_IPTV = "com.nuvio.tv.beacon.iptv";
+
+    /** True for the Nuvio builds made for beacon (profiles, Continue watching actions, collections, badges). */
+    static boolean beaconBuild(String pkg) { return NUVIO_BEACON.equals(pkg) || NUVIO_BEACON_IPTV.equals(pkg); }
+
+    /** The beacon-made Nuvio to talk to: the chosen Nuvio app when it is one, else Nuvio Beacon. */
+    static String beaconApp() { String p = nuvioPkg; return beaconBuild(p) ? p : NUVIO_BEACON; }
     static final String P_NUVIO_PKG = "nuvio_pkg";
     private static volatile String nuvioPkg = NUVIO;
 

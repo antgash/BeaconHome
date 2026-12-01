@@ -134,6 +134,9 @@
     <string name="nb_installed">Nuvio Beacon yüklendi · beacon artık izlemeye devam et ve profiller için onu kullanıyor</string>
     <string name="nb_sub">beacon için yapıldı</string>
     <string name="nb_updated">Nuvio Beacon güncellendi</string>
+    <string name="nbi_download">Nuvio Beacon + IPTV’yi indir</string>
+    <string name="nbi_sub">Nuvio + IPTV, beacon için yapıldı</string>
+    <string name="nbi_installed">Nuvio Beacon + IPTV yüklendi · beacon artık izlemeye devam et ve profiller için onu kullanıyor</string>
     <string name="new_build">Yeni sürüm var (%1$s) · yüklemek için seçin</string>
     <string name="next_prog">Sonra  %1$s  %2$s</string>
     <string name="no_build">Bu TV için henüz sürüm yok</string>

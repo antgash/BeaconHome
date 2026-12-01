@@ -42,6 +42,8 @@ final class NuvioBeaconInstaller {
     }
 
     static final Target NUVIO = new Target(REPO, U.NUVIO_BEACON, "Nuvio Beacon", "nuvio-beacon.apk");
+    /** Nuvio + IPTV with beacon's changes (antgash/NuvioBeacon-IPTV); it updates itself once installed. */
+    static final Target NUVIO_IPTV = new Target("antgash/NuvioBeacon-IPTV", U.NUVIO_BEACON_IPTV, "Nuvio Beacon + IPTV", "nuvio-beacon-iptv.apk");
     /** The stand-alone Live TV app (antgash/LiveTV); each release has a single LiveTV.apk. */
     static final Target LIVE_TV = new Target("antgash/LiveTV", "com.horizon.livetv", "Live TV", "livetv.apk");
     /**
@@ -279,6 +281,13 @@ final class NuvioBeaconInstaller {
                         c.startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     } catch (Throwable ignored) {}
                     Toast.makeText(c, L.s(c, R.string.hb_turn_on, L.s(c, R.string.hb_label)), Toast.LENGTH_LONG).show();
+                } else if (U.NUVIO_BEACON_IPTV.equals(pkg)) {
+                    if (first) {
+                        U.setNuvio(c, U.NUVIO_BEACON_IPTV);
+                        Toast.makeText(c, L.s(c, R.string.nbi_installed), Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(c, L.s(c, R.string.x_updated, name), Toast.LENGTH_SHORT).show();
+                    }
                 } else if (pkg == null || U.NUVIO_BEACON.equals(pkg)) {
                     if (first) {
                         U.setNuvio(c, U.NUVIO_BEACON);

@@ -29,7 +29,7 @@ final class CwActions {
 
     /** Only Nuvio Beacon understands these requests (official Nuvio has no such provider). */
     static boolean available(Nuvio.Item it) {
-        return it != null && U.NUVIO_BEACON.equals(it.pkg) && intentOf(it) != null;
+        return it != null && U.beaconBuild(it.pkg) && intentOf(it) != null;
     }
 
     static boolean details(Context c, Nuvio.Item it) {

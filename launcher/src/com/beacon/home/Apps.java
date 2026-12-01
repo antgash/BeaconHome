@@ -282,7 +282,7 @@ final class Apps {
     /** Adds {@link #EXTRA_USE_ACTIVE_PROFILE} when the intent is for a Nuvio app (other apps ignore it anyway). */
     private static void useActiveNuvioProfile(Intent i) {
         String pkg = i.getPackage() != null ? i.getPackage() : i.getComponent() != null ? i.getComponent().getPackageName() : null;
-        if (pkg != null && (U.NUVIO_BEACON.equals(pkg) || U.NUVIO.equals(pkg) || pkg.equals(U.nuvio())))
+        if (pkg != null && (U.beaconBuild(pkg) || U.NUVIO.equals(pkg) || pkg.equals(U.nuvio())))
             i.putExtra(EXTRA_USE_ACTIVE_PROFILE, true);
     }
 
