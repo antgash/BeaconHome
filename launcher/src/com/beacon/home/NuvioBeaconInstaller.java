@@ -123,7 +123,11 @@ final class NuvioBeaconInstaller {
         try { return c.getPackageManager().getPackageInfo(t.pkg, 0).versionName; } catch (Throwable x) { return null; }
     }
 
-    /** Finds the newest release (betas included: Nuvio Beacon follows Nuvio's betas) and the APK for this device. */
+    /**
+     * Finds the newest stable release and the APK for this device; a beta (GitHub pre-release) only when the repo has
+     * no stable release with an APK for it. Nuvio Beacon publishes both channels: a first install gets the stable one,
+     * and Nuvio Beacon's own Settings > About > Update channel moves it to the beta.
+     */
     static void latest(Context c, Found cb) { latest(c, NUVIO, cb); }
 
     static void latest(Context c, final Target t, Found cb) {
@@ -131,7 +135,7 @@ final class NuvioBeaconInstaller {
             Release r = null;
             boolean ok = false;
             try {
-                HttpURLConnection h = (HttpURLConnection) new URL("https://api.github.com/repos/" + t.repo + "/releases?per_page=10").openConnection();
+                HttpURLConnection h = (HttpURLConnection) new URL("https://api.github.com/repos/" + t.repo + "/releases?per_page=30").openConnection();
                 h.setConnectTimeout(10000);
                 h.setReadTimeout(15000);
                 h.setRequestProperty("Accept", "application/vnd.github+json");
@@ -145,9 +149,11 @@ final class NuvioBeaconInstaller {
                     }
                     JSONArray all = new JSONArray(sb.toString());
                     ok = true;
-                    for (int i = 0; i < all.length() && r == null; i++) {
-                        JSONObject rel = all.getJSONObject(i);
+                    // First pass: stable releases only. Second pass (none found): betas too.
+                    for (int i = 0; i < 2 * all.length() && r == null; i++) {
+                        JSONObject rel = all.getJSONObject(i % all.length());
                         if (rel.optBoolean("draft")) continue;
+                        if (i < all.length() && rel.optBoolean("prerelease")) continue;
                         JSONObject apk = pickApk(rel.optJSONArray("assets"), t.asset);
                         if (apk == null) continue;
                         r = new Release();

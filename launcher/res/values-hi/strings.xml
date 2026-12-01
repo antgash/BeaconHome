@@ -135,7 +135,7 @@
     <string name="nav_sounds_on">नेविगेशन आवाज़ें चालू</string>
     <string name="nb_download">Nuvio Beacon डाउनलोड करें</string>
     <string name="nb_installed">Nuvio Beacon इंस्टॉल हुआ · अब beacon इसे देखना जारी रखें और प्रोफ़ाइल के लिए इस्तेमाल करता है</string>
-    <string name="nb_sub">beacon के लिए बना</string>
+    <string name="nb_sub">स्थिर संस्करण, beacon के लिए बना</string>
     <string name="nb_updated">Nuvio Beacon अपडेट हुआ</string>
     <string name="nbi_download">Nuvio Beacon + IPTV डाउनलोड करें</string>
     <string name="nbi_sub">Nuvio + IPTV, beacon के लिए बना</string>

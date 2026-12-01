@@ -135,7 +135,7 @@
     <string name="nav_sounds_on">Gezinme sesleri açık</string>
     <string name="nb_download">Nuvio Beacon’ı indir</string>
     <string name="nb_installed">Nuvio Beacon yüklendi · beacon artık izlemeye devam et ve profiller için onu kullanıyor</string>
-    <string name="nb_sub">beacon için yapıldı</string>
+    <string name="nb_sub">Kararlı sürüm, beacon için yapıldı</string>
     <string name="nb_updated">Nuvio Beacon güncellendi</string>
     <string name="nbi_download">Nuvio Beacon + IPTV’yi indir</string>
     <string name="nbi_sub">Nuvio + IPTV, beacon için yapıldı</string>

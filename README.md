@@ -70,7 +70,7 @@ beacon updates itself from this repo's Releases:
 - **Custom blocklist for Sportzx.** beacon includes a small list of the pop-under and redirect ad networks that the third-party **Sportzx** app is set up to open (found in a safety review of Sportzx 3.2). With NextDNS and an API key, beacon adds them to your denylist for you; for your own AdGuard server it shows the rules to paste in. beacon **doesn't include, endorse or link to Sportzx**. The list only protects devices on which someone has installed it themselves.
 
 **Updates**
-- *beacon menu → Updates & downloads* updates beacon, installs **Nuvio Beacon** and the **Live TV** app, and shows a changelog. beacon checks about twice a day and tells you on Home when a build is out.
+- *beacon menu → Updates & downloads* updates beacon, installs **Nuvio Beacon** (the stable version; pick Beta in Nuvio Beacon's *Settings → About → Update channel* to try the beta) and the **Live TV** app, and shows a changelog. beacon checks about twice a day and tells you on Home when a build is out.
 
 ## What's inside
 

@@ -141,7 +141,7 @@
     <string name="nav_sounds_on">Navigation sounds on</string>
     <string name="nb_download">Download Nuvio Beacon</string>
     <string name="nb_installed">Nuvio Beacon installed · beacon now uses it for Continue watching and profiles</string>
-    <string name="nb_sub">Built for beacon</string>
+    <string name="nb_sub">Stable version, built for beacon</string>
     <string name="nb_updated">Nuvio Beacon updated</string>
     <string name="nbi_download">Download Nuvio Beacon + IPTV</string>
     <string name="nbi_sub">Nuvio + IPTV, built for beacon</string>

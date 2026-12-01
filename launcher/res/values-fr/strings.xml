@@ -135,7 +135,7 @@
     <string name="nav_sounds_on">Sons de navigation activés</string>
     <string name="nb_download">Télécharger Nuvio Beacon</string>
     <string name="nb_installed">Nuvio Beacon installé · beacon l’utilise désormais pour Reprendre la lecture et les profils</string>
-    <string name="nb_sub">Conçu pour beacon</string>
+    <string name="nb_sub">Version stable, conçue pour beacon</string>
     <string name="nb_updated">Nuvio Beacon mis à jour</string>
     <string name="nbi_download">Télécharger Nuvio Beacon + IPTV</string>
     <string name="nbi_sub">Nuvio + IPTV, conçu pour beacon</string>
