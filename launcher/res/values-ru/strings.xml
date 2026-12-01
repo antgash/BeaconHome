@@ -20,6 +20,8 @@
     <string name="app_info">О приложении</string>
     <string name="apps_back">Все приложения снова на главном экране</string>
     <string name="art_every">Картинки меняются каждые</string>
+    <string name="beacon_badges">Значки</string>
+    <string name="beacon_badges_sub">Добавить значки beacon</string>
     <string name="automatic">Автоматически</string>
     <string name="back">Назад</string>
     <string name="back_to_close">«Назад» — закрыть</string>

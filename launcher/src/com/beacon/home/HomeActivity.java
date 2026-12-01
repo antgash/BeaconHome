@@ -261,6 +261,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         observeNuvio();
         if (System.currentTimeMillis() - nuvioAt > 5000) loadNuvio(true);
         if (wakePending) refreshAfterWake(); else NuvioProfiles.requestCwRefresh(this);
+        NuvioProfiles.sendBadgeDefault(this);
         loadCollections();
         observeProfiles();
         refreshProfilesAfresh(0);
@@ -2167,6 +2168,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(chipRow(sNames, selS, i -> prefs.edit().putInt(U.P_HERO_SECS, secs[i]).apply()),
                     lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
 
+            // Nuvio Beacon shows beacon's Slate badges on streams when a profile has no badge link of its own
+            menuPanel.addView(toggleButton(Icon.NUVIO, t(R.string.beacon_badges), t(R.string.beacon_badges_sub), NuvioProfiles.P_BADGES, true),
+                    lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+
             if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null && pkgEnabled("com.google.android.apps.tv.dreamx")) {
                 // Google TV: the Home button helper opens beacon's screensaver in place of Ambient mode
                 menuPanel.addView(valueRow(Icon.MOON, t(R.string.ss_gtv), () -> t(ambientActivityOn() ? R.string.ss_on : R.string.off), () -> {
@@ -2436,7 +2441,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private View toggleButton(int icon, String title, String key, boolean def) {
-        final LinearLayout row = menuButton(icon, title, null, () -> {});
+        return toggleButton(icon, title, null, key, def);
+    }
+
+    private View toggleButton(int icon, String title, String sub, String key, boolean def) {
+        final LinearLayout row = menuButton(icon, title, sub, () -> {});
         final TextView state = V.text(this, "", 10, 800, V.TEXT);
         final Runnable paint = () -> state.setText(t(prefs.getBoolean(key, def) ? R.string.on_caps : R.string.off_caps));
         paint.run();
@@ -2449,6 +2458,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             prefs.edit().putBoolean(key, !prefs.getBoolean(key, def)).apply();
             paint.run();
             if ("weather".equals(key)) loadWeather();
+            if (NuvioProfiles.P_BADGES.equals(key)) NuvioProfiles.sendBadgeDefault(this);
         });
         return row;
     }

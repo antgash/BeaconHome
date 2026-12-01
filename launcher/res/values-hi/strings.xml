@@ -20,6 +20,8 @@
     <string name="app_info">ऐप की जानकारी</string>
     <string name="apps_back">सभी ऐप होम पर वापस आ गए</string>
     <string name="art_every">तस्वीरें इतनी देर में बदलती हैं</string>
+    <string name="beacon_badges">बैज</string>
+    <string name="beacon_badges_sub">beacon बैज जोड़ें</string>
     <string name="automatic">अपने-आप</string>
     <string name="back">वापस</string>
     <string name="back_to_close">बंद करने के लिए वापस</string>

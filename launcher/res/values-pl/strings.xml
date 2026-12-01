@@ -20,6 +20,8 @@
     <string name="app_info">Informacje o aplikacji</string>
     <string name="apps_back">Wszystkie aplikacje wróciły na ekran główny</string>
     <string name="art_every">Obrazy zmieniają się co</string>
+    <string name="beacon_badges">Odznaki</string>
+    <string name="beacon_badges_sub">Dodaj odznaki beacon</string>
     <string name="automatic">Automatycznie</string>
     <string name="back">Wstecz</string>
     <string name="back_to_close">Wstecz, aby zamknąć</string>

@@ -20,6 +20,8 @@
     <string name="app_info">App info</string>
     <string name="apps_back">All apps are back on Home</string>
     <string name="art_every">Artwork changes every</string>
+    <string name="beacon_badges">Badges</string>
+    <string name="beacon_badges_sub">Add beacon badges</string>
     <string name="automatic">Automatic</string>
     <string name="back">Back</string>
     <string name="back_to_close">Back to close</string>

@@ -20,6 +20,8 @@
     <string name="app_info">Uygulama bilgisi</string>
     <string name="apps_back">Tüm uygulamalar ana ekrana döndü</string>
     <string name="art_every">Görseller şu sürede değişir</string>
+    <string name="beacon_badges">Rozetler</string>
+    <string name="beacon_badges_sub">beacon rozetlerini ekle</string>
     <string name="automatic">Otomatik</string>
     <string name="back">Geri</string>
     <string name="back_to_close">Kapatmak için Geri</string>

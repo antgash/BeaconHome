@@ -20,6 +20,8 @@
     <string name="app_info">App-Info</string>
     <string name="apps_back">Alle Apps sind wieder auf dem Startbildschirm</string>
     <string name="art_every">Bilder wechseln alle</string>
+    <string name="beacon_badges">Badges</string>
+    <string name="beacon_badges_sub">beacon-Badges hinzufügen</string>
     <string name="automatic">Automatisch</string>
     <string name="back">Zurück</string>
     <string name="back_to_close">Zurück zum Schließen</string>
