@@ -20,6 +20,8 @@
     <string name="app_info">Infos sur l’appli</string>
     <string name="apps_back">Toutes les applis sont de retour sur l’accueil</string>
     <string name="art_every">Les images changent toutes les</string>
+    <string name="beacon_badges">Badges</string>
+    <string name="beacon_badges_sub">Ajouter les badges beacon</string>
     <string name="automatic">Automatique</string>
     <string name="back">Retour</string>
     <string name="back_to_close">Retour pour fermer</string>

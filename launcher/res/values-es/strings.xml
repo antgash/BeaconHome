@@ -20,6 +20,8 @@
     <string name="app_info">Información de la app</string>
     <string name="apps_back">Todas las apps vuelven a estar en Inicio</string>
     <string name="art_every">Las imágenes cambian cada</string>
+    <string name="beacon_badges">Insignias</string>
+    <string name="beacon_badges_sub">Añadir insignias de beacon</string>
     <string name="automatic">Automática</string>
     <string name="back">Atrás</string>
     <string name="back_to_close">Atrás para cerrar</string>

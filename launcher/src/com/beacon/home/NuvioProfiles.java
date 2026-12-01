@@ -92,6 +92,31 @@ final class NuvioProfiles {
         });
     }
 
+    // ------------------------------------------------------------------ default badges
+
+    /** Screensaver > Badges: whether Nuvio Beacon shows the Slate badges on profiles without a badge link (on by default). */
+    static final String P_BADGES = "beacon_badges";
+    private static final String P_BADGES_SENT = "beacon_badges_sent";
+    static final String DEFAULT_BADGES = "default_badges";
+
+    /**
+     * Tells Nuvio Beacon the Badges choice. Sent only when it differs from what Nuvio Beacon last
+     * accepted, so Home opening doesn't wake Nuvio for nothing. Older builds ignore it.
+     */
+    static void sendBadgeDefault(Context c) {
+        final Context app = c.getApplicationContext();
+        final String want = U.prefs(app).getBoolean(P_BADGES, true) ? "on" : "off";
+        if (want.equals(U.prefs(app).getString(P_BADGES_SENT, null))) return;
+        U.IO.execute(() -> {
+            try {
+                Bundle r = app.getContentResolver().call(uri(U.NUVIO_BEACON), DEFAULT_BADGES, want, null);
+                if (r != null && "ok".equals(r.getString("result"))) U.prefs(app).edit().putString(P_BADGES_SENT, want).apply();
+            } catch (Throwable t) {
+                Log.d(TAG, "Default badges not offered by Nuvio Beacon");
+            }
+        });
+    }
+
     // ------------------------------------------------------------------ last known list
 
     private static final String CACHE = "nuvio_profiles_cache";

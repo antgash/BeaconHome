@@ -20,6 +20,8 @@
     <string name="app_info">Info aplikasi</string>
     <string name="apps_back">Semua aplikasi kembali ke Beranda</string>
     <string name="art_every">Gambar berganti setiap</string>
+    <string name="beacon_badges">Lencana</string>
+    <string name="beacon_badges_sub">Tambahkan lencana beacon</string>
     <string name="automatic">Otomatis</string>
     <string name="back">Kembali</string>
     <string name="back_to_close">Kembali untuk menutup</string>
