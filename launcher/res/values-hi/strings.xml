@@ -111,6 +111,7 @@
     <string name="tt_download">TizenTube डाउनलोड करें</string>
     <string name="tt_update">TizenTube अपडेट करें</string>
     <string name="tt_sub">TV के लिए YouTube, reisxd द्वारा</string>
+    <string name="tt_no_cpu">उपलब्ध नहीं: TizenTube केवल TV और स्ट्रीमिंग स्टिक जैसे ARM डिवाइस पर चलता है</string>
     <string name="mark_installed">इंस्टॉल है</string>
     <string name="mark_update">अपडेट</string>
     <string name="mark_watched">देखा हुआ मार्क करें</string>
@@ -281,6 +282,7 @@
     <string name="x_guide">%1$s गाइड वाले</string>
     <string name="x_installed">%1$s इंस्टॉल हुआ</string>
     <string name="x_not_installed">%1$s इंस्टॉल नहीं हुआ</string>
+    <string name="x_wrong_cpu">%1$s इस डिवाइस के प्रोसेसर पर नहीं चलता</string>
     <string name="x_of_y">%2$d में से %1$d</string>
     <string name="x_updated">%1$s अपडेट हुआ</string>
     <string name="yes">हाँ</string>

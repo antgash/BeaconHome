@@ -111,6 +111,7 @@
     <string name="tt_download">Télécharger TizenTube</string>
     <string name="tt_update">Mettre à jour TizenTube</string>
     <string name="tt_sub">YouTube pour la TV, par reisxd</string>
+    <string name="tt_no_cpu">Indisponible : TizenTube ne fonctionne que sur les appareils ARM, comme les TV et les clés de streaming</string>
     <string name="mark_installed">INSTALLÉ</string>
     <string name="mark_update">MISE À JOUR</string>
     <string name="mark_watched">Marquer comme vu</string>
@@ -281,6 +282,7 @@
     <string name="x_guide">%1$s avec guide</string>
     <string name="x_installed">%1$s installé</string>
     <string name="x_not_installed">%1$s non installé</string>
+    <string name="x_wrong_cpu">%1$s ne fonctionne pas avec le processeur de cet appareil</string>
     <string name="x_of_y">%1$d sur %2$d</string>
     <string name="x_updated">%1$s mis à jour</string>
     <string name="yes">Oui</string>

@@ -47,10 +47,24 @@ final class NuvioBeaconInstaller {
     /** The stand-alone Live TV app (antgash/LiveTV); each release has a single LiveTV.apk. */
     static final Target LIVE_TV = new Target("antgash/LiveTV", "com.horizon.livetv", "Live TV", "livetv.apk");
     /**
-     * TizenTube (reisxd/TizenTubecobalt): YouTube for TV built on Cobalt. Its releases hold cobalt-arm.apk and
-     * cobalt-arm64.apk; beacon takes the 32-bit one, which installs on nearly every Android TV device.
+     * TizenTube (reisxd/TizenTubecobalt): YouTube for TV built on Cobalt. Its releases hold only cobalt-arm.apk and
+     * cobalt-arm64.apk. beacon takes the 32-bit one, which installs on nearly every Android TV device, and the 64-bit
+     * one on devices that run only 64-bit ARM apps. On x86 (an emulator) neither installs: the asset is null and the
+     * row says so instead of downloading.
      */
-    static final Target TIZENTUBE = new Target("reisxd/TizenTubecobalt", "io.gh.reisxd.tizentube.cobalt", "TizenTube", "tizentube.apk", "cobalt-arm.apk");
+    static final Target TIZENTUBE = new Target("reisxd/TizenTubecobalt", "io.gh.reisxd.tizentube.cobalt", "TizenTube", "tizentube.apk", tizenTubeAsset());
+
+    private static String tizenTubeAsset() {
+        boolean arm = false, arm64 = false;
+        for (String abi : Build.SUPPORTED_ABIS) {
+            if ("armeabi-v7a".equals(abi)) arm = true;
+            if ("arm64-v8a".equals(abi)) arm64 = true;
+        }
+        return arm ? "cobalt-arm.apk" : arm64 ? "cobalt-arm64.apk" : null;
+    }
+
+    /** False when the app has no build for this device's processor (TizenTube on an x86 emulator). */
+    static boolean fitsDevice(Target t) { return t != TIZENTUBE || t.asset != null; }
 
     /**
      * beacon's Home button helper (homebutton/ in this repo), bundled in beacon's assets. beacon installs it itself
@@ -302,6 +316,10 @@ final class NuvioBeaconInstaller {
                 String name = i.getStringExtra("app_name"), cache = i.getStringExtra("app_cache");
                 new File(c.getCacheDir(), cache == null ? "nuvio-beacon.apk" : cache).delete();
                 String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+                if (st == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE || (msg != null && msg.contains("NO_MATCHING_ABIS"))) {
+                    Toast.makeText(c, L.s(c, R.string.x_wrong_cpu, name == null ? "Nuvio Beacon" : name), Toast.LENGTH_LONG).show();
+                    return;
+                }
                 Toast.makeText(c, L.s(c, R.string.x_not_installed, name == null ? "Nuvio Beacon" : name) + (TextUtils.isEmpty(msg) ? "" : ": " + msg), Toast.LENGTH_LONG).show();
             }
         }

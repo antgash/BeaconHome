@@ -1996,7 +1996,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (ttTitle != null) ttTitle.setText(t(update ? R.string.tt_update : R.string.tt_download));
         if (ttMark != null) ttMark.setText(have == null ? "" : t(update ? R.string.mark_update : R.string.mark_installed));
         if (ttBusy) return;
-        if (have == null) setTtState(t(R.string.tt_sub));
+        if (have == null) setTtState(t(NuvioBeaconInstaller.fitsDevice(NuvioBeaconInstaller.TIZENTUBE) ? R.string.tt_sub : R.string.tt_no_cpu));
         else if (update) setTtState(t(R.string.lt_update_avail, ttLatest.tag.replaceFirst("^v", ""), have));
         else if (ttChecking) setTtState(t(R.string.ver_checking, have));
         else if (ttLatest != null) setTtState(t(R.string.ver_uptodate, have));
@@ -2024,6 +2024,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (ttBusy || ttChecking) return;
         String have = NuvioBeaconInstaller.installed(this, t);
         if (have != null && !ttUpdateReady()) { checkTizenTubeUpdate(true); return; }
+        if (!NuvioBeaconInstaller.fitsDevice(t)) { setTtState(t(R.string.tt_no_cpu)); return; }
         ttBusy = true;
         if (have != null) { installTizenTube(t, ttLatest); return; }
         setTtState(t(R.string.checking_github));
