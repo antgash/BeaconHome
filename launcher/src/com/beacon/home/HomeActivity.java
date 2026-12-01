@@ -2998,7 +2998,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private boolean heroCw;     // true while the hero shows a Continue watching item: bigger artwork, no extra lines
 
     private static final String LIVE_LOGO = "asset:live-tv-logo-v3.png";
-    private static final String LIVE_BACKDROP = "asset:live-backdrop-v8.jpg";
+    private static final String LIVE_BACKDROP = "asset:live-backdrop-v9.jpg";
 
     /** Streaming service logos (and Live TV), decoded once when the row is built so the hero never waits for them. */
     private final java.util.Map<String, Bitmap> svcLogos = new java.util.concurrent.ConcurrentHashMap<>();

@@ -100,7 +100,7 @@ final class Changelog {
             new Entry("Live TV backdrop", "Nov 30", "A cleaned-up channel collage behind Live TV", null,
                     Icon.WALL, "Garbled logos in the collage are replaced with BBC, NBC, FOX and HISTORY",
                     Icon.CHECK, "Made-up poster titles are gone and the tiles line up properly",
-                    Icon.PLAY, "Showtime moves to the top box and Discovery Network takes the big tile in the middle; MTV and FX swap places"),
+                    Icon.PLAY, "Showtime keeps its big tile and moves to the top, with Discovery Network below it; MTV and FX swap places"),
             new Entry("Rearranging the dock", "Nov 29", "The selection stays on the app you move", null,
                     Icon.APPS, "Moving an app along the dock no longer sends the selection up to the beacon menu",
                     Icon.CHECK, "After OK puts it down, the app you moved stays selected",
