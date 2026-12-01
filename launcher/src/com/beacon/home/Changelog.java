@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Nuvio Beacon stable", "Dec 1", "Download Nuvio Beacon installs the stable version; the beta is a setting away", null,
+                    Icon.DOWNLOAD, "Nuvio Beacon now comes in two channels, built from Nuvio's stable and beta releases. A first install from Updates & downloads gets the stable one",
+                    Icon.GEAR, "To try the beta, open Nuvio Beacon's Settings > About > Update channel and pick Beta; it updates in place and keeps everything"),
             new Entry("Updates on busy connections", "Dec 1", "Update beacon works when GitHub's update service turns the TV away, and says what's wrong when it can't", null,
                     Icon.DOWNLOAD, "GitHub allows only 60 update checks an hour per internet connection, shared with every device on it (VPNs and some providers use theirs up). beacon now falls back to the ordinary release page, which has no such limit",
                     Icon.CHECK, "A download that drops is tried again once before it fails",
