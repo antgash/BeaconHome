@@ -27,6 +27,10 @@ beacon is a fork of **Horizon Home Kit** by jyotiprakash101 (MIT), reworked and 
 
 ## Installation
 
+**Quickest way, straight from the TV:** install the free **Downloader** app (by AFTVnews) from the Play Store, open it and enter the code **`1900352`**. It downloads the newest beacon APK; choose *Install* and allow *Install unknown apps* for Downloader if Android asks. Then go to step 3 below.
+
+Or by hand:
+
 1. Open this repo's **Releases** page and download **`BeaconHome.apk`** from the newest release (under *Assets*).
 2. Install it on your TV, either way:
    - **On the TV:** copy the APK over (USB stick, the *Downloader* app, or a file manager) and open it. Allow *Install unknown apps* if Android asks.
