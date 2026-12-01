@@ -80,6 +80,8 @@
     <string name="genre_thriller">Gerilim</string>
     <string name="genres">Türler</string>
     <string name="github_retry">GitHub’a ulaşılamadı · tekrar denemek için seçin</string>
+    <string name="github_unreachable">github.com’a ulaşılamadı · interneti, VPN’i veya DNS’i kontrol edip tekrar denemek için seçin</string>
+    <string name="update_low_space">Güncelleme için yeterli boş alan yok · yer açıp tekrar denemek için seçin</string>
     <string name="go_details">Ayrıntılara git</string>
     <string name="has_pin">%1$s profilinin PIN’i var: Nuvio’da seçin</string>
     <string name="hide">Gizle</string>

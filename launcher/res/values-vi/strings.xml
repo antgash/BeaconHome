@@ -80,6 +80,8 @@
     <string name="genre_thriller">Giật gân</string>
     <string name="genres">Thể loại</string>
     <string name="github_retry">Không kết nối được GitHub · chọn để thử lại</string>
+    <string name="github_unreachable">Không kết nối được github.com · kiểm tra internet, VPN hoặc DNS rồi chọn để thử lại</string>
+    <string name="update_low_space">Không đủ dung lượng trống để cập nhật · giải phóng dung lượng rồi chọn để thử lại</string>
     <string name="go_details">Xem chi tiết</string>
     <string name="has_pin">%1$s có mã PIN: hãy chọn trong Nuvio</string>
     <string name="hide">Ẩn</string>

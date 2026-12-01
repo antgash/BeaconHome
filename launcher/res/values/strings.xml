@@ -80,6 +80,8 @@
     <string name="genre_thriller">Thriller</string>
     <string name="genres">Genres</string>
     <string name="github_retry">Couldn\'t reach GitHub · select to retry</string>
+    <string name="github_unreachable">Can\'t reach github.com · check the internet, VPN or DNS, then select to retry</string>
+    <string name="update_low_space">Not enough free space for the update · clear some space, then select to retry</string>
     <string name="go_details">Go to details</string>
     <string name="greet_afternoon">Good afternoon</string>
     <string name="greet_evening">Good evening</string>

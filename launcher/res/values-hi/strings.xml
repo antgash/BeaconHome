@@ -80,6 +80,8 @@
     <string name="genre_thriller">थ्रिलर</string>
     <string name="genres">शैलियाँ</string>
     <string name="github_retry">GitHub तक नहीं पहुँच सके · दोबारा कोशिश के लिए चुनें</string>
+    <string name="github_unreachable">github.com तक नहीं पहुँच सके · इंटरनेट, VPN या DNS जाँचें, फिर दोबारा कोशिश के लिए चुनें</string>
+    <string name="update_low_space">अपडेट के लिए पर्याप्त जगह नहीं है · कुछ जगह खाली करें, फिर दोबारा कोशिश के लिए चुनें</string>
     <string name="go_details">विवरण देखें</string>
     <string name="has_pin">%1$s पर PIN है: उसे Nuvio में चुनें</string>
     <string name="hide">छिपाएँ</string>

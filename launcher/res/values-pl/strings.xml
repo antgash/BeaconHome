@@ -80,6 +80,8 @@
     <string name="genre_thriller">Thriller</string>
     <string name="genres">Gatunki</string>
     <string name="github_retry">Brak połączenia z GitHubem · wybierz, aby ponowić</string>
+    <string name="github_unreachable">Brak połączenia z github.com · sprawdź internet, VPN lub DNS, potem wybierz, aby ponowić</string>
+    <string name="update_low_space">Za mało wolnego miejsca na aktualizację · zwolnij miejsce, potem wybierz, aby ponowić</string>
     <string name="go_details">Przejdź do szczegółów</string>
     <string name="has_pin">%1$s ma PIN: wybierz ten profil w Nuvio</string>
     <string name="hide">Ukryj</string>
