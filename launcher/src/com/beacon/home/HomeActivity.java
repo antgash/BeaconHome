@@ -2106,7 +2106,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (pendingUpdate != null) { downloadAndInstall(pendingUpdate); return; }
         setUpdateState(t(R.string.checking));
         Updater.check(this, (info, ok) -> {
-            if (!ok) { setUpdateState(t(R.string.github_retry)); return; }
+            if (!ok) { setUpdateState(t(R.string.github_unreachable)); return; }
             if (info == null) { setUpdateState(t(R.string.up_to_date_build, String.valueOf(Updater.installedCode(this)))); return; }
             pendingUpdate = info;
             setUpdateState(t(R.string.new_build, Updater.why(this, info)));
@@ -2115,8 +2115,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void downloadAndInstall(final Updater.Info info) {
         setUpdateState(t(R.string.downloading, 0));
-        Updater.download(this, info, pct -> setUpdateState(t(R.string.downloading, pct)), apk -> {
-            if (apk == null) { setUpdateState(t(R.string.download_failed)); return; }
+        Updater.download(this, info, pct -> setUpdateState(t(R.string.downloading, pct)), (apk, lowSpace) -> {
+            if (apk == null) { setUpdateState(t(lowSpace ? R.string.update_low_space : R.string.download_failed)); return; }
             if (Updater.install(this, apk)) setUpdateState(t(R.string.confirm_install));
             else setUpdateState(t(R.string.installer_failed));
         });

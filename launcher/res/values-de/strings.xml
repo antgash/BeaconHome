@@ -80,6 +80,8 @@
     <string name="genre_thriller">Thriller</string>
     <string name="genres">Genres</string>
     <string name="github_retry">GitHub nicht erreichbar · zum Wiederholen auswählen</string>
+    <string name="github_unreachable">github.com nicht erreichbar · Internet, VPN oder DNS prüfen, dann zum Wiederholen auswählen</string>
+    <string name="update_low_space">Nicht genug freier Speicher für das Update · Platz schaffen, dann zum Wiederholen auswählen</string>
     <string name="go_details">Zu den Details</string>
     <string name="has_pin">%1$s hat eine PIN: wähle das Profil in Nuvio</string>
     <string name="hide">Ausblenden</string>

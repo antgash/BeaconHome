@@ -80,6 +80,8 @@
     <string name="genre_thriller">Thriller</string>
     <string name="genres">Generi</string>
     <string name="github_retry">Impossibile raggiungere GitHub · seleziona per riprovare</string>
+    <string name="github_unreachable">Impossibile raggiungere github.com · controlla Internet, VPN o DNS, poi seleziona per riprovare</string>
+    <string name="update_low_space">Spazio libero insufficiente per l\'aggiornamento · libera spazio, poi seleziona per riprovare</string>
     <string name="go_details">Vai ai dettagli</string>
     <string name="has_pin">%1$s ha un PIN: sceglilo in Nuvio</string>
     <string name="hide">Nascondi</string>

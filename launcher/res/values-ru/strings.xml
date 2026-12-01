@@ -80,6 +80,8 @@
     <string name="genre_thriller">Триллеры</string>
     <string name="genres">Жанры</string>
     <string name="github_retry">Нет связи с GitHub · выберите, чтобы повторить</string>
+    <string name="github_unreachable">Нет связи с github.com · проверьте интернет, VPN или DNS и выберите, чтобы повторить</string>
+    <string name="update_low_space">Недостаточно места для обновления · освободите место и выберите, чтобы повторить</string>
     <string name="go_details">Подробнее</string>
     <string name="greet_afternoon">Добрый день</string>
     <string name="greet_evening">Добрый вечер</string>

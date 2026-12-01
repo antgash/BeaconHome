@@ -46,7 +46,8 @@ final class Updater {
 
     interface Check { void done(Info newer, boolean ok); }
     interface Progress { void at(int percent); }
-    interface Done { void done(File apk); }
+    /** apk is null on failure; lowSpace says the TV is too full to take the update. */
+    interface Done { void done(File apk, boolean lowSpace); }
 
     /** PendingIntent.FLAG_MUTABLE (API 31), written out because the build compiles against API 30. */
     private static final int FLAG_MUTABLE = 1 << 25;
@@ -63,6 +64,7 @@ final class Updater {
         U.IO.execute(() -> {
             Info found = null;
             boolean ok = false;
+            boolean apiAnswered = false;
             try {
                 HttpURLConnection h = (HttpURLConnection) new URL("https://api.github.com/repos/" + REPO + "/releases/latest").openConnection();
                 h.setConnectTimeout(8000);
@@ -72,6 +74,7 @@ final class Updater {
                 if (h.getResponseCode() == 200) {
                     JSONObject j = new JSONObject(readAll(h.getInputStream()));
                     ok = true;
+                    apiAnswered = true;
                     String notes = j.optString("body", "");
                     JSONArray assets = j.optJSONArray("assets");
                     JSONObject apk = null;
@@ -107,6 +110,18 @@ final class Updater {
                 h.disconnect();
             } catch (Throwable ignored) {
             }
+            if (!apiAnswered) {
+                // GitHub's API allows 60 requests an hour per internet address, shared by every device behind it
+                // (VPNs, mobile and carrier-grade NAT connections run out quickly). The ordinary release page has no
+                // such limit, so ask it instead.
+                try {
+                    Info i = fromReleasePage();
+                    ok = true;
+                    PackageInfo me = self(app);
+                    if (i != null && me != null && i.code > longCode(me)) found = i;
+                } catch (Throwable ignored) {
+                }
+            }
             final Info f = found;
             final boolean good = ok;
             if (good) {
@@ -117,6 +132,34 @@ final class Updater {
             }
             U.MAIN.post(() -> cb.done(f, good));
         });
+    }
+
+    /**
+     * The newest release found without the API: github.com/.../releases/latest redirects to .../tag/v3.3.N, and the
+     * build workflow gives tag v3.3.N the versionCode 100 + N and the file BeaconHome.apk. Null if the tag doesn't
+     * follow that pattern; throws when github.com can't be reached.
+     */
+    private static Info fromReleasePage() throws Exception {
+        HttpURLConnection h = (HttpURLConnection) new URL("https://github.com/" + REPO + "/releases/latest").openConnection();
+        try {
+            h.setInstanceFollowRedirects(false);
+            h.setConnectTimeout(8000);
+            h.setReadTimeout(10000);
+            h.setRequestProperty("User-Agent", "beacon-updater");
+            int rc = h.getResponseCode();
+            String loc = h.getHeaderField("Location");
+            if (rc / 100 != 3 || loc == null) throw new java.io.IOException("HTTP " + rc);
+            Matcher m = Pattern.compile("/tag/(v3\\.3\\.(\\d+))$").matcher(loc);
+            if (!m.find()) return null;
+            Info i = new Info();
+            i.code = 100 + Long.parseLong(m.group(2));
+            i.name = "beacon " + m.group(1);
+            i.notes = "";
+            i.url = "https://github.com/" + REPO + "/releases/download/" + m.group(1) + "/BeaconHome.apk";
+            return i;
+        } finally {
+            h.disconnect();
+        }
     }
 
     /** True while a newer build than this one is known to exist (remembered between checks; clears once it is installed). */
@@ -149,35 +192,47 @@ final class Updater {
                 && System.currentTimeMillis() - U.prefs(c).getLong(P_LAST, 0) > 12L * 3600 * 1000;
     }
 
-    /** Downloads the APK into the app cache; progress and completion arrive on the main thread (apk is null on failure). */
+    /** Downloads the APK into the app cache (trying twice); progress and completion arrive on the main thread. */
     static void download(final Context c, final Info info, final Progress p, final Done d) {
         final Context app = c.getApplicationContext();
         U.IO.execute(() -> {
             File out = new File(app.getCacheDir(), "beacon-update.apk");
-            boolean ok = false;
-            try {
-                HttpURLConnection h = (HttpURLConnection) new URL(info.url).openConnection();
-                h.setConnectTimeout(10000);
-                h.setReadTimeout(20000);
-                h.setRequestProperty("User-Agent", "beacon-updater");
-                long total = h.getContentLengthLong() > 0 ? h.getContentLengthLong() : info.size;
-                try (InputStream in = h.getInputStream(); OutputStream o = new FileOutputStream(out)) {
-                    byte[] buf = new byte[64 * 1024];
-                    long got = 0;
-                    int last = -1, n;
-                    while ((n = in.read(buf)) > 0) {
-                        o.write(buf, 0, n);
-                        got += n;
-                        final int pct = total > 0 ? (int) (got * 100 / total) : 0;
-                        if (pct != last) { last = pct; U.MAIN.post(() -> p.at(pct)); }
-                    }
-                }
-                h.disconnect();
-                ok = out.length() > 100 * 1024;
-            } catch (Throwable ignored) {
+            out.delete();
+            // the download, plus Android's own copy while it installs, plus some room to spare
+            long need = Math.max(info.size, 4L << 20) * 3;
+            if (app.getCacheDir().getUsableSpace() < need) {
+                U.MAIN.post(() -> d.done(null, true));
+                return;
             }
+            boolean ok = false;
+            for (int attempt = 0; attempt < 2 && !ok; attempt++) {
+                if (attempt > 0) { try { Thread.sleep(2000); } catch (InterruptedException ignored) {} }
+                try {
+                    HttpURLConnection h = (HttpURLConnection) new URL(info.url).openConnection();
+                    h.setConnectTimeout(10000);
+                    h.setReadTimeout(20000);
+                    h.setRequestProperty("User-Agent", "beacon-updater");
+                    long total = h.getContentLengthLong() > 0 ? h.getContentLengthLong() : info.size;
+                    try (InputStream in = h.getInputStream(); OutputStream o = new FileOutputStream(out)) {
+                        byte[] buf = new byte[64 * 1024];
+                        long got = 0;
+                        int last = -1, n;
+                        while ((n = in.read(buf)) > 0) {
+                            o.write(buf, 0, n);
+                            got += n;
+                            final int pct = total > 0 ? (int) (got * 100 / total) : 0;
+                            if (pct != last) { last = pct; U.MAIN.post(() -> p.at(pct)); }
+                        }
+                    }
+                    h.disconnect();
+                    ok = out.length() > 100 * 1024;
+                } catch (Throwable ignored) {
+                }
+            }
+            if (!ok) out.delete();
             final File res = ok ? out : null;
-            U.MAIN.post(() -> d.done(res));
+            final boolean full = !ok && app.getCacheDir().getUsableSpace() < need;
+            U.MAIN.post(() -> d.done(res, full));
         });
     }
 

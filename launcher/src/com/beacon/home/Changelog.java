@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Updates on busy connections", "Dec 1", "Update beacon works when GitHub's update service turns the TV away, and says what's wrong when it can't", null,
+                    Icon.DOWNLOAD, "GitHub allows only 60 update checks an hour per internet connection, shared with every device on it (VPNs and some providers use theirs up). beacon now falls back to the ordinary release page, which has no such limit",
+                    Icon.CHECK, "A download that drops is tried again once before it fails",
+                    Icon.GEAR, "When github.com can't be reached, or the TV is too full for the update, the row says so instead of a plain retry"),
             new Entry("TizenTube on any device", "Dec 1", "Download TizenTube picks the build that fits the device, and says so when none does", null,
                     Icon.DOWNLOAD, "TizenTube only publishes ARM builds. beacon takes the 32-bit one as before, or the 64-bit one on devices that run only 64-bit apps",
                     Icon.CHECK, "On an x86 device such as an emulator the row says TizenTube doesn't run on this processor instead of failing with an installer error",

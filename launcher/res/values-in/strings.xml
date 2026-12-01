@@ -80,6 +80,8 @@
     <string name="genre_thriller">Thriller</string>
     <string name="genres">Genre</string>
     <string name="github_retry">GitHub tidak terjangkau · pilih untuk mencoba lagi</string>
+    <string name="github_unreachable">github.com tidak terjangkau · periksa internet, VPN, atau DNS, lalu pilih untuk mencoba lagi</string>
+    <string name="update_low_space">Ruang kosong tidak cukup untuk pembaruan · kosongkan ruang, lalu pilih untuk mencoba lagi</string>
     <string name="go_details">Lihat detail</string>
     <string name="has_pin">%1$s memakai PIN: pilih di Nuvio</string>
     <string name="hide">Sembunyikan</string>

@@ -80,6 +80,8 @@
     <string name="genre_thriller">Suspense</string>
     <string name="genres">Géneros</string>
     <string name="github_retry">No se pudo conectar con GitHub · selecciona para reintentar</string>
+    <string name="github_unreachable">No se puede conectar con github.com · revisa internet, VPN o DNS y selecciona para reintentar</string>
+    <string name="update_low_space">No hay espacio suficiente para la actualización · libera espacio y selecciona para reintentar</string>
     <string name="go_details">Ver detalles</string>
     <string name="greet_afternoon">Buenas tardes</string>
     <string name="greet_evening">Buenas noches</string>
