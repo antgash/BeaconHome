@@ -111,6 +111,7 @@
     <string name="tt_download">TizenTube’u indir</string>
     <string name="tt_update">TizenTube’u güncelle</string>
     <string name="tt_sub">TV için YouTube, reisxd</string>
+    <string name="tt_no_cpu">Kullanılamıyor: TizenTube yalnızca TV ve yayın çubukları gibi ARM cihazlarda çalışır</string>
     <string name="mark_installed">YÜKLÜ</string>
     <string name="mark_update">GÜNCELLE</string>
     <string name="mark_watched">İzlendi olarak işaretle</string>
@@ -281,6 +282,7 @@
     <string name="x_guide">%1$s rehberli</string>
     <string name="x_installed">%1$s yüklendi</string>
     <string name="x_not_installed">%1$s yüklenmedi</string>
+    <string name="x_wrong_cpu">%1$s bu cihazın işlemcisinde çalışmaz</string>
     <string name="x_of_y">%1$d / %2$d</string>
     <string name="x_updated">%1$s güncellendi</string>
     <string name="yes">Evet</string>

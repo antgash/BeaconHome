@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("TizenTube on any device", "Dec 1", "Download TizenTube picks the build that fits the device, and says so when none does", null,
+                    Icon.DOWNLOAD, "TizenTube only publishes ARM builds. beacon takes the 32-bit one as before, or the 64-bit one on devices that run only 64-bit apps",
+                    Icon.CHECK, "On an x86 device such as an emulator the row says TizenTube doesn't run on this processor instead of failing with an installer error",
+                    Icon.GEAR, "Any app download that doesn't fit the processor now says so in plain words"),
             new Entry("Nuvio Beacon + IPTV", "Dec 1", "beacon works with Nuvio Beacon + IPTV the same way as with Nuvio Beacon", null,
                     Icon.DOWNLOAD, "Updates & downloads > Download Nuvio Beacon + IPTV installs Nuvio + IPTV with beacon's changes; it installs next to Nuvio Beacon and updates itself",
                     Icon.CHECK, "Choose it under System > Nuvio app: profiles, Continue watching, collections and the Badges switch all follow it",

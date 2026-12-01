@@ -111,6 +111,7 @@
     <string name="tt_download">Tải TizenTube</string>
     <string name="tt_update">Cập nhật TizenTube</string>
     <string name="tt_sub">YouTube cho TV, của reisxd</string>
+    <string name="tt_no_cpu">Không khả dụng: TizenTube chỉ chạy trên thiết bị ARM như TV và que phát trực tuyến</string>
     <string name="mark_installed">ĐÃ CÀI</string>
     <string name="mark_update">CẬP NHẬT</string>
     <string name="mark_watched">Đánh dấu đã xem</string>
@@ -281,6 +282,7 @@
     <string name="x_guide">%1$s có lịch</string>
     <string name="x_installed">Đã cài %1$s</string>
     <string name="x_not_installed">Chưa cài %1$s</string>
+    <string name="x_wrong_cpu">%1$s không chạy được trên bộ xử lý của thiết bị này</string>
     <string name="x_of_y">%1$d / %2$d</string>
     <string name="x_updated">Đã cập nhật %1$s</string>
     <string name="yes">Có</string>

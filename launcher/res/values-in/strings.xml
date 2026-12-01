@@ -111,6 +111,7 @@
     <string name="tt_download">Unduh TizenTube</string>
     <string name="tt_update">Perbarui TizenTube</string>
     <string name="tt_sub">YouTube untuk TV, oleh reisxd</string>
+    <string name="tt_no_cpu">Tidak tersedia: TizenTube hanya berjalan di perangkat ARM seperti TV dan stik streaming</string>
     <string name="mark_installed">TERPASANG</string>
     <string name="mark_update">PERBARUI</string>
     <string name="mark_watched">Tandai sudah ditonton</string>
@@ -281,6 +282,7 @@
     <string name="x_guide">%1$s dengan panduan</string>
     <string name="x_installed">%1$s terpasang</string>
     <string name="x_not_installed">%1$s tidak terpasang</string>
+    <string name="x_wrong_cpu">%1$s tidak berjalan di prosesor perangkat ini</string>
     <string name="x_of_y">%1$d dari %2$d</string>
     <string name="x_updated">%1$s diperbarui</string>
     <string name="yes">Ya</string>
