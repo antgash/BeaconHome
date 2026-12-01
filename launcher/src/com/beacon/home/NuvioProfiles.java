@@ -109,10 +109,19 @@ final class NuvioProfiles {
         if (want.equals(U.prefs(app).getString(P_BADGES_SENT, null))) return;
         U.IO.execute(() -> {
             try {
-                Bundle r = app.getContentResolver().call(uri(U.NUVIO_BEACON), DEFAULT_BADGES, want, null);
-                if (r != null && "ok".equals(r.getString("result"))) U.prefs(app).edit().putString(P_BADGES_SENT, want).apply();
+                // Both beacon-made Nuvio apps (Nuvio Beacon, Nuvio Beacon + IPTV) follow the switch.
+                boolean sent = false;
+                for (String pkg : new String[] {U.NUVIO_BEACON, U.NUVIO_BEACON_IPTV}) {
+                    try {
+                        Bundle r = app.getContentResolver().call(uri(pkg), DEFAULT_BADGES, want, null);
+                        sent |= r != null && "ok".equals(r.getString("result"));
+                    } catch (Throwable t) {
+                        Log.d(TAG, "Default badges not offered by " + pkg);
+                    }
+                }
+                if (sent) U.prefs(app).edit().putString(P_BADGES_SENT, want).apply();
             } catch (Throwable t) {
-                Log.d(TAG, "Default badges not offered by Nuvio Beacon");
+                Log.d(TAG, "Default badges not sent");
             }
         });
     }
@@ -168,7 +177,7 @@ final class NuvioProfiles {
     /** Where profiles are read from: the chosen Nuvio app, then Nuvio Beacon (which always offers them). */
     static String[] sources() {
         String pkg = U.nuvio();
-        return U.NUVIO_BEACON.equals(pkg) ? new String[] {pkg} : new String[] {pkg, U.NUVIO_BEACON};
+        return U.beaconBuild(pkg) ? new String[] {pkg} : new String[] {pkg, U.NUVIO_BEACON};
     }
 
     /** All profiles from the first source that offers them, or null when none does. Call off the main thread. */
