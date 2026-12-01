@@ -28,7 +28,8 @@ final class Changelog {
     static final Entry[] ENTRIES = {
             new Entry("Nuvio Beacon + IPTV", "Dec 1", "beacon works with Nuvio Beacon + IPTV the same way as with Nuvio Beacon", null,
                     Icon.DOWNLOAD, "Updates & downloads > Download Nuvio Beacon + IPTV installs Nuvio + IPTV with beacon's changes; it installs next to Nuvio Beacon and updates itself",
-                    Icon.CHECK, "Choose it under System > Nuvio app: profiles, Continue watching, collections and the Badges switch all follow it"),
+                    Icon.CHECK, "Choose it under System > Nuvio app: profiles, Continue watching, collections and the Badges switch all follow it",
+                    Icon.GEAR, "The Download Live TV app row is gone from Updates & downloads; beacon's own Live TV guide is unchanged"),
             new Entry("Screensaver on Google TV", "Nov 30", "beacon's screensaver shows on onn and other Google TV devices, in place of Ambient mode", null,
                     Icon.MOON, "Google TV's Settings only offer Ambient mode, so the beacon Home button helper opens beacon's screensaver when Ambient mode would start",
                     Icon.CHECK, "Any key closes it and goes back to what was on screen; Select opens the title in Nuvio",
