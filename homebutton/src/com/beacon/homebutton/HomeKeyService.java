@@ -133,9 +133,22 @@ public class HomeKeyService extends AccessibilityService {
         if (e.getKeyCode() != KeyEvent.KEYCODE_HOME) return false;
         // With beacon gone or switched off, leave the Home button alone so the TV never gets stuck.
         if (!beaconUsable()) return false;
-        if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) goHome();
+        if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) {
+            // A quick second press opens the recent apps list, like the TV does without beacon.
+            if (e.getDownTime() - lastHomeUp < DOUBLE_PRESS_MS) {
+                lastHomeUp = 0;
+                if (!performGlobalAction(GLOBAL_ACTION_RECENTS)) goHome();
+            } else {
+                lastHomeUp = e.getEventTime();
+                goHome();
+            }
+        }
         return true;
     }
+
+    /** Time allowed between the first Home press ending and the second one starting for a double press. */
+    private static final long DOUBLE_PRESS_MS = 450;
+    private long lastHomeUp;
 
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
