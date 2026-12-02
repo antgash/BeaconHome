@@ -110,10 +110,9 @@
     <string name="lt_sub">Ứng dụng lịch truyền hình trực tiếp riêng</string>
     <string name="lt_update">Cập nhật ứng dụng Live TV</string>
     <string name="lt_update_avail">Có bản cập nhật · %1$s (bạn đang có %2$s)</string>
-    <string name="tt_download">Tải TizenTube</string>
-    <string name="tt_update">Cập nhật TizenTube</string>
-    <string name="tt_sub">YouTube cho TV, của reisxd</string>
-    <string name="tt_no_cpu">Không khả dụng: TizenTube chỉ chạy trên thiết bị ARM như TV và que phát trực tuyến</string>
+    <string name="st_download">Tải SmartTube</string>
+    <string name="st_update">Cập nhật SmartTube</string>
+    <string name="st_sub">YouTube cho TV không quảng cáo, của yuliskov</string>
     <string name="mark_installed">ĐÃ CÀI</string>
     <string name="mark_update">CẬP NHẬT</string>
     <string name="mark_watched">Đánh dấu đã xem</string>

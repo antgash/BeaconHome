@@ -110,10 +110,9 @@
     <string name="lt_sub">अलग Live TV गाइड ऐप</string>
     <string name="lt_update">Live TV ऐप अपडेट करें</string>
     <string name="lt_update_avail">अपडेट उपलब्ध · %1$s (आपके पास %2$s)</string>
-    <string name="tt_download">TizenTube डाउनलोड करें</string>
-    <string name="tt_update">TizenTube अपडेट करें</string>
-    <string name="tt_sub">TV के लिए YouTube, reisxd द्वारा</string>
-    <string name="tt_no_cpu">उपलब्ध नहीं: TizenTube केवल TV और स्ट्रीमिंग स्टिक जैसे ARM डिवाइस पर चलता है</string>
+    <string name="st_download">SmartTube डाउनलोड करें</string>
+    <string name="st_update">SmartTube अपडेट करें</string>
+    <string name="st_sub">बिना विज्ञापन के TV के लिए YouTube, yuliskov द्वारा</string>
     <string name="mark_installed">इंस्टॉल है</string>
     <string name="mark_update">अपडेट</string>
     <string name="mark_watched">देखा हुआ मार्क करें</string>
