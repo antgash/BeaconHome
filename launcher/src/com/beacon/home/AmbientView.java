@@ -56,9 +56,9 @@ final class AmbientView extends FrameLayout {
         // top-left mark
         LinearLayout mark = new LinearLayout(c);
         mark.setGravity(Gravity.CENTER_VERTICAL);
-        Icon mi = new Icon(c, Icon.LIGHTHOUSE);
+        Icon mi = new Icon(c, Icon.COMPASS);
         mi.setColor(U.alpha(V.TEXT, 0.7f));
-        mark.addView(mi, new LinearLayout.LayoutParams(V.dp(12), V.dp(12)));
+        mark.addView(mi, new LinearLayout.LayoutParams(V.dp(16), V.dp(16)));
         TextView mt = V.text(c, "beacon", 14, 800, U.alpha(V.TEXT, 0.7f));
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
         mp.leftMargin = V.dp(6);
