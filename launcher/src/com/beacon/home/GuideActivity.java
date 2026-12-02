@@ -176,7 +176,25 @@ public class GuideActivity extends Activity {
         setMode(GRID);
     }
 
-    @Override protected void onResume() { super.onResume(); U.MAIN.post(tick); }
+    @Override protected void onResume() { super.onResume(); U.MAIN.post(tick); syncFavs(); }
+
+    /** Brings in favourites changed in the other app (beacon <-> Live TV app), then shows them if they differ. */
+    private void syncFavs() {
+        final Context app = getApplicationContext();
+        U.IO.execute(() -> {
+            FavSync.sync(app);
+            final Set<String> now = FavSync.favs(app);
+            U.MAIN.post(() -> {
+                if (isFinishing() || now.equals(favs)) return;
+                favs = now;
+                if (all.isEmpty()) return;
+                loadFavOthers();
+                if ("fav".equals(cat)) applyGroup();
+                grid.invalidate();
+                updateInfo();
+            });
+        });
+    }
     @Override protected void onPause() { super.onPause(); U.MAIN.removeCallbacks(tick); }
 
     @Override
@@ -894,7 +912,9 @@ public class GuideActivity extends Activity {
         final boolean fav = favs.contains(c.key());
         menuItem(t(fav ? R.string.fav_remove : R.string.fav_add), () -> {
             if (fav) favs.remove(c.key()); else favs.add(c.key());
-            prefs.edit().putStringSet(P_FAV, new HashSet<>(favs)).apply();
+            FavSync.save(this, favs);
+            final Context app = getApplicationContext();
+            U.IO.execute(() -> FavSync.sync(app));
             if (!fav && !c.cc.equals(country)) favOther.put(c.key(), c);
             if ("fav".equals(cat)) applyGroup();
             grid.invalidate();

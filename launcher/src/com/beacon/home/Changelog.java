@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Shared favourites", "Dec 2", "Live TV favourites are the same in beacon and the Live TV app", null,
+                    Icon.CHECK, "With the Live TV app installed, a channel you star or unstar in either one shows up the same way in the other",
+                    Icon.PLUS, "The first time they meet, both lists are put together, so no favourite is lost. Without the app, beacon keeps its own list as before"),
             new Entry("Live TV app download", "Dec 2", "Download Live TV app is back in Updates & downloads", null,
                     Icon.DOWNLOAD, "It sits right under Download Nuvio Beacon + IPTV and installs the stand-alone Live TV app",
                     Icon.CHECK, "Once it's installed, the same row tells you when a Live TV update is out and installs it"),
