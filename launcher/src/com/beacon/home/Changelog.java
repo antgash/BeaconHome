@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Live TV app download", "Dec 2", "Download Live TV app is back in Updates & downloads", null,
+                    Icon.DOWNLOAD, "It sits right under Download Nuvio Beacon + IPTV and installs the stand-alone Live TV app",
+                    Icon.CHECK, "Once it's installed, the same row tells you when a Live TV update is out and installs it"),
             new Entry("New look", "Dec 2", "A new beacon icon and banner: a star inside pulse rings", "asset:changelog/beacon-compass.jpg",
                     Icon.COMPASS, "The lighthouse makes way for an eight-point star inside three pulse rings, on the app icon, the TV banner and the screensaver",
                     Icon.CHECK, "Same cyan-to-purple colours, drawn bigger so it reads well in the TV's apps row"),
