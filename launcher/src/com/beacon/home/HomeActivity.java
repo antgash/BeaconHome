@@ -2263,6 +2263,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             V.tint(nbi, V.TEXT);
             menuRefreshers.add(() -> nbiMark.setText(NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV) != null ? t(R.string.mark_installed) : ""));
             menuPanel.addView(nbi, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            LinearLayout lt = menuButton(Icon.DOWNLOAD, t(R.string.lt_download), ltBusy ? ltState : t(R.string.lt_sub), this::downloadLiveTv);
+            ltTitle = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(0);
+            ltSub = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(1);
+            lt.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+            ltMark = V.text(this, "", 10, 800, V.TEXT);
+            lt.addView(ltMark);
+            V.tint(lt, V.TEXT);
+            refreshLiveTvRow();
+            menuRefreshers.add(this::refreshLiveTvRow);
+            menuPanel.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            checkLiveTvUpdate(false);
             LinearLayout tt = menuButton(Icon.DOWNLOAD, t(R.string.tt_download), ttBusy ? ttState : t(R.string.tt_sub), this::downloadTizenTube);
             ttTitle = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(0);
             ttSub = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(1);
