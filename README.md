@@ -76,6 +76,19 @@ beacon updates itself from this repo's Releases:
 **Updates**
 - *beacon menu → Updates & downloads* updates beacon, installs **Nuvio Beacon** (the stable version; pick Beta in Nuvio Beacon's *Settings → About → Update channel* to try the beta) and the **Live TV** app, and shows a changelog. beacon checks about twice a day and tells you on Home when a build is out.
 
+## Default badges
+
+![Slate badges on Nuvio Beacon's player](.github/slate-badges-player.jpg)
+*Slate badges under the title in Nuvio Beacon's player: source, resolution, audio, codec, debrid service and language at a glance.*
+
+Nuvio can show quality badges (4K, Dolby Vision, Atmos, WEB-DL and so on) on streams and in the player, but only once you've added a badge pack link to a profile. beacon's Nuvio builds now come with one built in, so badges work straight away.
+
+- **Any profile without its own badges gets the Slate set.** Whenever a profile has no badge link, or you clear it, **Nuvio Beacon** and **Nuvio Beacon + IPTV** show the **Slate** badges. Nothing is saved to the profile, so if you add your own link later (in Nuvio or on the Nuvio website), yours take over straight away. This works on every install of those two apps, with or without beacon. The official Nuvio app isn't changed.
+- **Turn it off** in the beacon menu → *Screensaver → Badges* (*Add beacon badges*). It's on by default and applies to the whole TV. Profiles with their own badge link aren't affected either way.
+- The badges come from [antgash/Slate-Badges](https://github.com/antgash/Slate-Badges), a public pack of 181 badges in two styles (Slate and Icon Slate) that you can also add to any Nuvio app by hand. They're modelled on [FR-Badges](https://github.com/farizmohd70/FR-Badges) by farizmohd70, redone on a muted slate background with light text.
+
+Needs beacon v3.3.319 or newer and Nuvio Beacon `beacon.33` or newer.
+
 ## What's inside
 
 **beacon** (`launcher/`): the home screen app.
