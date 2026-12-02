@@ -45,7 +45,7 @@ final class NuvioBeaconInstaller {
     /** Nuvio + IPTV with beacon's changes (antgash/NuvioBeacon-IPTV); it updates itself once installed. */
     static final Target NUVIO_IPTV = new Target("antgash/NuvioBeacon-IPTV", U.NUVIO_BEACON_IPTV, "Nuvio Beacon + IPTV", "nuvio-beacon-iptv.apk");
     /** The stand-alone Live TV app (antgash/LiveTV); each release has a single LiveTV.apk. */
-    static final Target LIVE_TV = new Target("antgash/LiveTV", "com.horizon.livetv", "Live TV", "livetv.apk");
+    static final Target LIVE_TV = new Target("antgash/LiveTV", "com.horizon.livetv", "Live TV", "livetv.apk", "LiveTV.apk");
     /**
      * TizenTube (reisxd/TizenTubecobalt): YouTube for TV built on Cobalt. Its releases hold only cobalt-arm.apk and
      * cobalt-arm64.apk. beacon takes the 32-bit one, which installs on nearly every Android TV device, and the 64-bit
@@ -166,10 +166,80 @@ final class NuvioBeaconInstaller {
                 h.disconnect();
             } catch (Throwable ignored) {
             }
+            // GitHub's release list can lag behind for a while after a release is published (Live TV v1.0.34 was
+            // missing from it for over 15 minutes), so the repo's "latest" release is asked for as well.
+            try {
+                Release l = fromLatest(t);
+                if (l != null) {
+                    ok = true;
+                    if (r == null || newer(l.tag, r.tag.replaceAll("^[^0-9]+", ""))) r = l;
+                }
+            } catch (Throwable ignored) {
+            }
+            // No answer from the API (GitHub allows 60 calls an hour per connection): the release page has no limit.
+            if (r == null && t.asset != null) {
+                try {
+                    Release p = fromReleasePage(t);
+                    if (p != null) { r = p; ok = true; }
+                } catch (Throwable ignored) {
+                }
+            }
             final Release res = r;
             final boolean fine = ok;
             U.MAIN.post(() -> cb.done(res, fine));
         });
+    }
+
+    /** The repo's release marked "latest" from the API, with this device's APK; null if it has none. */
+    private static Release fromLatest(Target t) throws Exception {
+        HttpURLConnection h = (HttpURLConnection) new URL("https://api.github.com/repos/" + t.repo + "/releases/latest").openConnection();
+        try {
+            h.setConnectTimeout(10000);
+            h.setReadTimeout(15000);
+            h.setRequestProperty("Accept", "application/vnd.github+json");
+            h.setRequestProperty("User-Agent", "beacon");
+            if (h.getResponseCode() != 200) return null;
+            StringBuilder sb = new StringBuilder();
+            try (InputStream in = h.getInputStream()) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) > 0) sb.append(new String(buf, 0, n, "UTF-8"));
+            }
+            JSONObject rel = new JSONObject(sb.toString());
+            if (rel.optBoolean("draft") || rel.optBoolean("prerelease")) return null;
+            JSONObject apk = pickApk(rel.optJSONArray("assets"), t.asset);
+            if (apk == null) return null;
+            Release r = new Release();
+            r.tag = rel.optString("tag_name");
+            r.url = apk.optString("browser_download_url");
+            r.size = apk.optLong("size");
+            return r;
+        } finally {
+            h.disconnect();
+        }
+    }
+
+    /** Without the API: github.com/{repo}/releases/latest redirects to .../tag/{tag}, and the file is named t.asset. */
+    private static Release fromReleasePage(Target t) throws Exception {
+        HttpURLConnection h = (HttpURLConnection) new URL("https://github.com/" + t.repo + "/releases/latest").openConnection();
+        try {
+            h.setInstanceFollowRedirects(false);
+            h.setConnectTimeout(8000);
+            h.setReadTimeout(10000);
+            h.setRequestProperty("User-Agent", "beacon");
+            String loc = h.getResponseCode() / 100 == 3 ? h.getHeaderField("Location") : null;
+            if (loc == null) return null;
+            int i = loc.indexOf("/tag/");
+            if (i < 0) return null;
+            String tag = loc.substring(i + 5);
+            if (TextUtils.isEmpty(tag) || tag.contains("/")) return null;
+            Release r = new Release();
+            r.tag = tag;
+            r.url = "https://github.com/" + t.repo + "/releases/download/" + tag + "/" + t.asset;
+            return r;
+        } finally {
+            h.disconnect();
+        }
     }
 
     /** True when a release tag (v1.0.27) is a later version than the installed version name (1.0.25). */

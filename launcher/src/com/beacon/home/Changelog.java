@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Live TV updates", "Dec 2", "Update Live TV app finds a new Live TV release as soon as it's out", null,
+                    Icon.DOWNLOAD, "GitHub's list of releases can take a while to show a new one, so beacon also asks for the newest release directly. Before, the row could say Live TV was up to date and do nothing when selected",
+                    Icon.CHECK, "When GitHub's update service turns the TV away, beacon falls back to the release page, as Update beacon does"),
             new Entry("Shared favourites", "Dec 2", "Live TV favourites are the same in beacon and the Live TV app", null,
                     Icon.CHECK, "With the Live TV app installed, a channel you star or unstar in either one shows up the same way in the other",
                     Icon.PLUS, "The first time they meet, both lists are put together, so no favourite is lost. Without the app, beacon keeps its own list as before"),
