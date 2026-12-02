@@ -2230,7 +2230,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.EYE, t(R.string.svc_row), this::svcRowLabel, this::pickSvcRow), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.LIGHTHOUSE, t(R.string.home_screen), () -> beaconIsHome() || HomeButtonService.helperOn(this) ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(valueRow(Icon.COMPASS, t(R.string.home_screen), () -> beaconIsHome() || HomeButtonService.helperOn(this) ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.APPS, t(R.string.show_hidden), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
                 android.content.SharedPreferences.Editor e = prefs.edit();

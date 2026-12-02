@@ -1,4 +1,4 @@
-<p align="center"><img src=".github/beacon-header.png" alt="beacon: a launcher for Android TV" width="100%"></p>
+<p align="center"><img src=".github/beacon-header-compass.png" alt="beacon: a launcher for Android TV" width="100%"></p>
 
 # beacon: an Android TV home built around Nuvio
 

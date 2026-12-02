@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("New look", "Dec 2", "A new beacon icon and banner: a star inside pulse rings", "asset:changelog/beacon-compass.jpg",
+                    Icon.COMPASS, "The lighthouse makes way for an eight-point star inside three pulse rings, on the app icon, the TV banner and the screensaver",
+                    Icon.CHECK, "Same cyan-to-purple colours, drawn bigger so it reads well in the TV's apps row"),
             new Entry("Recent apps", "Dec 2", "Pressing Home twice opens the recent apps list again", null,
                     Icon.CHECK, "With beacon's Home button switched on, a quick double press of Home opens the TV's recent apps list, as it did before beacon. A single press still opens beacon",
                     Icon.GEAR, "beacon updates its Home button helper by itself; nothing to set up"),

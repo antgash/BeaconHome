@@ -15,7 +15,7 @@ final class Icon extends View {
             // genres (streaming service pages)
             G_ACTION = 35, G_COMEDY = 36, G_DRAMA = 37, G_SCIFI = 38, G_HORROR = 39, G_THRILLER = 40, G_CRIME = 41,
             G_ANIMATION = 42, G_DOCUMENTARY = 43, G_FAMILY = 44, G_ROMANCE = 45, G_MYSTERY = 46,
-            GLOBE = 47;
+            GLOBE = 47, COMPASS = 48;
 
     private int type;
     private int level = 4;
@@ -37,6 +37,20 @@ final class Icon extends View {
     void setType(int t) { type = t; invalidate(); }
     void setLevel(int l) { level = l; invalidate(); }
     void setColor(int c) { color = c; invalidate(); }
+
+    /** A four-point star with curved sides around the centre, drawn with the fill paint. */
+    private void star(Canvas c, float rad, float waist, float rot) {
+        path.reset();
+        for (int i = 0; i < 4; i++) {
+            double a = Math.toRadians(rot + 90 * i - 90), b = Math.toRadians(rot + 90 * i);
+            float tx = 12 + rad * (float) Math.cos(a), ty = 12 + rad * (float) Math.sin(a);
+            float qx = 12 + rad * waist * 1.4f * (float) Math.cos(a + Math.PI / 4), qy = 12 + rad * waist * 1.4f * (float) Math.sin(a + Math.PI / 4);
+            if (i == 0) path.moveTo(tx, ty);
+            path.quadTo(qx, qy, 12 + rad * (float) Math.cos(b), 12 + rad * (float) Math.sin(b));
+        }
+        path.close();
+        c.drawPath(path, fill);
+    }
 
     @Override protected void onDraw(Canvas c) {
         float sz = Math.min(getWidth(), getHeight());
@@ -203,6 +217,19 @@ final class Icon extends View {
                 c.drawPath(path, p);
                 p.setStrokeWidth(1.8f);
                 break;
+            case COMPASS: {
+                // beacon's mark: an eight-point star inside three fading pulse rings
+                p.setStrokeWidth(1.3f);
+                float[] ring = {5.6f, 8.0f, 10.4f}, ringA = {1f, 0.6f, 0.3f};
+                for (int i = 0; i < 3; i++) { p.setColor(U.alpha(color, ringA[i])); c.drawCircle(12, 12, ring[i], p); }
+                fill.setColor(U.alpha(color, 0.55f));
+                star(c, 2.9f, 0.14f, 45);
+                fill.setColor(color);
+                star(c, 4.2f, 0.12f, 0);
+                p.setColor(color);
+                p.setStrokeWidth(1.8f);
+                break;
+            }
             case ORBIT:
                 c.drawCircle(12, 12, 4.2f, fill);
                 r.set(2.5f, 8.5f, 21.5f, 15.5f);
