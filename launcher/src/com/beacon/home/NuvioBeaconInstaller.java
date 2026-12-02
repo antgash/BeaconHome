@@ -47,24 +47,16 @@ final class NuvioBeaconInstaller {
     /** The stand-alone Live TV app (antgash/LiveTV); each release has a single LiveTV.apk. */
     static final Target LIVE_TV = new Target("antgash/LiveTV", "com.horizon.livetv", "Live TV", "livetv.apk", "LiveTV.apk");
     /**
-     * TizenTube (reisxd/TizenTubecobalt): YouTube for TV built on Cobalt. Its releases hold only cobalt-arm.apk and
-     * cobalt-arm64.apk. beacon takes the 32-bit one, which installs on nearly every Android TV device, and the 64-bit
-     * one on devices that run only 64-bit ARM apps. On x86 (an emulator) neither installs: the asset is null and the
-     * row says so instead of downloading.
+     * SmartTube (antgash/SmartTube-Beacon): official SmartTube (yuliskov/SmartTube), YouTube for TV with no ads,
+     * rebuilt every 6 hours and signed with beacon's key. Each release has arm64-v8a, armeabi-v7a, x86 and universal
+     * APKs, picked by processor. Its tags are v{SmartTube version}-beacon.{build}.
      */
-    static final Target TIZENTUBE = new Target("reisxd/TizenTubecobalt", "io.gh.reisxd.tizentube.cobalt", "TizenTube", "tizentube.apk", tizenTubeAsset());
+    static final Target SMARTTUBE = new Target("antgash/SmartTube-Beacon", "org.smarttube.stable", "SmartTube", "smarttube.apk");
 
-    private static String tizenTubeAsset() {
-        boolean arm = false, arm64 = false;
-        for (String abi : Build.SUPPORTED_ABIS) {
-            if ("armeabi-v7a".equals(abi)) arm = true;
-            if ("arm64-v8a".equals(abi)) arm64 = true;
-        }
-        return arm ? "cobalt-arm.apk" : arm64 ? "cobalt-arm64.apk" : null;
+    /** The app version a release tag stands for: v32.87-beacon.3 is SmartTube 32.87. */
+    static String tagVersion(Target t, String tag) {
+        return t == SMARTTUBE && tag != null ? tag.replaceFirst("-beacon\\..*$", "") : tag;
     }
-
-    /** False when the app has no build for this device's processor (TizenTube on an x86 emulator). */
-    static boolean fitsDevice(Target t) { return t != TIZENTUBE || t.asset != null; }
 
     /**
      * beacon's Home button helper (homebutton/ in this repo), bundled in beacon's assets. beacon installs it itself

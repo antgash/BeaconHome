@@ -110,10 +110,9 @@
     <string name="lt_sub">Bağımsız canlı TV rehberi</string>
     <string name="lt_update">Live TV uygulamasını güncelle</string>
     <string name="lt_update_avail">Güncelleme var · %1$s (sizdeki %2$s)</string>
-    <string name="tt_download">TizenTube’u indir</string>
-    <string name="tt_update">TizenTube’u güncelle</string>
-    <string name="tt_sub">TV için YouTube, reisxd</string>
-    <string name="tt_no_cpu">Kullanılamıyor: TizenTube yalnızca TV ve yayın çubukları gibi ARM cihazlarda çalışır</string>
+    <string name="st_download">SmartTube’u indir</string>
+    <string name="st_update">SmartTube’u güncelle</string>
+    <string name="st_sub">Reklamsız TV için YouTube, yuliskov</string>
     <string name="mark_installed">YÜKLÜ</string>
     <string name="mark_update">GÜNCELLE</string>
     <string name="mark_watched">İzlendi olarak işaretle</string>

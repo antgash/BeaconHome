@@ -1972,79 +1972,78 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    private TextView ttSub, ttTitle, ttMark;
-    private String ttState;
-    private boolean ttBusy, ttChecking;
-    /** The newest TizenTube release seen on GitHub, and when it was looked up (checked again after 10 minutes). */
-    private NuvioBeaconInstaller.Release ttLatest;
-    private long ttCheckedAt;
+    private TextView stSub, stTitle, stMark;
+    private String stState;
+    private boolean stBusy, stChecking;
+    /** The newest SmartTube release seen on GitHub, and when it was looked up (checked again after 10 minutes). */
+    private NuvioBeaconInstaller.Release stLatest;
+    private long stCheckedAt;
 
-    private void setTtState(String t) {
-        ttState = t;
-        if (ttSub != null) ttSub.setText(t);
+    private void setStState(String t) {
+        stState = t;
+        if (stSub != null) stSub.setText(t);
     }
 
-    private boolean ttUpdateReady() {
-        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.TIZENTUBE);
-        return have != null && ttLatest != null && NuvioBeaconInstaller.newer(ttLatest.tag, have);
+    private boolean stUpdateReady() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.SMARTTUBE);
+        return have != null && stLatest != null && NuvioBeaconInstaller.newer(NuvioBeaconInstaller.tagVersion(NuvioBeaconInstaller.SMARTTUBE, stLatest.tag), have);
     }
 
-    /** Title, subtitle and the right-hand mark for the TizenTube row: Download, Update (with versions) or up to date. */
-    private void refreshTizenTubeRow() {
-        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.TIZENTUBE);
-        boolean update = ttUpdateReady();
-        if (ttTitle != null) ttTitle.setText(t(update ? R.string.tt_update : R.string.tt_download));
-        if (ttMark != null) ttMark.setText(have == null ? "" : t(update ? R.string.mark_update : R.string.mark_installed));
-        if (ttBusy) return;
-        if (have == null) setTtState(t(NuvioBeaconInstaller.fitsDevice(NuvioBeaconInstaller.TIZENTUBE) ? R.string.tt_sub : R.string.tt_no_cpu));
-        else if (update) setTtState(t(R.string.lt_update_avail, ttLatest.tag.replaceFirst("^v", ""), have));
-        else if (ttChecking) setTtState(t(R.string.ver_checking, have));
-        else if (ttLatest != null) setTtState(t(R.string.ver_uptodate, have));
-        else setTtState(t(R.string.ver_select, have));
+    /** Title, subtitle and the right-hand mark for the SmartTube row: Download, Update (with versions) or up to date. */
+    private void refreshSmartTubeRow() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.SMARTTUBE);
+        boolean update = stUpdateReady();
+        if (stTitle != null) stTitle.setText(t(update ? R.string.st_update : R.string.st_download));
+        if (stMark != null) stMark.setText(have == null ? "" : t(update ? R.string.mark_update : R.string.mark_installed));
+        if (stBusy) return;
+        if (have == null) setStState(t(R.string.st_sub));
+        else if (update) setStState(t(R.string.lt_update_avail, NuvioBeaconInstaller.tagVersion(NuvioBeaconInstaller.SMARTTUBE, stLatest.tag).replaceFirst("^v", ""), have));
+        else if (stChecking) setStState(t(R.string.ver_checking, have));
+        else if (stLatest != null) setStState(t(R.string.ver_uptodate, have));
+        else setStState(t(R.string.ver_select, have));
     }
 
-    /** Looks up the newest TizenTube release in the background when TizenTube is installed and the last look is stale. */
-    private void checkTizenTubeUpdate(boolean force) {
-        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.TIZENTUBE;
-        if (ttBusy || ttChecking || NuvioBeaconInstaller.installed(this, t) == null) return;
-        if (!force && ttLatest != null && System.currentTimeMillis() - ttCheckedAt < 10 * 60 * 1000) return;
-        ttChecking = true;
-        refreshTizenTubeRow();
+    /** Looks up the newest SmartTube release in the background when SmartTube is installed and the last look is stale. */
+    private void checkSmartTubeUpdate(boolean force) {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.SMARTTUBE;
+        if (stBusy || stChecking || NuvioBeaconInstaller.installed(this, t) == null) return;
+        if (!force && stLatest != null && System.currentTimeMillis() - stCheckedAt < 10 * 60 * 1000) return;
+        stChecking = true;
+        refreshSmartTubeRow();
         NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
-            ttChecking = false;
-            if (ok && r != null) { ttLatest = r; ttCheckedAt = System.currentTimeMillis(); }
-            refreshTizenTubeRow();
-            if (!ok && force && !ttBusy) setTtState(t(R.string.github_retry));
+            stChecking = false;
+            if (ok && r != null) { stLatest = r; stCheckedAt = System.currentTimeMillis(); }
+            refreshSmartTubeRow();
+            if (!ok && force && !stBusy) setStState(t(R.string.github_retry));
         });
     }
 
     /** Not installed: downloads and installs it. Installed: installs the newer release if there is one, else checks again. */
-    private void downloadTizenTube() {
-        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.TIZENTUBE;
-        if (ttBusy || ttChecking) return;
+    private void downloadSmartTube() {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.SMARTTUBE;
+        if (stBusy || stChecking) return;
         String have = NuvioBeaconInstaller.installed(this, t);
-        if (have != null && !ttUpdateReady()) { checkTizenTubeUpdate(true); return; }
-        if (!NuvioBeaconInstaller.fitsDevice(t)) { setTtState(t(R.string.tt_no_cpu)); return; }
-        ttBusy = true;
-        if (have != null) { installTizenTube(t, ttLatest); return; }
-        setTtState(t(R.string.checking_github));
+        if (have != null && !stUpdateReady()) { checkSmartTubeUpdate(true); return; }
+        stBusy = true;
+        if (have != null) { installSmartTube(t, stLatest); return; }
+        setStState(t(R.string.checking_github));
         NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
             if (!ok || r == null) {
-                ttBusy = false;
-                setTtState(t(!ok ? R.string.github_retry : R.string.no_build));
+                stBusy = false;
+                setStState(t(!ok ? R.string.github_retry : R.string.no_build));
                 return;
             }
-            ttLatest = r;
-            ttCheckedAt = System.currentTimeMillis();
-            installTizenTube(t, r);
+            stLatest = r;
+            stCheckedAt = System.currentTimeMillis();
+            installSmartTube(t, r);
         });
     }
 
-    private void installTizenTube(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
-        setTtState(t(R.string.downloading, 0));
-        NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setTtState(t(R.string.downloading, pct)), msg -> {
-            ttBusy = false;
-            setTtState(msg);
+    private void installSmartTube(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
+        setStState(t(R.string.downloading, 0));
+        NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setStState(t(R.string.downloading, pct)), msg -> {
+            stBusy = false;
+            setStState(msg);
         });
     }
 
@@ -2274,17 +2273,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuRefreshers.add(this::refreshLiveTvRow);
             menuPanel.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             checkLiveTvUpdate(false);
-            LinearLayout tt = menuButton(Icon.DOWNLOAD, t(R.string.tt_download), ttBusy ? ttState : t(R.string.tt_sub), this::downloadTizenTube);
-            ttTitle = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(0);
-            ttSub = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(1);
-            tt.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-            ttMark = V.text(this, "", 10, 800, V.TEXT);
-            tt.addView(ttMark);
-            V.tint(tt, V.TEXT);
-            refreshTizenTubeRow();
-            menuRefreshers.add(this::refreshTizenTubeRow);
-            menuPanel.addView(tt, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
-            checkTizenTubeUpdate(false);
+            LinearLayout st = menuButton(Icon.DOWNLOAD, t(R.string.st_download), stBusy ? stState : t(R.string.st_sub), this::downloadSmartTube);
+            stTitle = (TextView) ((LinearLayout) st.getChildAt(1)).getChildAt(0);
+            stSub = (TextView) ((LinearLayout) st.getChildAt(1)).getChildAt(1);
+            st.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+            stMark = V.text(this, "", 10, 800, V.TEXT);
+            st.addView(stMark);
+            V.tint(st, V.TEXT);
+            refreshSmartTubeRow();
+            menuRefreshers.add(this::refreshSmartTubeRow);
+            menuPanel.addView(st, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            checkSmartTubeUpdate(false);
             menuPanel.addView(menuLabel(t(R.string.changelog)));
             for (Changelog.Entry e : Changelog.ENTRIES) menuPanel.addView(changelogEntry(e), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             menuPanel.addView(new View(this), lp(U.MATCH, V.dp(6), 0, 0, 0, 0));

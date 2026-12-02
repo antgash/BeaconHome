@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("SmartTube", "Dec 2", "Download SmartTube replaces Download TizenTube in Updates & downloads", null,
+                    Icon.DOWNLOAD, "SmartTube is YouTube for TV with no ads. beacon installs our own build of it, which follows the official SmartTube and picks the right file for the TV's processor",
+                    Icon.CHECK, "Once installed, the row checks for a newer SmartTube and says Update SmartTube when one is out",
+                    Icon.GEAR, "If the official SmartTube is already on the TV, uninstall it first (back up its settings in SmartTube's own settings). TizenTube stays installed if you have it"),
             new Entry("Live TV updates", "Dec 2", "Update Live TV app finds a new Live TV release as soon as it's out", null,
                     Icon.DOWNLOAD, "GitHub's list of releases can take a while to show a new one, so beacon also asks for the newest release directly. Before, the row could say Live TV was up to date and do nothing when selected",
                     Icon.CHECK, "When GitHub's update service turns the TV away, beacon falls back to the release page, as Update beacon does"),
