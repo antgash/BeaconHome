@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Recent apps", "Dec 2", "Pressing Home twice opens the recent apps list again", null,
+                    Icon.CHECK, "With beacon's Home button switched on, a quick double press of Home opens the TV's recent apps list, as it did before beacon. A single press still opens beacon",
+                    Icon.GEAR, "beacon updates its Home button helper by itself; nothing to set up"),
             new Entry("Nuvio Beacon stable", "Dec 1", "Download Nuvio Beacon installs the stable version; the beta is a setting away", null,
                     Icon.DOWNLOAD, "Nuvio Beacon now comes in two channels, built from Nuvio's stable and beta releases. A first install from Updates & downloads gets the stable one",
                     Icon.GEAR, "To try the beta, open Nuvio Beacon's Settings > About > Update channel and pick Beta; it updates in place and keeps everything"),
