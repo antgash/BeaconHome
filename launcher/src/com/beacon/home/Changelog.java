@@ -26,6 +26,11 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Menu rearranged", "Dec 3", "A new Features page, and Back returns to the row you came from", null,
+                    Icon.GRID4, "The menu is now Appearance, Sound, Features, System, then Updates & downloads",
+                    Icon.MOON, "Features holds Screensaver and Weather, which open in place and move to the top, plus Badges and Streaming row. Back closes an open one",
+                    Icon.SLIDERS, "Screen edge margin moved to the bottom of Appearance, and Language to the bottom of System",
+                    Icon.CHECK, "Back from a page selects that page's row instead of the top one. Row descriptions match what's inside, and the arrows on the right all line up"),
             new Entry("SmartTube", "Dec 2", "Download SmartTube replaces Download TizenTube in Updates & downloads", null,
                     Icon.DOWNLOAD, "SmartTube is YouTube for TV with no ads. beacon installs our own build of it, which follows the official SmartTube and picks the right file for the TV's processor",
                     Icon.CHECK, "Once installed, the row checks for a newer SmartTube and says Update SmartTube when one is out",

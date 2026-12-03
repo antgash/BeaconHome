@@ -439,7 +439,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override public void onBackPressed() {
         if (ambient) { exitAmbient(true); return; }
-        if (menuOpen) { if (menuPage != null) openMenuPage(null); else closeMenu(); return; }
+        if (menuOpen) { if (menuPage != null) menuBack(); else closeMenu(); return; }
         View f = getCurrentFocus();
         if (f != null && f.getId() != defaultFocusId) focusDefault(); else enterAmbient();
     }
@@ -1365,8 +1365,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private ScrollView menuScroll;
     private int menuMaxH;
-    private String menuPage; // null = the hub; otherwise "look", "screensaver", "sound" or "weather"
+    private String menuPage; // null = the hub; otherwise "look", "sound", "features", "system" or "updates"
     private View menuFirst;
+    /** Rows that can be selected again by name: the hub's page rows (so Back lands on the page you left) and a few others. */
+    private final java.util.Map<String, View> menuKeyed = new java.util.HashMap<>();
+    /** The row to select when the menu next builds a page (a key of menuKeyed); used once. */
+    private String menuFocusKey;
+    /** The open section on the Features page ("ss" or "wx"), kept while the menu stays on that page. */
+    private String openSection;
+    private final java.util.Map<String, Runnable> sectionToggles = new java.util.HashMap<>();
 
     /** Keeps the panel as tall as its content, up to the screen, then focuses the first row. */
     private void fitMenu() {
@@ -1379,6 +1386,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (sv.getHeight() > menuMaxH) { sv.getLayoutParams().height = menuMaxH; sv.requestLayout(); }
             sv.scrollTo(0, 0);
             View target = menuFirst;
+            View keyed = menuFocusKey == null ? null : menuKeyed.get(menuFocusKey);
+            if (keyed != null) target = keyed;
+            menuFocusKey = null;
             if (menuRestoreIdx >= 0 && menuPanel != null && menuRestoreIdx < menuPanel.getChildCount()) target = menuPanel.getChildAt(menuRestoreIdx);
             menuRestoreIdx = -1;
             if (target != null) target.requestFocus();
@@ -1445,10 +1455,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private LinearLayout valueRow(int icon, String title, final java.util.function.Supplier<String> value, final Runnable onClick) {
         final LinearLayout row = menuButton(icon, title, null, () -> {});
         final TextView state = V.text(this, value.get(), 10, 800, V.TEXT);
-        View sp = new View(this);
-        row.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
-        row.addView(state);
-        V.tint(row, V.TEXT);
+        V.ellipsize(state);
+        state.setMaxWidth(V.dp(140));
+        trail(row, state, U.WRAP, U.WRAP);
         menuRefreshers.add(() -> state.setText(value.get()));
         row.setOnClickListener(v -> { onClick.run(); state.setText(value.get()); });
         return row;
@@ -2051,11 +2060,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private View changelogEntry(final Changelog.Entry e) {
         final LinearLayout box = U.col(this);
         final LinearLayout head = menuButton(Icon.BEACON, e.title, e.date + "  \u00b7  " + e.summary, () -> {});
-        View sp = new View(this);
-        head.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
         final Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
-        head.addView(chev, new LinearLayout.LayoutParams(V.dp(12), V.dp(12)));
-        V.tint(head, V.TEXT);
+        trail(head, chev, V.dp(14), V.dp(14));
         box.addView(head, new LinearLayout.LayoutParams(U.MATCH, V.dp(48)));
 
         final LinearLayout body = U.col(this);
@@ -2128,36 +2134,169 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private View hubRow(int icon, String title, String sub, Runnable r) {
         LinearLayout row = menuButton(icon, title, sub, r);
-        View sp = new View(this);
-        row.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
-        row.addView(new Icon(this, Icon.RIGHT), new LinearLayout.LayoutParams(V.dp(14), V.dp(14)));
-        V.tint(row, V.TEXT);
+        trail(row, new Icon(this, Icon.RIGHT), V.dp(14), V.dp(14));
         return row;
+    }
+
+    /**
+     * Puts something on the right edge of a menu row (an arrow, a chevron or a value). The title and subtext take
+     * the rest of the row and cut long text short, so whatever sits on the right lines up in every row.
+     */
+    private void trail(LinearLayout row, View end, int w, int h) {
+        View tx = row.getChildAt(1);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, U.WRAP, 1f);
+        p.leftMargin = V.dp(10);
+        p.rightMargin = V.dp(8);
+        tx.setLayoutParams(p);
+        row.addView(end, new LinearLayout.LayoutParams(w, h));
+        V.tint(row, V.TEXT);
+    }
+
+    /** A hub row: opens one of the menu's pages. Back from that page lands on this row again. */
+    private void addHubRow(String page, int icon, String title, String sub, int bottom) {
+        View row = hubRow(icon, title, sub, () -> openMenuPage(page));
+        menuKeyed.put(page, row);
+        menuPanel.addView(row, lp(U.MATCH, V.dp(48), 0, 0, 0, bottom));
+    }
+
+    /** Back inside the menu: closes an open Features section first, otherwise returns to the hub on the page's row. */
+    private void menuBack() {
+        if ("features".equals(menuPage) && openSection != null) {
+            Runnable tg = sectionToggles.get(openSection);
+            if (tg != null) { tg.run(); return; }
+        }
+        menuFocusKey = menuPage;
+        openMenuPage(null);
+    }
+
+    /**
+     * A Features section (Screensaver, Weather): Select opens it in place, like a changelog entry. Opening moves
+     * its heading to the top of the menu with its settings below and closes the other section; Back closes it.
+     */
+    private View section(final String key, int icon, String title, final java.util.function.Supplier<String> sub,
+                         java.util.function.Consumer<LinearLayout> fill) {
+        final LinearLayout box = U.col(this);
+        final LinearLayout head = menuButton(icon, title, sub.get(), () -> {});
+        final TextView subView = (TextView) ((LinearLayout) head.getChildAt(1)).getChildAt(1);
+        final Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
+        trail(head, chev, V.dp(14), V.dp(14));
+        box.addView(head, new LinearLayout.LayoutParams(U.MATCH, V.dp(48)));
+        final LinearLayout body = U.col(this);
+        body.setPadding(V.dp(10), 0, 0, 0);
+        fill.accept(body);
+        body.setVisibility(View.GONE);
+        box.addView(body, lp(U.MATCH, U.WRAP, 0, 8, 0, 0));
+        final Runnable close = () -> {
+            body.setVisibility(View.GONE);
+            chev.setRotation(0f);
+            subView.setText(sub.get());
+            if (key.equals(openSection)) openSection = null;
+        };
+        changelogClosers.add(close);
+        final Runnable toggle = () -> {
+            boolean open = body.getVisibility() != View.VISIBLE;
+            head.requestFocus();
+            if (open) for (Runnable r : changelogClosers) if (r != close) r.run();
+            if (open) {
+                body.setVisibility(View.VISIBLE);
+                chev.setRotation(180f);
+                openSection = key;
+            } else close.run();
+            refitMenu(head, open);   // opening: the heading moves to the top with its settings below; closing: stays put
+        };
+        head.setOnClickListener(v -> toggle.run());
+        sectionToggles.put(key, toggle);
+        menuKeyed.put(key, head);
+        if (key.equals(openSection)) {   // the menu was rebuilt with this section open
+            body.setVisibility(View.VISIBLE);
+            chev.setRotation(180f);
+        }
+        return box;
+    }
+
+    private String ssSub() {
+        int mins = prefs.getInt(U.P_AMBIENT_MIN, 3);
+        return t(R.string.hub_ss_sub, mins == 0 ? t(R.string.off) : t(R.string.after_min, mins));
+    }
+
+    private String wxSub() {
+        String city = prefs.getString("wx_city", "");
+        return t(prefs.getBoolean("weather", true) ? R.string.wx_shown : R.string.wx_hidden) + " \u00b7 "
+                + (TextUtils.isEmpty(city) ? t(R.string.wx_auto_loc) : city) + " \u00b7 " + (U.celsius(prefs) ? "\u00b0C" : "\u00b0F");
+    }
+
+    /** Screensaver settings, shown inside the Screensaver section of Features. */
+    private void addScreensaverRows(LinearLayout into) {
+        into.addView(menuButton(Icon.PLAY, t(R.string.ss_start), t(R.string.ss_start_sub), () -> {
+            closeMenu();
+            U.MAIN.postDelayed(this::enterAmbient, 350);
+        }), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+
+        into.addView(menuLabel(t(R.string.ss_after)));
+        final int[] mins = {0, 1, 3, 5, 10, 20};
+        String[] names = {t(R.string.off), t(R.string.chip_min, 1), t(R.string.chip_min, 3), t(R.string.chip_min, 5), t(R.string.chip_min, 10), t(R.string.chip_min, 20)};
+        int cur = prefs.getInt(U.P_AMBIENT_MIN, 3), sel = 2;
+        for (int i = 0; i < mins.length; i++) if (mins[i] == cur) sel = i;
+        into.addView(chipRow(names, sel, i -> {
+            prefs.edit().putInt(U.P_AMBIENT_MIN, mins[i]).apply();
+            lastInput = System.currentTimeMillis();
+        }), lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
+
+        into.addView(menuLabel(t(R.string.art_every)));
+        final int[] secs = {8, 12, 20, 30, 60};
+        String[] sNames = {t(R.string.chip_sec, 8), t(R.string.chip_sec, 12), t(R.string.chip_sec, 20), t(R.string.chip_sec, 30), t(R.string.chip_min, 1)};
+        int curS = prefs.getInt(U.P_HERO_SECS, 12), selS = 1;
+        for (int i = 0; i < secs.length; i++) if (secs[i] == curS) selS = i;
+        into.addView(chipRow(sNames, selS, i -> prefs.edit().putInt(U.P_HERO_SECS, secs[i]).apply()),
+                lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
+
+        if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null && pkgEnabled("com.google.android.apps.tv.dreamx")) {
+            // Google TV: the Home button helper opens beacon's screensaver in place of Ambient mode
+            into.addView(valueRow(Icon.MOON, t(R.string.ss_gtv), () -> t(ambientActivityOn() ? R.string.ss_on : R.string.off), () -> {
+                getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(this, AmbientActivity.class),
+                        ambientActivityOn() ? PackageManager.COMPONENT_ENABLED_STATE_DISABLED : PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
+                        PackageManager.DONT_KILL_APP);
+            }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        }
+        into.addView(menuButton(Icon.MOON, t(R.string.ss_system), t(R.string.ss_system_sub), this::openDreamSettings), lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+    }
+
+    /** Weather settings, shown inside the Weather section of Features. */
+    private void addWeatherRows(LinearLayout into) {
+        into.addView(toggleButton(Icon.SUN, t(R.string.wx_show), "weather", true), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(cycleRow(Icon.SUN, t(R.string.wx_unit), new String[] {t(R.string.wx_fahrenheit), t(R.string.wx_celsius)},
+                () -> U.celsius(prefs) ? 1 : 0, i -> { prefs.edit().putBoolean(U.P_WX_CELSIUS, i == 1).apply(); loadWeather(); }, false),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        String city = prefs.getString("wx_city", "");
+        into.addView(menuButton(Icon.SEARCH, t(R.string.wx_location), TextUtils.isEmpty(city) ? t(R.string.wx_auto_search) : t(R.string.wx_search_another, city), () -> {
+            closeMenu();
+            U.MAIN.postDelayed(this::editWeatherCity, 250);
+        }), lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
     private void buildMenuPage(String page) {
         if (menuPanel == null) return;
+        if (!"features".equals(page)) openSection = null;
         menuPage = page;
         menuPanel.removeAllViews();
         menuFirst = null;
         menuRefreshers.clear();
         changelogClosers.clear();
-        String[] titles = {"look", t(R.string.page_look), "system", t(R.string.page_system), "screensaver", t(R.string.page_screensaver), "sound", t(R.string.page_sound), "weather", t(R.string.page_weather), "updates", t(R.string.page_updates)};
+        menuKeyed.clear();
+        sectionToggles.clear();
+        String[] titles = {"look", t(R.string.page_look), "sound", t(R.string.page_sound), "features", t(R.string.page_features), "system", t(R.string.page_system), "updates", t(R.string.page_updates)};
         String title = "beacon";
         for (int i = 0; i < titles.length; i += 2) if (titles[i].equals(page)) title = titles[i + 1];
         menuPanel.addView(V.text(this, title, 24, 800, V.TEXT));
         menuPanel.addView(V.dim(V.caps(this, page == null ? t(R.string.homescreen_settings) : "beacon", 9, V.TEXT), 0.55f), lp(U.WRAP, U.WRAP, 0, 2, 0, 14));
 
         if (page == null) {
-            int mins = prefs.getInt(U.P_AMBIENT_MIN, 3);
-            String city = prefs.getString("wx_city", "");
-            menuFirst = hubRow(Icon.SLIDERS, t(R.string.page_look), t(R.string.hub_look_sub), () -> openMenuPage("look"));
-            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.MOON, t(R.string.page_screensaver), t(R.string.hub_ss_sub, mins == 0 ? t(R.string.off) : t(R.string.after_min, mins)), () -> openMenuPage("screensaver")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.SPEAKER, t(R.string.page_sound), t(R.string.hub_sound_sub, t(Sfx.isEnabled() ? R.string.nav_sounds_on : R.string.nav_sounds_off)), () -> openMenuPage("sound")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.SUN, t(R.string.page_weather), t(prefs.getBoolean("weather", true) ? R.string.wx_shown : R.string.wx_hidden) + " \u00b7 " + (TextUtils.isEmpty(city) ? t(R.string.wx_auto_loc) : city) + " \u00b7 " + (U.celsius(prefs) ? "\u00b0C" : "\u00b0F"), () -> openMenuPage("weather")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.GEAR, t(R.string.page_system), t(R.string.hub_system_sub), () -> openMenuPage("system")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.CHECK, t(R.string.page_updates), t(Updater.pending(this) ? R.string.hub_updates_pending : R.string.hub_updates_sub), () -> openMenuPage("updates")), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            addHubRow("look", Icon.SLIDERS, t(R.string.page_look), t(R.string.hub_look_sub), 8);
+            addHubRow("sound", Icon.SPEAKER, t(R.string.page_sound), t(R.string.hub_sound_sub, t(Sfx.isEnabled() ? R.string.nav_sounds_on : R.string.nav_sounds_off)), 8);
+            addHubRow("features", Icon.GRID4, t(R.string.page_features), t(R.string.hub_features_sub), 8);
+            addHubRow("system", Icon.GEAR, t(R.string.page_system), t(R.string.hub_system_sub), 8);
+            addHubRow("updates", Icon.CHECK, t(R.string.page_updates), t(Updater.pending(this) ? R.string.hub_updates_pending : R.string.hub_updates_sub), 14);
+            menuFirst = menuKeyed.get("look");
             menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  \u00b7  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
             menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back_to_close), null, this::closeMenu), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
             return;
@@ -2171,45 +2310,25 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(focusStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(cwStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(surfaceToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(appStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
-        } else if ("screensaver".equals(page)) {
-            menuFirst = menuButton(Icon.PLAY, t(R.string.ss_start), t(R.string.ss_start_sub), () -> {
-                closeMenu();
-                U.MAIN.postDelayed(this::enterAmbient, 350);
-            });
-            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
-
-            menuPanel.addView(menuLabel(t(R.string.ss_after)));
-            final int[] mins = {0, 1, 3, 5, 10, 20};
-            String[] names = {t(R.string.off), t(R.string.chip_min, 1), t(R.string.chip_min, 3), t(R.string.chip_min, 5), t(R.string.chip_min, 10), t(R.string.chip_min, 20)};
-            int cur = prefs.getInt(U.P_AMBIENT_MIN, 3), sel = 2;
-            for (int i = 0; i < mins.length; i++) if (mins[i] == cur) sel = i;
-            menuPanel.addView(chipRow(names, sel, i -> {
-                prefs.edit().putInt(U.P_AMBIENT_MIN, mins[i]).apply();
-                lastInput = System.currentTimeMillis();
-            }), lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
-
-            menuPanel.addView(menuLabel(t(R.string.art_every)));
-            final int[] secs = {8, 12, 20, 30, 60};
-            String[] sNames = {t(R.string.chip_sec, 8), t(R.string.chip_sec, 12), t(R.string.chip_sec, 20), t(R.string.chip_sec, 30), t(R.string.chip_min, 1)};
-            int curS = prefs.getInt(U.P_HERO_SECS, 12), selS = 1;
-            for (int i = 0; i < secs.length; i++) if (secs[i] == curS) selS = i;
-            menuPanel.addView(chipRow(sNames, selS, i -> prefs.edit().putInt(U.P_HERO_SECS, secs[i]).apply()),
-                    lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
-
+            menuPanel.addView(appStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            final int[] edges = {48, 64, 80};
+            View edgeRow = cycleRow(Icon.SLIDERS, t(R.string.edge_margin), new String[] {t(R.string.size_small), t(R.string.size_medium), t(R.string.size_large)}, () -> {
+                int v = Math.min(80, prefs.getInt("edge", 48));
+                for (int i = 0; i < edges.length; i++) if (edges[i] == v) return i;
+                return 0;
+            }, i -> prefs.edit().putInt("edge", edges[i]).apply(), true);
+            menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+        } else if ("features".equals(page)) {
+            menuPanel.addView(section("ss", Icon.MOON, t(R.string.page_screensaver), this::ssSub, this::addScreensaverRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            menuFirst = menuKeyed.get("ss");
+            menuPanel.addView(section("wx", Icon.SUN, t(R.string.page_weather), this::wxSub, this::addWeatherRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             // Nuvio Beacon shows beacon's Slate badges on streams when a profile has no badge link of its own
             menuPanel.addView(toggleButton(Icon.NUVIO, t(R.string.beacon_badges), t(R.string.beacon_badges_sub), NuvioProfiles.P_BADGES, true),
-                    lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
-
-            if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null && pkgEnabled("com.google.android.apps.tv.dreamx")) {
-                // Google TV: the Home button helper opens beacon's screensaver in place of Ambient mode
-                menuPanel.addView(valueRow(Icon.MOON, t(R.string.ss_gtv), () -> t(ambientActivityOn() ? R.string.ss_on : R.string.off), () -> {
-                    getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(this, AmbientActivity.class),
-                            ambientActivityOn() ? PackageManager.COMPONENT_ENABLED_STATE_DISABLED : PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
-                            PackageManager.DONT_KILL_APP);
-                }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            }
-            menuPanel.addView(menuButton(Icon.MOON, t(R.string.ss_system), t(R.string.ss_system_sub), this::openDreamSettings), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+                    lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            View svc = valueRow(Icon.EYE, t(R.string.svc_row), this::svcRowLabel, () -> { menuFocusKey = "svc"; pickSvcRow(); });
+            menuKeyed.put("svc", svc);
+            menuPanel.addView(svc, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            if (openSection != null && menuKeyed.get(openSection) != null) menuFirst = menuKeyed.get(openSection);
         } else if ("sound".equals(page)) {
             menuFirst = soundToggle();
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
@@ -2217,18 +2336,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             volumeRow.setAlpha(Sfx.isEnabled() ? 1f : 0.45f);
             menuPanel.addView(volumeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("system".equals(page)) {
-            menuFirst = languageRow();
-            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            if (ProfilePrefs.get(this).hasProfile() && !TextUtils.isEmpty(cwOwner)) menuPanel.addView(profileSettingsRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            final int[] edges = {48, 64, 80};
-            View edgeRow = cycleRow(Icon.SLIDERS, t(R.string.edge_margin), new String[] {t(R.string.size_small), t(R.string.size_medium), t(R.string.size_large)}, () -> {
-                int v = Math.min(80, prefs.getInt("edge", 48));
-                for (int i = 0; i < edges.length; i++) if (edges[i] == v) return i;
-                return 0;
-            }, i -> prefs.edit().putInt("edge", edges[i]).apply(), true);
-            menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.EYE, t(R.string.svc_row), this::svcRowLabel, this::pickSvcRow), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            if (ProfilePrefs.get(this).hasProfile() && !TextUtils.isEmpty(cwOwner)) {
+                menuFirst = profileSettingsRow();
+                menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            }
+            View lowMem = toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false);
+            if (menuFirst == null) menuFirst = lowMem;
+            menuPanel.addView(lowMem, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.COMPASS, t(R.string.home_screen), () -> beaconIsHome() || HomeButtonService.helperOn(this) ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.APPS, t(R.string.show_hidden), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
@@ -2236,7 +2350,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 for (String k : new ArrayList<>(prefs.getAll().keySet())) if (k.startsWith("hide_")) e.remove(k);
                 e.apply();
                 Toast.makeText(this, t(R.string.apps_back), Toast.LENGTH_SHORT).show();
-            }), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(languageRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("updates".equals(page)) {
             menuFirst = toggleButton(Icon.CHECK, t(R.string.check_updates), Updater.P_AUTO, true);
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
@@ -2246,29 +2361,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (!nbBusy) nbState = t(R.string.nb_sub);
             LinearLayout nb = menuButton(Icon.DOWNLOAD, t(R.string.nb_download), nbState, this::downloadNuvioBeacon);
             nbSub = (TextView) ((LinearLayout) nb.getChildAt(1)).getChildAt(1);
-            View nbSp = new View(this);
-            nb.addView(nbSp, new LinearLayout.LayoutParams(0, 1, 1f));
             final TextView nbMark = V.text(this, NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : "", 10, 800, V.TEXT);
-            nb.addView(nbMark);
-            V.tint(nb, V.TEXT);
+            trail(nb, nbMark, U.WRAP, U.WRAP);
             menuRefreshers.add(() -> nbMark.setText(NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : ""));
             menuPanel.addView(nb, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             if (!nbiBusy) nbiState = t(R.string.nbi_sub);
             LinearLayout nbi = menuButton(Icon.DOWNLOAD, t(R.string.nbi_download), nbiState, this::downloadNuvioBeaconIptv);
             nbiSub = (TextView) ((LinearLayout) nbi.getChildAt(1)).getChildAt(1);
-            nbi.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
             final TextView nbiMark = V.text(this, NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV) != null ? t(R.string.mark_installed) : "", 10, 800, V.TEXT);
-            nbi.addView(nbiMark);
-            V.tint(nbi, V.TEXT);
+            trail(nbi, nbiMark, U.WRAP, U.WRAP);
             menuRefreshers.add(() -> nbiMark.setText(NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV) != null ? t(R.string.mark_installed) : ""));
             menuPanel.addView(nbi, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             LinearLayout lt = menuButton(Icon.DOWNLOAD, t(R.string.lt_download), ltBusy ? ltState : t(R.string.lt_sub), this::downloadLiveTv);
             ltTitle = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(0);
             ltSub = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(1);
-            lt.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
             ltMark = V.text(this, "", 10, 800, V.TEXT);
-            lt.addView(ltMark);
-            V.tint(lt, V.TEXT);
+            trail(lt, ltMark, U.WRAP, U.WRAP);
             refreshLiveTvRow();
             menuRefreshers.add(this::refreshLiveTvRow);
             menuPanel.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
@@ -2276,10 +2384,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout st = menuButton(Icon.DOWNLOAD, t(R.string.st_download), stBusy ? stState : t(R.string.st_sub), this::downloadSmartTube);
             stTitle = (TextView) ((LinearLayout) st.getChildAt(1)).getChildAt(0);
             stSub = (TextView) ((LinearLayout) st.getChildAt(1)).getChildAt(1);
-            st.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
             stMark = V.text(this, "", 10, 800, V.TEXT);
-            st.addView(stMark);
-            V.tint(st, V.TEXT);
+            trail(st, stMark, U.WRAP, U.WRAP);
             refreshSmartTubeRow();
             menuRefreshers.add(this::refreshSmartTubeRow);
             menuPanel.addView(st, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
@@ -2288,19 +2394,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             for (Changelog.Entry e : Changelog.ENTRIES) menuPanel.addView(changelogEntry(e), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             menuPanel.addView(new View(this), lp(U.MATCH, V.dp(6), 0, 0, 0, 0));
             menuPanel.addView(menuButton(Icon.INFO, t(R.string.about), t(R.string.version_x, versionName()) + "  ·  " + t(R.string.ad_free), () -> {}), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
-        } else if ("weather".equals(page)) {
-            menuFirst = toggleButton(Icon.SUN, t(R.string.wx_show), "weather", true);
-            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(cycleRow(Icon.SUN, t(R.string.wx_unit), new String[] {t(R.string.wx_fahrenheit), t(R.string.wx_celsius)},
-                    () -> U.celsius(prefs) ? 1 : 0, i -> { prefs.edit().putBoolean(U.P_WX_CELSIUS, i == 1).apply(); loadWeather(); }, false),
-                    lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            String city = prefs.getString("wx_city", "");
-            menuPanel.addView(menuButton(Icon.SEARCH, t(R.string.wx_location), TextUtils.isEmpty(city) ? t(R.string.wx_auto_search) : t(R.string.wx_search_another, city), () -> {
-                closeMenu();
-                U.MAIN.postDelayed(this::editWeatherCity, 250);
-            }), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         }
-        menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back), null, () -> openMenuPage(null)), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
+        menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back), null, this::menuBack), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
     }
 
     private View menuHost;
@@ -2310,6 +2405,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menuOpen = false;
         menuPage = null;          // the next opening always starts on the hub, like the first time
         menuRestoreIdx = -1;
+        menuFocusKey = null;
+        openSection = null;
         reopenMenu = false;
         menuScroll = null;
         menuFirst = null;
@@ -2411,8 +2508,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         tile.addView(ic, new FrameLayout.LayoutParams(V.dp(15), V.dp(15), Gravity.CENTER));
         row.addView(tile, new LinearLayout.LayoutParams(V.dp(28), V.dp(28)));
         LinearLayout tx = U.col(this);
-        tx.addView(V.text(this, title, 12, 700, V.TEXT));
-        if (sub != null) tx.addView(V.dim(V.text(this, sub, 9, 500, V.TEXT), 0.6f));
+        TextView tt = V.text(this, title, 12, 700, V.TEXT);
+        V.ellipsize(tt);
+        tx.addView(tt);
+        if (sub != null) {
+            TextView st = V.dim(V.text(this, sub, 9, 500, V.TEXT), 0.6f);
+            V.ellipsize(st);
+            tx.addView(st);
+        }
         row.addView(tx, lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
         V.tint(row, V.TEXT);
         // same focus look as Home: accent glow, or the solid fill when "Focus style" is set to Fill
@@ -2487,10 +2590,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final TextView state = V.text(this, "", 10, 800, V.TEXT);
         final Runnable paint = () -> state.setText(t(prefs.getBoolean(key, def) ? R.string.on_caps : R.string.off_caps));
         paint.run();
-        View sp = new View(this);
-        row.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
-        row.addView(state);
-        V.tint(row, V.TEXT);
+        trail(row, state, U.WRAP, U.WRAP);
         row.setOnClickListener(v -> {
             if ("svc_off".equals(key)) reopenMenu = true; // the row appears or disappears: rebuild Home and reopen the menu
             prefs.edit().putBoolean(key, !prefs.getBoolean(key, def)).apply();
@@ -3779,7 +3879,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!Streaming.hidden(this).isEmpty() || liveHidden()) addPlusTile(tw, th);
     }
 
-    // --- a Nuvio collection in the streaming row (System > Streaming row > Choose a collection)
+    // --- a Nuvio collection in the streaming row (Features > Streaming row > Choose a collection)
 
     /** The streaming row is set to a Nuvio collection rather than the streaming services. */
     private boolean collMode() {
@@ -3883,7 +3983,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         tf.post(tf::requestFocus);
     }
 
-    /** What System > Streaming row shows: Off, Streaming services, or the collection's name. */
+    /** What Features > Streaming row shows: Off, Streaming services, or the collection's name. */
     private String svcRowLabel() {
         if (prefs.getBoolean("svc_off", false)) return t(R.string.off);
         if (!collMode()) return t(R.string.svc_header);

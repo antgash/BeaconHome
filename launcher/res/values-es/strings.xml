@@ -93,12 +93,13 @@
     <string name="hide_svc_row">Ocultar fila de servicios de streaming</string>
     <string name="home_screen">Pantalla de inicio</string>
     <string name="homescreen_settings">Ajustes de la pantalla de inicio</string>
-    <string name="hub_look_sub">Tema, foco, seguir viendo, superficie, dock</string>
+    <string name="hub_features_sub">Salvapantallas, tiempo, insignias, fila de streaming</string>
+    <string name="hub_look_sub">Tema, foco, seguir viendo, superficie, dock, márgenes</string>
     <string name="hub_sound_sub">%1$s · volumen</string>
     <string name="hub_ss_sub">%1$s · vista previa, velocidad de imágenes</string>
-    <string name="hub_system_sub">Idioma, márgenes, memoria, pantalla de inicio, Nuvio, apps ocultas</string>
-    <string name="hub_updates_pending">Actualización disponible · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Actualizaciones, Nuvio Beacon, Live TV, novedades</string>
+    <string name="hub_system_sub">Ajustes de perfil, memoria, pantalla de inicio, Nuvio, apps ocultas, idioma</string>
+    <string name="hub_updates_pending">Actualización de beacon disponible · descargas, novedades</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, novedades</string>
     <string name="installer_failed">No se pudo abrir el instalador · selecciona para reintentar</string>
     <string name="lang_device">Idioma del dispositivo</string>
     <string name="language">Idioma</string>
@@ -175,6 +176,7 @@
     <string name="open_failed">No se pudo abrir %1$s</string>
     <string name="open_in_nuvio">◆  Abrir en Nuvio</string>
     <string name="open_nuvio_failed">No se pudo abrir Nuvio</string>
+    <string name="page_features">Funciones</string>
     <string name="page_look">Apariencia</string>
     <string name="page_screensaver">Salvapantallas</string>
     <string name="page_sound">Sonido</string>

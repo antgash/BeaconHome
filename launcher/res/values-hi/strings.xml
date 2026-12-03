@@ -89,12 +89,13 @@
     <string name="hide_svc_row">स्ट्रीमिंग सेवाओं की पंक्ति छिपाएँ</string>
     <string name="home_screen">होम स्क्रीन</string>
     <string name="homescreen_settings">होम स्क्रीन सेटिंग</string>
-    <string name="hub_look_sub">थीम, फ़ोकस, देखना जारी रखें, सतह, डॉक</string>
+    <string name="hub_features_sub">स्क्रीन सेवर, मौसम, बैज, स्ट्रीमिंग पंक्ति</string>
+    <string name="hub_look_sub">थीम, फ़ोकस, देखना जारी रखें, सतह, डॉक, मार्जिन</string>
     <string name="hub_sound_sub">%1$s · आवाज़</string>
     <string name="hub_ss_sub">%1$s · झलक, तस्वीरों की रफ़्तार</string>
-    <string name="hub_system_sub">भाषा, मार्जिन, मेमोरी, होम स्क्रीन, Nuvio, छिपे ऐप</string>
-    <string name="hub_updates_pending">अपडेट उपलब्ध · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">अपडेट, Nuvio Beacon, Live TV, नया क्या है</string>
+    <string name="hub_system_sub">प्रोफ़ाइल सेटिंग, मेमोरी, होम स्क्रीन, Nuvio, छिपे ऐप, भाषा</string>
+    <string name="hub_updates_pending">beacon अपडेट उपलब्ध · डाउनलोड, नया क्या है</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, नया क्या है</string>
     <string name="installer_failed">इंस्टॉलर शुरू नहीं हो सका · दोबारा कोशिश के लिए चुनें</string>
     <string name="lang_device">डिवाइस की भाषा</string>
     <string name="language">भाषा</string>
@@ -169,6 +170,7 @@
     <string name="open_failed">%1$s नहीं खुल सका</string>
     <string name="open_in_nuvio">◆  Nuvio में खोलें</string>
     <string name="open_nuvio_failed">Nuvio नहीं खुल सका</string>
+    <string name="page_features">फ़ीचर</string>
     <string name="page_look">रूप-रंग</string>
     <string name="page_screensaver">स्क्रीन सेवर</string>
     <string name="page_sound">आवाज़</string>

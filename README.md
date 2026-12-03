@@ -84,7 +84,7 @@ beacon updates itself from this repo's Releases:
 Nuvio can show quality badges (4K, Dolby Vision, Atmos, WEB-DL and so on) on streams and in the player, but only once you've added a badge pack link to a profile. beacon's Nuvio builds now come with one built in, so badges work straight away.
 
 - **Any profile without its own badges gets the Slate set.** Whenever a profile has no badge link, or you clear it, **Nuvio Beacon** and **Nuvio Beacon + IPTV** show the **Slate** badges. Nothing is saved to the profile, so if you add your own link later (in Nuvio or on the Nuvio website), yours take over straight away. This works on every install of those two apps, with or without beacon. The official Nuvio app isn't changed.
-- **Turn it off** in the beacon menu → *Screensaver → Badges* (*Add beacon badges*). It's on by default and applies to the whole TV. Profiles with their own badge link aren't affected either way.
+- **Turn it off** in the beacon menu → *Features → Badges* (*Add beacon badges*). It's on by default and applies to the whole TV. Profiles with their own badge link aren't affected either way.
 - The badges come from [antgash/Slate-Badges](https://github.com/antgash/Slate-Badges), a public pack of 181 badges in two styles (Slate and Icon Slate) that you can also add to any Nuvio app by hand. They're modelled on [FR-Badges](https://github.com/farizmohd70/FR-Badges) by farizmohd70, redone on a muted slate background with light text.
 
 Needs beacon v3.3.319 or newer and Nuvio Beacon `beacon.33` or newer.
@@ -115,9 +115,9 @@ To give the streaming service pages more titles, add a free TMDB v3 API key as a
 ![Screensaver](screenshots/14-screensaver.png)
 *The screensaver drifts across artwork from your Continue watching, Nuvio's rows and your streaming services. Press **OK / Select** on any title to open its details page in Nuvio, where you can play it.*
 
-- **Preview or in-app idle mode:** open the beacon menu (top-left pill) → *Screensaver → Start screensaver*. *Screensaver starts after* sets how long Home sits idle before it begins on its own.
+- **Preview or in-app idle mode:** open the beacon menu (top-left pill) → *Features → Screensaver → Start screensaver*. *Screensaver starts after* sets how long Home sits idle before it begins on its own.
 - **As the Android TV screensaver:** Settings → Device Preferences → Screen saver → choose **beacon**. If your device doesn't list it, run:
   `adb shell settings put secure screensaver_components com.beacon.home/com.beacon.home.BeaconDream`
 - The system screensaver's own start time is set in Android's Screen saver settings (*When to start*). The *Screensaver starts after* setting only controls beacon's in-app idle mode.
 - If you used the earlier Horizon build as your screensaver, choose beacon again once.
-- Set the weather city in *Weather → Weather location* first so the screensaver can show the temperature.
+- Set the weather city in *Features → Weather → Weather location* first so the screensaver can show the temperature.

@@ -89,12 +89,13 @@
     <string name="hide_svc_row">Ẩn hàng dịch vụ phát trực tuyến</string>
     <string name="home_screen">Màn hình chính</string>
     <string name="homescreen_settings">Cài đặt màn hình chính</string>
-    <string name="hub_look_sub">Chủ đề, tiêu điểm, xem tiếp, bề mặt, dock</string>
+    <string name="hub_features_sub">Trình bảo vệ màn hình, thời tiết, huy hiệu, hàng streaming</string>
+    <string name="hub_look_sub">Chủ đề, tiêu điểm, xem tiếp, bề mặt, dock, lề</string>
     <string name="hub_sound_sub">%1$s · âm lượng</string>
     <string name="hub_ss_sub">%1$s · xem trước, tốc độ đổi ảnh</string>
-    <string name="hub_system_sub">Ngôn ngữ, lề, bộ nhớ, màn hình chính, Nuvio, ứng dụng ẩn</string>
-    <string name="hub_updates_pending">Có bản cập nhật · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Cập nhật, Nuvio Beacon, Live TV, có gì mới</string>
+    <string name="hub_system_sub">Cài đặt hồ sơ, bộ nhớ, màn hình chính, Nuvio, ứng dụng ẩn, ngôn ngữ</string>
+    <string name="hub_updates_pending">Có bản cập nhật beacon · tải xuống, có gì mới</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, có gì mới</string>
     <string name="installer_failed">Không mở được trình cài đặt · chọn để thử lại</string>
     <string name="lang_device">Ngôn ngữ thiết bị</string>
     <string name="language">Ngôn ngữ</string>
@@ -169,6 +170,7 @@
     <string name="open_failed">Không mở được %1$s</string>
     <string name="open_in_nuvio">◆  Mở trong Nuvio</string>
     <string name="open_nuvio_failed">Không mở được Nuvio</string>
+    <string name="page_features">Tính năng</string>
     <string name="page_look">Giao diện</string>
     <string name="page_screensaver">Trình bảo vệ màn hình</string>
     <string name="page_sound">Âm thanh</string>
