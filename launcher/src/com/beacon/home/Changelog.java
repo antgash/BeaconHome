@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Profile button always there", "Dec 3", "The profile button shows from the moment Home opens", null,
+                    Icon.PERSON, "Before Nuvio Beacon has answered (just after the TV starts, say), the button shows the last profile used, or a plain person when there isn't one yet, and fills in once Nuvio Beacon answers",
+                    Icon.CHECK, "Selecting the plain person opens Nuvio Beacon's profile screen. The button also no longer disappears when Home redraws after a language, layout or theme change"),
             new Entry("Menu rearranged", "Dec 3", "A new Features page, and Back returns to the row you came from", null,
                     Icon.GRID4, "The menu is now Appearance, Sound, Features, System, then Updates & downloads",
                     Icon.MOON, "Features holds Screensaver and Weather, which open in place and move to the top, plus Badges and Streaming row. Back closes an open one",
