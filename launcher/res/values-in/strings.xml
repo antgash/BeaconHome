@@ -89,12 +89,13 @@
     <string name="hide_svc_row">Sembunyikan baris layanan streaming</string>
     <string name="home_screen">Layar utama</string>
     <string name="homescreen_settings">Setelan layar utama</string>
-    <string name="hub_look_sub">Tema, fokus, lanjutkan menonton, permukaan, dock</string>
+    <string name="hub_features_sub">Screensaver, cuaca, lencana, baris streaming</string>
+    <string name="hub_look_sub">Tema, fokus, lanjutkan menonton, permukaan, dock, margin</string>
     <string name="hub_sound_sub">%1$s · volume</string>
     <string name="hub_ss_sub">%1$s · pratinjau, kecepatan gambar</string>
-    <string name="hub_system_sub">Bahasa, margin, memori, layar utama, Nuvio, aplikasi tersembunyi</string>
-    <string name="hub_updates_pending">Pembaruan tersedia · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Pembaruan, Nuvio Beacon, Live TV, yang baru</string>
+    <string name="hub_system_sub">Setelan profil, memori, layar utama, Nuvio, aplikasi tersembunyi, bahasa</string>
+    <string name="hub_updates_pending">Pembaruan beacon tersedia · unduhan, yang baru</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, yang baru</string>
     <string name="installer_failed">Tidak bisa memulai pemasang · pilih untuk mencoba lagi</string>
     <string name="lang_device">Bahasa perangkat</string>
     <string name="language">Bahasa</string>
@@ -169,6 +170,7 @@
     <string name="open_failed">Tidak bisa membuka %1$s</string>
     <string name="open_in_nuvio">◆  Buka di Nuvio</string>
     <string name="open_nuvio_failed">Tidak bisa membuka Nuvio</string>
+    <string name="page_features">Fitur</string>
     <string name="page_look">Tampilan</string>
     <string name="page_screensaver">Screensaver</string>
     <string name="page_sound">Suara</string>

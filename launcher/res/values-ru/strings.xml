@@ -93,12 +93,13 @@
     <string name="hide_svc_row">Скрыть ряд стриминговых сервисов</string>
     <string name="home_screen">Главный экран</string>
     <string name="homescreen_settings">Настройки главного экрана</string>
-    <string name="hub_look_sub">Тема, фокус, продолжить просмотр, поверхность, док</string>
+    <string name="hub_features_sub">Заставка, погода, значки, ряд стриминга</string>
+    <string name="hub_look_sub">Тема, фокус, продолжить просмотр, поверхность, док, поля</string>
     <string name="hub_sound_sub">%1$s · громкость</string>
     <string name="hub_ss_sub">%1$s · предпросмотр, смена картинок</string>
-    <string name="hub_system_sub">Язык, поля, память, главный экран, Nuvio, скрытые приложения</string>
-    <string name="hub_updates_pending">Доступно обновление · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Обновления, Nuvio Beacon, Live TV, список изменений</string>
+    <string name="hub_system_sub">Настройки профиля, память, главный экран, Nuvio, скрытые приложения, язык</string>
+    <string name="hub_updates_pending">Доступно обновление beacon · загрузки, список изменений</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, список изменений</string>
     <string name="installer_failed">Не удалось запустить установщик · выберите, чтобы повторить</string>
     <string name="lang_device">Язык устройства</string>
     <string name="language">Язык</string>
@@ -175,6 +176,7 @@
     <string name="open_failed">Не удалось открыть %1$s</string>
     <string name="open_in_nuvio">◆  Открыть в Nuvio</string>
     <string name="open_nuvio_failed">Не удалось открыть Nuvio</string>
+    <string name="page_features">Функции</string>
     <string name="page_look">Оформление</string>
     <string name="page_screensaver">Заставка</string>
     <string name="page_sound">Звук</string>

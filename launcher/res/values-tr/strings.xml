@@ -89,12 +89,13 @@
     <string name="hide_svc_row">Yayın hizmetleri satırını gizle</string>
     <string name="home_screen">Ana ekran</string>
     <string name="homescreen_settings">Ana ekran ayarları</string>
-    <string name="hub_look_sub">Tema, odak, izlemeye devam et, yüzey, dock</string>
+    <string name="hub_features_sub">Ekran koruyucu, hava durumu, rozetler, yayın satırı</string>
+    <string name="hub_look_sub">Tema, odak, izlemeye devam et, yüzey, dock, kenar boşlukları</string>
     <string name="hub_sound_sub">%1$s · ses düzeyi</string>
     <string name="hub_ss_sub">%1$s · önizleme, görsel hızı</string>
-    <string name="hub_system_sub">Dil, kenar boşlukları, bellek, ana ekran, Nuvio, gizli uygulamalar</string>
-    <string name="hub_updates_pending">Güncelleme var · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Güncellemeler, Nuvio Beacon, Live TV, yenilikler</string>
+    <string name="hub_system_sub">Profil ayarları, bellek, ana ekran, Nuvio, gizli uygulamalar, dil</string>
+    <string name="hub_updates_pending">beacon güncellemesi var · indirmeler, yenilikler</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, yenilikler</string>
     <string name="installer_failed">Yükleyici başlatılamadı · tekrar denemek için seçin</string>
     <string name="lang_device">Cihaz dili</string>
     <string name="language">Dil</string>
@@ -169,6 +170,7 @@
     <string name="open_failed">%1$s açılamadı</string>
     <string name="open_in_nuvio">◆  Nuvio’da aç</string>
     <string name="open_nuvio_failed">Nuvio açılamadı</string>
+    <string name="page_features">Özellikler</string>
     <string name="page_look">Görünüm</string>
     <string name="page_screensaver">Ekran koruyucu</string>
     <string name="page_sound">Ses</string>

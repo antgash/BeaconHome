@@ -93,12 +93,13 @@
     <string name="hide_svc_row">Hide streaming services row</string>
     <string name="home_screen">Home screen</string>
     <string name="homescreen_settings">Homescreen settings</string>
-    <string name="hub_look_sub">Theme, focus, continue watching, surface, dock</string>
+    <string name="hub_features_sub">Screensaver, weather, badges, streaming row</string>
+    <string name="hub_look_sub">Theme, focus, continue watching, surface, dock, margins</string>
     <string name="hub_sound_sub">%1$s · volume</string>
     <string name="hub_ss_sub">%1$s · preview, artwork speed</string>
-    <string name="hub_system_sub">Language, margins, memory, home screen, Nuvio, hidden apps</string>
-    <string name="hub_updates_pending">Update available · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Updates, Nuvio Beacon, Live TV, changelog</string>
+    <string name="hub_system_sub">Profile settings, memory, home screen, Nuvio, hidden apps, language</string>
+    <string name="hub_updates_pending">beacon update available · downloads, changelog</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, changelog</string>
     <string name="installer_failed">Couldn\'t start the installer · select to retry</string>
     <string name="lang_device">Device language</string>
     <string name="language">Language</string>
@@ -175,6 +176,7 @@
     <string name="open_failed">Couldn\'t open %1$s</string>
     <string name="open_in_nuvio">◆  Open in Nuvio</string>
     <string name="open_nuvio_failed">Couldn\'t open Nuvio</string>
+    <string name="page_features">Features</string>
     <string name="page_look">Appearance</string>
     <string name="page_screensaver">Screensaver</string>
     <string name="page_sound">Sound</string>

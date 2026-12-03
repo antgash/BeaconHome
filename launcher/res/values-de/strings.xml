@@ -89,12 +89,13 @@
     <string name="hide_svc_row">Reihe der Streamingdienste ausblenden</string>
     <string name="home_screen">Startbildschirm</string>
     <string name="homescreen_settings">Einstellungen für den Startbildschirm</string>
-    <string name="hub_look_sub">Design, Fokus, Weiterschauen, Oberfläche, Dock</string>
+    <string name="hub_features_sub">Bildschirmschoner, Wetter, Badges, Streaming-Reihe</string>
+    <string name="hub_look_sub">Design, Fokus, Weiterschauen, Oberfläche, Dock, Ränder</string>
     <string name="hub_sound_sub">%1$s · Lautstärke</string>
     <string name="hub_ss_sub">%1$s · Vorschau, Bildwechsel</string>
-    <string name="hub_system_sub">Sprache, Ränder, Speicher, Startbildschirm, Nuvio, ausgeblendete Apps</string>
-    <string name="hub_updates_pending">Update verfügbar · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Updates, Nuvio Beacon, Live TV, Neuigkeiten</string>
+    <string name="hub_system_sub">Profileinstellungen, Speicher, Startbildschirm, Nuvio, ausgeblendete Apps, Sprache</string>
+    <string name="hub_updates_pending">beacon-Update verfügbar · Downloads, Neuigkeiten</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, Neuigkeiten</string>
     <string name="installer_failed">Installer konnte nicht gestartet werden · zum Wiederholen auswählen</string>
     <string name="lang_device">Gerätesprache</string>
     <string name="language">Sprache</string>
@@ -169,6 +170,7 @@
     <string name="open_failed">%1$s konnte nicht geöffnet werden</string>
     <string name="open_in_nuvio">◆  In Nuvio öffnen</string>
     <string name="open_nuvio_failed">Nuvio konnte nicht geöffnet werden</string>
+    <string name="page_features">Funktionen</string>
     <string name="page_look">Darstellung</string>
     <string name="page_screensaver">Bildschirmschoner</string>
     <string name="page_sound">Ton</string>
