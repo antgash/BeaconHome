@@ -15,7 +15,7 @@ final class Icon extends View {
             // genres (streaming service pages)
             G_ACTION = 35, G_COMEDY = 36, G_DRAMA = 37, G_SCIFI = 38, G_HORROR = 39, G_THRILLER = 40, G_CRIME = 41,
             G_ANIMATION = 42, G_DOCUMENTARY = 43, G_FAMILY = 44, G_ROMANCE = 45, G_MYSTERY = 46,
-            GLOBE = 47, COMPASS = 48;
+            GLOBE = 47, COMPASS = 48, PERSON = 49;
 
     private int type;
     private int level = 4;
@@ -354,6 +354,10 @@ final class Icon extends View {
                 c.drawPath(path, p);
                 r.set(9, 8, 17, 16); c.drawArc(r, -50, 100, false, p);
                 r.set(6, 5, 20, 19); c.drawArc(r, -50, 100, false, p);
+                break;
+            case PERSON:   // profile button before Nuvio has said whose profile is active
+                c.drawCircle(12, 8.5f, 3.6f, p);
+                r.set(5.5f, 14f, 18.5f, 27f); c.drawArc(r, 180, 180, false, p);
                 break;
             case NUVIO:
                 c.drawCircle(12, 12, 9, p);

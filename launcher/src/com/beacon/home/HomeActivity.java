@@ -654,8 +654,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Right: HDMI, Wi-Fi, projector settings
         LinearLayout right = U.row(this);
         right.setClipChildren(false);
-        // The active Nuvio profile's picture; Select lists the profiles to switch to. Hidden until a Nuvio app
-        // offers its profiles to launchers (Nuvio Beacon does; official Nuvio doesn't yet).
+        // The active Nuvio profile's picture; Select lists the profiles to switch to. Shown whenever a Nuvio app that
+        // offers its profiles to launchers is installed (Nuvio Beacon does; official Nuvio doesn't yet).
         right.addView(buildProfileButton(), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         // Ad blocking: turn it on or off and see what's been blocked. Crossed out while it's off.
         adIcon = new Icon(this, AdBlock.OFF.equals(AdBlock.mode(this)) ? Icon.SHIELD_OFF : Icon.SHIELD);
@@ -956,6 +956,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private FrameLayout profileBtn;
     private ImageView profileImg;
     private TextView profileInitial;
+    private Icon profileGlyph;
+    /** A Nuvio app that offers profiles is installed (the button shows even before it answers). */
+    private String profileSource;
     private List<NuvioProfiles.Profile> profiles;
     private String profilePkg;
     private int profileLoads;
@@ -985,6 +988,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         face.addView(profileInitial, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         profileImg = V.image(this, ImageView.ScaleType.CENTER_CROP);
         face.addView(profileImg, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        profileGlyph = new Icon(this, Icon.PERSON);
+        profileGlyph.setVisibility(View.GONE);
+        face.addView(profileGlyph, U.flp(V.dp(17), V.dp(17), Gravity.CENTER));
         b.addView(face, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         b.setBackground(V.shape(0, 15, 0));
@@ -995,9 +1001,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         b.setOnClickListener(v -> showProfileMenu());
         b.setVisibility(View.GONE);
         profileBtn = b;
-        // The last known profile at once (before Nuvio answers); refreshed when it does.
+        if (profiles != null) {
+            // Home was rebuilt (language, layout, theme...): the profile is already known, so paint it now.
+            paintProfileButton(NuvioProfiles.active(profiles));
+            return b;
+        }
+        // The last known profile at once (before Nuvio answers); refreshed when it does. With nothing remembered
+        // yet (first boot, or Nuvio still starting), a plain person shows until Nuvio answers.
         final List<NuvioProfiles.Profile> last = NuvioProfiles.cached(this);
         if (last != null) U.MAIN.post(() -> { if (profileBtn == b && profiles == null) showProfile(last); });
+        else {
+            if (profileSource == null) profileSource = NuvioProfiles.installedSource(this);
+            paintProfileButton(null);
+        }
         return b;
     }
 
@@ -1035,8 +1051,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.IO.execute(() -> {
             final List<NuvioProfiles.Profile> list = NuvioProfiles.load(getApplicationContext());
             final List<NuvioProfiles.Profile> last = list == null ? NuvioProfiles.cached(getApplicationContext()) : null;
+            final String source = list != null ? list.get(0).pkg : NuvioProfiles.installedSource(getApplicationContext());
             U.MAIN.post(() -> {
                 if (load != profileLoads) return;
+                profileSource = source;
                 U.MAIN.removeCallbacks(profileRetry);
                 if (list != null) {
                     profileRetries = 0;
@@ -1044,8 +1062,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     showProfile(list);
                     return;
                 }
-                showProfile(last);   // null when there's nothing to fall back on: the button hides
-                if (last != null && profileRetries < PROFILE_RETRY_MS.length)
+                showProfile(last);   // null when there's nothing to fall back on: a plain person shows while Nuvio is installed
+                if ((last != null || source != null) && profileRetries < PROFILE_RETRY_MS.length)
                     U.MAIN.postDelayed(profileRetry, PROFILE_RETRY_MS[profileRetries++]);
             });
         });
@@ -1103,10 +1121,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void paintProfileButton(NuvioProfiles.Profile p) {
         if (profileBtn == null) return;
         if (p == null) {
-            if (profileBtn.hasFocus() && menuPill != null) menuPill.requestFocus();
-            profileBtn.setVisibility(View.GONE);
+            if (profileSource == null) {   // no Nuvio app that offers profiles is installed
+                if (profileBtn.hasFocus() && menuPill != null) menuPill.requestFocus();
+                profileBtn.setVisibility(View.GONE);
+                return;
+            }
+            // Nuvio hasn't said whose profile is active yet: keep the button in place with a plain person.
+            profileBtn.setContentDescription(t(R.string.nuvio_profile));
+            ((View) profileImg.getParent()).setBackground(V.shape(U.alpha(V.TEXT, 0.16f), 15, 0));
+            profileInitial.setText("");
+            profileImg.setTag(null);
+            profileImg.setImageDrawable(null);
+            profileGlyph.setColor(U.alpha(V.TEXT, 0.85f));
+            profileGlyph.setVisibility(View.VISIBLE);
+            profileBtn.setVisibility(View.VISIBLE);
             return;
         }
+        profileGlyph.setVisibility(View.GONE);
         profileBtn.setContentDescription(t(R.string.nuvio_profile_named, p.name));
         ((View) profileImg.getParent()).setBackground(V.shape(p.colorInt(), 15, 0));
         profileInitial.setText(p.initial());
@@ -1178,7 +1209,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** A small sheet listing Nuvio's profiles; picking one makes it active in Nuvio too. */
     private void showProfileMenu() {
         final List<NuvioProfiles.Profile> list = profiles;
-        if (list == null || list.isEmpty()) return;
+        if (list == null || list.isEmpty()) {
+            // Nuvio hasn't answered yet: open its own profile screen (that starts it, and beacon fills in once it answers).
+            refreshProfilesAfresh(0);
+            if (profileSource == null || !NuvioProfiles.openPicker(this, profileSource))
+                Toast.makeText(this, t(R.string.open_nuvio_failed), Toast.LENGTH_SHORT).show();
+            return;
+        }
         final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
         android.view.Window w = d.getWindow();
         if (w != null) {

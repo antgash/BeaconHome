@@ -180,6 +180,15 @@ final class NuvioProfiles {
         return U.beaconBuild(pkg) ? new String[] {pkg} : new String[] {pkg, U.NUVIO_BEACON};
     }
 
+    /** The first installed source that offers profiles (a beacon build), answered yet or not; null when none is. */
+    static String installedSource(Context c) {
+        for (String pkg : sources()) {
+            if (!U.beaconBuild(pkg)) continue;   // official Nuvio doesn't offer profiles to launchers yet
+            try { c.getPackageManager().getPackageInfo(pkg, 0); return pkg; } catch (Throwable ignored) {}
+        }
+        return null;
+    }
+
     /** All profiles from the first source that offers them, or null when none does. Call off the main thread. */
     static List<Profile> load(Context c) {
         for (String pkg : sources()) {
