@@ -120,6 +120,8 @@ final class Shade extends FrameLayout {
     private static final float[] H_ALPHA = {0.94f, 0.6f, 0.05f};
     private static final float[] V_STOPS = {0f, 0.22f, 0.55f, 0.8f, 1f};
     private static final float[] V_ALPHA = {0.5f, 0f, 0.5f, 0.97f, 1f};
+    /** How much darker the hero fades are than the original ramps (1 = original). */
+    private static final float HERO_SHADE_STRENGTH = 1.7f;
     private static final float[] G_STOPS = {0f, 0.55f, 1f};
     private static final float[] G_ALPHA = {0.16f, 0.05f, 0f};
 
@@ -135,7 +137,10 @@ final class Shade extends FrameLayout {
             float va = ramp(y / (h - 1f), V_STOPS, V_ALPHA);
             float dy = y - cy;
             for (int x = 0; x < w; x++) {
-                float a = 1f - (1f - hx[x]) * (1f - va);
+                // Darker shading behind the hero art: each fade's opacity is pushed towards solid,
+                // alpha -> 1 - (1 - alpha)^1.7. Clear stays clear and solid stays solid, so the shape of the
+                // fade is unchanged, just deeper (the curve Nuvio Beacon used for its hero, Dec 2026).
+                float a = 1f - (float) Math.pow((1f - hx[x]) * (1f - va), HERO_SHADE_STRENGTH);
                 float r = br, g = bgG, bl = bb;
                 float outA = a;
                 if (glow != null) {
