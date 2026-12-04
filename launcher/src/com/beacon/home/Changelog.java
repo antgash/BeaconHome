@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Darker hero shading", "Dec 4", "Deeper shading behind the artwork at the top of Home", null,
+                    Icon.MOON, "The dark fades behind Home's hero artwork are deeper, so the title, text and rows stand out more over bright pictures",
+                    Icon.CHECK, "The artwork is still clear where it was clear before; only the shaded parts get darker"),
             new Entry("Profile button always there", "Dec 3", "The profile button shows from the moment Home opens", null,
                     Icon.PERSON, "Before Nuvio Beacon has answered (just after the TV starts, say), the button shows the last profile used, or a plain person when there isn't one yet, and fills in once Nuvio Beacon answers",
                     Icon.CHECK, "Selecting the plain person opens Nuvio Beacon's profile screen. The button also no longer disappears when Home redraws after a language, layout or theme change"),
