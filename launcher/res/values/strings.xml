@@ -391,4 +391,13 @@
     <string name="cwt_text">TEXT</string>
     <string name="cwt_white">WHITE LOGO</string>
     <string name="cwt_color">COLOR LOGO</string>
+    <string name="cws_nuvio_only">Nuvio only</string>
+    <string name="cws_yes">YES</string>
+    <string name="cws_no">NO</string>
+    <string name="cws_apps">Apps</string>
+    <string name="cws_apps_on">%d ON</string>
+    <string name="cws_page">Continue watching apps</string>
+    <string name="cws_order_hint">Apps at the top come first</string>
+    <string name="cws_none">Other apps show up here once they add something to their own Continue watching</string>
+    <string name="cws_sub_mix">Nuvio + %d more apps</string>
 </resources>

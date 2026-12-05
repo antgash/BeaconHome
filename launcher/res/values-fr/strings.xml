@@ -382,4 +382,13 @@
     <string name="cwt_text">TEXTE</string>
     <string name="cwt_white">LOGO BLANC</string>
     <string name="cwt_color">LOGO EN COULEUR</string>
+    <string name="cws_nuvio_only">Nuvio uniquement</string>
+    <string name="cws_yes">OUI</string>
+    <string name="cws_no">NON</string>
+    <string name="cws_apps">Apps</string>
+    <string name="cws_apps_on">%d ACTIVÉES</string>
+    <string name="cws_page">Apps de Reprendre la lecture</string>
+    <string name="cws_order_hint">Les apps en haut passent en premier</string>
+    <string name="cws_none">Les autres apps apparaissent ici dès qu’elles ajoutent quelque chose à leur propre reprise de lecture</string>
+    <string name="cws_sub_mix">Nuvio + %d autres apps</string>
 </resources>

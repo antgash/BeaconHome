@@ -380,4 +380,13 @@
     <string name="cwt_text">टेक्स्ट</string>
     <string name="cwt_white">सफ़ेद लोगो</string>
     <string name="cwt_color">रंगीन लोगो</string>
+    <string name="cws_nuvio_only">सिर्फ़ Nuvio</string>
+    <string name="cws_yes">हाँ</string>
+    <string name="cws_no">नहीं</string>
+    <string name="cws_apps">ऐप्स</string>
+    <string name="cws_apps_on">%d चालू</string>
+    <string name="cws_page">देखना जारी रखें ऐप्स</string>
+    <string name="cws_order_hint">ऊपर वाले ऐप्स पहले आते हैं</string>
+    <string name="cws_none">दूसरे ऐप्स यहाँ तब दिखेंगे जब वे अपने देखना जारी रखें में कुछ जोड़ेंगे</string>
+    <string name="cws_sub_mix">Nuvio + %d और ऐप्स</string>
 </resources>

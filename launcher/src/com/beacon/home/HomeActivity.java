@@ -1184,7 +1184,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (ch.contains("theme")) applyThemeInstant();
         if (ch.contains("theme_mode") || ch.contains("art_colours")) applyThemeMode();
-        if (ch.contains("cw_style") || ch.contains("cw_rings") || ch.contains("cw_titles")) { cwSig = ""; fillContinue(); }
+        if (ch.contains("cw_style") || ch.contains("cw_rings") || ch.contains("cw_titles") || ch.contains(CwSources.P_ONLY) || ch.contains(CwSources.P_LIST)) { cwSig = ""; fillContinue(); }
         if (ch.contains("svc_order") || ch.contains("svc_hidden") || ch.contains("live_pos") || ch.contains("live_hidden")) refreshServices(null);
         else if (ch.contains(NuvioCollections.P_SRC)) refillServicesKeepingFocus();
         if (ch.contains("pins")) loadApps();
@@ -2466,6 +2466,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // Nuvio Beacon shows beacon's Slate badges on streams when a profile has no badge link of its own
             menuPanel.addView(toggleButton(Icon.NUVIO, t(R.string.beacon_badges), t(R.string.beacon_badges_sub), NuvioProfiles.P_BADGES, true),
                     lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            // Continue watching sources: Nuvio only, or the chosen apps in priority order (Apps opens their list)
+            menuPanel.addView(section("cwsrc", Icon.PLAY, t(R.string.cw), this::cwSrcSub, this::addCwSourceRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            if ("cwsrc".equals(openSection) && menuFocusKey == null && menuKeyed.get("cwsrc") != null) menuFirst = menuKeyed.get("cwsrc");
             View svc = valueRow(Icon.EYE, t(R.string.svc_row), this::svcRowLabel, () -> { menuFocusKey = "svc"; pickSvcRow(); });
             menuKeyed.put("svc", svc);
             menuPanel.addView(svc, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
@@ -2720,6 +2723,31 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return true;
         });
         return row;
+    }
+
+    // ------------------------------------------------------------ Continue watching sources (Features)
+
+    private String cwSrcSub() {
+        return CwSources.nuvioOnly(prefs) ? t(R.string.cws_nuvio_only) : t(R.string.cws_sub_mix, CwSources.othersOn(this));
+    }
+
+    private void cwSourcesChanged() {
+        cwSig = "";
+        fillContinue();
+    }
+
+    private void addCwSourceRows(LinearLayout into) {
+        into.addView(cycleRow(Icon.NUVIO, t(R.string.cws_nuvio_only), new String[] {t(R.string.cws_yes), t(R.string.cws_no)},
+                () -> CwSources.nuvioOnly(prefs) ? 0 : 1,
+                i -> { prefs.edit().putBoolean(CwSources.P_ONLY, i == 0).apply(); cwSourcesChanged(); }, false),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        View apps = valueRow(Icon.APPS, t(R.string.cws_apps), () -> {
+            int on = 0;
+            for (CwSources.Entry e : CwSources.list(this)) if (e.on) on++;
+            return t(R.string.cws_apps_on, on);
+        }, () -> CwAppsDialog.show(this, () -> { cwSourcesChanged(); refreshMenuValues(); }));
+        menuKeyed.put("cwapps", apps);
+        into.addView(apps, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
     private View toggleButton(int icon, String title, String key, boolean def) {
@@ -3847,7 +3875,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void fillContinue() {
         cwRow.removeAllViews();
         cwItems.clear();
-        if (nuvio != null) for (Nuvio.Item it : nuvio.continueWatching) { if (cwItems.size() < 12) cwItems.add(it); }
+        if (nuvio != null) for (Nuvio.Item it : CwSources.mix(this, nuvio.continueWatching, nuvio.otherContinue)) { if (cwItems.size() < 12) cwItems.add(it); }
         cwBlock.setVisibility(cwItems.isEmpty() ? View.GONE : View.VISIBLE);
         int queued = 0;
         for (int i = 0; i < cwItems.size(); i++) {
@@ -4982,7 +5010,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final Nuvio.Result r = Nuvio.load(getApplicationContext(), fill);
             Nuvio.applyWallpapers(getApplicationContext(), r, false);
             final StringBuilder sg = new StringBuilder();
+            CwSources.noteSeen(getApplicationContext(), r.otherContinue);
             for (Nuvio.Item it : r.continueWatching) sg.append(it.key()).append('@').append(Math.round(it.progress() * 100)).append(';');
+            sg.append('|');
+            for (Nuvio.Item it : r.otherContinue) sg.append(it.key()).append('@').append(Math.round(it.progress() * 100)).append(';');
             sg.append('|');
             for (Nuvio.Item it : r.picks) sg.append(it.key()).append(';');
             final String sig = sg.toString();

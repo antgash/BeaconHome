@@ -378,4 +378,13 @@
     <string name="cwt_text">TEKS</string>
     <string name="cwt_white">LOGO PUTIH</string>
     <string name="cwt_color">LOGO BERWARNA</string>
+    <string name="cws_nuvio_only">Hanya Nuvio</string>
+    <string name="cws_yes">YA</string>
+    <string name="cws_no">TIDAK</string>
+    <string name="cws_apps">Aplikasi</string>
+    <string name="cws_apps_on">%d AKTIF</string>
+    <string name="cws_page">Aplikasi Lanjutkan menonton</string>
+    <string name="cws_order_hint">Aplikasi teratas didahulukan</string>
+    <string name="cws_none">Aplikasi lain muncul di sini setelah menambahkan sesuatu ke Lanjutkan menonton mereka</string>
+    <string name="cws_sub_mix">Nuvio + %d aplikasi lagi</string>
 </resources>

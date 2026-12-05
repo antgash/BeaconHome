@@ -380,4 +380,13 @@
     <string name="cwt_text">METİN</string>
     <string name="cwt_white">BEYAZ LOGO</string>
     <string name="cwt_color">RENKLİ LOGO</string>
+    <string name="cws_nuvio_only">Yalnızca Nuvio</string>
+    <string name="cws_yes">EVET</string>
+    <string name="cws_no">HAYIR</string>
+    <string name="cws_apps">Uygulamalar</string>
+    <string name="cws_apps_on">%d AÇIK</string>
+    <string name="cws_page">İzlemeye devam et uygulamaları</string>
+    <string name="cws_order_hint">Üstteki uygulamalar önce gelir</string>
+    <string name="cws_none">Diğer uygulamalar kendi İzlemeye devam et listelerine bir şey ekleyince burada görünür</string>
+    <string name="cws_sub_mix">Nuvio + %d uygulama daha</string>
 </resources>
