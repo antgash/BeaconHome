@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Youtube no-ads", "Dec 5", "SmartTube and TizenTube downloads now sit together under one Youtube no-ads row", null,
+                    Icon.DOWNLOAD, "In Updates & downloads, select Youtube no-ads to open it in place and show Download SmartTube and Download TizenTube. Back closes it",
+                    Icon.CHECK, "Both rows check for a newer version once installed and say Update when one is out. TizenTube picks the ARM build that fits the TV, and says so on devices it can't run on"),
             new Entry("Favourites in your order", "Dec 5", "New Live TV favourites go to the end of the list, and you can rearrange them", null,
                     Icon.PLUS, "A channel you star now joins the bottom of Favourites instead of slotting in by channel number",
                     Icon.APPS, "In Favourites, long-press a channel and choose Rearrange: Up / Down to move it, OK to place it, Back to cancel",

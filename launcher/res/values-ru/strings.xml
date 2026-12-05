@@ -122,6 +122,12 @@
     <string name="st_download">Скачать SmartTube</string>
     <string name="st_update">Обновить SmartTube</string>
     <string name="st_sub">YouTube для ТВ без рекламы от yuliskov</string>
+    <string name="yt_title">Youtube no-ads</string>
+    <string name="yt_sub">Скачать SmartTube или TizenTube</string>
+    <string name="tt_download">Скачать TizenTube</string>
+    <string name="tt_update">Обновить TizenTube</string>
+    <string name="tt_sub">YouTube для ТВ от reisxd</string>
+    <string name="tt_no_cpu">Недоступно: TizenTube работает только на устройствах ARM, таких как телевизоры и ТВ-приставки</string>
     <string name="mark_installed">УСТАНОВЛЕНО</string>
     <string name="mark_update">ОБНОВИТЬ</string>
     <string name="mark_watched">Отметить как просмотренное</string>

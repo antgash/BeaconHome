@@ -53,6 +53,26 @@ final class NuvioBeaconInstaller {
      */
     static final Target SMARTTUBE = new Target("antgash/SmartTube-Beacon", "org.smarttube.stable", "SmartTube", "smarttube.apk");
 
+    /**
+     * TizenTube (reisxd/TizenTubeCobalt): YouTube for TV built on Cobalt. Its releases hold only cobalt-arm.apk and
+     * cobalt-arm64.apk. beacon takes the 32-bit one, which installs on nearly every Android TV device, and the 64-bit
+     * one on devices that run only 64-bit ARM apps. On x86 (an emulator) neither installs: the asset is null and the
+     * row says so instead of downloading.
+     */
+    static final Target TIZENTUBE = new Target("reisxd/TizenTubeCobalt", "io.gh.reisxd.tizentube.cobalt", "TizenTube", "tizentube.apk", tizenTubeAsset());
+
+    private static String tizenTubeAsset() {
+        boolean arm = false, arm64 = false;
+        for (String abi : Build.SUPPORTED_ABIS) {
+            if ("armeabi-v7a".equals(abi)) arm = true;
+            if ("arm64-v8a".equals(abi)) arm64 = true;
+        }
+        return arm ? "cobalt-arm.apk" : arm64 ? "cobalt-arm64.apk" : null;
+    }
+
+    /** False when the app has no build for this device's processor (TizenTube on an x86 emulator). */
+    static boolean fitsDevice(Target t) { return t != TIZENTUBE || t.asset != null; }
+
     /** The app version a release tag stands for: v32.87-beacon.3 is SmartTube 32.87. */
     static String tagVersion(Target t, String tag) {
         return t == SMARTTUBE && tag != null ? tag.replaceFirst("-beacon\\..*$", "") : tag;

@@ -116,6 +116,12 @@
     <string name="st_download">Unduh SmartTube</string>
     <string name="st_update">Perbarui SmartTube</string>
     <string name="st_sub">YouTube untuk TV tanpa iklan, oleh yuliskov</string>
+    <string name="yt_title">Youtube no-ads</string>
+    <string name="yt_sub">Unduh SmartTube atau TizenTube</string>
+    <string name="tt_download">Unduh TizenTube</string>
+    <string name="tt_update">Perbarui TizenTube</string>
+    <string name="tt_sub">YouTube untuk TV, oleh reisxd</string>
+    <string name="tt_no_cpu">Tidak tersedia: TizenTube hanya berjalan di perangkat ARM seperti TV dan stik streaming</string>
     <string name="mark_installed">TERPASANG</string>
     <string name="mark_update">PERBARUI</string>
     <string name="mark_watched">Tandai sudah ditonton</string>

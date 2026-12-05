@@ -116,6 +116,12 @@
     <string name="st_download">Tải SmartTube</string>
     <string name="st_update">Cập nhật SmartTube</string>
     <string name="st_sub">YouTube cho TV không quảng cáo, của yuliskov</string>
+    <string name="yt_title">Youtube no-ads</string>
+    <string name="yt_sub">Tải SmartTube hoặc TizenTube</string>
+    <string name="tt_download">Tải TizenTube</string>
+    <string name="tt_update">Cập nhật TizenTube</string>
+    <string name="tt_sub">YouTube cho TV, của reisxd</string>
+    <string name="tt_no_cpu">Không khả dụng: TizenTube chỉ chạy trên thiết bị ARM như TV và que phát trực tuyến</string>
     <string name="mark_installed">ĐÃ CÀI</string>
     <string name="mark_update">CẬP NHẬT</string>
     <string name="mark_watched">Đánh dấu đã xem</string>

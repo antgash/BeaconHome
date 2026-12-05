@@ -2099,6 +2099,82 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
+    private TextView ttSub, ttTitle, ttMark;
+    private String ttState;
+    private boolean ttBusy, ttChecking;
+    /** The newest TizenTube release seen on GitHub, and when it was looked up (checked again after 10 minutes). */
+    private NuvioBeaconInstaller.Release ttLatest;
+    private long ttCheckedAt;
+
+    private void setTtState(String t) {
+        ttState = t;
+        if (ttSub != null) ttSub.setText(t);
+    }
+
+    private boolean ttUpdateReady() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.TIZENTUBE);
+        return have != null && ttLatest != null && NuvioBeaconInstaller.newer(ttLatest.tag, have);
+    }
+
+    /** Title, subtitle and the right-hand mark for the TizenTube row: Download, Update (with versions) or up to date. */
+    private void refreshTizenTubeRow() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.TIZENTUBE);
+        boolean update = ttUpdateReady();
+        if (ttTitle != null) ttTitle.setText(t(update ? R.string.tt_update : R.string.tt_download));
+        if (ttMark != null) ttMark.setText(have == null ? "" : t(update ? R.string.mark_update : R.string.mark_installed));
+        if (ttBusy) return;
+        if (have == null) setTtState(t(NuvioBeaconInstaller.fitsDevice(NuvioBeaconInstaller.TIZENTUBE) ? R.string.tt_sub : R.string.tt_no_cpu));
+        else if (update) setTtState(t(R.string.lt_update_avail, ttLatest.tag.replaceFirst("^v", ""), have));
+        else if (ttChecking) setTtState(t(R.string.ver_checking, have));
+        else if (ttLatest != null) setTtState(t(R.string.ver_uptodate, have));
+        else setTtState(t(R.string.ver_select, have));
+    }
+
+    /** Looks up the newest TizenTube release in the background when TizenTube is installed and the last look is stale. */
+    private void checkTizenTubeUpdate(boolean force) {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.TIZENTUBE;
+        if (ttBusy || ttChecking || NuvioBeaconInstaller.installed(this, t) == null) return;
+        if (!force && ttLatest != null && System.currentTimeMillis() - ttCheckedAt < 10 * 60 * 1000) return;
+        ttChecking = true;
+        refreshTizenTubeRow();
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            ttChecking = false;
+            if (ok && r != null) { ttLatest = r; ttCheckedAt = System.currentTimeMillis(); }
+            refreshTizenTubeRow();
+            if (!ok && force && !ttBusy) setTtState(t(R.string.github_retry));
+        });
+    }
+
+    /** Not installed: downloads and installs it. Installed: installs the newer release if there is one, else checks again. */
+    private void downloadTizenTube() {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.TIZENTUBE;
+        if (ttBusy || ttChecking) return;
+        String have = NuvioBeaconInstaller.installed(this, t);
+        if (have != null && !ttUpdateReady()) { checkTizenTubeUpdate(true); return; }
+        if (!NuvioBeaconInstaller.fitsDevice(t)) { setTtState(t(R.string.tt_no_cpu)); return; }
+        ttBusy = true;
+        if (have != null) { installTizenTube(t, ttLatest); return; }
+        setTtState(t(R.string.checking_github));
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            if (!ok || r == null) {
+                ttBusy = false;
+                setTtState(t(!ok ? R.string.github_retry : R.string.no_build));
+                return;
+            }
+            ttLatest = r;
+            ttCheckedAt = System.currentTimeMillis();
+            installTizenTube(t, r);
+        });
+    }
+
+    private void installTizenTube(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
+        setTtState(t(R.string.downloading, 0));
+        NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setTtState(t(R.string.downloading, pct)), msg -> {
+            ttBusy = false;
+            setTtState(msg);
+        });
+    }
+
     /** A changelog row: title, date and summary; Select opens it to list the main changes (and a picture). */
     private View changelogEntry(final Changelog.Entry e) {
         final LinearLayout box = U.col(this);
@@ -2202,9 +2278,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menuPanel.addView(row, lp(U.MATCH, V.dp(48), 0, 0, 0, bottom));
     }
 
-    /** Back inside the menu: closes an open Features section first, otherwise returns to the hub on the page's row. */
+    /** Back inside the menu: closes an open section (Features, Youtube no-ads) first, otherwise returns to the hub on the page's row. */
     private void menuBack() {
-        if ("features".equals(menuPage) && openSection != null) {
+        if (("features".equals(menuPage) || "updates".equals(menuPage)) && openSection != null) {
             Runnable tg = sectionToggles.get(openSection);
             if (tg != null) { tg.run(); return; }
         }
@@ -2304,6 +2380,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         into.addView(menuButton(Icon.MOON, t(R.string.ss_system), t(R.string.ss_system_sub), this::openDreamSettings), lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
+    /** SmartTube and TizenTube downloads, shown inside the Youtube no-ads section of Updates & downloads. */
+    private void addYoutubeRows(LinearLayout into) {
+        LinearLayout st = menuButton(Icon.DOWNLOAD, t(R.string.st_download), stBusy ? stState : t(R.string.st_sub), this::downloadSmartTube);
+        stTitle = (TextView) ((LinearLayout) st.getChildAt(1)).getChildAt(0);
+        stSub = (TextView) ((LinearLayout) st.getChildAt(1)).getChildAt(1);
+        stMark = V.text(this, "", 10, 800, V.TEXT);
+        trail(st, stMark, U.WRAP, U.WRAP);
+        refreshSmartTubeRow();
+        menuRefreshers.add(this::refreshSmartTubeRow);
+        into.addView(st, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        LinearLayout tt = menuButton(Icon.DOWNLOAD, t(R.string.tt_download), ttBusy ? ttState : t(R.string.tt_sub), this::downloadTizenTube);
+        ttTitle = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(0);
+        ttSub = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(1);
+        ttMark = V.text(this, "", 10, 800, V.TEXT);
+        trail(tt, ttMark, U.WRAP, U.WRAP);
+        refreshTizenTubeRow();
+        menuRefreshers.add(this::refreshTizenTubeRow);
+        into.addView(tt, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+    }
+
     /** Weather settings, shown inside the Weather section of Features. */
     private void addWeatherRows(LinearLayout into) {
         into.addView(toggleButton(Icon.SUN, t(R.string.wx_show), "weather", true), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
@@ -2319,7 +2415,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildMenuPage(String page) {
         if (menuPanel == null) return;
-        if (!"features".equals(page)) openSection = null;
+        if (!"features".equals(page) && !"updates".equals(page)) openSection = null;
         menuPage = page;
         menuPanel.removeAllViews();
         menuFirst = null;
@@ -2427,15 +2523,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuRefreshers.add(this::refreshLiveTvRow);
             menuPanel.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             checkLiveTvUpdate(false);
-            LinearLayout st = menuButton(Icon.DOWNLOAD, t(R.string.st_download), stBusy ? stState : t(R.string.st_sub), this::downloadSmartTube);
-            stTitle = (TextView) ((LinearLayout) st.getChildAt(1)).getChildAt(0);
-            stSub = (TextView) ((LinearLayout) st.getChildAt(1)).getChildAt(1);
-            stMark = V.text(this, "", 10, 800, V.TEXT);
-            trail(st, stMark, U.WRAP, U.WRAP);
-            refreshSmartTubeRow();
-            menuRefreshers.add(this::refreshSmartTubeRow);
-            menuPanel.addView(st, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            // Youtube no-ads: one row that opens in place to show the SmartTube and TizenTube downloads
+            menuPanel.addView(section("yt", Icon.DOWNLOAD, t(R.string.yt_title), () -> t(R.string.yt_sub), this::addYoutubeRows),
+                    lp(U.MATCH, U.WRAP, 0, 0, 0, 14));
+            if ("yt".equals(openSection) && menuKeyed.get("yt") != null) menuFirst = menuKeyed.get("yt");
             checkSmartTubeUpdate(false);
+            checkTizenTubeUpdate(false);
             menuPanel.addView(menuLabel(t(R.string.changelog)));
             for (Changelog.Entry e : Changelog.ENTRIES) menuPanel.addView(changelogEntry(e), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             menuPanel.addView(new View(this), lp(U.MATCH, V.dp(6), 0, 0, 0, 0));
