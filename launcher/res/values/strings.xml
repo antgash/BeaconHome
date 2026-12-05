@@ -347,6 +347,8 @@
     <string name="phone_scan">Scan with your phone\'s camera (same Wi-Fi as the TV), paste the ID and API key on the page that opens, and tap Apply.</string>
     <string name="phone_saved">Saved. Check your TV.</string>
     <string name="phone_no_network">The TV isn\'t on a home network, so the phone can\'t reach it.</string>
+    <string name="phone_waiting">Waiting for your phone…</string>
+    <string name="phone_opened">Opened on your phone. Paste the ID and API key there and tap Apply.</string>
     <string name="encrypted_dns">Encrypted DNS for every app on this TV</string>
     <string name="ad_active">ACTIVE</string>
     <string name="stats_need_key">Pick My NextDNS above and add your API key to see what gets blocked here.</string>

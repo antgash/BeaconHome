@@ -22,6 +22,8 @@ import java.util.Map;
  */
 final class PhoneEntry {
     interface Result { void got(Map<String, String> fields); }
+    /** Called on the main thread the first time a phone opens the page. */
+    interface Opened { void opened(); }
 
     /** One form field: name, label, whether it's a password-style box, and its current value. */
     static final class Field {
@@ -37,7 +39,8 @@ final class PhoneEntry {
     private final Result result;
     private final String token;
     private volatile ServerSocket server;
-    private volatile boolean done;
+    private volatile boolean done, seen;
+    private volatile Opened onOpened;
 
     PhoneEntry(String title, String saveLabel, String doneText, Field[] fields, Result result) {
         this.title = title;
@@ -52,9 +55,11 @@ final class PhoneEntry {
         token = t.toString();
     }
 
+    void onOpened(Opened o) { onOpened = o; }
+
     /** Starts listening; returns the URL to put in the QR code, or null when the TV has no local network address. */
-    String start() {
-        String ip = localIp();
+    String start(android.content.Context ctx) {
+        String ip = localIp(ctx);
         if (ip == null) return null;
         try {
             final ServerSocket ss = new ServerSocket(0);
@@ -76,19 +81,41 @@ final class PhoneEntry {
         if (ss != null) try { ss.close(); } catch (Throwable ignored) {}
     }
 
+    /**
+     * Each connection gets its own short-lived thread: phone browsers open spare connections that send nothing (and
+     * Chrome may first try https), and served one at a time those held the real page up for 8 seconds each.
+     */
     private void loop(ServerSocket ss) {
         while (!done) {
-            try (Socket s = ss.accept()) {
-                s.setSoTimeout(8000);
-                handle(s);
+            final Socket s;
+            try {
+                s = ss.accept();
             } catch (Throwable t) {
                 if (ss.isClosed()) return;
+                continue;
+            }
+            try {
+                Thread th = new Thread(() -> {
+                    try (Socket c = s) {
+                        c.setSoTimeout(8000);
+                        handle(c);
+                    } catch (Throwable ignored) {}
+                }, "beacon-phone-entry-conn");
+                th.setDaemon(true);
+                th.start();
+            } catch (Throwable t) {
+                try { s.close(); } catch (Throwable ignored) {}
             }
         }
     }
 
     private void handle(Socket s) throws Exception {
-        InputStream in = s.getInputStream();
+        InputStream in = new java.io.BufferedInputStream(s.getInputStream());
+        // A TLS hello (Chrome trying https first): close straight away so the browser falls back to http quickly.
+        in.mark(1);
+        int first0 = in.read();
+        if (first0 < 0 || first0 == 0x16) return;
+        in.reset();
         String head = readHead(in);
         if (head == null) return;
         String first = head.substring(0, Math.max(0, head.indexOf("\r\n")));
@@ -111,11 +138,19 @@ final class PhoneEntry {
                 int eq = kv.indexOf('=');
                 if (eq > 0) f.put(URLDecoder.decode(kv.substring(0, eq), "UTF-8"), URLDecoder.decode(kv.substring(eq + 1), "UTF-8").trim());
             }
+            synchronized (this) {
+                if (done) { reply(s, "200 OK", page(true)); return; }
+                done = true;
+            }
             reply(s, "200 OK", page(true));
-            done = true;
             U.MAIN.post(() -> { stop(); result.got(f); });
         } else {
             reply(s, "200 OK", page(false));
+            if (!seen) {
+                seen = true;
+                final Opened o = onOpened;
+                if (o != null) U.MAIN.post(o::opened);
+            }
         }
     }
 
@@ -125,7 +160,7 @@ final class PhoneEntry {
         while ((c = in.read()) >= 0) {
             b.write(c);
             if (b.size() > 8192) return null;
-            state = (c == '\r' && (state == 0 || state == 2)) ? state + 1 : (c == '\n' && (state == 1 || state == 3)) ? state + 1 : 0;
+            state = c == '\r' ? (state == 2 ? 3 : 1) : (c == '\n' && (state == 1 || state == 3)) ? state + 1 : 0;
             if (state == 4) return b.toString("UTF-8");
         }
         return null;
@@ -164,14 +199,42 @@ final class PhoneEntry {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "&#39;").replace("\"", "&quot;");
     }
 
-    /** The TV's address on the home network (Wi-Fi or Ethernet). */
-    private static String localIp() {
+    /**
+     * The TV's address on the home network. Asks Android which network is the Wi-Fi or Ethernet one first; listing the
+     * network interfaces directly can pick Wi-Fi Direct (p2p, 192.168.49.x) or come back empty on newer Android.
+     */
+    static String localIp(android.content.Context ctx) {
         try {
-            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                if (!ni.isUp() || ni.isLoopback() || ni.getName().startsWith("tun")) continue;
-                for (InetAddress a : Collections.list(ni.getInetAddresses()))
-                    if (a instanceof Inet4Address && a.isSiteLocalAddress()) return a.getHostAddress();
+            android.net.ConnectivityManager cm = ctx.getSystemService(android.net.ConnectivityManager.class);
+            java.util.List<android.net.Network> nets = new java.util.ArrayList<>();
+            android.net.Network active = cm.getActiveNetwork();
+            if (active != null) nets.add(active);
+            for (android.net.Network n : cm.getAllNetworks()) if (!n.equals(active)) nets.add(n);
+            for (android.net.Network n : nets) {
+                android.net.NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+                if (nc == null || !(nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+                        || nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET))) continue;
+                android.net.LinkProperties lp = cm.getLinkProperties(n);
+                if (lp == null) continue;
+                for (android.net.LinkAddress la : lp.getLinkAddresses()) {
+                    InetAddress a = la.getAddress();
+                    if (a instanceof Inet4Address && !a.isLoopbackAddress() && !a.isLinkLocalAddress()) return a.getHostAddress();
+                }
             }
+        } catch (Throwable ignored) {}
+        try {
+            String fallback = null;
+            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                String name = ni.getName();
+                if (ni.isLoopback() || name.startsWith("tun") || name.startsWith("p2p") || name.startsWith("ap")
+                        || name.startsWith("rmnet") || name.startsWith("dummy") || name.startsWith("docker")) continue;
+                for (InetAddress a : Collections.list(ni.getInetAddresses()))
+                    if (a instanceof Inet4Address && a.isSiteLocalAddress()) {
+                        if (name.startsWith("wlan") || name.startsWith("eth")) return a.getHostAddress();
+                        if (fallback == null) fallback = a.getHostAddress();
+                    }
+            }
+            return fallback;
         } catch (Throwable ignored) {}
         return null;
     }

@@ -1621,18 +1621,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     String k = f.get("key");
                     applyAdBlock(AdBlock.NEXTDNS, i, k == null ? "" : k.trim());
                 });
-        String url = pe.start();
-        android.graphics.Bitmap qr = url == null ? null : Qr.bitmap(url, V.dp(220));
+        String url = pe.start(this);
+        android.graphics.Bitmap qr = url == null ? null : Qr.bitmap(url, V.dp(240));
         if (qr == null) { pe.stop(); Toast.makeText(this, t(R.string.phone_no_network), Toast.LENGTH_LONG).show(); return; }
+        // Shown pixel for pixel (no smoothing), so every module stays a crisp square for the phone's camera.
+        android.graphics.drawable.BitmapDrawable qd = new android.graphics.drawable.BitmapDrawable(getResources(), qr);
+        qd.setFilterBitmap(false);
+        qd.setAntiAlias(false);
         android.widget.ImageView iv = new android.widget.ImageView(this);
-        iv.setImageBitmap(qr);
-        iv.setAdjustViewBounds(true);
+        iv.setImageDrawable(qd);
+        iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         box.setPadding(V.dp(20), V.dp(8), V.dp(20), V.dp(4));
-        box.addView(iv, new LinearLayout.LayoutParams(V.dp(220), V.dp(220)));
-        box.addView(V.dim(V.text(this, url, 9, 500, V.TEXT), 0.6f), lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
+        box.addView(iv, new LinearLayout.LayoutParams(qr.getWidth(), qr.getHeight()));
+        box.addView(V.dim(V.text(this, url, 11, 500, V.TEXT), 0.7f), lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
+        final TextView status = V.text(this, t(R.string.phone_waiting), 12, 500, V.TEXT);
+        status.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        box.addView(status, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
+        pe.onOpened(() -> status.setText(t(R.string.phone_opened)));
         dlg[0] = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(t(R.string.use_phone))
                 .setMessage(t(R.string.phone_scan))
