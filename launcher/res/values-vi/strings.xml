@@ -22,6 +22,8 @@
     <string name="art_every">Ảnh đổi sau mỗi</string>
     <string name="beacon_badges">Huy hiệu</string>
     <string name="beacon_badges_sub">Thêm huy hiệu beacon</string>
+    <string name="svc_art">Ảnh nền hàng streaming</string>
+    <string name="svc_art_sub">Hình nền cho dịch vụ streaming</string>
     <string name="automatic">Tự động</string>
     <string name="back">Quay lại</string>
     <string name="back_to_close">Quay lại để đóng</string>

@@ -34,7 +34,7 @@ final class ProfilePrefs implements SharedPreferences {
     /** Settings that follow the profile. Everything else is per device. */
     static final Set<String> PERSONAL = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             L.P_LANG, "theme", "theme_mode", "art_colours", "surface", "focus_glow", "app_style", "cw_style", "cw_rings",
-            "edge", "svc_off", NuvioCollections.P_SRC, NuvioCollections.P_SRC_TITLE, "svc_order", "svc_hidden", "live_pos", "live_hidden", "pins", Sfx.P_ON, Sfx.P_VOL)));
+            "edge", "svc_off", NuvioCollections.P_SRC, NuvioCollections.P_SRC_TITLE, "svc_order", "svc_hidden", HomeActivity.P_SVC_ART, "live_pos", "live_hidden", "pins", Sfx.P_ON, Sfx.P_VOL)));
 
     private static final String P_ACTIVE = "settings_profile";   // id of the profile whose settings are in use ("" = none known)
     private static final String OWNERS = "home_owners";          // setting -> id of the profile that set the shared value

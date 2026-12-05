@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Streaming row art", "Dec 5", "Choose whether the streaming row changes the wallpaper", null,
+                    Icon.EYE, "Features > Streaming row art, under Streaming row. On (as before): each streaming service, Live TV or collection tile shows its own wallpaper",
+                    Icon.CHECK, "Off: the streaming row has no wallpaper of its own, and the picture from Continue watching stays put as you move along it. Each profile can choose its own"),
             new Entry("Continue watching per profile", "Dec 5", "Continue watching shows only the active Nuvio Beacon profile's titles", null,
                     Icon.PERSON, "The row no longer tops itself up with Watch Next titles from other apps, such as another Nuvio build signed in to a different profile",
                     Icon.CHECK, "Up to 12 titles, all from the profile you're on"),

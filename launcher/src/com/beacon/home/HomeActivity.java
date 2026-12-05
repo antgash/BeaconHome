@@ -2370,7 +2370,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             View svc = valueRow(Icon.EYE, t(R.string.svc_row), this::svcRowLabel, () -> { menuFocusKey = "svc"; pickSvcRow(); });
             menuKeyed.put("svc", svc);
-            menuPanel.addView(svc, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            menuPanel.addView(svc, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            // Off: the streaming row leaves the backdrop alone, so Continue watching's picture stays up
+            menuPanel.addView(toggleButton(Icon.EYE, t(R.string.svc_art), t(R.string.svc_art_sub), P_SVC_ART, true),
+                    lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
             if (openSection != null && menuKeyed.get(openSection) != null) menuFirst = menuKeyed.get(openSection);
         } else if ("sound".equals(page)) {
             menuFirst = soundToggle();
@@ -3188,6 +3191,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private Object cwHeroKey;   // key of the Continue watching item the hero is (about to be) showing
     private boolean heroCw;     // true while the hero shows a Continue watching item: bigger artwork, no extra lines
 
+    /** Features > Streaming row art (personal). Off: streaming row tiles keep whatever backdrop is already up. */
+    static final String P_SVC_ART = "svc_art";
+
+    /** The backdrop a streaming row tile shows, or null (keep the current one) when Streaming row art is off. */
+    private String svcArt(String art) { return prefs.getBoolean(P_SVC_ART, true) ? art : null; }
+
     private static final String LIVE_LOGO = "asset:live-tv-logo-v3.png";
     private static final String LIVE_BACKDROP = "asset:live-backdrop-v9.jpg";
 
@@ -3202,7 +3211,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int w = V.dp(420);
         // and the colour of each backdrop, so the glow around the picture is ready when the tile is focused
         final java.util.List<String> arts = new java.util.ArrayList<>();
-        if (artMode() && V.artTint(this)) {
+        if (artMode() && V.artTint(this) && prefs.getBoolean(P_SVC_ART, true)) {
             arts.add(LIVE_BACKDROP);
             for (Streaming.Service sv : Streaming.visible(this)) if (!TextUtils.isEmpty(sv.hero)) arts.add(sv.hero);
         }
@@ -3911,7 +3920,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (has) {
                     playGif(t, gif, Streaming.gif(sv.key), tw, th);
                     setHero("svc:" + sv.key, t(R.string.streaming_on_nuvio), sv.name, sv.logo,
-                            t(R.string.svc_hero_sub), 0, null, sv.hero);
+                            t(R.string.svc_hero_sub), 0, null, svcArt(sv.hero));
                 } else if (gifHost == t) {
                     stopGif();
                 }
@@ -3986,7 +3995,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 // Reduced memory mode keeps the still cover (no animated focus GIF).
                 playGif(t, gif, U.lowMem(this) ? null : f.gif, w, th);
                 setHero("coll:" + coll.id + "/" + f.id, coll.title, f.title, f.logo,
-                        t(R.string.coll_hero_sub), 0, null, f.backdrop != null ? f.backdrop : f.cover);
+                        t(R.string.coll_hero_sub), 0, null, svcArt(f.backdrop != null ? f.backdrop : f.cover));
             } else if (gifHost == t) {
                 stopGif();
             }
@@ -4361,7 +4370,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (has) {
                 playGif(t, gif, "asset:live-tv-hover-v3.webp", tw, th); // the live dot grows, rings fire out, "live tv" statics away, the dot shrinks away
                 setHero("svc:live", t(R.string.live_tv), t(R.string.tv_guide), LIVE_LOGO,
-                        t(R.string.live_hero_sub), 0, null, LIVE_BACKDROP);
+                        t(R.string.live_hero_sub), 0, null, svcArt(LIVE_BACKDROP));
             } else if (gifHost == t) {
                 stopGif();
             }
