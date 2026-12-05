@@ -379,4 +379,9 @@
     <string name="hb_on_msg">„%1$s” sprawia, że przycisk Home otwiera beacon. Aby to wyłączyć, wyłącz go w Ułatwieniach dostępu.</string>
     <string name="ss_gtv">Zamiast trybu Ambient Google TV</string>
     <string name="ss_on">Wł.</string>
+    <string name="cwt_style">Styl</string>
+    <string name="cwt_titles">Tytuły</string>
+    <string name="cwt_text">TEKST</string>
+    <string name="cwt_white">BIAŁE LOGO</string>
+    <string name="cwt_color">KOLOROWE LOGO</string>
 </resources>

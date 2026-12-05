@@ -375,4 +375,9 @@
     <string name="hb_on_msg">“%1$s”, Ana ekran tuşunun beacon\'u açmasını sağlar. Durdurmak için Erişilebilirlik\'te kapatın.</string>
     <string name="ss_gtv">Google TV Ortam modu yerine</string>
     <string name="ss_on">Açık</string>
+    <string name="cwt_style">Stil</string>
+    <string name="cwt_titles">Başlıklar</string>
+    <string name="cwt_text">METİN</string>
+    <string name="cwt_white">BEYAZ LOGO</string>
+    <string name="cwt_color">RENKLİ LOGO</string>
 </resources>

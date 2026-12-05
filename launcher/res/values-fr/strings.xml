@@ -377,4 +377,9 @@
     <string name="hb_on_msg">« %1$s » fait ouvrir beacon par le bouton Accueil. Pour arrêter, désactivez-le dans Accessibilité.</string>
     <string name="ss_gtv">À la place du mode Veille de Google TV</string>
     <string name="ss_on">Activé</string>
+    <string name="cwt_style">Style</string>
+    <string name="cwt_titles">Titres</string>
+    <string name="cwt_text">TEXTE</string>
+    <string name="cwt_white">LOGO BLANC</string>
+    <string name="cwt_color">LOGO EN COULEUR</string>
 </resources>

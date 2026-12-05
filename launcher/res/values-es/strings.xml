@@ -386,4 +386,9 @@
     <string name="hb_on_msg">“%1$s” hace que el botón Inicio abra beacon. Para dejarlo, desactívalo en Accesibilidad.</string>
     <string name="ss_gtv">En lugar del Modo Ambiente de Google TV</string>
     <string name="ss_on">Activado</string>
+    <string name="cwt_style">Estilo</string>
+    <string name="cwt_titles">Títulos</string>
+    <string name="cwt_text">TEXTO</string>
+    <string name="cwt_white">LOGO BLANCO</string>
+    <string name="cwt_color">LOGO EN COLOR</string>
 </resources>

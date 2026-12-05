@@ -373,4 +373,9 @@
     <string name="hb_on_msg">“%1$s” giúp nút Home mở beacon. Muốn dừng, hãy tắt nó trong Hỗ trợ tiếp cận.</string>
     <string name="ss_gtv">Thay cho Chế độ môi trường xung quanh của Google TV</string>
     <string name="ss_on">Bật</string>
+    <string name="cwt_style">Kiểu</string>
+    <string name="cwt_titles">Tiêu đề</string>
+    <string name="cwt_text">CHỮ</string>
+    <string name="cwt_white">LOGO TRẮNG</string>
+    <string name="cwt_color">LOGO MÀU</string>
 </resources>

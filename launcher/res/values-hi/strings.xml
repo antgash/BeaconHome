@@ -375,4 +375,9 @@
     <string name="hb_on_msg">“%1$s” से होम बटन beacon खोलता है। इसे रोकने के लिए सुलभता में इसे बंद करें।</string>
     <string name="ss_gtv">Google TV के एम्बिएंट मोड की जगह</string>
     <string name="ss_on">चालू</string>
+    <string name="cwt_style">शैली</string>
+    <string name="cwt_titles">शीर्षक</string>
+    <string name="cwt_text">टेक्स्ट</string>
+    <string name="cwt_white">सफ़ेद लोगो</string>
+    <string name="cwt_color">रंगीन लोगो</string>
 </resources>

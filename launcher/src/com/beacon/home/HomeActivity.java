@@ -1184,7 +1184,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (ch.contains("theme")) applyThemeInstant();
         if (ch.contains("theme_mode") || ch.contains("art_colours")) applyThemeMode();
-        if (ch.contains("cw_style") || ch.contains("cw_rings")) { cwSig = ""; fillContinue(); }
+        if (ch.contains("cw_style") || ch.contains("cw_rings") || ch.contains("cw_titles")) { cwSig = ""; fillContinue(); }
         if (ch.contains("svc_order") || ch.contains("svc_hidden") || ch.contains("live_pos") || ch.contains("live_hidden")) refreshServices(null);
         else if (ch.contains(NuvioCollections.P_SRC)) refillServicesKeepingFocus();
         if (ch.contains("pins")) loadApps();
@@ -2447,7 +2447,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuFirst = menuFocusDot ? selectedThemeDot() : themeOption;
             menuFocusDot = false;
             menuPanel.addView(focusStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(cwStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            // Continue watching opens in place: Style (Pills / Circles / Cards), then Titles (Text / White logo / Color logo)
+            menuPanel.addView(section("cw", Icon.BEACON, t(R.string.cw), this::cwSub, this::addCwRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            if ("cw".equals(openSection) && menuKeyed.get("cw") != null) menuFirst = menuKeyed.get("cw");
             menuPanel.addView(surfaceToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(appStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             final int[] edges = {48, 64, 80};
@@ -2747,13 +2749,29 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return Math.max(0, Math.min(2, prefs.getInt("cw_style", d)));
     }
 
-    /** Continue watching look: Pills, Circles (progress rings) or Cards (posters). Left/Right change it; the stored values are unchanged. */
-    private View cwStyleToggle() {
-        return cycleRow(Icon.BEACON, t(R.string.cw), styleNames(), this::cwStyle, i -> {
+    private String[] cwTitleNames() { return new String[] {t(R.string.cwt_text), t(R.string.cwt_white), t(R.string.cwt_color)}; }
+
+    /** Continue watching titles: 0 text, 1 white logo (default), 2 colour logo. Cards always use text. */
+    private int cwTitles() { return Math.max(0, Math.min(2, prefs.getInt("cw_titles", 1))); }
+
+    private String cwSub() {
+        java.util.Locale loc = getResources().getConfiguration().locale;
+        String a = styleNames()[cwStyle()].toLowerCase(loc), b = cwTitleNames()[cwTitles()].toLowerCase(loc);
+        return a.substring(0, 1).toUpperCase(loc) + a.substring(1) + " \u00b7 " + b.substring(0, 1).toUpperCase(loc) + b.substring(1);
+    }
+
+    /** Continue watching section rows. Style: Pills, Circles (progress rings) or Cards (posters). Titles: text or logo. */
+    private void addCwRows(LinearLayout into) {
+        into.addView(cycleRow(Icon.BEACON, t(R.string.cwt_style), styleNames(), this::cwStyle, i -> {
             prefs.edit().putInt("cw_style", i).apply();
             cwSig = "";
             fillContinue();
-        }, false);
+        }, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(cycleRow(Icon.EYE, t(R.string.cwt_titles), cwTitleNames(), this::cwTitles, i -> {
+            prefs.edit().putInt("cw_titles", i).apply();
+            cwSig = "";
+            fillContinue();
+        }, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
     /** Pill and button surface: frosted glass, smoke or slate (the last two have no borders). Left/Right change it. */
@@ -3880,6 +3898,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             p.addView(thumb, new LinearLayout.LayoutParams(V.dp(74), V.dp(42)));
             }
+            final int titles = cwTitles();
+            if (titles > 0) {
+                p.addView(cwLogoText(it, rings, titles == 2), lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
+            } else {
             LinearLayout tx = U.col(this);
             TextView t = V.text(this, it.title, 12, 700, V.TEXT);
             V.ellipsize(t);
@@ -3894,6 +3916,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             tx.addView(t, new LinearLayout.LayoutParams(tw, U.WRAP));
             tx.addView(s, lp(tw, U.WRAP, 0, 3, 0, 0));
             p.addView(tx, lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
+            }
             final float r = rings ? 31 : 27;
             p.setOnFocusChangeListener((v, has) -> {
                 V.stylePill(p, has, r, null);
@@ -3908,6 +3931,85 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         cwTonight.setText((hour >= 17 || hour < 3) && queued >= 10 ? t(R.string.tonight, Nuvio.duration(this, queued * 60000L)) : "");
+    }
+
+    private static final java.util.regex.Pattern EP_NUM = java.util.regex.Pattern.compile("^S\\d+ E\\d+");
+
+    /**
+     * Continue watching Titles = White logo / Color logo (Pills and Circles): the title's own logo, centred in the
+     * card, with a small line under it (time left, or just "S2 E3" for episodes). White logos follow the text colour
+     * (dark on the Fill focus); colour logos keep their own colours. Shows the title as text until a logo turns up,
+     * and keeps it when there is none.
+     */
+    private View cwLogoText(Nuvio.Item it, boolean rings, boolean colour) {
+        LinearLayout tx = U.col(this);
+        TextView t = V.text(this, it.title, 12, 700, V.TEXT);
+        V.ellipsize(t);
+        String sub;
+        if (!TextUtils.isEmpty(it.episode)) {
+            java.util.regex.Matcher m = EP_NUM.matcher(it.episode);
+            sub = m.find() ? m.group() : it.episode;
+        } else sub = remainingLine(it);
+        TextView s = V.dim(V.text(this, sub == null ? t(R.string.movie) : sub, 8.5f, 400, V.TEXT), 0.72f);
+        V.ellipsize(s);
+        final int maxW = V.dp(125), logoH = V.dp(rings ? 21 : 17), indent = V.dp(4), gap = V.dp(3);
+        int tw = (int) Math.ceil(Math.max(t.getPaint().measureText(t.getText().toString()),
+                s.getPaint().measureText(s.getText().toString()) + indent)) + V.dp(2);
+        tw = Math.min(tw, V.dp(220));
+        tx.addView(t, new LinearLayout.LayoutParams(tw, U.WRAP));
+        final ImageView logo = new ImageView(this);
+        logo.setScaleType(ImageView.ScaleType.FIT_START);
+        if (!colour) {
+            logo.setColorFilter(V.TEXT, android.graphics.PorterDuff.Mode.SRC_IN);   // logos in white, like the text
+            logo.setTag(V.R_TINT, Boolean.TRUE);   // and dark on the white Fill focus, like the text
+        }
+        logo.setVisibility(View.GONE);
+        tx.addView(logo, new LinearLayout.LayoutParams(maxW, logoH));
+        tx.addView(s, lp(tw, U.WRAP, 0, 3, 0, 0));
+        s.setPadding(0, 0, 0, 0);
+        final Runnable[] show = new Runnable[1];
+        show[0] = () -> {
+            String url = it.logo;
+            if (TextUtils.isEmpty(url)) return;
+            Img.load(this, Img.sized(url, "w300"), maxW, b -> {
+                if (b == null) return;
+                Bitmap c = trimClear(b);
+                int w = Math.min(maxW, Math.round(logoH * (c.getWidth() / (float) c.getHeight())));
+                int h = Math.round(w * (c.getHeight() / (float) c.getWidth()));
+                logo.setImageBitmap(c);
+                logo.setLayoutParams(new LinearLayout.LayoutParams(w, h));
+                logo.setVisibility(View.VISIBLE);
+                t.setVisibility(View.GONE);
+                int sw = (int) Math.ceil(s.getPaint().measureText(s.getText().toString())) + indent + V.dp(2);
+                s.setLayoutParams(lp(Math.max(w, sw), U.WRAP, 0, 3, 0, 0));
+                s.setPadding(indent, 0, 0, 0);
+                // Push the pair down by the line's height so the logo itself sits in the middle of the card.
+                s.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+                tx.setPadding(0, s.getMeasuredHeight() + gap, 0, 0);
+            });
+        };
+        if (!TextUtils.isEmpty(it.logo)) show[0].run();
+        else U.IO.execute(() -> {
+            Context ac = getApplicationContext();
+            String l = it.tmdbId > 0 ? Streaming.tmdbLogo(ac, it) : null;
+            if (l == null) l = Streaming.logoByTitle(ac, it);
+            final String found = l;
+            if (found != null) U.MAIN.post(() -> { it.logo = found; show[0].run(); });
+        });
+        return tx;
+    }
+
+    /** Crops the see-through margin some logo sources pad their artwork with. */
+    private static Bitmap trimClear(Bitmap b) {
+        int w = b.getWidth(), h = b.getHeight();
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        int x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            if ((px[y * w + x] >>> 24) > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        if (x1 < 0 || (x0 == 0 && y0 == 0 && x1 == w - 1 && y1 == h - 1)) return b;
+        return Bitmap.createBitmap(b, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
     }
 
     /** Thin accent arc around a circular thumbnail showing how far through you are. */

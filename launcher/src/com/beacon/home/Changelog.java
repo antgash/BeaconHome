@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Title logos", "Dec 5", "Continue watching can show each title's own logo", null,
+                    Icon.BEACON, "Appearance > Continue watching now opens in place: Style (Pills, Circles, Cards), then Titles (Text, White logo, Color logo)",
+                    Icon.PLAY, "With a logo, Pills and Circles cards show it in the middle, with time left underneath. White logos turn dark on the Fill focus",
+                    Icon.CHECK, "Episodes show just their number, like S2 E3. Titles without a logo keep their name"),
             new Entry("Youtube no-ads", "Dec 5", "SmartTube and TizenTube downloads now sit together under one Youtube no-ads row", null,
                     Icon.DOWNLOAD, "In Updates & downloads, select Youtube no-ads to open it in place and show Download SmartTube and Download TizenTube. Back closes it",
                     Icon.CHECK, "Both rows check for a newer version once installed and say Update when one is out. TizenTube picks the ARM build that fits the TV, and says so on devices it can't run on"),

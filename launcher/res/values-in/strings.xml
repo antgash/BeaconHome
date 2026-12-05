@@ -373,4 +373,9 @@
     <string name="hb_on_msg">“%1$s” membuat tombol Beranda membuka beacon. Untuk menghentikannya, matikan di Aksesibilitas.</string>
     <string name="ss_gtv">Sebagai ganti Mode Ambien Google TV</string>
     <string name="ss_on">Aktif</string>
+    <string name="cwt_style">Gaya</string>
+    <string name="cwt_titles">Judul</string>
+    <string name="cwt_text">TEKS</string>
+    <string name="cwt_white">LOGO PUTIH</string>
+    <string name="cwt_color">LOGO BERWARNA</string>
 </resources>
