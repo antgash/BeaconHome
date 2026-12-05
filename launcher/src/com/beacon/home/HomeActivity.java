@@ -666,8 +666,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         View wifi = V.iconButton(this, wifiIcon, t(R.string.wifi));
         wifi.setOnClickListener(v -> openSetting(Settings.ACTION_WIFI_SETTINGS));
         right.addView(wifi, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        right.addView(roundButton(Icon.GEAR, t(R.string.projector_settings), v -> openProjectorSettings()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
+        View gear = roundButton(Icon.GEAR, t(R.string.projector_settings), v -> openProjectorSettings());
+        right.addView(gear, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         bar.addView(right, U.flp(U.WRAP, U.WRAP, Gravity.END | Gravity.CENTER_VERTICAL));
+        // Like the rows below: Right on the last button and Left on the menu pill stay put instead of jumping off the bar.
+        gear.setId(View.generateViewId());
+        gear.setNextFocusRightId(gear.getId());
+        menu.setId(View.generateViewId());
+        menu.setNextFocusLeftId(menu.getId());
     }
 
 
