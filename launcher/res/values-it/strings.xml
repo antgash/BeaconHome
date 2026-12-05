@@ -388,9 +388,7 @@
     <string name="cws_apps">App</string>
     <string name="cws_apps_on">%d ATTIVE</string>
     <string name="cws_page">App di Continua a guardare</string>
-    <string name="cws_rearrange">Riordina</string>
-    <string name="cws_rearrange_sub">Le app in alto vengono prima</string>
-    <string name="cws_moving">Su / Giù sposta l’app. OK per finire</string>
+    <string name="cws_order_hint">Le app in alto vengono prima</string>
     <string name="cws_none">Le altre app compaiono qui quando aggiungono qualcosa al proprio Continua a guardare</string>
     <string name="cws_sub_mix">Nuvio + altre %d app</string>
 </resources>

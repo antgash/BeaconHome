@@ -2280,13 +2280,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Back inside the menu: closes an open section (Features, Youtube no-ads) first, otherwise returns to the hub on the page's row. */
     private void menuBack() {
-        if ("cwapps".equals(menuPage)) {
-            if (cwMoving) { cwMoving = false; menuFocusKey = cwMovingKey; openMenuPage("cwapps"); return; }
-            openSection = "cwsrc";          // back to Features with Continue watching open, on its Apps row
-            menuFocusKey = "cwapps";
-            openMenuPage("features");
-            return;
-        }
         if (("features".equals(menuPage) || "updates".equals(menuPage)) && openSection != null) {
             Runnable tg = sectionToggles.get(openSection);
             if (tg != null) { tg.run(); return; }
@@ -2430,7 +2423,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         changelogClosers.clear();
         menuKeyed.clear();
         sectionToggles.clear();
-        String[] titles = {"cwapps", t(R.string.cws_page), "look", t(R.string.page_look), "sound", t(R.string.page_sound), "features", t(R.string.page_features), "system", t(R.string.page_system), "updates", t(R.string.page_updates)};
+        String[] titles = {"look", t(R.string.page_look), "sound", t(R.string.page_sound), "features", t(R.string.page_features), "system", t(R.string.page_system), "updates", t(R.string.page_updates)};
         String title = "beacon";
         for (int i = 0; i < titles.length; i += 2) if (titles[i].equals(page)) title = titles[i + 1];
         menuPanel.addView(V.text(this, title, 24, 800, V.TEXT));
@@ -2466,8 +2459,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 return 0;
             }, i -> prefs.edit().putInt("edge", edges[i]).apply(), true);
             menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
-        } else if ("cwapps".equals(page)) {
-            addCwAppRows();
         } else if ("features".equals(page)) {
             menuPanel.addView(section("ss", Icon.MOON, t(R.string.page_screensaver), this::ssSub, this::addScreensaverRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             menuFirst = menuKeyed.get("ss");
@@ -2736,9 +2727,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // ------------------------------------------------------------ Continue watching sources (Features)
 
-    private boolean cwMoving;
-    private String cwMovingKey;
-
     private String cwSrcSub() {
         return CwSources.nuvioOnly(prefs) ? t(R.string.cws_nuvio_only) : t(R.string.cws_sub_mix, CwSources.othersOn(this));
     }
@@ -2757,62 +2745,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             int on = 0;
             for (CwSources.Entry e : CwSources.list(this)) if (e.on) on++;
             return t(R.string.cws_apps_on, on);
-        }, () -> openMenuPage("cwapps"));
+        }, () -> CwAppsDialog.show(this, () -> { cwSourcesChanged(); refreshMenuValues(); }));
         menuKeyed.put("cwapps", apps);
         into.addView(apps, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
-    }
-
-    /**
-     * The apps page: every app that can feed Continue watching, Nuvio on top by default. Select switches one on or
-     * off; Rearrange lets Up / Down move the selected app (higher apps' items come first); OK or Back ends it.
-     */
-    private void addCwAppRows() {
-        final List<CwSources.Entry> list = CwSources.list(this);
-        LinearLayout re = menuButton(Icon.SLIDERS, t(R.string.cws_rearrange), t(cwMoving ? R.string.cws_moving : R.string.cws_rearrange_sub), () -> {});
-        re.setOnClickListener(v -> {
-            cwMoving = !cwMoving;
-            cwMovingKey = list.isEmpty() ? null : "app:" + list.get(0).key;
-            menuFocusKey = cwMoving ? cwMovingKey : "cwre";
-            openMenuPage("cwapps");
-        });
-        menuKeyed.put("cwre", re);
-        menuPanel.addView(re, lp(U.MATCH, V.dp(48), 0, 0, 0, 12));
-        menuFirst = re;
-        for (int i = 0; i < list.size(); i++) {
-            final CwSources.Entry e = list.get(i);
-            final int at = i;
-            final String key = "app:" + e.key;
-            final LinearLayout row = menuButton(CwSources.NUVIO.equals(e.key) ? Icon.NUVIO : Icon.APPS, CwSources.label(this, e), null, () -> {});
-            final TextView state = V.text(this, "", 10, 800, V.TEXT);
-            final Runnable paint = () -> state.setText(cwMoving ? "\u2195" : t(e.on ? R.string.on_caps : R.string.off_caps));
-            paint.run();
-            trail(row, state, U.WRAP, U.WRAP);
-            row.setOnClickListener(v -> {
-                if (cwMoving) { cwMoving = false; menuFocusKey = key; openMenuPage("cwapps"); return; }
-                e.on = !e.on;
-                CwSources.save(this, list);
-                paint.run();
-                cwSourcesChanged();
-            });
-            row.setOnKeyListener((v, code, ev) -> {
-                if (!cwMoving || ev.getAction() != KeyEvent.ACTION_DOWN) return false;
-                int to = code == KeyEvent.KEYCODE_DPAD_UP ? at - 1 : code == KeyEvent.KEYCODE_DPAD_DOWN ? at + 1 : -1;
-                if (code != KeyEvent.KEYCODE_DPAD_UP && code != KeyEvent.KEYCODE_DPAD_DOWN) return false;
-                if (to < 0 || to >= list.size()) return true;   // stays put at either end
-                list.add(to, list.remove(at));
-                CwSources.save(this, list);
-                Sfx.select();
-                cwMovingKey = key;
-                menuFocusKey = key;
-                openMenuPage("cwapps");
-                cwSourcesChanged();
-                return true;
-            });
-            row.setOnFocusChangeListener((v, has) -> { if (has && cwMoving) cwMovingKey = key; });
-            menuKeyed.put(key, row);
-            menuPanel.addView(row, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-        }
-        if (list.size() <= 1) menuPanel.addView(V.dim(V.text(this, t(R.string.cws_none), 9.5f, 500, V.TEXT), 0.6f), lp(U.MATCH, U.WRAP, 4, 4, 0, 14));
     }
 
     private View toggleButton(int icon, String title, String key, boolean def) {

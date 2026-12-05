@@ -384,9 +384,7 @@
     <string name="cws_apps">Ứng dụng</string>
     <string name="cws_apps_on">%d BẬT</string>
     <string name="cws_page">Ứng dụng Xem tiếp</string>
-    <string name="cws_rearrange">Sắp xếp lại</string>
-    <string name="cws_rearrange_sub">Ứng dụng ở trên được ưu tiên</string>
-    <string name="cws_moving">Lên / Xuống để di chuyển ứng dụng. OK khi xong</string>
+    <string name="cws_order_hint">Ứng dụng ở trên được ưu tiên</string>
     <string name="cws_none">Ứng dụng khác sẽ hiện ở đây khi chúng thêm nội dung vào Xem tiếp của mình</string>
     <string name="cws_sub_mix">Nuvio + %d ứng dụng khác</string>
 </resources>

@@ -388,9 +388,7 @@
     <string name="cws_apps">Apps</string>
     <string name="cws_apps_on">%d ACTIVÉES</string>
     <string name="cws_page">Apps de Reprendre la lecture</string>
-    <string name="cws_rearrange">Réorganiser</string>
-    <string name="cws_rearrange_sub">Les apps en haut passent en premier</string>
-    <string name="cws_moving">Haut / Bas déplace l’app. OK pour terminer</string>
+    <string name="cws_order_hint">Les apps en haut passent en premier</string>
     <string name="cws_none">Les autres apps apparaissent ici dès qu’elles ajoutent quelque chose à leur propre reprise de lecture</string>
     <string name="cws_sub_mix">Nuvio + %d autres apps</string>
 </resources>

@@ -28,8 +28,8 @@ final class Changelog {
     static final Entry[] ENTRIES = {
             new Entry("Continue watching from more apps", "Dec 5", "Choose which apps fill the Continue watching row", null,
                     Icon.PLAY, "Features > Continue watching: Nuvio only (Yes by default) or No to add other apps' Continue watching too",
-                    Icon.APPS, "Apps lists every app that can add to the row, Nuvio on top. Switch each one on or off",
-                    Icon.SLIDERS, "Rearrange moves apps up and down: apps at the top come first in the row"),
+                    Icon.APPS, "Apps opens a pop-up of every app that can add to the row, Nuvio on top: switch each on or off",
+                    Icon.SLIDERS, "Move apps with the up and down arrows: apps at the top come first in the row"),
             new Entry("Title logos", "Dec 5", "Continue watching can show each title's own logo", null,
                     Icon.BEACON, "Appearance > Continue watching now opens in place: Style (Pills, Circles, Cards), then Titles (Text, White logo, Color logo)",
                     Icon.PLAY, "With a logo, Pills and Circles cards show it in the middle, with time left underneath. White logos turn dark on the Fill focus",

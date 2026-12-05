@@ -386,9 +386,7 @@
     <string name="cws_apps">ऐप्स</string>
     <string name="cws_apps_on">%d चालू</string>
     <string name="cws_page">देखना जारी रखें ऐप्स</string>
-    <string name="cws_rearrange">क्रम बदलें</string>
-    <string name="cws_rearrange_sub">ऊपर वाले ऐप्स पहले आते हैं</string>
-    <string name="cws_moving">ऊपर / नीचे चुने ऐप को हिलाता है। पूरा होने पर OK</string>
+    <string name="cws_order_hint">ऊपर वाले ऐप्स पहले आते हैं</string>
     <string name="cws_none">दूसरे ऐप्स यहाँ तब दिखेंगे जब वे अपने देखना जारी रखें में कुछ जोड़ेंगे</string>
     <string name="cws_sub_mix">Nuvio + %d और ऐप्स</string>
 </resources>

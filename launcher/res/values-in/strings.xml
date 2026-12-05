@@ -384,9 +384,7 @@
     <string name="cws_apps">Aplikasi</string>
     <string name="cws_apps_on">%d AKTIF</string>
     <string name="cws_page">Aplikasi Lanjutkan menonton</string>
-    <string name="cws_rearrange">Atur ulang</string>
-    <string name="cws_rearrange_sub">Aplikasi teratas didahulukan</string>
-    <string name="cws_moving">Atas / Bawah memindahkan aplikasi. OK jika selesai</string>
+    <string name="cws_order_hint">Aplikasi teratas didahulukan</string>
     <string name="cws_none">Aplikasi lain muncul di sini setelah menambahkan sesuatu ke Lanjutkan menonton mereka</string>
     <string name="cws_sub_mix">Nuvio + %d aplikasi lagi</string>
 </resources>
