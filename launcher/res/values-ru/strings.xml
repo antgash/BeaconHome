@@ -198,6 +198,8 @@
     <string name="resume">ПРОДОЛЖИТЬ</string>
     <string name="rh_back">«Назад»</string>
     <string name="rh_cancel">" — отмена"</string>
+    <string name="rh_ud">Вверх / Вниз</string>
+    <string name="add_back">Вернуть</string>
     <string name="rh_lr">Влево / Вправо</string>
     <string name="rh_move">" — переместить   ·   "</string>
     <string name="rh_ok">OK</string>

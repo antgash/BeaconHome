@@ -668,6 +668,8 @@ public class GuideActivity extends Activity {
     }
 
     private void applyGroup() {
+        if (!"all".equals(cat) && !"fav".equals(cat) && hiddenSet(true).contains(cat)) cat = "all";
+        if (hiddenSet(false).contains(srcF)) srcF = "all";
         rows.clear();
         if ("fav".equals(cat)) {
             // every starred channel, whatever the language, source or country
@@ -765,7 +767,14 @@ public class GuideActivity extends Activity {
             kept.addAll(at, after);
             l = kept;
         }
-        for (Map.Entry<String, Integer> e : l) opts.put(e.getKey(), e.getValue());
+        final List<String> hid = new ArrayList<>();
+        if (isCat) {
+            // your order, with hidden categories left out (they come back from the "+" row at the end)
+            Map<String, Integer> byKey = new HashMap<>();
+            List<String> keys = new ArrayList<>();
+            for (Map.Entry<String, Integer> e : l) { byKey.put(e.getKey(), e.getValue()); keys.add(e.getKey()); }
+            for (String k : arrange(keys, true, hid)) opts.put(k, byKey.get(k));
+        } else for (Map.Entry<String, Integer> e : l) opts.put(e.getKey(), e.getValue());
         final String cur = isCat ? cat : lang;
         View focusMe = null;
         for (final Map.Entry<String, Integer> e : opts.entrySet()) {
@@ -792,10 +801,196 @@ public class GuideActivity extends Activity {
                 closeDrop();
                 onFocusChanged();
             });
+            if (isCat && !"fav".equals(e.getKey()) && !"all".equals(e.getKey())) editable(r, e.getKey(), true);
             drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
             if (on) focusMe = r;
         }
-        showDrop(chip, opts.size(), focusMe);
+        if (isCat && !hid.isEmpty()) addPlusRow(true, hid);
+        showDrop(chip, drop.getChildCount(), focusMe);
+    }
+
+    // ------------------------------------------------------------------ rearrange / hide (categories and sources)
+
+    static final String P_CAT_ORDER = "guide_cat_order", P_CAT_HIDDEN = "guide_cat_hidden",
+            P_SRC_ORDER = "guide_src_order", P_SRC_HIDDEN = "guide_src_hidden";
+
+    /** Where Back goes from the dropdown or the menu, when it isn't the usual place. */
+    private Runnable dropBack, menuBack;
+
+    private List<String> savedOrder(boolean isCat) {
+        List<String> l = new ArrayList<>();
+        for (String k : prefs.getString(isCat ? P_CAT_ORDER : P_SRC_ORDER, "").split(",")) if (!k.isEmpty()) l.add(k);
+        return l;
+    }
+
+    private Set<String> hiddenSet(boolean isCat) {
+        return new HashSet<>(prefs.getStringSet(isCat ? P_CAT_HIDDEN : P_SRC_HIDDEN, new HashSet<>()));
+    }
+
+    private void setHidden(boolean isCat, Set<String> h) {
+        prefs.edit().putStringSet(isCat ? P_CAT_HIDDEN : P_SRC_HIDDEN, h).apply();
+    }
+
+    /** The keys in your saved order (any you never placed keep their usual order after those), hidden ones moved into hid. */
+    private List<String> arrange(List<String> keys, boolean isCat, List<String> hid) {
+        List<String> out = new ArrayList<>();
+        for (String k : savedOrder(isCat)) if (keys.contains(k) && !out.contains(k)) out.add(k);
+        for (String k : keys) if (!out.contains(k)) out.add(k);
+        Set<String> h = hiddenSet(isCat);
+        for (java.util.Iterator<String> it = out.iterator(); it.hasNext(); ) {
+            String k = it.next();
+            if (h.contains(k)) { hid.add(k); it.remove(); }
+        }
+        return out;
+    }
+
+    private String itemName(boolean isCat, String k) { return isCat ? catName(k) : srcName(k).replace("✓ ", ""); }
+
+    /** A dropdown row you can long-press to Rearrange or Hide. */
+    private void editable(LinearLayout r, final String key, final boolean isCat) {
+        r.setTag(key);
+        r.setOnLongClickListener(v -> { if (moving == null) itemMenu(isCat, key); return true; });
+    }
+
+    /** Opens the category or source dropdown again, with the selection on this key (or the ticked row). */
+    private void reopen(boolean isCat, String key) {
+        TextView chip = isCat ? chipCat : chipSrc;
+        focusChips();
+        chip.requestFocus();
+        openDrop(chip);
+        if (key != null) { View v = drop.findViewWithTag(key); if (v != null) v.requestFocus(); }
+    }
+
+    /** After a filter list changes: rebuild the channels, keeping the one you were on. */
+    private void regroup() {
+        Ch keep = grid.sel();
+        applyGroup();
+        if (keep != null) grid.focus(keep);
+        onFocusChanged();
+    }
+
+    private void itemMenu(final boolean isCat, final String key) {
+        dropScroll.setVisibility(View.GONE);
+        menu.removeAllViews();
+        menu.addView(V.text(this, itemName(isCat, key), 14, 800, V.TEXT), lp(-1, -2, 10, 6, 10, 10));
+        menuItem("⇅  " + t(R.string.rearrange), () -> { reopen(isCat, key); startMove(isCat, key); });
+        menuItem("✕  " + t(R.string.hide), () -> {
+            Set<String> h = hiddenSet(isCat);
+            h.add(key);
+            setHidden(isCat, h);
+            regroup();
+            reopen(isCat, null);
+        });
+        menuBack = () -> reopen(isCat, key);
+        menu.setVisibility(View.VISIBLE);
+        menu.getChildAt(1).requestFocus();
+    }
+
+    /** The "+" row at the end of the list when something is hidden. */
+    private void addPlusRow(final boolean isCat, final List<String> hid) {
+        final LinearLayout r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(V.dp(12), V.dp(9), V.dp(12), V.dp(9));
+        r.setFocusable(true);
+        r.setTag("+");
+        r.addView(V.text(this, "+  " + t(R.string.add_back), 13, 700, 0xB3FFFFFF), new LinearLayout.LayoutParams(0, -2, 1f));
+        r.addView(V.text(this, String.valueOf(hid.size()), 11, 600, 0x80FFFFFF));
+        r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
+        r.setOnClickListener(v -> openHidden(isCat, hid));
+        drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    /** Swaps the dropdown for the hidden ones; pick one to add it back. Back returns to the list. */
+    private void openHidden(final boolean isCat, final List<String> hid) {
+        drop.removeAllViews();
+        List<String[]> opts = new ArrayList<>();
+        if (hid.size() > 1) opts.add(new String[] {null, "+  " + t(R.string.add_all)});
+        for (String k : hid) opts.add(new String[] {k, "+  " + itemName(isCat, k)});
+        for (final String[] o : opts) {
+            final LinearLayout r = new LinearLayout(this);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setPadding(V.dp(12), V.dp(9), V.dp(12), V.dp(9));
+            r.setFocusable(true);
+            r.addView(V.text(this, o[1], 13, 700, V.TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
+            r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
+            r.setOnClickListener(v -> {
+                Set<String> h = hiddenSet(isCat);
+                if (o[0] == null) h.removeAll(hid); else h.remove(o[0]);
+                setHidden(isCat, h);
+                dropBack = null;
+                regroup();
+                reopen(isCat, o[0]);
+            });
+            drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
+        }
+        showDrop(isCat ? chipCat : chipSrc, opts.size(), null);
+        dropBack = () -> reopen(isCat, "+");
+    }
+
+    private View moving;
+    private boolean movingCat;
+    private long movingAt;
+    private CharSequence countWas;
+
+    /** Picks the row up: Up/Down slide it, OK puts it down, Back puts everything back. */
+    private void startMove(boolean isCat, String key) {
+        View v = drop.findViewWithTag(key);
+        if (v == null) return;
+        moving = v;
+        movingCat = isCat;
+        movingAt = System.currentTimeMillis();
+        v.requestFocus();
+        v.setBackground(V.shape((V.accent() & 0x00FFFFFF) | 0x59000000, 10, 0));
+        countWas = chipCount.getText();
+        chipCount.setText(t(R.string.rh_ud) + t(R.string.rh_move) + t(R.string.rh_ok) + t(R.string.rh_place) + t(R.string.rh_back) + t(R.string.rh_cancel));
+    }
+
+    private boolean movable(View c) { return c != null && c.getTag() instanceof String && !"+".equals(c.getTag()); }
+
+    private boolean moveKey(KeyEvent e) {
+        int k = e.getKeyCode();
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
+            if (down) slide(k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1);
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) return true;
+        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+            // the OK press that chose "Rearrange" may still be ending: ignore it
+            if (!down && System.currentTimeMillis() - movingAt > 450) endMove(true);
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_BACK) { if (!down) endMove(false); return true; }
+        return false;
+    }
+
+    private void slide(int dir) {
+        final View v = moving;
+        int i = drop.indexOfChild(v), j = i + dir;
+        if (j < 0 || j >= drop.getChildCount() || !movable(drop.getChildAt(j))) return;
+        // move the neighbour round the picked-up row, so the selection never leaves it
+        View w = drop.getChildAt(j);
+        ViewGroup.LayoutParams lp = w.getLayoutParams();
+        drop.removeView(w);
+        drop.addView(w, i, lp);
+        if (!v.isFocused()) v.requestFocus();
+        v.post(() -> v.requestRectangleOnScreen(new Rect(0, 0, v.getWidth(), v.getHeight())));
+    }
+
+    private void endMove(boolean save) {
+        View v = moving;
+        if (v == null) return;
+        moving = null;
+        chipCount.setText(countWas);
+        boolean isCat = movingCat;
+        if (save) {
+            List<String> order = new ArrayList<>();
+            for (int i = 0; i < drop.getChildCount(); i++) if (movable(drop.getChildAt(i))) order.add((String) drop.getChildAt(i).getTag());
+            // ones not in this list (hidden, or none here right now) keep their saved places after these
+            for (String k : savedOrder(isCat)) if (!order.contains(k)) order.add(k);
+            prefs.edit().putString(isCat ? P_CAT_ORDER : P_SRC_ORDER, TextUtils.join(",", order)).apply();
+        }
+        reopen(isCat, (String) v.getTag());
     }
 
     private void showDrop(TextView chip, int n, View focusMe) {
@@ -827,7 +1022,10 @@ public class GuideActivity extends Activity {
         }
         opts.put("working", ok);
         opts.put("all", total);
-        for (String k : SOURCES.keySet()) if (cnt.containsKey(k)) opts.put(k, cnt.get(k));
+        List<String> keys = new ArrayList<>();
+        for (String k : SOURCES.keySet()) if (cnt.containsKey(k)) keys.add(k);
+        final List<String> hid = new ArrayList<>();
+        for (String k : arrange(keys, false, hid)) opts.put(k, cnt.get(k));
         View focusMe = null;
         for (final Map.Entry<String, Integer> e : opts.entrySet()) {
             final LinearLayout r = new LinearLayout(this);
@@ -849,10 +1047,12 @@ public class GuideActivity extends Activity {
                 closeDrop();
                 onFocusChanged();
             });
+            if (!"working".equals(e.getKey()) && !"all".equals(e.getKey())) editable(r, e.getKey(), false);
             drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
             if (on) focusMe = r;
         }
-        showDrop(chipSrc, opts.size(), focusMe);
+        if (!hid.isEmpty()) addPlusRow(false, hid);
+        showDrop(chipSrc, drop.getChildCount(), focusMe);
     }
 
     private void openCountries() {
@@ -890,6 +1090,7 @@ public class GuideActivity extends Activity {
     }
 
     private void closeDrop() {
+        dropBack = null;
         dropScroll.setVisibility(View.GONE);
         if (openChip != null) openChip.requestFocus();
     }
@@ -907,6 +1108,7 @@ public class GuideActivity extends Activity {
 
     private void openMenu(final Ch c) {
         if (c == null) return;
+        menuBack = null;
         menu.removeAllViews();
         menu.addView(V.text(this, c.name, 14, 800, V.TEXT), lp(-1, -2, 10, 6, 10, 10));
         final boolean fav = favs.contains(c.key());
@@ -934,7 +1136,7 @@ public class GuideActivity extends Activity {
         t.setPadding(V.dp(12), V.dp(10), V.dp(12), V.dp(10));
         t.setFocusable(true);
         t.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x26FFFFFF, 10, 0) : null));
-        t.setOnClickListener(v -> { closeMenu(); focusGrid(); r.run(); });
+        t.setOnClickListener(v -> { closeMenu(); menuBack = null; focusGrid(); r.run(); });
         menu.addView(t, new LinearLayout.LayoutParams(-1, -2));
     }
 
@@ -1189,15 +1391,24 @@ public class GuideActivity extends Activity {
     @Override
     public boolean onKeyDown(int code, KeyEvent e) {
         if (dropOpen()) {
+            if (code == KeyEvent.KEYCODE_BACK && dropBack != null) { Runnable b = dropBack; dropBack = null; b.run(); return true; }
             if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) { closeDrop(); return true; }
             return super.onKeyDown(code, e);
         }
         if (menuOpen()) {
-            if (code == KeyEvent.KEYCODE_BACK) { closeMenu(); focusGrid(); return true; }
+            if (code == KeyEvent.KEYCODE_BACK) {
+                closeMenu();
+                Runnable b = menuBack;
+                menuBack = null;
+                if (b != null) b.run(); else focusGrid();
+                return true;
+            }
             return super.onKeyDown(code, e);
         }
         if (chipBar.hasFocus()) {
-            if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_BACK) { focusGrid(); return true; }
+            if (code == KeyEvent.KEYCODE_DPAD_DOWN) { focusGrid(); return true; }
+            // Back from the channels comes up here; Back again leaves the guide
+            if (code == KeyEvent.KEYCODE_BACK) { finish(); return true; }
             if (code == KeyEvent.KEYCODE_DPAD_UP) return true;
             return super.onKeyDown(code, e);
         }
@@ -1227,8 +1438,9 @@ public class GuideActivity extends Activity {
             case KeyEvent.KEYCODE_MENU: openMenu(grid.sel()); return true;
             case KeyEvent.KEYCODE_BACK:
                 if (mode == OVERLAY) { setMode(PLAYER); return true; }
-                if (grid.offNow()) { grid.toNow(); onFocusChanged(); return true; }
-                finish(); return true;
+                // Back while browsing the channels goes up to the top menu (Back there leaves the guide)
+                if (grid.offNow()) { grid.toNow(); onFocusChanged(); }
+                focusChips(); return true;
         }
         if (center) { if (e.getRepeatCount() == 0) { e.startTracking(); okDown = true; } return true; }
         return super.onKeyDown(code, e);
@@ -1476,6 +1688,7 @@ public class GuideActivity extends Activity {
     }
 
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        if (moving != null && moveKey(e)) return true;
         Sfx.key(this, e);
         return super.dispatchKeyEvent(e);
     }

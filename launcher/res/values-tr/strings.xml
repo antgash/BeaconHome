@@ -191,6 +191,8 @@
     <string name="resume">DEVAM ET</string>
     <string name="rh_back">Geri</string>
     <string name="rh_cancel">" iptal"</string>
+    <string name="rh_ud">Yukarı / Aşağı</string>
+    <string name="add_back">Geri ekle</string>
     <string name="rh_lr">Sol / Sağ</string>
     <string name="rh_move">" taşı   ·   "</string>
     <string name="rh_place">" bırak   ·   "</string>

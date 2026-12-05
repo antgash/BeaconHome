@@ -198,6 +198,8 @@
     <string name="resume">REANUDAR</string>
     <string name="rh_back">Atrás</string>
     <string name="rh_cancel">" para cancelar"</string>
+    <string name="rh_ud">Arriba / Abajo</string>
+    <string name="add_back">Volver a añadir</string>
     <string name="rh_lr">Izquierda / Derecha</string>
     <string name="rh_move">" para mover   ·   "</string>
     <string name="rh_ok">OK</string>

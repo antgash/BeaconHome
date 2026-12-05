@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Live TV lists your way", "Dec 5", "Rearrange or hide categories and sources in the Live TV guide", null,
+                    Icon.APPS, "Long-press a category or source in its list to Rearrange it (Up / Down, then OK) or Hide it. Favourites, All and Working stay at the top",
+                    Icon.PLUS, "Anything hidden waits under Add back at the end of the list. A hidden category's channels still show under All categories",
+                    Icon.CHECK, "Back while browsing channels now goes up to the top menu; Back again leaves the guide"),
             new Entry("Streaming row art", "Dec 5", "Choose whether the streaming row changes the wallpaper", null,
                     Icon.EYE, "Features > Streaming row art, under Streaming row. On (as before): each streaming service, Live TV or collection tile shows its own wallpaper",
                     Icon.CHECK, "Off: the streaming row has no wallpaper of its own, and the picture from Continue watching stays put as you move along it. Each profile can choose its own"),

@@ -191,6 +191,8 @@
     <string name="resume">LANJUTKAN</string>
     <string name="rh_back">Kembali</string>
     <string name="rh_cancel">" untuk batal"</string>
+    <string name="rh_ud">Atas / Bawah</string>
+    <string name="add_back">Tambahkan kembali</string>
     <string name="rh_lr">Kiri / Kanan</string>
     <string name="rh_move">" untuk memindah   ·   "</string>
     <string name="rh_place">" untuk menaruh   ·   "</string>

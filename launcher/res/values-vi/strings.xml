@@ -191,6 +191,8 @@
     <string name="resume">XEM TIẾP</string>
     <string name="rh_back">Quay lại</string>
     <string name="rh_cancel">" để hủy"</string>
+    <string name="rh_ud">Lên / Xuống</string>
+    <string name="add_back">Thêm lại</string>
     <string name="rh_lr">Trái / Phải</string>
     <string name="rh_move">" để di chuyển   ·   "</string>
     <string name="rh_place">" để đặt   ·   "</string>

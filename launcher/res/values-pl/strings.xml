@@ -191,6 +191,8 @@
     <string name="resume">WZNÓW</string>
     <string name="rh_back">Wstecz</string>
     <string name="rh_cancel">" — anuluj"</string>
+    <string name="rh_ud">Góra / Dół</string>
+    <string name="add_back">Dodaj z powrotem</string>
     <string name="rh_lr">W lewo / W prawo</string>
     <string name="rh_move">" — przesuń   ·   "</string>
     <string name="rh_place">" — upuść   ·   "</string>
