@@ -116,6 +116,12 @@
     <string name="st_download">SmartTube herunterladen</string>
     <string name="st_update">SmartTube aktualisieren</string>
     <string name="st_sub">YouTube für den Fernseher ohne Werbung, von yuliskov</string>
+    <string name="yt_title">Youtube no-ads</string>
+    <string name="yt_sub">SmartTube oder TizenTube herunterladen</string>
+    <string name="tt_download">TizenTube herunterladen</string>
+    <string name="tt_update">TizenTube aktualisieren</string>
+    <string name="tt_sub">YouTube für den Fernseher, von reisxd</string>
+    <string name="tt_no_cpu">Nicht verfügbar: TizenTube läuft nur auf ARM-Geräten wie Fernsehern und Streaming-Sticks</string>
     <string name="mark_installed">INSTALLIERT</string>
     <string name="mark_update">UPDATE</string>
     <string name="mark_watched">Als gesehen markieren</string>

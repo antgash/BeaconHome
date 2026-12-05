@@ -122,6 +122,12 @@
     <string name="st_download">Download SmartTube</string>
     <string name="st_update">Update SmartTube</string>
     <string name="st_sub">YouTube for TV with no ads, by yuliskov</string>
+    <string name="yt_title">Youtube no-ads</string>
+    <string name="yt_sub">Download SmartTube or TizenTube</string>
+    <string name="tt_download">Download TizenTube</string>
+    <string name="tt_update">Update TizenTube</string>
+    <string name="tt_sub">YouTube for TV, by reisxd</string>
+    <string name="tt_no_cpu">Not available: TizenTube only runs on ARM devices like TVs and streaming sticks</string>
     <string name="mark_installed">INSTALLED</string>
     <string name="mark_update">UPDATE</string>
     <string name="mark_watched">Mark as watched</string>
