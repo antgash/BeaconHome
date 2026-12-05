@@ -22,6 +22,8 @@
     <string name="art_every">As imagens mudam a cada</string>
     <string name="beacon_badges">Selos</string>
     <string name="beacon_badges_sub">Adicionar selos do beacon</string>
+    <string name="svc_art">Arte da fileira de streaming</string>
+    <string name="svc_art_sub">Fundos dos serviços de streaming</string>
     <string name="automatic">Automático</string>
     <string name="back">Voltar</string>
     <string name="back_to_close">Voltar para fechar</string>
