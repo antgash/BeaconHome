@@ -386,4 +386,9 @@
     <string name="hb_on_msg">“%1$s” makes the Home button open beacon. To stop that, turn it off in Accessibility.</string>
     <string name="ss_gtv">Instead of Google TV\'s Ambient mode</string>
     <string name="ss_on">On</string>
+    <string name="cwt_style">Style</string>
+    <string name="cwt_titles">Titles</string>
+    <string name="cwt_text">TEXT</string>
+    <string name="cwt_white">WHITE LOGO</string>
+    <string name="cwt_color">COLOR LOGO</string>
 </resources>

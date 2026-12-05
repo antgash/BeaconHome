@@ -377,4 +377,9 @@
     <string name="hb_on_msg">“%1$s” fa aprire beacon al tasto Home. Per smettere, disattivalo in Accessibilità.</string>
     <string name="ss_gtv">Al posto della Modalità Ambient di Google TV</string>
     <string name="ss_on">Attivo</string>
+    <string name="cwt_style">Stile</string>
+    <string name="cwt_titles">Titoli</string>
+    <string name="cwt_text">TESTO</string>
+    <string name="cwt_white">LOGO BIANCO</string>
+    <string name="cwt_color">LOGO A COLORI</string>
 </resources>

@@ -388,4 +388,9 @@
     <string name="hb_on_msg">«%1$s» открывает beacon по кнопке «Домой». Чтобы это отключить, выключите его в Спец. возможностях.</string>
     <string name="ss_gtv">Вместо режима Ambient Google TV</string>
     <string name="ss_on">Вкл.</string>
+    <string name="cwt_style">Стиль</string>
+    <string name="cwt_titles">Названия</string>
+    <string name="cwt_text">ТЕКСТ</string>
+    <string name="cwt_white">БЕЛЫЙ ЛОГОТИП</string>
+    <string name="cwt_color">ЦВЕТНОЙ ЛОГОТИП</string>
 </resources>

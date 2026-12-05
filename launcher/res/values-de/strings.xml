@@ -375,4 +375,9 @@
     <string name="hb_on_msg">„%1$s“ lässt die Home-Taste beacon öffnen. Zum Beenden schalte es in den Bedienungshilfen aus.</string>
     <string name="ss_gtv">Statt des Ambient-Modus von Google TV</string>
     <string name="ss_on">An</string>
+    <string name="cwt_style">Stil</string>
+    <string name="cwt_titles">Titel</string>
+    <string name="cwt_text">TEXT</string>
+    <string name="cwt_white">WEISSES LOGO</string>
+    <string name="cwt_color">FARBIGES LOGO</string>
 </resources>

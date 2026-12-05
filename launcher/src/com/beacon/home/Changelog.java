@@ -26,8 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
-            new Entry("Title logos", "Dec 5", "Continue watching circles show each title's own logo", null,
-                    Icon.PLAY, "In the Circles style, each card shows the film or show's logo in white instead of its name, with time left underneath",
+            new Entry("Title logos", "Dec 5", "Continue watching can show each title's own logo", null,
+                    Icon.BEACON, "Appearance > Continue watching now opens in place: Style (Pills, Circles, Cards), then Titles (Text, White logo, Color logo)",
+                    Icon.PLAY, "With a logo, Pills and Circles cards show it in the middle, with time left underneath. White logos turn dark on the Fill focus",
                     Icon.CHECK, "Episodes show just their number, like S2 E3. Titles without a logo keep their name"),
             new Entry("Youtube no-ads", "Dec 5", "SmartTube and TizenTube downloads now sit together under one Youtube no-ads row", null,
                     Icon.DOWNLOAD, "In Updates & downloads, select Youtube no-ads to open it in place and show Download SmartTube and Download TizenTube. Back closes it",
