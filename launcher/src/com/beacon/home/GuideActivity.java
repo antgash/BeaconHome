@@ -95,6 +95,8 @@ public class GuideActivity extends Activity {
     private final Map<String, String> catNames = new HashMap<>();
     private SharedPreferences prefs;
     private Set<String> favs = new HashSet<>();
+    /** Favourites in their order: newest added at the end, or as rearranged (shared with the other app). */
+    private List<String> favOrder = new ArrayList<>();
     private String cat = "news", lang = "eng", country = "us", srcF = "working";
     private final Map<String, String[]> countries = new LinkedHashMap<>(); // cc -> {flag, name, channels, guide}
     private int loadToken;
@@ -145,6 +147,7 @@ public class GuideActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = U.prefs(this);
         favs = new HashSet<>(prefs.getStringSet(P_FAV, new HashSet<>()));
+        favOrder = FavSync.order(this);
         country = prefs.getString(P_CC, "us");
         srcF = prefs.getString(P_SRC_F, "working");
         loadFilters();
@@ -184,9 +187,12 @@ public class GuideActivity extends Activity {
         U.IO.execute(() -> {
             FavSync.sync(app);
             final Set<String> now = FavSync.favs(app);
+            final List<String> nowOrder = FavSync.order(app);
             U.MAIN.post(() -> {
-                if (isFinishing() || now.equals(favs)) return;
+                if (isFinishing() || (now.equals(favs) && nowOrder.equals(favOrder))) return;
+                if (favMoving != null) endFavMove(false);
                 favs = now;
+                favOrder = nowOrder;
                 if (all.isEmpty()) return;
                 loadFavOthers();
                 if ("fav".equals(cat)) applyGroup();
@@ -675,6 +681,19 @@ public class GuideActivity extends Activity {
             // every starred channel, whatever the language, source or country
             for (Ch c : all) if (favs.contains(c.key())) rows.add(c);
             rows.addAll(otherFavs());
+            if (!FavSync.hasOrder(this)) {
+                // favourites from before they had an order: keep the order they showed in, and save it once all are here
+                if (rows.size() == favs.size()) { List<String> o = new ArrayList<>(); for (Ch c : rows) o.add(c.key()); favOrder = o; FavSync.save(this, favs, favOrder); }
+            } else {
+                // your order: newest added at the end, or as rearranged
+                final Map<String, Integer> at = new HashMap<>();
+                for (int i = 0; i < favOrder.size(); i++) at.put(favOrder.get(i), i);
+                Collections.sort(rows, (x, y) -> {
+                    int a = at.containsKey(x.key()) ? at.get(x.key()) : Integer.MAX_VALUE;
+                    int b = at.containsKey(y.key()) ? at.get(y.key()) : Integer.MAX_VALUE;
+                    return a < b ? -1 : a > b ? 1 : 0;
+                });
+            }
         } else for (Ch c : all) if (matchCat(c, cat) && matchLang(c, lang) && matchSrc(c, srcF)) rows.add(c);
         if (rows.isEmpty() && !all.isEmpty() && !"fav".equals(cat)) {
             if (!"all".equals(srcF)) { srcF = "all"; applyGroup(); return; }
@@ -945,6 +964,64 @@ public class GuideActivity extends Activity {
         chipCount.setText(t(R.string.rh_ud) + t(R.string.rh_move) + t(R.string.rh_ok) + t(R.string.rh_place) + t(R.string.rh_back) + t(R.string.rh_cancel));
     }
 
+    // ------------------------------------------------------------------ rearrange favourites
+
+    private Ch favMoving;
+    private long favMovingAt;
+
+    /** Picks the channel up in Favourites: Up/Down slide it, OK puts it down, Back puts everything back. */
+    private void startFavMove(Ch c) {
+        favMoving = c;
+        favMovingAt = System.currentTimeMillis();
+        grid.focus(c);
+        chipCount.setText(t(R.string.rh_ud) + t(R.string.rh_move) + t(R.string.rh_ok) + t(R.string.rh_place) + t(R.string.rh_back) + t(R.string.rh_cancel));
+        grid.invalidate();
+    }
+
+    private boolean favMoveKey(KeyEvent e) {
+        int k = e.getKeyCode();
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_CHANNEL_UP || k == KeyEvent.KEYCODE_CHANNEL_DOWN) {
+            if (down) {
+                int i = rows.indexOf(favMoving), j = i + (k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_CHANNEL_DOWN ? 1 : -1);
+                if (i >= 0 && j >= 0 && j < rows.size()) {
+                    Collections.swap(rows, i, j);
+                    grid.setRows(rows);
+                    grid.focus(favMoving);
+                    onFocusChanged();
+                }
+            }
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_MENU) return true;
+        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+            // the OK press that chose "Rearrange" may still be ending: ignore it
+            if (!down && System.currentTimeMillis() - favMovingAt > 450) endFavMove(true);
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_BACK) { if (!down) endFavMove(false); return true; }
+        return false;
+    }
+
+    private void endFavMove(boolean save) {
+        Ch c = favMoving;
+        if (c == null) return;
+        favMoving = null;
+        if (save && "fav".equals(cat)) {
+            List<String> o = new ArrayList<>();
+            for (Ch x : rows) o.add(x.key());
+            // favourites not on screen right now keep their places after these
+            for (String key : favOrder) if (!o.contains(key)) o.add(key);
+            favOrder = o;
+            FavSync.save(this, favs, favOrder);
+            final Context app = getApplicationContext();
+            U.IO.execute(() -> FavSync.sync(app));
+        }
+        applyGroup();
+        grid.focus(c);
+        onFocusChanged();
+    }
+
     private boolean movable(View c) { return c != null && c.getTag() instanceof String && !"+".equals(c.getTag()); }
 
     private boolean moveKey(KeyEvent e) {
@@ -1113,14 +1190,17 @@ public class GuideActivity extends Activity {
         menu.addView(V.text(this, c.name, 14, 800, V.TEXT), lp(-1, -2, 10, 6, 10, 10));
         final boolean fav = favs.contains(c.key());
         menuItem(t(fav ? R.string.fav_remove : R.string.fav_add), () -> {
-            if (fav) favs.remove(c.key()); else favs.add(c.key());
-            FavSync.save(this, favs);
+            // a new favourite goes to the end of the list
+            favOrder.remove(c.key());
+            if (fav) favs.remove(c.key()); else { favs.add(c.key()); favOrder.add(c.key()); }
+            FavSync.save(this, favs, favOrder);
             final Context app = getApplicationContext();
             U.IO.execute(() -> FavSync.sync(app));
             if (!fav && !c.cc.equals(country)) favOther.put(c.key(), c);
             if ("fav".equals(cat)) applyGroup();
             grid.invalidate();
         });
+        if ("fav".equals(cat) && mode == GRID && fav && rows.size() > 1 && rows.contains(c)) menuItem("⇅  " + t(R.string.rearrange), () -> startFavMove(c));
         menuItem(t(R.string.watch_full), () -> watch(c));
         menuItem(t(R.string.open_in_nuvio), () -> openInNuvio(c));
         menuItem(t(R.string.menu_category), () -> { focusChips(); openDrop(chipCat); });
@@ -1616,7 +1696,7 @@ public class GuideActivity extends Activity {
                 boolean isSel = top + i == sel;
                 // channel cell
                 r.set(padX, y + V.dpf(2), padX + chanW - V.dpf(6), y + rowH - V.dpf(2));
-                fill.setColor(isSel ? 0x2EFFFFFF : (overlay ? 0x14FFFFFF : 0x0DFFFFFF));
+                fill.setColor(c == favMoving ? (accent & 0x00FFFFFF) | 0x66000000 : isSel ? 0x2EFFFFFF : (overlay ? 0x14FFFFFF : 0x0DFFFFFF));
                 cv.drawRoundRect(r, V.dpf(8), V.dpf(8), fill);
                 num.setColor(c == playing ? accent : 0x80FFFFFF);
                 cv.drawText(String.valueOf(c.num), padX + V.dpf(8), y + rowH / 2 + V.dpf(4), num);
@@ -1689,6 +1769,7 @@ public class GuideActivity extends Activity {
 
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
         if (moving != null && moveKey(e)) return true;
+        if (favMoving != null && favMoveKey(e)) return true;
         Sfx.key(this, e);
         return super.dispatchKeyEvent(e);
     }

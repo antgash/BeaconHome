@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Favourites in your order", "Dec 5", "New Live TV favourites go to the end of the list, and you can rearrange them", null,
+                    Icon.PLUS, "A channel you star now joins the bottom of Favourites instead of slotting in by channel number",
+                    Icon.APPS, "In Favourites, long-press a channel and choose Rearrange: Up / Down to move it, OK to place it, Back to cancel",
+                    Icon.CHECK, "The order is shared with the Live TV app, like the favourites themselves"),
             new Entry("Live TV lists your way", "Dec 5", "Rearrange or hide categories and sources in the Live TV guide", null,
                     Icon.APPS, "Long-press a category or source in its list to Rearrange it (Up / Down, then OK) or Hide it. Favourites, All and Working stay at the top",
                     Icon.PLUS, "Anything hidden waits under Add back at the end of the list. A hidden category's channels still show under All categories",
