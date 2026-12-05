@@ -191,6 +191,8 @@
     <string name="resume">RETOMAR</string>
     <string name="rh_back">Voltar</string>
     <string name="rh_cancel">" para cancelar"</string>
+    <string name="rh_ud">Cima / Baixo</string>
+    <string name="add_back">Adicionar de volta</string>
     <string name="rh_lr">Esquerda / Direita</string>
     <string name="rh_move">" para mover   ·   "</string>
     <string name="rh_place">" para colocar   ·   "</string>

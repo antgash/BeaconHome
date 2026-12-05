@@ -191,6 +191,8 @@
     <string name="resume">जारी रखें</string>
     <string name="rh_back">वापस</string>
     <string name="rh_cancel">" से रद्द करें"</string>
+    <string name="rh_ud">ऊपर / नीचे</string>
+    <string name="add_back">वापस जोड़ें</string>
     <string name="rh_lr">बाएँ / दाएँ</string>
     <string name="rh_move">" से खिसकाएँ   ·   "</string>
     <string name="rh_place">" से रखें   ·   "</string>

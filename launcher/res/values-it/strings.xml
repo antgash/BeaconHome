@@ -191,6 +191,8 @@
     <string name="resume">RIPRENDI</string>
     <string name="rh_back">Indietro</string>
     <string name="rh_cancel">" per annullare"</string>
+    <string name="rh_ud">Su / Giù</string>
+    <string name="add_back">Aggiungi di nuovo</string>
     <string name="rh_lr">Sinistra / Destra</string>
     <string name="rh_move">" per spostare   ·   "</string>
     <string name="rh_place">" per posare   ·   "</string>
