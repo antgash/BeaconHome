@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Continue watching per profile", "Dec 5", "Continue watching shows only the active Nuvio Beacon profile's titles", null,
+                    Icon.PERSON, "The row no longer tops itself up with Watch Next titles from other apps, such as another Nuvio build signed in to a different profile",
+                    Icon.CHECK, "Up to 12 titles, all from the profile you're on"),
             new Entry("Darker hero shading", "Dec 4", "Deeper shading behind the artwork at the top of Home", null,
                     Icon.MOON, "The dark fades behind Home's hero artwork are deeper, so the title, text and rows stand out more over bright pictures",
                     Icon.CHECK, "The artwork is still clear where it was clear before; only the shaded parts get darker"),

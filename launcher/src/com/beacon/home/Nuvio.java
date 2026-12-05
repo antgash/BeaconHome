@@ -144,8 +144,10 @@ final class Nuvio {
                     r.otherPicks++;
                 }
             }
-            r.continueWatching.addAll(otherNext);
         }
+        // Continue watching is the chosen Nuvio app's alone: Watch Next entries from other apps (another
+        // Nuvio build signed in to a different profile, say) would mix someone else's titles into the row.
+        // otherNext is left out on purpose.
         return r;
     }
 
