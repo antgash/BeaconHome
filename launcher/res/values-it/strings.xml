@@ -338,6 +338,8 @@
     <string name="phone_scan">Inquadra con la fotocamera del telefono (stessa Wi-Fi della TV), incolla ID e chiave API nella pagina che si apre e tocca Applica.</string>
     <string name="phone_saved">Salvato. Guarda la TV.</string>
     <string name="phone_no_network">La TV non è su una rete domestica, quindi il telefono non può raggiungerla.</string>
+    <string name="phone_waiting">In attesa del telefono…</string>
+    <string name="phone_opened">Aperto sul telefono. Incolla lì l\'ID e la chiave API e tocca Applica.</string>
     <string name="encrypted_dns">DNS crittografato per tutte le app di questa TV</string>
     <string name="ad_active">ATTIVO</string>
     <string name="stats_need_key">Scegli Il mio NextDNS qui sopra e aggiungi la chiave API per vedere qui cosa viene bloccato.</string>

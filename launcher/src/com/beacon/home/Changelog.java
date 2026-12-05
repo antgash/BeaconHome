@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("NextDNS from your phone", "Dec 5", "The My NextDNS QR code opens on your phone reliably", null,
+                    Icon.WIFI, "The QR code points at the TV's real Wi-Fi or Ethernet address, not a side network the phone can't reach",
+                    Icon.SHIELD, "The page opens straight away instead of stalling, and the TV says when your phone has opened it"),
             new Entry("Continue watching from more apps", "Dec 5", "Choose which apps fill the Continue watching row", null,
                     Icon.PLAY, "Features > Continue watching: Nuvio only (Yes by default) or No to add other apps' Continue watching too",
                     Icon.APPS, "Apps opens a pop-up of every app that can add to the row, Nuvio on top: switch each on or off",

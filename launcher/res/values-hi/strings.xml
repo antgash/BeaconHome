@@ -336,6 +336,8 @@
     <string name="phone_scan">फ़ोन के कैमरे से स्कैन करें (टीवी वाला ही Wi-Fi), खुलने वाले पेज पर ID और API कुंजी चिपकाएँ और लागू करें दबाएँ।</string>
     <string name="phone_saved">सेव हो गया। अपना टीवी देखें।</string>
     <string name="phone_no_network">टीवी किसी घरेलू नेटवर्क पर नहीं है, इसलिए फ़ोन उस तक नहीं पहुँच सकता।</string>
+    <string name="phone_waiting">आपके फ़ोन का इंतज़ार…</string>
+    <string name="phone_opened">आपके फ़ोन पर खुल गया। वहाँ ID और API कुंजी पेस्ट करें और लागू करें पर टैप करें।</string>
     <string name="encrypted_dns">इस टीवी के हर ऐप के लिए एन्क्रिप्टेड DNS</string>
     <string name="ad_active">चालू</string>
     <string name="stats_need_key">यहाँ ब्लॉक हुई चीज़ें देखने के लिए ऊपर मेरा NextDNS चुनें और अपनी API कुंजी जोड़ें।</string>

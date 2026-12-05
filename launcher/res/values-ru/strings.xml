@@ -349,6 +349,8 @@
     <string name="phone_scan">Отсканируйте камерой телефона (та же Wi-Fi, что у ТВ), вставьте ID и API-ключ на открывшейся странице и нажмите «Применить».</string>
     <string name="phone_saved">Сохранено. Посмотрите на ТВ.</string>
     <string name="phone_no_network">ТВ не подключён к домашней сети, телефон не может до него достучаться.</string>
+    <string name="phone_waiting">Ждём ваш телефон…</string>
+    <string name="phone_opened">Открыто на телефоне. Вставьте там ID и ключ API и нажмите «Применить».</string>
     <string name="encrypted_dns">Зашифрованный DNS для всех приложений на этом ТВ</string>
     <string name="ad_active">ВКЛ.</string>
     <string name="stats_need_key">Выберите выше «Мой NextDNS» и добавьте API-ключ, чтобы видеть здесь, что блокируется.</string>

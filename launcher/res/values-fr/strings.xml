@@ -338,6 +338,8 @@
     <string name="phone_scan">Scannez avec l\'appareil photo du téléphone (même Wi-Fi que le téléviseur), collez l\'ID et la clé API sur la page qui s\'ouvre, puis touchez Appliquer.</string>
     <string name="phone_saved">Enregistré. Regardez votre téléviseur.</string>
     <string name="phone_no_network">Le téléviseur n\'est pas sur un réseau domestique, le téléphone ne peut donc pas le joindre.</string>
+    <string name="phone_waiting">En attente de votre téléphone…</string>
+    <string name="phone_opened">Ouvert sur votre téléphone. Collez-y l\'ID et la clé API, puis touchez Appliquer.</string>
     <string name="encrypted_dns">DNS chiffré pour toutes les applis de ce téléviseur</string>
     <string name="ad_active">ACTIF</string>
     <string name="stats_need_key">Choisissez Mon NextDNS ci-dessus et ajoutez votre clé API pour voir ici ce qui est bloqué.</string>

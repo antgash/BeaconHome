@@ -334,6 +334,8 @@
     <string name="phone_scan">Quét bằng camera điện thoại (cùng Wi-Fi với TV), dán ID và khóa API vào trang vừa mở rồi nhấn Áp dụng.</string>
     <string name="phone_saved">Đã lưu. Hãy xem TV của bạn.</string>
     <string name="phone_no_network">TV không ở trong mạng gia đình nên điện thoại không kết nối được.</string>
+    <string name="phone_waiting">Đang chờ điện thoại của bạn…</string>
+    <string name="phone_opened">Đã mở trên điện thoại. Dán ID và khóa API vào đó rồi chạm Áp dụng.</string>
     <string name="encrypted_dns">DNS mã hóa cho mọi ứng dụng trên TV này</string>
     <string name="ad_active">ĐANG BẬT</string>
     <string name="stats_need_key">Chọn NextDNS của tôi ở trên và thêm khóa API để xem những gì bị chặn tại đây.</string>

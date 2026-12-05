@@ -336,6 +336,8 @@
     <string name="phone_scan">Telefon kamerasıyla tarayın (TV ile aynı Wi-Fi), açılan sayfaya kimliği ve API anahtarını yapıştırıp Uygula\'ya dokunun.</string>
     <string name="phone_saved">Kaydedildi. TV\'nize bakın.</string>
     <string name="phone_no_network">TV bir ev ağında değil, bu yüzden telefon ona ulaşamıyor.</string>
+    <string name="phone_waiting">Telefonunuz bekleniyor…</string>
+    <string name="phone_opened">Telefonunuzda açıldı. Kimliği ve API anahtarını oraya yapıştırıp Uygula\'ya dokunun.</string>
     <string name="encrypted_dns">Bu TV\'deki tüm uygulamalar için şifreli DNS</string>
     <string name="ad_active">AKTİF</string>
     <string name="stats_need_key">Burada neyin engellendiğini görmek için yukarıdan NextDNS\'im\'i seçip API anahtarınızı ekleyin.</string>
