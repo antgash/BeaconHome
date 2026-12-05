@@ -3937,7 +3937,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         tx.addView(t, new LinearLayout.LayoutParams(tw, U.WRAP));
         final ImageView logo = new ImageView(this);
         logo.setScaleType(ImageView.ScaleType.FIT_START);
-        logo.setColorFilter(0xFFFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN);   // logos in white, like the text
+        logo.setColorFilter(V.TEXT, android.graphics.PorterDuff.Mode.SRC_IN);   // logos in white, like the text
+        logo.setTag(V.R_TINT, Boolean.TRUE);   // and dark on the white Fill focus, like the text
         logo.setVisibility(View.GONE);
         tx.addView(logo, new LinearLayout.LayoutParams(maxW, logoH));
         tx.addView(s, lp(tw, U.WRAP, 0, 3, 0, 0));

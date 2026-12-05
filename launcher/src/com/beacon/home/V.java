@@ -310,6 +310,9 @@ final class V {
             t.setTextColor(dim != null ? U.alpha(color, (Float) dim) : color);
         } else if (v instanceof Icon) {
             ((Icon) v).setColor(color);
+        } else if (v instanceof android.widget.ImageView && v.getTag(R_TINT) != null) {
+            // one-colour artwork, like the white title logos on Continue watching
+            ((android.widget.ImageView) v).setColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN);
         } else if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) tint(g.getChildAt(i), color);
@@ -317,6 +320,8 @@ final class V {
     }
 
     static final int R_DIM = 0x7f0f0101;
+    /** Tag on an ImageView that tint() should recolour as a whole. */
+    static final int R_TINT = 0x7f0f01a1;
 
     static TextView dim(TextView t, float alpha) {
         t.setTag(R_DIM, alpha);
