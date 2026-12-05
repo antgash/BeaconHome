@@ -380,4 +380,15 @@
     <string name="cwt_text">TEXT</string>
     <string name="cwt_white">WEISSES LOGO</string>
     <string name="cwt_color">FARBIGES LOGO</string>
+    <string name="cws_nuvio_only">Nur Nuvio</string>
+    <string name="cws_yes">JA</string>
+    <string name="cws_no">NEIN</string>
+    <string name="cws_apps">Apps</string>
+    <string name="cws_apps_on">%d AN</string>
+    <string name="cws_page">Apps für Weiterschauen</string>
+    <string name="cws_rearrange">Neu anordnen</string>
+    <string name="cws_rearrange_sub">Apps oben kommen zuerst</string>
+    <string name="cws_moving">Oben / Unten verschiebt die App. OK zum Beenden</string>
+    <string name="cws_none">Andere Apps erscheinen hier, sobald sie etwas zu ihrem Weiterschauen hinzufügen</string>
+    <string name="cws_sub_mix">Nuvio + %d weitere Apps</string>
 </resources>

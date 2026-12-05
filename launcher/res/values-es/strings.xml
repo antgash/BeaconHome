@@ -391,4 +391,15 @@
     <string name="cwt_text">TEXTO</string>
     <string name="cwt_white">LOGO BLANCO</string>
     <string name="cwt_color">LOGO EN COLOR</string>
+    <string name="cws_nuvio_only">Solo Nuvio</string>
+    <string name="cws_yes">SÍ</string>
+    <string name="cws_no">NO</string>
+    <string name="cws_apps">Apps</string>
+    <string name="cws_apps_on">%d ACTIVAS</string>
+    <string name="cws_page">Apps de Seguir viendo</string>
+    <string name="cws_rearrange">Reordenar</string>
+    <string name="cws_rearrange_sub">Las apps de arriba van primero</string>
+    <string name="cws_moving">Arriba / Abajo mueve la app. OK para terminar</string>
+    <string name="cws_none">Otras apps aparecen aquí cuando añaden algo a su propio Seguir viendo</string>
+    <string name="cws_sub_mix">Nuvio + %d apps más</string>
 </resources>

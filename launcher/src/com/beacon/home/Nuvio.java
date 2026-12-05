@@ -63,6 +63,8 @@ final class Nuvio {
     static final class Result {
         final List<Item> picks = new ArrayList<>();
         final List<Item> continueWatching = new ArrayList<>();
+        /** Other apps' Watch Next items, newest first. Only used when Continue watching isn't set to Nuvio only. */
+        final List<Item> otherContinue = new ArrayList<>();
         int nuvioPicks, nuvioContinue, otherPicks;
         String error;
         final Set<String> channels = new HashSet<>();
@@ -145,9 +147,11 @@ final class Nuvio {
                 }
             }
         }
-        // Continue watching is the chosen Nuvio app's alone: Watch Next entries from other apps (another
-        // Nuvio build signed in to a different profile, say) would mix someone else's titles into the row.
-        // otherNext is left out on purpose.
+        // continueWatching is the chosen Nuvio app's alone. Other apps' Watch Next entries (another Nuvio build
+        // signed in to a different profile, say) join the row only if the person turns off Nuvio only and keeps
+        // that app switched on (see CwSources). Their logo_uri is usually the app's own logo, not the title's.
+        for (Item it : otherNext) it.logo = null;
+        r.otherContinue.addAll(otherNext);
         return r;
     }
 

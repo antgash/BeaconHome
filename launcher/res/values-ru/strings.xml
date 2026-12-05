@@ -393,4 +393,15 @@
     <string name="cwt_text">ТЕКСТ</string>
     <string name="cwt_white">БЕЛЫЙ ЛОГОТИП</string>
     <string name="cwt_color">ЦВЕТНОЙ ЛОГОТИП</string>
+    <string name="cws_nuvio_only">Только Nuvio</string>
+    <string name="cws_yes">ДА</string>
+    <string name="cws_no">НЕТ</string>
+    <string name="cws_apps">Приложения</string>
+    <string name="cws_apps_on">ВКЛ: %d</string>
+    <string name="cws_page">Приложения в «Продолжить просмотр»</string>
+    <string name="cws_rearrange">Изменить порядок</string>
+    <string name="cws_rearrange_sub">Приложения сверху идут первыми</string>
+    <string name="cws_moving">Вверх / Вниз перемещает приложение. OK — готово</string>
+    <string name="cws_none">Другие приложения появятся здесь, когда добавят что-то в своё «Продолжить просмотр»</string>
+    <string name="cws_sub_mix">Nuvio + ещё %d прил.</string>
 </resources>
