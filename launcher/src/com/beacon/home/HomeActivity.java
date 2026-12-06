@@ -4498,6 +4498,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         row.removeView(w);
         row.addView(w, i, lp);
         if (!v.isFocused()) v.requestFocus();
+        // The selection never changes hands, so the row doesn't scroll by itself: once the swap is laid out, ask it
+        // to bring the lifted tile back to its usual spot, or it slides off the edge of the screen.
+        v.post(() -> { if (rearrangeView == v) v.requestRectangleOnScreen(new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight())); });
         liftTile(v, true);
         Sfx.move(1.3f);
     }
