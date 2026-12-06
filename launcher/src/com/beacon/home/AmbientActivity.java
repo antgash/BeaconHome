@@ -63,12 +63,12 @@ public class AmbientActivity extends Activity {
         final Context app = getApplicationContext();
         U.IO.execute(() -> {
             try {
-                final Nuvio.Result r = Nuvio.load(app, true);
+                final Nuvio.Result r = Nuvio.load(app);
                 Nuvio.applyWallpapers(app, r, true);
                 final List<Nuvio.Item> pool = new ArrayList<>(r.continueWatching);
                 pool.addAll(r.picks);
                 U.MAIN.post(() -> { if (view != null) view.setItems(pool); });
-                final List<Nuvio.Item> more = Streaming.ambientExtras(app, 5, 8);
+                final List<Nuvio.Item> more = Streaming.ambientExtras(app, pool);
                 U.MAIN.post(() -> { if (view != null) view.addItems(more); });
             } catch (Throwable ignored) {}
         });
