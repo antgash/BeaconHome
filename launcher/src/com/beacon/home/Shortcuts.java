@@ -70,9 +70,34 @@ final class Shortcuts {
                 a.sourceIcon = pm.getApplicationIcon(ai);
             } catch (Throwable ignored) {}
             if (a.icon == null) a.icon = a.sourceIcon;
+            dressUp(c, a);
             a.category = Apps.guess(ai, si.getPackage());
             a.color = Apps.dominant(a.icon);
             map.put(k, a);
+        }
+    }
+
+    /**
+     * Well-known things people stream from a PC (Artemis / Moonlight shortcuts to Steam and so on) get proper
+     * app art: a real icon and TV banner instead of the shortcut's small picture. Matched on the shortcut's name.
+     */
+    private static final Object[][] ART = {
+            // name pattern, label, icon, banner
+            {java.util.regex.Pattern.compile("(?i)\\bsteam\\b"), "Steam", R.drawable.shortcut_steam_icon, R.drawable.shortcut_steam_banner},
+            {java.util.regex.Pattern.compile("(?i)big\\s*box|launchbox"), "Big Box", R.drawable.shortcut_bigbox_icon2, R.drawable.shortcut_bigbox_banner},
+    };
+
+    private static void dressUp(Context c, Apps.App a) {
+        for (Object[] r : ART) {
+            if (!((java.util.regex.Pattern) r[0]).matcher(a.label).find()) continue;
+            try {
+                a.label = (String) r[1];
+                a.icon = c.getDrawable((Integer) r[2]);
+                a.banner = c.getDrawable((Integer) r[3]);
+                a.sourceIcon = null; // looks like the app itself, so no little source-app badge
+                a.color = Apps.dominant(a.icon);
+            } catch (Throwable ignored) {}
+            return;
         }
     }
 
