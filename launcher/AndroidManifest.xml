@@ -108,6 +108,19 @@
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|fontScale|locale|layoutDirection" />
 
+        <!-- apps' "Add to home screen" shortcuts (e.g. a Steam shortcut from Artemis): beacon takes them with no prompt -->
+        <activity
+            android:name="com.beacon.home.ConfirmPinActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="com.beacon.home.pin"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name="com.beacon.home.AllAppsActivity"
             android:exported="false"

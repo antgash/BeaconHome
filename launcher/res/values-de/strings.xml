@@ -392,4 +392,7 @@
     <string name="cws_order_hint">Apps oben kommen zuerst</string>
     <string name="cws_none">Andere Apps erscheinen hier, sobald sie etwas zu ihrem Weiterschauen hinzufügen</string>
     <string name="cws_sub_mix">Nuvio + %d weitere Apps</string>
+    <string name="shortcut_added_home">%1$s zum Startbildschirm hinzugefügt</string>
+    <string name="shortcut_added_apps">%1$s zu Alle Apps hinzugefügt · die Startleiste ist voll</string>
+    <string name="remove_shortcut">Verknüpfung entfernen</string>
 </resources>

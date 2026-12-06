@@ -32,6 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("App shortcuts on Home", "Dec 6", "Apps can add their shortcuts to beacon, like a Steam shortcut from Artemis", null,
+                    Icon.PIN, "An app's Add to home screen option (e.g. Create shortcut in Artemis) now works with beacon",
+                    Icon.APPS, "The shortcut goes on the Home row, or into All apps when the row is full, with the app's icon in its corner",
+                    Icon.UNPIN, "Hold OK on it in All apps to remove it; on Home you can rearrange or unpin it like any app"),
             new Entry("Full changelog", "Dec 6", "This list shows the latest 10 updates, with a QR code to the rest", null,
                     Icon.INFO, "Only the 10 newest updates are listed here now, so the menu stays short",
                     Icon.PLAY, "Scan the QR code under them with your phone to see every update since beacon began"),

@@ -392,4 +392,7 @@
     <string name="cws_order_hint">Os apps no topo vêm primeiro</string>
     <string name="cws_none">Outros apps aparecem aqui quando adicionam algo ao próprio Continuar assistindo</string>
     <string name="cws_sub_mix">Nuvio + %d outros apps</string>
+    <string name="shortcut_added_home">%1$s adicionado ao Início</string>
+    <string name="shortcut_added_apps">%1$s adicionado a Todos os apps · a fileira do Início está cheia</string>
+    <string name="remove_shortcut">Remover atalho</string>
 </resources>

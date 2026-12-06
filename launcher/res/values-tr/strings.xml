@@ -392,4 +392,7 @@
     <string name="cws_order_hint">Üstteki uygulamalar önce gelir</string>
     <string name="cws_none">Diğer uygulamalar kendi İzlemeye devam et listelerine bir şey ekleyince burada görünür</string>
     <string name="cws_sub_mix">Nuvio + %d uygulama daha</string>
+    <string name="shortcut_added_home">%1$s ana ekrana eklendi</string>
+    <string name="shortcut_added_apps">%1$s Tüm uygulamalar\'a eklendi · ana ekran sırası dolu</string>
+    <string name="remove_shortcut">Kısayolu kaldır</string>
 </resources>

@@ -394,4 +394,7 @@
     <string name="cws_order_hint">Les apps en haut passent en premier</string>
     <string name="cws_none">Les autres apps apparaissent ici dès qu’elles ajoutent quelque chose à leur propre reprise de lecture</string>
     <string name="cws_sub_mix">Nuvio + %d autres apps</string>
+    <string name="shortcut_added_home">%1$s ajouté à l’accueil</string>
+    <string name="shortcut_added_apps">%1$s ajouté à Toutes les applis · la rangée d’accueil est pleine</string>
+    <string name="remove_shortcut">Supprimer le raccourci</string>
 </resources>

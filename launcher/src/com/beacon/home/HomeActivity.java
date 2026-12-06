@@ -1858,6 +1858,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         seen.add(U.NUVIO);
         seen.add(getPackageName());
         for (Apps.App a : Apps.load(this)) {
+            if (a.shortcut != null) continue;
             String hay = (a.pkg + " " + a.label).toLowerCase(Locale.ROOT);
             if (!hay.contains("nuvio") || !seen.add(a.pkg)) continue;
             final String pkg = a.pkg;
@@ -1876,7 +1877,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         java.util.Collections.sort(all, (x, y) -> String.valueOf(x.label).compareToIgnoreCase(String.valueOf(y.label)));
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (Apps.App a : all) {
-            if (a.pkg.equals(getPackageName()) || !seen.add(a.pkg)) continue;
+            if (a.shortcut != null || a.pkg.equals(getPackageName()) || !seen.add(a.pkg)) continue;
             final String pkg = a.pkg;
             sh.add((pkg.equals(cur) ? "\u2713 " : "") + a.label, Icon.APPS, () -> setNuvioApp(pkg));
         }
@@ -4785,6 +4786,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     V.ellipsize(tv);
                     t.addView(tv, U.flp(U.MATCH, U.WRAP, Gravity.BOTTOM, 4, 0, 4, 5));
                 }
+                if (a.sourceIcon != null) t.addView(Shortcuts.badge(this, a.sourceIcon, 16), U.flp(V.dp(16), V.dp(16), Gravity.TOP | Gravity.START, 4, 4, 0, 0));
                 final View ring = new View(this);
                 ring.setBackground(new V.Glow(9, 0f, 1));
                 ring.setAlpha(0f);

@@ -405,4 +405,7 @@
     <string name="cws_order_hint">Приложения сверху идут первыми</string>
     <string name="cws_none">Другие приложения появятся здесь, когда добавят что-то в своё «Продолжить просмотр»</string>
     <string name="cws_sub_mix">Nuvio + ещё %d прил.</string>
+    <string name="shortcut_added_home">%1$s добавлено на главный экран</string>
+    <string name="shortcut_added_apps">%1$s добавлено во Все приложения · ряд на главном экране заполнен</string>
+    <string name="remove_shortcut">Удалить ярлык</string>
 </resources>

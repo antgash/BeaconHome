@@ -394,4 +394,7 @@
     <string name="cws_order_hint">Le app in alto vengono prima</string>
     <string name="cws_none">Le altre app compaiono qui quando aggiungono qualcosa al proprio Continua a guardare</string>
     <string name="cws_sub_mix">Nuvio + altre %d app</string>
+    <string name="shortcut_added_home">%1$s aggiunto alla Home</string>
+    <string name="shortcut_added_apps">%1$s aggiunto a Tutte le app · la riga della Home è piena</string>
+    <string name="remove_shortcut">Rimuovi scorciatoia</string>
 </resources>
