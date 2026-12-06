@@ -36,7 +36,7 @@ final class Changelog {
                     Icon.PIN, "An app's Add to home screen option (e.g. Create shortcut in Artemis) now works with beacon",
                     Icon.APPS, "The shortcut goes on the Home row, or into All apps when the row is full, with the app's icon in its corner",
                     Icon.UNPIN, "Hold OK on it in All apps to remove it; on Home you can rearrange or unpin it like any app",
-                    Icon.PLAY, "A Steam shortcut looks like the real Steam app, with its own icon and TV banner"),
+                    Icon.PLAY, "Steam and Big Box shortcuts look like the real apps, with their own icons and TV banners"),
             new Entry("Full changelog", "Dec 6", "This list shows the latest 10 updates, with a QR code to the rest", null,
                     Icon.INFO, "Only the 10 newest updates are listed here now, so the menu stays short",
                     Icon.PLAY, "Scan the QR code under them with your phone to see every update since beacon began"),
