@@ -30,6 +30,7 @@
     <string name="buffering">Mise en mémoire tampon…</string>
     <string name="cancel">Annuler</string>
     <string name="changelog">Nouveautés</string>
+    <string name="changelog_full">Voir le journal des modifications complet</string>
     <string name="channel_down">Cette chaîne ne fonctionne pas pour le moment</string>
     <string name="channels_failed">Impossible de charger les chaînes. Vérifiez la connexion Internet.</string>
     <string name="check_updates">Rechercher des mises à jour</string>

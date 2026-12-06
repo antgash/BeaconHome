@@ -2234,6 +2234,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return box;
     }
 
+    /** A QR code to the full changelog page on GitHub, captioned "See full change log". */
+    private View changelogQr() {
+        android.graphics.Bitmap qr = Qr.bitmap(Changelog.FULL_URL, V.dp(150));
+        if (qr == null) return null;
+        // Shown pixel for pixel (no smoothing), so every module stays a crisp square for the phone's camera.
+        android.graphics.drawable.BitmapDrawable qd = new android.graphics.drawable.BitmapDrawable(getResources(), qr);
+        qd.setFilterBitmap(false);
+        qd.setAntiAlias(false);
+        ImageView iv = new ImageView(this);
+        iv.setImageDrawable(qd);
+        V.round(iv, 8);
+        LinearLayout box = U.col(this);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.addView(iv, new LinearLayout.LayoutParams(qr.getWidth(), qr.getHeight()));
+        TextView cap = V.dim(V.text(this, t(R.string.changelog_full), 10.5f, 600, V.TEXT), 0.8f);
+        cap.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.addView(cap, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
+        return box;
+    }
+
     private void checkOrInstallUpdate() {
         if (pendingUpdate != null) { downloadAndInstall(pendingUpdate); return; }
         setUpdateState(t(R.string.checking));
@@ -2543,7 +2563,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             checkSmartTubeUpdate(false);
             checkTizenTubeUpdate(false);
             menuPanel.addView(menuLabel(t(R.string.changelog)));
-            for (Changelog.Entry e : Changelog.ENTRIES) menuPanel.addView(changelogEntry(e), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            // The latest 10 updates, then a QR code to the full list on GitHub (CHANGELOG.md, built from Changelog.java)
+            for (int i = 0; i < Math.min(Changelog.SHOWN, Changelog.ENTRIES.length); i++)
+                menuPanel.addView(changelogEntry(Changelog.ENTRIES[i]), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            View full = changelogQr();
+            if (full != null) menuPanel.addView(full, lp(U.MATCH, U.WRAP, 0, 6, 0, 0));
             menuPanel.addView(new View(this), lp(U.MATCH, V.dp(6), 0, 0, 0, 0));
             menuPanel.addView(menuButton(Icon.INFO, t(R.string.about), t(R.string.version_x, versionName()) + "  ·  " + t(R.string.ad_free), () -> {}), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         }

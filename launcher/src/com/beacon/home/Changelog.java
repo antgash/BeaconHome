@@ -4,6 +4,7 @@ package com.beacon.home;
  * beacon's major revisions, newest first, for the changelog in Menu > Updates & downloads. Each has a one-line
  * summary (shown on the row) and its main changes (shown when the row is opened), with an optional picture from
  * assets/changelog/. Add new revisions at the top.
+ * The menu shows the newest {@link #SHOWN}; CHANGELOG.md on GitHub has them all.
  */
 final class Changelog {
     static final class Entry {
@@ -25,7 +26,15 @@ final class Changelog {
         }
     }
 
+    /** How many of the newest entries the menu lists; the rest are on the full page, reached by QR code. */
+    static final int SHOWN = 10;
+    /** The full changelog, CHANGELOG.md, rebuilt from this file by .github/workflows/changelog-page.yml. */
+    static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
+
     static final Entry[] ENTRIES = {
+            new Entry("Full changelog", "Dec 6", "This list shows the latest 10 updates, with a QR code to the rest", null,
+                    Icon.INFO, "Only the 10 newest updates are listed here now, so the menu stays short",
+                    Icon.PLAY, "Scan the QR code under them with your phone to see every update since beacon began"),
             new Entry("Screensaver: movies and shows only", "Dec 6", "No more game trailers or other apps' picks in the screensaver", null,
                     Icon.MOON, "The screensaver no longer borrows other apps' home-screen rows, like games or YouTube",
                     Icon.PLAY, "With little in Continue watching, more titles from your streaming services fill in instead"),

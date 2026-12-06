@@ -30,6 +30,7 @@
     <string name="buffering">Arabelleğe alınıyor…</string>
     <string name="cancel">İptal</string>
     <string name="changelog">Yenilikler</string>
+    <string name="changelog_full">Tüm değişiklik günlüğünü gör</string>
     <string name="channel_down">Bu kanal şu anda çalışmıyor</string>
     <string name="channels_failed">Kanallar yüklenemedi. İnternet bağlantısını kontrol edin.</string>
     <string name="check_updates">Güncellemeleri denetle</string>

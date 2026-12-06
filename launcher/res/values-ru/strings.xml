@@ -30,6 +30,7 @@
     <string name="buffering">Буферизация…</string>
     <string name="cancel">Отмена</string>
     <string name="changelog">Список изменений</string>
+    <string name="changelog_full">Полный список изменений</string>
     <string name="channel_down">Этот канал сейчас не работает</string>
     <string name="channels_failed">Не удалось загрузить каналы. Проверьте подключение к интернету.</string>
     <string name="check_updates">Проверять обновления</string>

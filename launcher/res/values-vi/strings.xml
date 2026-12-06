@@ -30,6 +30,7 @@
     <string name="buffering">Đang tải…</string>
     <string name="cancel">Hủy</string>
     <string name="changelog">Có gì mới</string>
+    <string name="changelog_full">Xem toàn bộ nhật ký thay đổi</string>
     <string name="channel_down">Kênh này hiện không hoạt động</string>
     <string name="channels_failed">Không tải được kênh. Hãy kiểm tra kết nối Internet.</string>
     <string name="check_updates">Kiểm tra bản cập nhật</string>

@@ -30,6 +30,7 @@
     <string name="buffering">Buforowanie…</string>
     <string name="cancel">Anuluj</string>
     <string name="changelog">Co nowego</string>
+    <string name="changelog_full">Zobacz pełną listę zmian</string>
     <string name="channel_down">Ten kanał teraz nie działa</string>
     <string name="channels_failed">Nie udało się wczytać kanałów. Sprawdź połączenie z internetem.</string>
     <string name="check_updates">Sprawdzaj aktualizacje</string>

@@ -1,0 +1,23 @@
+name: Update changelog page
+# Rebuilds CHANGELOG.md from the app's own changelog (Changelog.java) whenever it changes on main.
+on:
+  push:
+    branches: [main]
+    paths: ["launcher/src/com/beacon/home/Changelog.java", ".github/scripts/changelog_md.py", ".github/workflows/changelog-page.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/changelog_md.py
+      - name: Commit if changed
+        run: |
+          git diff --quiet -- CHANGELOG.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md
+          git commit -m "Update CHANGELOG.md [skip ci]"
+          git pull --rebase origin main && git push origin HEAD:main

@@ -30,6 +30,7 @@
     <string name="buffering">बफ़र हो रहा है…</string>
     <string name="cancel">रद्द करें</string>
     <string name="changelog">नया क्या है</string>
+    <string name="changelog_full">पूरा बदलाव लॉग देखें</string>
     <string name="channel_down">यह चैनल अभी नहीं चल रहा</string>
     <string name="channels_failed">चैनल लोड नहीं हो सके। इंटरनेट कनेक्शन जाँचें।</string>
     <string name="check_updates">अपडेट देखें</string>

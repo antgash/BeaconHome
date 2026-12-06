@@ -1,0 +1,492 @@
+# beacon changelog
+
+Every beacon update, newest first. The launcher's Menu > Updates & downloads shows the latest 10.
+
+_This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
+
+## Full changelog
+
+**Dec 6** · This list shows the latest 10 updates, with a QR code to the rest
+
+- Only the 10 newest updates are listed here now, so the menu stays short
+- Scan the QR code under them with your phone to see every update since beacon began
+
+## Screensaver: movies and shows only
+
+**Dec 6** · No more game trailers or other apps' picks in the screensaver
+
+- The screensaver no longer borrows other apps' home-screen rows, like games or YouTube
+- With little in Continue watching, more titles from your streaming services fill in instead
+
+## Rearrange follows the tile
+
+**Dec 6** · The row scrolls along with a tile you're moving
+
+- Rearranging streaming services or apps keeps the tile you're moving on screen, however far you take it
+
+## NextDNS from your phone
+
+**Dec 5** · The My NextDNS QR code opens on your phone reliably
+
+- The QR code points at the TV's real Wi-Fi or Ethernet address, not a side network the phone can't reach
+- The page opens straight away instead of stalling, and the TV says when your phone has opened it
+
+## Continue watching from more apps
+
+**Dec 5** · Choose which apps fill the Continue watching row
+
+- Features > Continue watching: Nuvio only (Yes by default) or No to add other apps' Continue watching too
+- Apps opens a pop-up of every app that can add to the row, Nuvio on top: switch each on or off
+- Move apps with the up and down arrows: apps at the top come first in the row
+
+## Title logos
+
+**Dec 5** · Continue watching can show each title's own logo
+
+- Appearance > Continue watching now opens in place: Style (Pills, Circles, Cards), then Titles (Text, White logo, Color logo)
+- With a logo, Pills and Circles cards show it in the middle, with time left underneath. White logos turn dark on the Fill focus
+- Episodes show just their number, like S2 E3. Titles without a logo keep their name
+
+## Youtube no-ads
+
+**Dec 5** · SmartTube and TizenTube downloads now sit together under one Youtube no-ads row
+
+- In Updates & downloads, select Youtube no-ads to open it in place and show Download SmartTube and Download TizenTube. Back closes it
+- Both rows check for a newer version once installed and say Update when one is out. TizenTube picks the ARM build that fits the TV, and says so on devices it can't run on
+
+## Favourites in your order
+
+**Dec 5** · New Live TV favourites go to the end of the list, and you can rearrange them
+
+- A channel you star now joins the bottom of Favourites instead of slotting in by channel number
+- In Favourites, long-press a channel and choose Rearrange: Up / Down to move it, OK to place it, Back to cancel
+- The order is shared with the Live TV app, like the favourites themselves
+
+## Live TV lists your way
+
+**Dec 5** · Rearrange or hide categories and sources in the Live TV guide
+
+- Long-press a category or source in its list to Rearrange it (Up / Down, then OK) or Hide it. Favourites, All and Working stay at the top
+- Anything hidden waits under Add back at the end of the list. A hidden category's channels still show under All categories
+- Back while browsing channels now goes up to the top menu; Back again leaves the guide
+
+## Streaming row art
+
+**Dec 5** · Choose whether the streaming row changes the wallpaper
+
+- Features > Streaming row art, under Streaming row. On (as before): each streaming service, Live TV or collection tile shows its own wallpaper
+- Off: the streaming row has no wallpaper of its own, and the picture from Continue watching stays put as you move along it. Each profile can choose its own
+
+## Continue watching per profile
+
+**Dec 5** · Continue watching shows only the active Nuvio Beacon profile's titles
+
+- The row no longer tops itself up with Watch Next titles from other apps, such as another Nuvio build signed in to a different profile
+- Up to 12 titles, all from the profile you're on
+
+## Darker hero shading
+
+**Dec 4** · Deeper shading behind the artwork at the top of Home
+
+- The dark fades behind Home's hero artwork are deeper, so the title, text and rows stand out more over bright pictures
+- The artwork is still clear where it was clear before; only the shaded parts get darker
+
+## Profile button always there
+
+**Dec 3** · The profile button shows from the moment Home opens
+
+- Before Nuvio Beacon has answered (just after the TV starts, say), the button shows the last profile used, or a plain person when there isn't one yet, and fills in once Nuvio Beacon answers
+- Selecting the plain person opens Nuvio Beacon's profile screen. The button also no longer disappears when Home redraws after a language, layout or theme change
+
+## Menu rearranged
+
+**Dec 3** · A new Features page, and Back returns to the row you came from
+
+- The menu is now Appearance, Sound, Features, System, then Updates & downloads
+- Features holds Screensaver and Weather, which open in place and move to the top, plus Badges and Streaming row. Back closes an open one
+- Screen edge margin moved to the bottom of Appearance, and Language to the bottom of System
+- Back from a page selects that page's row instead of the top one. Row descriptions match what's inside, and the arrows on the right all line up
+
+## SmartTube
+
+**Dec 2** · Download SmartTube replaces Download TizenTube in Updates & downloads
+
+- SmartTube is YouTube for TV with no ads. beacon installs our own build of it, which follows the official SmartTube and picks the right file for the TV's processor
+- Once installed, the row checks for a newer SmartTube and says Update SmartTube when one is out
+- If the official SmartTube is already on the TV, uninstall it first (back up its settings in SmartTube's own settings). TizenTube stays installed if you have it
+
+## Live TV updates
+
+**Dec 2** · Update Live TV app finds a new Live TV release as soon as it's out
+
+- GitHub's list of releases can take a while to show a new one, so beacon also asks for the newest release directly. Before, the row could say Live TV was up to date and do nothing when selected
+- When GitHub's update service turns the TV away, beacon falls back to the release page, as Update beacon does
+
+## Shared favourites
+
+**Dec 2** · Live TV favourites are the same in beacon and the Live TV app
+
+- With the Live TV app installed, a channel you star or unstar in either one shows up the same way in the other
+- The first time they meet, both lists are put together, so no favourite is lost. Without the app, beacon keeps its own list as before
+
+## Live TV app download
+
+**Dec 2** · Download Live TV app is back in Updates & downloads
+
+- It sits right under Download Nuvio Beacon + IPTV and installs the stand-alone Live TV app
+- Once it's installed, the same row tells you when a Live TV update is out and installs it
+
+## New look
+
+**Dec 2** · A new beacon icon and banner: a star inside pulse rings
+
+<img src="launcher/assets/changelog/beacon-compass.jpg" width="480" alt="New look">
+
+- The lighthouse makes way for an eight-point star inside three pulse rings, on the app icon, the TV banner and the screensaver
+- Same cyan-to-purple colours, drawn bigger so it reads well in the TV's apps row
+
+## Recent apps
+
+**Dec 2** · Pressing Home twice opens the recent apps list again
+
+- With beacon's Home button switched on, a quick double press of Home opens the TV's recent apps list, as it did before beacon. A single press still opens beacon
+- beacon updates its Home button helper by itself; nothing to set up
+
+## Nuvio Beacon stable
+
+**Dec 1** · Download Nuvio Beacon installs the stable version; the beta is a setting away
+
+- Nuvio Beacon now comes in two channels, built from Nuvio's stable and beta releases. A first install from Updates & downloads gets the stable one
+- To try the beta, open Nuvio Beacon's Settings > About > Update channel and pick Beta; it updates in place and keeps everything
+
+## Updates on busy connections
+
+**Dec 1** · Update beacon works when GitHub's update service turns the TV away, and says what's wrong when it can't
+
+- GitHub allows only 60 update checks an hour per internet connection, shared with every device on it (VPNs and some providers use theirs up). beacon now falls back to the ordinary release page, which has no such limit
+- A download that drops is tried again once before it fails
+- When github.com can't be reached, or the TV is too full for the update, the row says so instead of a plain retry
+
+## TizenTube on any device
+
+**Dec 1** · Download TizenTube picks the build that fits the device, and says so when none does
+
+- TizenTube only publishes ARM builds. beacon takes the 32-bit one as before, or the 64-bit one on devices that run only 64-bit apps
+- On an x86 device such as an emulator the row says TizenTube doesn't run on this processor instead of failing with an installer error
+- Any app download that doesn't fit the processor now says so in plain words
+
+## Nuvio Beacon + IPTV
+
+**Dec 1** · beacon works with Nuvio Beacon + IPTV the same way as with Nuvio Beacon
+
+- Updates & downloads > Download Nuvio Beacon + IPTV installs Nuvio + IPTV with beacon's changes; it installs next to Nuvio Beacon and updates itself
+- Choose it under System > Nuvio app: profiles, Continue watching, collections and the Badges switch all follow it
+- The Download Live TV app row is gone from Updates & downloads; beacon's own Live TV guide is unchanged
+
+## Screensaver on Google TV
+
+**Nov 30** · beacon's screensaver shows on onn and other Google TV devices, in place of Ambient mode
+
+- Google TV's Settings only offer Ambient mode, so the beacon Home button helper opens beacon's screensaver when Ambient mode would start
+- Any key closes it and goes back to what was on screen; Select opens the title in Nuvio
+- It waits while anything is playing, and lets the TV sleep at its usual time
+- Menu > Screensaver > Instead of Google TV's Ambient mode switches it off. beacon updates the helper by itself
+
+## Download TizenTube
+
+**Nov 30** · Install and update TizenTube from Updates & downloads
+
+- A Download TizenTube row under the Live TV app downloads the newest release (the 32-bit cobalt-arm build, which suits nearly every TV)
+- Once installed, the row checks GitHub for a newer TizenTube and says Update TizenTube when one is out
+
+## Home screen on Google TV
+
+**Nov 30** · Make beacon the home screen on onn and other Google TV devices, no computer needed
+
+- System > Home screen > Set up adds a small helper app, then opens Accessibility: turn on beacon Home button and the remote's Home button opens beacon
+- beacon's own Accessibility switch kept flipping back off on Android 13+ because beacon came from a file; the helper is installed by beacon itself, so it stays on
+- Use debugging instead still works where network debugging is reachable, and now also switches Google TV's own home off
+- Other accessibility services you use stay on when you switch either way
+
+## Tidier top bar
+
+**Nov 30** · Bigger symbols in the top-right buttons, a smaller ad blocking panel and one profile pop-up
+
+- The shield, Wi-Fi and settings symbols are bigger inside the same-size buttons
+- The ad blocking panel shows one Ad Blocker button: select it and the four choices slide out, then slide away once you pick one
+- Switching profile shows a single pop-up, "Switched to Anthony's profile", instead of two
+
+## Ad blocking
+
+**Nov 30** · A shield button in the top bar blocks ads in every app on the TV
+
+- The shield replaces the input button, right of the profile picture. It's crossed out while ad blocking is off
+- Select it to pick AdGuard DNS (no account needed), your own AdGuard DNS server, your own NextDNS, or Off. beacon switches the TV's Private DNS over
+- With NextDNS and an API key, the same panel shows what was blocked in the last 24 hours, the most-blocked domains and the week as bars
+- NextDNS keys are long: Use my phone shows a QR code, so you can paste the ID and key on your phone instead
+- The pop-up and redirect ad networks used by Sportzx go on your NextDNS denylist too. Off puts back the DNS the TV had before
+- Needs network debugging on, like the Home screen switch. Nothing keeps running in the background
+
+## Favourites from every country
+
+**Nov 30** · Live TV Favourites now show every channel you've starred
+
+- Favourites list your starred channels from every country, with a small flag on the ones from other countries
+- Language and source filters no longer hide favourites; picking a language or source from Favourites switches back to all channels
+- The Live TV app works the same way
+
+## Continue watching on wake
+
+**Nov 30** · Continue watching catches up as soon as the TV wakes
+
+- Watched half a film on another TV? When this one wakes, beacon asks Nuvio Beacon for your latest progress straight away, without opening Nuvio
+- It waits for the internet to come back first, so the check doesn't fail while Wi-Fi reconnects
+- Nothing runs in the background while the TV sleeps
+
+## Your Nuvio collections on Home
+
+**Nov 30** · Show one of your Nuvio collections in place of the streaming services
+
+- System > Streaming row: Off, Streaming services, or Choose a collection
+- Choose lists the collections of your current Nuvio Beacon profile, fresh from your Nuvio account
+- Select a folder to open it straight in Nuvio Beacon; Live TV stays first in the row
+- Each profile keeps its own choice; needs the latest Nuvio Beacon
+
+## Celsius or Fahrenheit
+
+**Nov 30** · Choose how the weather shows the temperature
+
+- Menu > Weather > Units switches between Fahrenheit (°F) and Celsius (°C)
+- The clock and the screensaver change straight away; Fahrenheit stays the default
+- Like the rest of the weather settings, it's the same for every profile on the TV
+
+## Settings per profile
+
+**Nov 29** · Language, look and sounds follow your Nuvio profile
+
+- Switch profiles and beacon switches to that profile's language, theme, styles, dock, streaming row and sounds
+- Changes you make carry over to every profile that hasn't changed that setting itself, so several profiles of your own only need setting up once
+- Once another profile changes a setting, it keeps its own; System > Profile settings > Use shared settings undoes that
+- Screensaver, weather, Reduced memory mode and updates stay the same for the whole TV
+
+## Live TV animation ending
+
+**Nov 29** · The live dot now shrinks away at the end of the Live TV tile loop
+
+- After "live tv" breaks up, the ring pulls back onto the red dot
+- The dot then shrinks to nothing, the reverse of how it grew in, instead of fading
+
+## More languages
+
+**Nov 29** · Nine more languages in System > Language
+
+- Português (Brasil), Français, Deutsch, Italiano, Türkçe, Polski, हिन्दी, Bahasa Indonesia and Tiếng Việt join English, Español and Русский
+- beacon picks yours up from the TV, or choose one in System > Language
+- Anything not translated yet shows in English
+
+## Language
+
+**Nov 29** · beacon speaks Spanish and Russian
+
+- Menus, Home and the Live TV guide are now in English, Spanish (Español) or Russian (Русский)
+- It follows your TV's language by default; System > Language picks one for beacon alone
+- The change shows straight away, no restart needed
+- The Google TV recommendations option is gone: recommendations now stay off for good
+
+## Streaming services
+
+**Nov 29** · Up to 60 titles in every row on a service page
+
+- Latest, Top and Popular rows, genre pages too, now go up to 60 titles instead of 20
+- The first 20 show at once; more join the end of the row as you get near it, with no button to press
+- Your selection stays where it is and nothing beeps while the extra titles arrive
+- Posters load only as they come on screen, and Reduced memory mode lets go of ones far behind you
+
+## Streaming row
+
+**Nov 29** · Live TV can be moved and hidden like the other services
+
+- Long-press any tile in the streaming row, Live TV included, to Rearrange it or Hide it from Home
+- The tile you move stays selected while you slide it and after OK puts it down
+- Hidden tiles come back from the + tile at the end of the row
+
+## Switching profiles
+
+**Nov 29** · Home settles in one go after a profile switch
+
+- Continue watching updates once for the new profile instead of refreshing several times
+- No more beeps while the row reloads: only your own presses make a sound
+- The row flashes once, and your selection stays put while the rest of it loads
+
+## Live TV backdrop
+
+**Nov 30** · A cleaned-up channel collage behind Live TV
+
+- Garbled logos in the collage are replaced with BBC, NBC, FOX and HISTORY
+- Made-up poster titles are gone and the tiles line up properly
+- Showtime keeps its big tile and moves to the top, with Discovery Network below it; MTV and FX swap places
+
+## Rearranging the dock
+
+**Nov 29** · The selection stays on the app you move
+
+- Moving an app along the dock no longer sends the selection up to the beacon menu
+- After OK puts it down, the app you moved stays selected
+- The screensaver now says: Press OK to load content in Nuvio, Back to exit
+
+## Live TV animation
+
+**Nov 29** · A new animation on the Live TV tile
+
+- Focusing the Live TV tile now plays a short loop
+- The red live dot grows in and pulse rings fire out across the tile
+- "live tv" appears, then breaks up into static as the dot fades
+
+## Reduced memory mode
+
+**Nov 29** · A lighter beacon for low-memory TVs
+
+- A new switch in System, off unless you turn it on
+- Pictures in the rows are let go while a film plays, and come back when you return
+- Streaming logos load when shown instead of all being kept ready
+- The backdrop stays still and fewer pictures are kept in memory
+- Continue watching is checked once a minute instead of every 20 seconds
+
+## Live TV
+
+**Nov 28** · A new look for Live TV
+
+<img src="launcher/assets/changelog/live-tv-live-dot.jpg" width="480" alt="Live TV">
+
+- The Live TV tile shows the new icon: a red live dot inside pulse rings
+- Focusing it sends the rings pulsing out from the dot
+- The Live TV logo above Continue watching uses the new design too
+- A fresh channel collage behind it when the Live TV tile is focused
+- The Live TV app has the same icon and matching navy colours
+
+## Live TV logo
+
+**Nov 28** · A new Live TV logo above Continue watching
+
+- Focusing the Live TV tile shows the Live TV logo instead of the TV Guide one
+- Streaming service logos show straight away, without the name flashing up first
+
+## Live TV updates
+
+**Nov 28** · beacon updates the Live TV app for you
+
+- Updates & downloads checks GitHub for a newer Live TV app when you open it
+- The row says Update Live TV app, with both versions, when one is out
+- Select it to download and install the update; otherwise it checks again
+
+## Appearance
+
+**Nov 28** · Simpler style names
+
+- Card style is now called Continue watching, with Pills, Cards and Circles
+- Dock style uses the same names: Pills, Cards and Circles
+
+## Continue watching
+
+**Nov 28** · Up to date without opening Nuvio Beacon
+
+- Opening Home asks Nuvio Beacon for your latest progress in the background
+- Something watched on another TV shows up here within a few seconds
+- Next episodes of series you finished elsewhere appear too
+
+## Live TV tile
+
+**Nov 28** · The original Live TV tile is back
+
+- The first streaming tile is red again, with Live over TV Guide
+- The TV Guide artwork still shows above Continue watching
+
+## Rearranging
+
+**Nov 28** · A clearer hint when moving tiles
+
+- The Rearrange hint now sits above the dock, so every app stays in view
+- It takes the menu colours of your surface, with the keys in your theme colour
+
+## Streaming pages
+
+**Nov 27** · Simpler service pages with genres
+
+- Every service shows Latest, Top and Popular, for movies and for series
+- A row of genre tiles under them, from Action to Mystery
+- Each genre opens a page of that genre’s movies and series on the service
+- Movie and series rows are paired: Latest movies, then Latest series, and so on
+
+## New look
+
+**Nov 27** · A lighthouse icon and banner
+
+<img src="launcher/assets/changelog/beacon-lighthouse.jpg" width="480" alt="New look">
+
+- New lighthouse icon and app banner, also on the screensaver
+- Menu descriptions now list what each page contains
+
+## Nuvio Beacon
+
+**Nov 26** · Switch Nuvio profiles from Home
+
+<img src="launcher/assets/changelog/nuvio-beacon.jpg" width="480" alt="Nuvio Beacon">
+
+- Nuvio Beacon: a build of Nuvio made for beacon, downloadable from this page
+- Profile button at the top right shows who's watching; select it to switch profiles
+- Continue watching is named after the profile, like “Anthony’s continue watching”
+- Switching profiles updates Continue watching straight away
+- Titles open in Nuvio Beacon without asking for a profile again
+
+## Surfaces
+
+**Nov 26** · Menus match your surface style
+
+- Menus are solid and take their colours from Frosted glass, Smoke or Slate
+- Changing the surface restyles the open menu instantly
+- Larger round icons for your apps
+
+## beacon
+
+**Nov 25** · A new name, icon and app of its own
+
+<img src="launcher/assets/changelog/beacon.jpg" width="480" alt="beacon">
+
+- Renamed to beacon, with the pulse-rings icon and banner
+- Installs next to Horizon instead of replacing it
+- Built-in updater: checks GitHub, downloads and installs new builds
+- Every setting lives in the beacon menu
+
+## Sound & screensaver
+
+**Nov** · Navigation sounds and an ambient screensaver
+
+- Soft navigation sounds with an on/off switch and 8-step volume
+- Artwork screensaver for Home and for Android TV, with clock and weather
+- Select a title on the screensaver to open it in Nuvio
+
+## Home screen
+
+**Nov** · Card styles, title art and focus glow
+
+- Continue watching as pills, progress rings or poster cards
+- Title artwork replaces plain-text titles when it can be found
+- Focus glow in your theme colour
+- Pin, rearrange and hide apps and streaming tiles
+- Choose which Nuvio app beacon uses
+
+## Live TV
+
+**Nov** · A TiviMate-style guide
+
+- Live preview, with filters by country, category, language and source
+- Full screen with channel up/down and a see-through guide
+- Favourites, and the sharpest version of each stream
+
+## Horizon roots
+
+**Nov 22** · Where beacon started
+
+- Started from Horizon Home Kit (MIT): an ad-free Android TV home screen
+- Ad blocking and the memory pill removed
+- Centred clock with the weather beside it
