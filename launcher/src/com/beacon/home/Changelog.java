@@ -26,6 +26,8 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Rearrange follows the tile", "Dec 6", "The row scrolls along with a tile you're moving", null,
+                    Icon.APPS, "Rearranging streaming services or apps keeps the tile you're moving on screen, however far you take it"),
             new Entry("NextDNS from your phone", "Dec 5", "The My NextDNS QR code opens on your phone reliably", null,
                     Icon.WIFI, "The QR code points at the TV's real Wi-Fi or Ethernet address, not a side network the phone can't reach",
                     Icon.SHIELD, "The page opens straight away instead of stalling, and the TV says when your phone has opened it"),
