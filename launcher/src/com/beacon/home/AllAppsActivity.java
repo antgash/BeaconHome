@@ -187,6 +187,7 @@ public class AllAppsActivity extends Activity {
             V.ellipsize(tv);
             t.addView(tv, U.flp(U.MATCH, U.WRAP, Gravity.BOTTOM, 8, 0, 8, 9));
         }
+        if (a.sourceIcon != null) t.addView(Shortcuts.badge(this, a.sourceIcon, 22), U.flp(V.dp(22), V.dp(22), Gravity.TOP | Gravity.START, 7, 7, 0, 0));
         // Veil's pin badge: a small accent circle with a pin, top right, on apps pinned to Home.
         final FrameLayout badge = new FrameLayout(this);
         badge.setBackground(V.shape(V.accent(), 10, 0));
@@ -219,8 +220,9 @@ public class AllAppsActivity extends Activity {
             if (pinned) sheet.add(L.s(this, R.string.unpin_home), Icon.UNPIN, () -> { Apps.unpin(this, allApps, a.pkg); badge.setVisibility(View.GONE); });
             else sheet.add(L.s(this, R.string.pin_home), Icon.PIN, () -> { if (Apps.pin(this, allApps, a.pkg)) badge.setVisibility(View.VISIBLE); else showLimit(); });
             sheet.add(L.s(this, R.string.open), Icon.PLAY, () -> Apps.launch(this, a));
-            sheet.add(L.s(this, R.string.app_info), Icon.INFO, () -> Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.pkg))));
-            sheet.add(L.s(this, R.string.hide), Icon.EYE, () -> { prefs.edit().putBoolean("hide_" + a.pkg, true).apply(); recreate(); });
+            sheet.add(L.s(this, R.string.app_info), Icon.INFO, () -> Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.sourcePkg()))));
+            if (a.shortcut != null) sheet.add(L.s(this, R.string.remove_shortcut), Icon.UNPIN, () -> { Shortcuts.remove(this, allApps, a); recreate(); });
+            else sheet.add(L.s(this, R.string.hide), Icon.EYE, () -> { prefs.edit().putBoolean("hide_" + a.pkg, true).apply(); recreate(); });
             sheet.show();
             return true;
         });

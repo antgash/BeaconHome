@@ -36,6 +36,13 @@ final class Apps {
         Drawable icon;
         String category;
         int color = 0xFF2A2F3A;
+        /** Set for a shortcut another app pinned (see {@link Shortcuts}); pkg is then its key, not a package. */
+        android.content.pm.ShortcutInfo shortcut;
+        /** For a shortcut: the icon of the app that made it, shown as a small badge. */
+        Drawable sourceIcon;
+
+        /** The real package: the app itself, or the app a shortcut belongs to. */
+        String sourcePkg() { return shortcut != null ? shortcut.getPackage() : pkg; }
     }
 
     private static final Map<String, String> KNOWN = new HashMap<>();
@@ -82,6 +89,7 @@ final class Apps {
         for (ResolveInfo ri : pm.queryIntentActivities(tv, 0)) add(c, pm, prefs, map, ri);
         Intent phone = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         for (ResolveInfo ri : pm.queryIntentActivities(phone, 0)) add(c, pm, prefs, map, ri);
+        Shortcuts.addTo(c, pm, map);
         List<App> out = new ArrayList<>(map.values());
         Collections.sort(out, (a, b) -> a.label.compareToIgnoreCase(b.label));
         return out;
@@ -252,6 +260,7 @@ final class Apps {
     }
 
     static boolean launch(Context c, App a) {
+        if (a.shortcut != null) return Shortcuts.launch(c, a);
         Intent i = new Intent(Intent.ACTION_MAIN);
         i.setComponent(a.component);
         i.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);

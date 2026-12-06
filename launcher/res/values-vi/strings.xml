@@ -390,4 +390,7 @@
     <string name="cws_order_hint">Ứng dụng ở trên được ưu tiên</string>
     <string name="cws_none">Ứng dụng khác sẽ hiện ở đây khi chúng thêm nội dung vào Xem tiếp của mình</string>
     <string name="cws_sub_mix">Nuvio + %d ứng dụng khác</string>
+    <string name="shortcut_added_home">Đã thêm %1$s vào Màn hình chính</string>
+    <string name="shortcut_added_apps">Đã thêm %1$s vào Tất cả ứng dụng · hàng Màn hình chính đã đầy</string>
+    <string name="remove_shortcut">Xóa lối tắt</string>
 </resources>

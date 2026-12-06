@@ -396,4 +396,7 @@
     <string name="cws_order_hint">Aplikacje u góry mają pierwszeństwo</string>
     <string name="cws_none">Inne aplikacje pojawią się tu, gdy dodadzą coś do własnego Oglądaj dalej</string>
     <string name="cws_sub_mix">Nuvio + %d inne aplikacje</string>
+    <string name="shortcut_added_home">Dodano %1$s do ekranu głównego</string>
+    <string name="shortcut_added_apps">Dodano %1$s do Wszystkich aplikacji · rząd na ekranie głównym jest pełny</string>
+    <string name="remove_shortcut">Usuń skrót</string>
 </resources>
