@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## App shortcuts on Home
+
+**Dec 6** · Apps can add their shortcuts to beacon, like a Steam shortcut from Artemis
+
+- An app's Add to home screen option (e.g. Create shortcut in Artemis) now works with beacon
+- The shortcut goes on the Home row, or into All apps when the row is full, with the app's icon in its corner
+- Hold OK on it in All apps to remove it; on Home you can rearrange or unpin it like any app
+
 ## Full changelog
 
 **Dec 6** · This list shows the latest 10 updates, with a QR code to the rest
