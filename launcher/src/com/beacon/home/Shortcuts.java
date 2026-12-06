@@ -84,7 +84,7 @@ final class Shortcuts {
     private static final Object[][] ART = {
             // name pattern, label, icon, banner
             {java.util.regex.Pattern.compile("(?i)\\bsteam\\b"), "Steam", R.drawable.shortcut_steam_icon, R.drawable.shortcut_steam_banner},
-            {java.util.regex.Pattern.compile("(?i)big\\s*box|launchbox"), "Big Box", R.drawable.shortcut_bigbox_icon, R.drawable.shortcut_bigbox_banner},
+            {java.util.regex.Pattern.compile("(?i)big\\s*box|launchbox"), "Big Box", R.drawable.shortcut_bigbox_icon2, R.drawable.shortcut_bigbox_banner},
     };
 
     private static void dressUp(Context c, Apps.App a) {
