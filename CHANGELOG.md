@@ -11,6 +11,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 - An app's Add to home screen option (e.g. Create shortcut in Artemis) now works with beacon
 - The shortcut goes on the Home row, or into All apps when the row is full, with the app's icon in its corner
 - Hold OK on it in All apps to remove it; on Home you can rearrange or unpin it like any app
+- Steam and Big Box shortcuts look like the real apps, with their own icons and TV banners
 
 ## Full changelog
 
