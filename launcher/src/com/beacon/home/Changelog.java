@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Screensaver: movies and shows only", "Dec 6", "No more game trailers or other apps' picks in the screensaver", null,
+                    Icon.MOON, "The screensaver no longer borrows other apps' home-screen rows, like games or YouTube",
+                    Icon.PLAY, "With little in Continue watching, more titles from your streaming services fill in instead"),
             new Entry("Rearrange follows the tile", "Dec 6", "The row scrolls along with a tile you're moving", null,
                     Icon.APPS, "Rearranging streaming services or apps keeps the tile you're moving on screen, however far you take it"),
             new Entry("NextDNS from your phone", "Dec 5", "The My NextDNS QR code opens on your phone reliably", null,

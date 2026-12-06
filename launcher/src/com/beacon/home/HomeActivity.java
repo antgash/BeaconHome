@@ -489,7 +489,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (player != null) { player.stop(); configurePlayer(); if (started) player.start(false); }
         } else if (U.P_NAME.equals(key) || U.P_GREET.equals(key)) {
             if (heroKey == null || "greet".equals(heroKey)) showGreeting();
-        } else if (U.P_HERO_FILL.equals(key) || "tmdb_key".equals(key)) {
+        } else if ("tmdb_key".equals(key)) {
             loadNuvio();
             fillRows();
         } else if (key.startsWith("cat_") || key.startsWith("hide_") || key.equals("pins")) {
@@ -5016,9 +5016,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      */
     private void loadNuvio(final boolean quiet) {
         nuvioAt = System.currentTimeMillis();
-        final boolean fill = prefs.getBoolean(U.P_HERO_FILL, true);
         U.IO.execute(() -> {
-            final Nuvio.Result r = Nuvio.load(getApplicationContext(), fill);
+            final Nuvio.Result r = Nuvio.load(getApplicationContext());
             Nuvio.applyWallpapers(getApplicationContext(), r, false);
             final StringBuilder sg = new StringBuilder();
             CwSources.noteSeen(getApplicationContext(), r.otherContinue);
@@ -5140,12 +5139,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (nr != null) {
             final Nuvio.Result fr = nr;
             U.IO.execute(() -> {
-                final List<Nuvio.Item> more = Streaming.ambientExtras(getApplicationContext(), 5, 8);
+                final List<Nuvio.Item> more = Streaming.ambientExtras(getApplicationContext(), pool);
                 U.MAIN.post(() -> { if (ambientView == av) av.addItems(more); });
                 if (Nuvio.applyWallpapers(getApplicationContext(), fr, true) > 0) U.MAIN.post(() -> {
                     if (ambientView == av) {
                         List<Nuvio.Item> p2 = new ArrayList<>(fr.continueWatching);
                         p2.addAll(fr.picks);
+                        p2.addAll(more); // keep the streaming titles added above
                         av.setItems(p2);
                     }
                 });

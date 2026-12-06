@@ -42,7 +42,6 @@ final class U {
     static final String P_LIFT = "lift_astronaut";
     static final String P_AMBIENT_MIN = "ambient_min";
     static final String P_HERO_SECS = "hero_secs";
-    static final String P_HERO_FILL = "hero_fill";
     static final String P_NAME = "name";
     static final String P_GREET = "greet";
     static final String P_GLASS = "glass";

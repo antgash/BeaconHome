@@ -65,14 +65,14 @@ final class Nuvio {
         final List<Item> continueWatching = new ArrayList<>();
         /** Other apps' Watch Next items, newest first. Only used when Continue watching isn't set to Nuvio only. */
         final List<Item> otherContinue = new ArrayList<>();
-        int nuvioPicks, nuvioContinue, otherPicks;
+        int nuvioPicks, nuvioContinue;
         String error;
         final Set<String> channels = new HashSet<>();
     }
 
     private Nuvio() {}
 
-    static Result load(Context c, boolean fillFromOthers) {
+    static Result load(Context c) {
         U.nuvio(c);
         Result r = new Result();
         Map<Long, String> channelNames = new HashMap<>();
@@ -87,7 +87,7 @@ final class Nuvio {
             if (ch != null) ch.close();
         }
 
-        List<Item> nuvio = new ArrayList<>(), others = new ArrayList<>();
+        List<Item> nuvio = new ArrayList<>(); // other apps' home-screen rows (games, YouTube, ...) are never used
         Cursor cur = null;
         try {
             cur = c.getContentResolver().query(TvContract.PreviewPrograms.CONTENT_URI, null, null, null, null);
@@ -98,7 +98,7 @@ final class Nuvio {
                     long cid = getLong(cur, "channel_id");
                     it.channel = channelNames.get(cid);
                     if (it.channel != null) r.channels.add(it.channel);
-                    if (it.isNuvio()) nuvio.add(it); else others.add(it);
+                    if (it.isNuvio()) nuvio.add(it);
                 }
             }
         } catch (SecurityException se) {
@@ -137,16 +137,6 @@ final class Nuvio {
         r.nuvioPicks = nuvio.size();
         r.nuvioContinue = nuvioNext.size();
         r.continueWatching.addAll(nuvioNext);
-        if (fillFromOthers) {
-            if (r.picks.size() < 6) {
-                dedupe(others);
-                for (Item it : others) {
-                    if (r.picks.size() >= 24) break;
-                    r.picks.add(it);
-                    r.otherPicks++;
-                }
-            }
-        }
         // continueWatching is the chosen Nuvio app's alone. Other apps' Watch Next entries (another Nuvio build
         // signed in to a different profile, say) join the row only if the person turns off Nuvio only and keeps
         // that app switched on (see CwSources). Their logo_uri is usually the app's own logo, not the title's.

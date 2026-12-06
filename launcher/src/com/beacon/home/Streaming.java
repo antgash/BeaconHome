@@ -209,9 +209,24 @@ final class Streaming {
      * A handful of titles from some of the streaming services' own lists (Top Movies, Top Series, ...), for the
      * screensaver. Blocks on the network the first time; call it off the main thread.
      */
-    static List<Nuvio.Item> ambientExtras(Context c, int services, int perService) {
+    /**
+     * Streaming-service titles for the screensaver, alongside what Nuvio gives (own). Normally 40 (8 from each of 5
+     * services); when Nuvio has fewer than 24 titles of its own (little in Continue watching), the gap is filled with
+     * more service titles, shrinking again as Continue watching grows. Other apps' home-screen rows are never used.
+     */
+    static List<Nuvio.Item> ambientExtras(Context c, List<Nuvio.Item> own) {
+        Set<String> titles = new java.util.HashSet<>();
+        for (Nuvio.Item it : own) if (!TextUtils.isEmpty(it.art())) titles.add(String.valueOf(it.title));
+        int want = AMBIENT_EXTRAS + Math.max(0, AMBIENT_TARGET - titles.size());
         List<Service> pool = new ArrayList<>();
         for (Service s : visible(c)) if (canBrowse(c, s)) pool.add(s);
+        int services = Math.min(AMBIENT_SERVICES, pool.size());
+        return services == 0 ? new ArrayList<>() : ambientExtras(c, pool, services, (want + services - 1) / services);
+    }
+
+    private static final int AMBIENT_SERVICES = 5, AMBIENT_EXTRAS = 40, AMBIENT_TARGET = 24;
+
+    private static List<Nuvio.Item> ambientExtras(Context c, List<Service> pool, int services, int perService) {
         java.util.Collections.shuffle(pool);
         List<Nuvio.Item> out = new ArrayList<>();
         for (int n = 0; n < pool.size() && n < services; n++) {
