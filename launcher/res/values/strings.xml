@@ -30,6 +30,7 @@
     <string name="buffering">Buffering…</string>
     <string name="cancel">Cancel</string>
     <string name="changelog">Changelog</string>
+    <string name="changelog_full">See full change log</string>
     <string name="channel_down">This channel isn\'t working right now</string>
     <string name="channels_failed">Couldn\'t load channels. Check the internet connection.</string>
     <string name="check_updates">Check for updates</string>

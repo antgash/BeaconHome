@@ -30,6 +30,7 @@
     <string name="buffering">Memuat…</string>
     <string name="cancel">Batal</string>
     <string name="changelog">Yang baru</string>
+    <string name="changelog_full">Lihat log perubahan lengkap</string>
     <string name="channel_down">Saluran ini sedang tidak berfungsi</string>
     <string name="channels_failed">Tidak bisa memuat saluran. Periksa koneksi internet.</string>
     <string name="check_updates">Periksa pembaruan</string>

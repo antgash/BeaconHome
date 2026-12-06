@@ -30,6 +30,7 @@
     <string name="buffering">Puffern…</string>
     <string name="cancel">Abbrechen</string>
     <string name="changelog">Neuigkeiten</string>
+    <string name="changelog_full">Vollständiges Änderungsprotokoll ansehen</string>
     <string name="channel_down">Dieser Sender funktioniert gerade nicht</string>
     <string name="channels_failed">Sender konnten nicht geladen werden. Prüfe die Internetverbindung.</string>
     <string name="check_updates">Nach Updates suchen</string>

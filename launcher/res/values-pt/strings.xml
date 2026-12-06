@@ -30,6 +30,7 @@
     <string name="buffering">Carregando…</string>
     <string name="cancel">Cancelar</string>
     <string name="changelog">Novidades</string>
+    <string name="changelog_full">Ver o registro completo de alterações</string>
     <string name="channel_down">Este canal não está funcionando agora</string>
     <string name="channels_failed">Não foi possível carregar os canais. Verifique a conexão com a internet.</string>
     <string name="check_updates">Procurar atualizações</string>
