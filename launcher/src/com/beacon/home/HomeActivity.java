@@ -2812,7 +2812,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private String[] cwTitleNames() { return new String[] {t(R.string.cwt_text), t(R.string.cwt_white), t(R.string.cwt_color)}; }
 
-    /** Continue watching titles: 0 text, 1 white logo (default), 2 colour logo. Cards always use text. */
+    /** Continue watching titles: 0 text, 1 white logo (default), 2 colour logo. */
     private int cwTitles() { return Math.max(0, Math.min(2, prefs.getInt("cw_titles", 1))); }
 
     private String cwSub() {
@@ -2885,9 +2885,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return row;
     }
 
-    /** Picture-first Continue watching tile: title and time left on the art, progress along the bottom. */
+    /**
+     * Picture-first Continue watching tile, with the title (text or the title's logo, per Titles) in the lower left and
+     * progress along the bottom. One and a half times the size when the Streaming row is off and there is room for it.
+     */
     private View cwCard(final Nuvio.Item it, final int idx, final boolean big) {
-        final int w = V.dp(big ? 340 : 124), h = V.dp(big ? 92 : 66);
+        final float k = big ? 1.5f : 1f;   // 1.5x (186x99) when the Streaming row is off
+        final int w = V.dp(124 * k), h = V.dp(66 * k);
         final FrameLayout t = new FrameLayout(this);
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
@@ -2896,29 +2900,47 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setLayoutParams(new LinearLayout.LayoutParams(w, h));
         ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
         t.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        Img.load(this, Img.sized(it.cardArt(), "w500"), V.dp(big ? 340 : 124), b -> { if (b != null) iv.setImageBitmap(b); });
-        View shade = big
-                ? Ui.gradient(this, GradientDrawable.Orientation.LEFT_RIGHT, 0xEB0A0808, 0x330A0808)
-                : Ui.gradient(this, GradientDrawable.Orientation.TOP_BOTTOM, 0x00000000, 0xD0000000);
-        t.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        Img.load(this, Img.sized(it.cardArt(), "w500"), w, b -> { if (b != null) iv.setImageBitmap(b); });
+        t.addView(Ui.gradient(this, GradientDrawable.Orientation.TOP_BOTTOM, 0x00000000, 0xD0000000), new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        final int titles = cwTitles();
         long left = it.durationMs > 0 ? Math.max(0, it.durationMs - it.positionMs) : 0;
-        String sub = !TextUtils.isEmpty(it.episode) ? it.episode : remainingLine(it);
-        if (left > 0) sub = (!TextUtils.isEmpty(it.episode) ? it.episode + "  ·  " : "") + t(R.string.time_left, Nuvio.duration(this, left));
-        LinearLayout tx = U.col(this);
-        tx.setGravity(big ? Gravity.CENTER_VERTICAL : Gravity.BOTTOM);
-        if (big) {
-            TextView lab = V.text(this, t(R.string.resume), 8, 800, V.accent());
-            tx.addView(lab, lp(U.WRAP, U.WRAP, 0, 0, 0, 3));
+        String sub;
+        if (titles > 0) {
+            // Logos: like Pills and Circles, just "S2 E3" for episodes, else the time left.
+            if (!TextUtils.isEmpty(it.episode)) {
+                java.util.regex.Matcher m = EP_NUM.matcher(it.episode);
+                sub = m.find() ? m.group() : it.episode;
+            } else sub = remainingLine(it);
+        } else {
+            sub = !TextUtils.isEmpty(it.episode) ? it.episode : remainingLine(it);
+            if (left > 0) sub = (!TextUtils.isEmpty(it.episode) ? it.episode + "  \u00b7  " : "") + t(R.string.time_left, Nuvio.duration(this, left));
         }
-        TextView title = V.text(this, it.title, big ? 15 : 9.5f, 700, 0xFFFFFFFF);
+        LinearLayout tx = U.col(this);
+        tx.setGravity(Gravity.BOTTOM | Gravity.START);
+        TextView title = V.text(this, it.title, 9.5f * k, 700, 0xFFFFFFFF);
         V.ellipsize(title);
-        tx.addView(title, new LinearLayout.LayoutParams(big ? V.dp(230) : U.MATCH, U.WRAP));
-        TextView st = V.text(this, sub == null ? t(R.string.movie) : sub, big ? 10 : 8, 500, 0xDDFFFFFF);
+        tx.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+        final ImageView logo = new ImageView(this);
+        logo.setScaleType(ImageView.ScaleType.FIT_START);
+        logo.setVisibility(View.GONE);
+        if (titles == 1) logo.setColorFilter(0xFFFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN);
+        final int logoW = Math.round(w * 0.62f), logoH = V.dp(17 * k);
+        tx.addView(logo, new LinearLayout.LayoutParams(logoW, logoH));
+        TextView st = V.text(this, sub == null ? t(R.string.movie) : sub, (titles > 0 ? 7.5f : 8) * k, titles > 0 ? 400 : 500, 0xDDFFFFFF);
         V.ellipsize(st);
-        tx.addView(st, lp(big ? V.dp(230) : U.MATCH, U.WRAP, 0, 2, 0, 0));
+        tx.addView(st, lp(U.MATCH, U.WRAP, 0, 2 * k, 0, 0));
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(U.MATCH, U.MATCH);
-        tlp.setMargins(V.dp(big ? 14 : 8), V.dp(big ? 8 : 4), V.dp(8), V.dp(big ? 16 : 11));
+        tlp.setMargins(V.dp(8 * k), V.dp(4 * k), V.dp(8 * k), V.dp(11 * k));
         t.addView(tx, tlp);
+        if (titles > 0) cwLogo(it, logoW, c -> {
+            // Fit the logo in its box, keeping its shape; the title text stays until (and unless) a logo turns up.
+            int lw = Math.min(logoW, Math.round(logoH * (c.getWidth() / (float) c.getHeight())));
+            int lh = Math.round(lw * (c.getHeight() / (float) c.getWidth()));
+            logo.setImageBitmap(c);
+            logo.setLayoutParams(new LinearLayout.LayoutParams(lw, lh));
+            logo.setVisibility(View.VISIBLE);
+            title.setVisibility(View.GONE);
+        });
         if (it.progress() > 0) {
             FrameLayout bar = new FrameLayout(this);
             bar.setBackground(V.shape(0x59FFFFFF, 2, 0));
@@ -2927,8 +2949,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             fill.setPivotX(0);
             fill.setScaleX(it.progress());
             bar.addView(fill, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-            FrameLayout.LayoutParams blp = U.flp(U.MATCH, V.dp(3), Gravity.BOTTOM);
-            blp.setMargins(V.dp(big ? 14 : 8), 0, V.dp(big ? 14 : 8), V.dp(5));
+            FrameLayout.LayoutParams blp = U.flp(U.MATCH, V.dp(3 * k), Gravity.BOTTOM);
+            blp.setMargins(V.dp(8 * k), 0, V.dp(8 * k), V.dp(5 * k));
             t.addView(bar, blp);
         }
         final View ring = new View(this);
@@ -3918,8 +3940,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             queued += left / 60000;
             final int style = cwStyle();
             if (style >= 2) {
-                View card = cwCard(it, idx, false);
+                boolean big = prefs.getBoolean("svc_off", false);
+                View card = cwCard(it, idx, big);
                 addToRow(cwRow, card);
+                if (big) ((LinearLayout.LayoutParams) card.getLayoutParams()).rightMargin = V.dp(18);   // a little more room between the bigger cards
                 continue;
             }
             final boolean rings = style == 1;
@@ -3997,7 +4021,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private static final java.util.regex.Pattern EP_NUM = java.util.regex.Pattern.compile("^S\\d+ E\\d+");
 
     /**
-     * Continue watching Titles = White logo / Color logo (Pills and Circles): the title's own logo, centred in the
+     * Continue watching Titles = White logo / Color logo (Pills and Circles; Cards use cwCard): the title's own logo, centred in the
      * card, with a small line under it (time left, or just "S2 E3" for episodes). White logos follow the text colour
      * (dark on the Fill focus); colour logos keep their own colours. Shows the title as text until a logo turns up,
      * and keeps it when there is none.
@@ -4028,36 +4052,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         tx.addView(logo, new LinearLayout.LayoutParams(maxW, logoH));
         tx.addView(s, lp(tw, U.WRAP, 0, 3, 0, 0));
         s.setPadding(0, 0, 0, 0);
-        final Runnable[] show = new Runnable[1];
-        show[0] = () -> {
-            String url = it.logo;
-            if (TextUtils.isEmpty(url)) return;
-            Img.load(this, Img.sized(url, "w300"), maxW, b -> {
-                if (b == null) return;
-                Bitmap c = trimClear(b);
-                int w = Math.min(maxW, Math.round(logoH * (c.getWidth() / (float) c.getHeight())));
-                int h = Math.round(w * (c.getHeight() / (float) c.getWidth()));
-                logo.setImageBitmap(c);
-                logo.setLayoutParams(new LinearLayout.LayoutParams(w, h));
-                logo.setVisibility(View.VISIBLE);
-                t.setVisibility(View.GONE);
-                int sw = (int) Math.ceil(s.getPaint().measureText(s.getText().toString())) + indent + V.dp(2);
-                s.setLayoutParams(lp(Math.max(w, sw), U.WRAP, 0, 3, 0, 0));
-                s.setPadding(indent, 0, 0, 0);
-                // Push the pair down by the line's height so the logo itself sits in the middle of the card.
-                s.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-                tx.setPadding(0, s.getMeasuredHeight() + gap, 0, 0);
-            });
-        };
-        if (!TextUtils.isEmpty(it.logo)) show[0].run();
+        cwLogo(it, maxW, c -> {
+            int w = Math.min(maxW, Math.round(logoH * (c.getWidth() / (float) c.getHeight())));
+            int h = Math.round(w * (c.getHeight() / (float) c.getWidth()));
+            logo.setImageBitmap(c);
+            logo.setLayoutParams(new LinearLayout.LayoutParams(w, h));
+            logo.setVisibility(View.VISIBLE);
+            t.setVisibility(View.GONE);
+            int sw = (int) Math.ceil(s.getPaint().measureText(s.getText().toString())) + indent + V.dp(2);
+            s.setLayoutParams(lp(Math.max(w, sw), U.WRAP, 0, 3, 0, 0));
+            s.setPadding(indent, 0, 0, 0);
+            // Push the pair down by the line's height so the logo itself sits in the middle of the card.
+            s.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            tx.setPadding(0, s.getMeasuredHeight() + gap, 0, 0);
+        });
+        return tx;
+    }
+
+    /** The title's logo, trimmed, at most maxW wide: looked up (TMDB, then by title) when Nuvio didn't send one. */
+    private void cwLogo(final Nuvio.Item it, final int maxW, final java.util.function.Consumer<Bitmap> got) {
+        final Runnable show = () -> Img.load(this, Img.sized(it.logo, "w300"), maxW, b -> { if (b != null) got.accept(trimClear(b)); });
+        if (!TextUtils.isEmpty(it.logo)) show.run();
         else U.IO.execute(() -> {
             Context ac = getApplicationContext();
             String l = it.tmdbId > 0 ? Streaming.tmdbLogo(ac, it) : null;
             if (l == null) l = Streaming.logoByTitle(ac, it);
             final String found = l;
-            if (found != null) U.MAIN.post(() -> { it.logo = found; show[0].run(); });
+            if (found != null) U.MAIN.post(() -> { it.logo = found; show.run(); });
         });
-        return tx;
     }
 
     /** Crops the see-through margin some logo sources pad their artwork with. */
