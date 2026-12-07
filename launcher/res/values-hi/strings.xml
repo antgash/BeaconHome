@@ -46,6 +46,7 @@
     <string name="cw_named">%1$s के लिए देखना जारी रखें</string>
     <string name="cw_named_s">%1$s के लिए देखना जारी रखें</string>
     <string name="cw_updated">देखना जारी रखें अपडेट हुआ</string>
+    <string name="cw_sign_in">देखना जारी रखें देखने के लिए इस टीवी पर %1$s में एक बार साइन इन करें</string>
     <string name="switched_profile">%1$s की प्रोफ़ाइल पर स्विच किया</string>
     <string name="switched_profile_s">%1$s की प्रोफ़ाइल पर स्विच किया</string>
     <string name="dock_style">डॉक की शैली</string>

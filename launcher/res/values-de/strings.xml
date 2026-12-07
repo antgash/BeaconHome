@@ -46,6 +46,7 @@
     <string name="cw_named">Weiterschauen für %1$s</string>
     <string name="cw_named_s">Weiterschauen für %1$s</string>
     <string name="cw_updated">Weiterschauen aktualisiert</string>
+    <string name="cw_sign_in">Melde dich einmal auf diesem Fernseher bei %1$s an, um Weiterschauen zu sehen</string>
     <string name="switched_profile">Zum Profil von %1$s gewechselt</string>
     <string name="switched_profile_s">Zum Profil von %1$s gewechselt</string>
     <string name="dock_style">Dock-Stil</string>
