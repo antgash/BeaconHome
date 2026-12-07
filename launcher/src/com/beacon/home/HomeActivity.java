@@ -133,7 +133,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final java.util.Set<String> cwKeys = new java.util.HashSet<>();
     private boolean cwLoadedOnce;
     private TextView cwHead;
-    private final java.util.Set<Object> cwRatingAsked = new java.util.HashSet<>();   // TMDB score looked up once per title
+    // Star ratings by item key, looked up once per title. Kept here, not on the item: Continue watching reloads hand
+    // over fresh items, which would lose a rating stored on the old ones.
+    private final java.util.Map<Object, String> cwRatings = new java.util.HashMap<>();
     private TextView cwSel;   // the backdrop title's full episode name or time left, above the heading
     private View cwAnchor;    // the focused Continue watching item at the last layout, and where it sat
     private int cwAnchorLeft;
@@ -4152,15 +4154,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 line = rest == null ? on.episode : rest.isEmpty() ? m.group() : m.group() + ": " + rest;
             } else line = remainingLine(on);
             if (line == null) line = t(R.string.movie);
-            if (!TextUtils.isEmpty(on.rating)) line += "   " + on.rating;
-            else if (cwRatingAsked.add(on.key())) {
+            final Object rk = on.key();
+            String rating = !TextUtils.isEmpty(on.rating) ? on.rating : cwRatings.get(rk);
+            if (!TextUtils.isEmpty(rating)) line += "   " + rating;
+            else if (!cwRatings.containsKey(rk)) {
+                cwRatings.put(rk, null);   // asked
                 final Nuvio.Item it = on;
                 U.IO.execute(() -> {
                     // TMDB when the item has an id; Nuvio's Continue watching has none, so then IMDb's via Cinemeta.
                     String r = it.tmdbId > 0 ? Streaming.tmdbRating(getApplicationContext(), it) : null;
                     if (r == null) r = Streaming.ratingByTitle(getApplicationContext(), it);
                     final String got = r;
-                    if (got != null) U.MAIN.post(() -> { it.rating = got; syncCwSel(); });
+                    U.MAIN.post(() -> { cwRatings.put(rk, got == null ? "" : got); if (got != null) syncCwSel(); });
                 });
             }
         }

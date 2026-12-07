@@ -555,12 +555,32 @@ private static List<Row> catalogGenreRows(final Context c, final Service s) {
         for (String type : series ? new String[] {"series", "movie"} : new String[] {"movie", "series"}) {
             JSONObject m = metaFor(c, it, type);
             if (m == null) continue;
-            String r = m.optString("imdbRating", "");
-            if (TextUtils.isEmpty(r) || "null".equals(r)) return null;
-            try { if (Double.parseDouble(r) <= 0) return null; } catch (NumberFormatException e) { return null; }
-            return "\u2605 " + r;
+            String r = score(m.optString("imdbRating", ""));
+            String imdb = m.optString("imdb_id", m.optString("id", ""));
+            if (r == null && imdb.startsWith("tt")) {
+                // search results can leave the score out: the title's full Cinemeta entry has it
+                JSONObject full = cachedJson(c, "https://v3-cinemeta.strem.io/meta/" + type + "/" + imdb + ".json");
+                JSONObject fm = full == null ? null : full.optJSONObject("meta");
+                if (fm != null) r = score(fm.optString("imdbRating", ""));
+            }
+            if (r == null && imdb.startsWith("tt")) {
+                // last resort: TMDB's score, found by the IMDb id
+                String k = tmdbKey(c);
+                JSONObject f = TextUtils.isEmpty(k) ? null
+                        : cachedJson(c, "https://api.themoviedb.org/3/find/" + imdb + "?api_key=" + k + "&external_source=imdb_id");
+                JSONArray res = f == null ? null : f.optJSONArray("series".equals(type) ? "tv_results" : "movie_results");
+                JSONObject o = res == null || res.length() == 0 ? null : res.optJSONObject(0);
+                double v = o == null ? 0 : o.optDouble("vote_average", 0);
+                if (v > 0) r = String.format(java.util.Locale.ROOT, "%.1f", v);
+            }
+            return r == null ? null : "\u2605 " + r;
         }
         return null;
+    }
+
+    private static String score(String r) {
+        if (TextUtils.isEmpty(r) || "null".equals(r)) return null;
+        try { return Double.parseDouble(r) > 0 ? r : null; } catch (NumberFormatException e) { return null; }
     }
 
     private static Set<String> words(String s) {
