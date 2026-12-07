@@ -2887,10 +2887,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /**
      * Picture-first Continue watching tile, with the title (text or the title's logo, per Titles) in the lower left and
-     * progress along the bottom. Twice the size when the Streaming row is off and there is room for it.
+     * progress along the bottom. One and a half times the size when the Streaming row is off and there is room for it.
      */
     private View cwCard(final Nuvio.Item it, final int idx, final boolean big) {
-        final int k = big ? 2 : 1;
+        final float k = big ? 1.5f : 1f;   // 1.5x (186x99) when the Streaming row is off
         final int w = V.dp(124 * k), h = V.dp(66 * k);
         final FrameLayout t = new FrameLayout(this);
         t.setFocusable(true);
@@ -3940,8 +3940,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             queued += left / 60000;
             final int style = cwStyle();
             if (style >= 2) {
-                View card = cwCard(it, idx, prefs.getBoolean("svc_off", false));
+                boolean big = prefs.getBoolean("svc_off", false);
+                View card = cwCard(it, idx, big);
                 addToRow(cwRow, card);
+                if (big) ((LinearLayout.LayoutParams) card.getLayoutParams()).rightMargin = V.dp(18);   // a little more room between the bigger cards
                 continue;
             }
             final boolean rings = style == 1;
