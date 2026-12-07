@@ -32,6 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Back to your last channel", "Dec 7", "Press Left while watching Live TV to jump to the channel you were just on", null,
+                    Icon.PREV, "Left on the remote flips back to your previous channel, and Left again returns, like a TV's Last button",
+                    Icon.APPS, "Nothing happens until you've watched a second channel. OK still opens the channel list over the picture",
+                    Icon.CHECK, "Works the same in the Live TV app"),
             new Entry("Streaming row settings in one place", "Dec 7", "Features has a Streaming row section, like Screensaver and Weather", null,
                     Icon.EYE, "Open Features > Streaming row to choose its Contents: Off, Streaming services or one of your Nuvio collections",
                     Icon.APPS, "Wallpaper art (On/Off) sits with it, so both streaming row settings are together",

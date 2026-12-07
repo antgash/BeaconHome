@@ -129,6 +129,8 @@ public class GuideActivity extends Activity {
     private View bFill;
 
     private Ch playing; private int streamIdx;
+    /** channel watched full screen now / just before it (Left on the remote swaps back) */
+    private Ch watchedCh, prevCh;
     private String pendingCh;
     private boolean softPending; // last-watched channel: focus it only if the filters already show it
     private final Runnable previewTask = this::previewFocused;
@@ -1240,6 +1242,25 @@ public class GuideActivity extends Activity {
     private void watch(Ch c) {
         if (playing != c || !video.isPlaying()) play(c, 0);
         setMode(PLAYER);
+        noteWatched(c);
+    }
+
+    private void noteWatched(Ch c) {
+        if (c == null || (watchedCh != null && watchedCh.key().equals(c.key()))) return;
+        prevCh = watchedCh;
+        watchedCh = c;
+    }
+
+    /** Left while watching: back to the previous channel; nothing if there isn't one yet. */
+    private void previousChannel() {
+        if (prevCh == null) return;
+        Ch c = prevCh;
+        // the channel list may have been reloaded since; prefer the current copy
+        for (Ch a : all) if (a.key().equals(c.key())) { c = a; break; }
+        noteWatched(c);
+        grid.focus(c);
+        play(c, 0);
+        showBanner();
     }
 
     private int playToken;
@@ -1346,6 +1367,7 @@ public class GuideActivity extends Activity {
         Ch c = rows.get(i);
         grid.focus(c);
         play(c, 0);
+        noteWatched(c);
         showBanner();
     }
 
@@ -1497,7 +1519,7 @@ public class GuideActivity extends Activity {
             switch (code) {
                 case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_CHANNEL_UP: zap(-1); return true;
                 case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_CHANNEL_DOWN: zap(1); return true;
-                case KeyEvent.KEYCODE_DPAD_LEFT: setMode(OVERLAY); onFocusChanged(); return true;
+                case KeyEvent.KEYCODE_DPAD_LEFT: previousChannel(); return true;  // OK still opens the channel list
                 case KeyEvent.KEYCODE_DPAD_RIGHT: case KeyEvent.KEYCODE_INFO: showBanner(); return true;
                 case KeyEvent.KEYCODE_MENU: openMenu(playing); return true;
                 case KeyEvent.KEYCODE_BACK: setMode(GRID); return true;
