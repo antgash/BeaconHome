@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Continue watching cards with logos
+
+**Dec 7** · The Cards style now shows title logos too, and gets bigger when there's room
+
+- Cards follow the Titles setting: text, white logo or colour logo, in the lower left of each card
+- With a logo, episodes show just "S2 E3" under it and movies the time left, like Pills and Circles
+- When the Streaming row is off, the cards are bigger, with a little more space between them
+
 ## App shortcuts on Home
 
 **Dec 6** · Apps can add their shortcuts to beacon, like a Steam shortcut from Artemis
