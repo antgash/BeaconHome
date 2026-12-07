@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Less repeating on Continue watching
+
+**Dec 7** · With the Cards style, a title on the backdrop isn't repeated on its card
+
+- The card whose title artwork is on the backdrop hides its title or logo, keeping just the episode or time left
+
 ## Continue watching cards with logos
 
 **Dec 7** · The Cards style now shows title logos too, and gets bigger when there's room
