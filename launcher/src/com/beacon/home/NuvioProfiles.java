@@ -92,7 +92,12 @@ final class NuvioProfiles {
         final Context app = c.getApplicationContext();
         final Bundle extras = new Bundle();
         if (force) extras.putBoolean("force", true);
-        U.IO.execute(() -> {
+        // Nuvio does the refresh inside this call and answers when the row is republished. Waiting keeps Nuvio
+        // at beacon's priority meanwhile; a background job of its own can be held back for hours by Android
+        // when Nuvio is seldom opened on this TV (onn stick). Its own thread, so other loads don't queue behind it.
+        // Older Nuvio builds ignore "wait" and answer at once, as before.
+        extras.putBoolean("wait", true);
+        new Thread(() -> {
             for (String pkg : sources()) {
                 try {
                     Bundle r = app.getContentResolver().call(uri(pkg), CW_REFRESH, null, extras);
@@ -109,7 +114,7 @@ final class NuvioProfiles {
                     Log.d(TAG, "Continue watching refresh not offered by " + pkg);
                 }
             }
-        });
+        }, "cw-refresh").start();
     }
 
     // ------------------------------------------------------------------ default badges
