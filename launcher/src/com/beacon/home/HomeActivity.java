@@ -4153,11 +4153,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             } else line = remainingLine(on);
             if (line == null) line = t(R.string.movie);
             if (!TextUtils.isEmpty(on.rating)) line += "   " + on.rating;
-            else if (on.tmdbId > 0 && cwRatingAsked.add(on.key())) {
+            else if (cwRatingAsked.add(on.key())) {
                 final Nuvio.Item it = on;
                 U.IO.execute(() -> {
-                    String r = Streaming.tmdbRating(getApplicationContext(), it);
-                    if (r != null) U.MAIN.post(() -> { it.rating = r; syncCwSel(); });
+                    // TMDB when the item has an id; Nuvio's Continue watching has none, so then IMDb's via Cinemeta.
+                    String r = it.tmdbId > 0 ? Streaming.tmdbRating(getApplicationContext(), it) : null;
+                    if (r == null) r = Streaming.ratingByTitle(getApplicationContext(), it);
+                    final String got = r;
+                    if (got != null) U.MAIN.post(() -> { it.rating = got; syncCwSel(); });
                 });
             }
         }

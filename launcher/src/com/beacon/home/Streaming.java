@@ -545,6 +545,24 @@ private static List<Row> catalogGenreRows(final Context c, final Service s) {
         return null;
     }
 
+    /**
+     * Star rating for an item that only has a name (Nuvio's Continue watching): the IMDb score from the same cached
+     * Cinemeta search the logo comes from, as "★ 8.1"; null when there is none.
+     */
+    static String ratingByTitle(Context c, Nuvio.Item it) {
+        if (it == null || TextUtils.isEmpty(it.title)) return null;
+        boolean series = !TextUtils.isEmpty(it.episode) || "series".equals(it.type);
+        for (String type : series ? new String[] {"series", "movie"} : new String[] {"movie", "series"}) {
+            JSONObject m = metaFor(c, it, type);
+            if (m == null) continue;
+            String r = m.optString("imdbRating", "");
+            if (TextUtils.isEmpty(r) || "null".equals(r)) return null;
+            try { if (Double.parseDouble(r) <= 0) return null; } catch (NumberFormatException e) { return null; }
+            return "\u2605 " + r;
+        }
+        return null;
+    }
+
     private static Set<String> words(String s) {
         Set<String> out = new HashSet<>();
         if (s == null) return out;
