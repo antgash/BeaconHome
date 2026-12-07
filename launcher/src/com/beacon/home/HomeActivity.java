@@ -2919,11 +2919,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         tx.setGravity(Gravity.BOTTOM | Gravity.START);
         TextView title = V.text(this, it.title, 9.5f * k, 700, 0xFFFFFFFF);
         V.ellipsize(title);
+        title.setTag(CW_TITLE);
         tx.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         final ImageView logo = new ImageView(this);
         logo.setScaleType(ImageView.ScaleType.FIT_START);
         logo.setVisibility(View.GONE);
         if (titles == 1) logo.setColorFilter(0xFFFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN);
+        logo.setTag(CW_TITLE);
         final int logoW = Math.round(w * 0.62f), logoH = V.dp(17 * k);
         tx.addView(logo, new LinearLayout.LayoutParams(logoW, logoH));
         TextView st = V.text(this, sub == null ? t(R.string.movie) : sub, (titles > 0 ? 7.5f : 8) * k, titles > 0 ? 400 : 500, 0xDDFFFFFF);
@@ -2963,6 +2965,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
             ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
             V.tileGlow(t, has, 12, 1.06f);
+            cwTitleShown(t, !has);
             if (has) {
                 cwCount.setText(cwItems.size() > 1 ? t(R.string.x_of_y, idx + 1, cwItems.size()) : "");
                 showItem(it, "");
@@ -3990,6 +3993,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout tx = U.col(this);
             TextView t = V.text(this, it.title, 12, 700, V.TEXT);
             V.ellipsize(t);
+            t.setTag(CW_TITLE);
             String sub = !TextUtils.isEmpty(it.episode) ? it.episode : remainingLine(it);
             if (rings && !TextUtils.isEmpty(it.episode) && it.durationMs > 0) sub = it.episode + "  ·  " + remainingLine(it);
             TextView s = V.dim(V.text(this, sub == null ? t(R.string.movie) : sub, 9.5f, 500, V.TEXT), 0.72f);
@@ -4005,6 +4009,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final float r = rings ? 31 : 27;
             p.setOnFocusChangeListener((v, has) -> {
                 V.stylePill(p, has, r, null);
+                cwTitleShown(p, !has);
                 if (has) {
                     cwCount.setText(cwItems.size() > 1 ? t(R.string.x_of_y, idx + 1, cwItems.size()) : "");
                     showItem(it, "");
@@ -4030,6 +4035,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout tx = U.col(this);
         TextView t = V.text(this, it.title, 12, 700, V.TEXT);
         V.ellipsize(t);
+        t.setTag(CW_TITLE);
         String sub;
         if (!TextUtils.isEmpty(it.episode)) {
             java.util.regex.Matcher m = EP_NUM.matcher(it.episode);
@@ -4049,6 +4055,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             logo.setTag(V.R_TINT, Boolean.TRUE);   // and dark on the white Fill focus, like the text
         }
         logo.setVisibility(View.GONE);
+        logo.setTag(CW_TITLE);
         tx.addView(logo, new LinearLayout.LayoutParams(maxW, logoH));
         tx.addView(s, lp(tw, U.WRAP, 0, 3, 0, 0));
         s.setPadding(0, 0, 0, 0);
@@ -4067,6 +4074,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             tx.setPadding(0, s.getMeasuredHeight() + gap, 0, 0);
         });
         return tx;
+    }
+
+    /** Tag on a Continue watching item's title text or logo: hidden while that item is focused. */
+    private static final String CW_TITLE = "cw_title";
+
+    /**
+     * Fades the title (text or logo) of a Continue watching item in or out. The focused item's title is already big on
+     * the backdrop, so its own card, pill or circle shows only the line under it. Fading, not hiding, keeps the
+     * item the same size so the row doesn't shift.
+     */
+    private static void cwTitleShown(View v, boolean shown) {
+        if (CW_TITLE.equals(v.getTag())) v.animate().alpha(shown ? 1f : 0f).setDuration(150).start();
+        else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) cwTitleShown(g.getChildAt(i), shown);
+        }
     }
 
     /** The title's logo, trimmed, at most maxW wide: looked up (TMDB, then by title) when Nuvio didn't send one. */
