@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Pills and circles tuck in
+
+**Dec 7** · Continue watching steps aside for the backdrop, and grows when the Streaming row is off
+
+- When a title's artwork is on the backdrop, its pill or circle drops its words and closes in around the picture
+- With the Streaming row off, pills and circles are 25% bigger
+- That title's full episode name ("S2 E1: Name") or time left and its star rating sit just above Continue watching, so pills, circles and cards leave it out
+
 ## Continue watching keeps up on every TV
 
 **Dec 7** · Updates now arrive on TVs where Nuvio Beacon is seldom opened
