@@ -46,6 +46,7 @@
     <string name="cw_named">%1$s için izlemeye devam et</string>
     <string name="cw_named_s">%1$s için izlemeye devam et</string>
     <string name="cw_updated">İzlemeye devam et güncellendi</string>
+    <string name="cw_sign_in">İzlemeye devam et listesini görmek için bu TV\'de %1$s uygulamasında bir kez oturum açın</string>
     <string name="switched_profile">%1$s profiline geçildi</string>
     <string name="switched_profile_s">%1$s profiline geçildi</string>
     <string name="dock_style">Dock stili</string>

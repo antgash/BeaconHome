@@ -214,6 +214,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Img.setLowMem(lowMem);
         applyIntentExtras(getIntent());
         prefs.registerOnSharedPreferenceChangeListener(this);
+        NuvioProfiles.onCwSignIn = () -> { if (cwRow != null && !isDestroyed()) fillContinue(); };
         root = new FrameLayout(this);
         root.setBackgroundColor(V.BG);
         setContentView(root);
@@ -370,6 +371,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override protected void onDestroy() {
         super.onDestroy();
+        NuvioProfiles.onCwSignIn = null;
         try { getContentResolver().unregisterContentObserver(nuvioObserver); } catch (Throwable ignored) {}
         try { getContentResolver().unregisterContentObserver(profileObserver); } catch (Throwable ignored) {}
         U.MAIN.removeCallbacks(profileReload);
@@ -3959,7 +3961,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwRow.removeAllViews();
         cwItems.clear();
         if (nuvio != null) for (Nuvio.Item it : CwSources.mix(this, nuvio.continueWatching, nuvio.otherContinue)) { if (cwItems.size() < 12) cwItems.add(it); }
-        cwBlock.setVisibility(cwItems.isEmpty() ? View.GONE : View.VISIBLE);
+        final String signIn = cwItems.isEmpty() ? NuvioProfiles.cwSignedOut : null;
+        cwBlock.setVisibility(cwItems.isEmpty() && signIn == null ? View.GONE : View.VISIBLE);
+        if (signIn != null) {
+            // Nuvio is installed here but nobody has signed in to it on this TV, so there's nothing to fetch.
+            // One sign-in is enough: after that the row keeps itself up to date without opening Nuvio.
+            LinearLayout p = V.pill(this, 54, 20, 20);
+            String app = "Nuvio";
+            try { app = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(signIn, 0)).toString(); } catch (Throwable ignored) {}
+            p.addView(V.text(this, t(R.string.cw_sign_in, app), 12, 700, V.TEXT));
+            p.setOnClickListener(v -> { if (!Apps.launchPackage(this, signIn)) Toast.makeText(this, t(R.string.open_nuvio_failed), Toast.LENGTH_SHORT).show(); });
+            addToRow(cwRow, p);
+        }
         int queued = 0;
         for (int i = 0; i < cwItems.size(); i++) {
             final Nuvio.Item it = cwItems.get(i);

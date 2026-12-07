@@ -55,6 +55,21 @@ final class NuvioProfiles {
     private static long cwRefreshAt, cwForceAt;
 
     /**
+     * The Nuvio app that said it has no sign-in on this TV yet (installed, never set up), or null. Its Continue
+     * watching can't come until someone signs in there once; Home shows a card that opens it.
+     */
+    static volatile String cwSignedOut;
+    /** Run on the main thread when {@link #cwSignedOut} changes (Home refills its row). */
+    static volatile Runnable onCwSignIn;
+
+    private static void setCwSignedOut(String pkg) {
+        if (android.text.TextUtils.equals(cwSignedOut, pkg)) return;
+        cwSignedOut = pkg;
+        Runnable r = onCwSignIn;
+        if (r != null) U.MAIN.post(r);
+    }
+
+    /**
      * Asks Nuvio Beacon to fetch the active profile's latest progress in the background and republish
      * its Continue watching, so a title watched on another TV shows here without opening Nuvio. beacon's
      * row updates by itself when it lands (it watches the TV provider). At most every few minutes;
@@ -77,19 +92,29 @@ final class NuvioProfiles {
         final Context app = c.getApplicationContext();
         final Bundle extras = new Bundle();
         if (force) extras.putBoolean("force", true);
-        U.IO.execute(() -> {
+        // Nuvio does the refresh inside this call and answers when the row is republished. Waiting keeps Nuvio
+        // at beacon's priority meanwhile; a background job of its own can be held back for hours by Android
+        // when Nuvio is seldom opened on this TV (onn stick). Its own thread, so other loads don't queue behind it.
+        // Older Nuvio builds ignore "wait" and answer at once, as before.
+        extras.putBoolean("wait", true);
+        new Thread(() -> {
             for (String pkg : sources()) {
                 try {
                     Bundle r = app.getContentResolver().call(uri(pkg), CW_REFRESH, null, extras);
                     if (r != null) {
-                        Log.d(TAG, "Continue watching refresh: " + r.getString("result") + " (" + pkg + ")");
+                        String res = r.getString("result");
+                        Log.d(TAG, "Continue watching refresh: " + res + " (" + pkg + ")");
+                        boolean out = "signed_out".equals(res);
+                        // Signed out: ask again next time Home shows, so the row comes as soon as they've signed in.
+                        if (out) cwRefreshAt = 0;
+                        setCwSignedOut(out ? pkg : null);
                         return;
                     }
                 } catch (Throwable t) {
                     Log.d(TAG, "Continue watching refresh not offered by " + pkg);
                 }
             }
-        });
+        }, "cw-refresh").start();
     }
 
     // ------------------------------------------------------------------ default badges

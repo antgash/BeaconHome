@@ -46,6 +46,7 @@
     <string name="cw_named">%1$s: продолжить просмотр</string>
     <string name="cw_named_s">%1$s: продолжить просмотр</string>
     <string name="cw_updated">«Продолжить просмотр» обновлено</string>
+    <string name="cw_sign_in">Войдите в %1$s на этом телевизоре один раз, чтобы видеть «Продолжить просмотр»</string>
     <string name="switched_profile">Переключено на профиль %1$s</string>
     <string name="switched_profile_s">Переключено на профиль %1$s</string>
     <string name="dock_style">Стиль дока</string>

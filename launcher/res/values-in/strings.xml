@@ -46,6 +46,7 @@
     <string name="cw_named">Lanjutkan menonton %1$s</string>
     <string name="cw_named_s">Lanjutkan menonton %1$s</string>
     <string name="cw_updated">Lanjutkan menonton diperbarui</string>
+    <string name="cw_sign_in">Masuk ke %1$s sekali di TV ini untuk melihat Lanjutkan menonton</string>
     <string name="switched_profile">Beralih ke profil %1$s</string>
     <string name="switched_profile_s">Beralih ke profil %1$s</string>
     <string name="dock_style">Gaya dock</string>

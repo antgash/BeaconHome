@@ -46,6 +46,7 @@
     <string name="cw_named">Reprendre la lecture de %1$s</string>
     <string name="cw_named_s">Reprendre la lecture de %1$s</string>
     <string name="cw_updated">Reprendre la lecture mis à jour</string>
+    <string name="cw_sign_in">Connectez-vous une fois à %1$s sur cette TV pour voir Reprendre la lecture</string>
     <string name="switched_profile">Passé au profil de %1$s</string>
     <string name="switched_profile_s">Passé au profil de %1$s</string>
     <string name="dock_style">Style du dock</string>

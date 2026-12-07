@@ -46,6 +46,7 @@
     <string name="cw_named">%1$s’s continue watching</string>
     <string name="cw_named_s">%1$s’ continue watching</string>
     <string name="cw_updated">Continue watching updated</string>
+    <string name="cw_sign_in">Sign in to %1$s once on this TV to see your Continue watching</string>
     <string name="switched_profile">Switched to %1$s’s profile</string>
     <string name="switched_profile_s">Switched to %1$s’ profile</string>
     <string name="dock_style">Dock style</string>
