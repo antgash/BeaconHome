@@ -4,6 +4,15 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Streaming row settings in one place
+
+**Dec 7** · Features has a Streaming row section, like Screensaver and Weather
+
+- Open Features > Streaming row to choose its Contents: Off, Streaming services or one of your Nuvio collections
+- Wallpaper art (On/Off) sits with it, so both streaming row settings are together
+- Continue watching in Features is now called Continue watching row, and its Apps item is now Included Apps
+- New Animations switch there (off to start): when off, pills and circles keep their titles instead of folding around the backdrop's title
+
 ## Pills and circles tuck in
 
 **Dec 7** · Continue watching steps aside for the backdrop, and grows when the Streaming row is off
