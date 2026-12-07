@@ -388,7 +388,8 @@
     <string name="cws_nuvio_only">Só Nuvio</string>
     <string name="cws_yes">SIM</string>
     <string name="cws_no">NÃO</string>
-    <string name="cws_apps">Apps</string>
+    <string name="cws_apps">Apps incluídos</string>
+    <string name="cw_row">Fileira Continuar assistindo</string>
     <string name="cws_apps_on">%d ATIVOS</string>
     <string name="cws_page">Apps de Continuar assistindo</string>
     <string name="cws_order_hint">Os apps no topo vêm primeiro</string>

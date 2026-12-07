@@ -2504,7 +2504,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(toggleButton(Icon.NUVIO, t(R.string.beacon_badges), t(R.string.beacon_badges_sub), NuvioProfiles.P_BADGES, true),
                     lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             // Continue watching sources: Nuvio only, or the chosen apps in priority order (Apps opens their list)
-            menuPanel.addView(section("cwsrc", Icon.PLAY, t(R.string.cw), this::cwSrcSub, this::addCwSourceRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            menuPanel.addView(section("cwsrc", Icon.PLAY, t(R.string.cw_row), this::cwSrcSub, this::addCwSourceRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             if ("cwsrc".equals(openSection) && menuFocusKey == null && menuKeyed.get("cwsrc") != null) menuFirst = menuKeyed.get("cwsrc");
             // Streaming row opens in place: Contents (Off / Streaming services / a collection), then Wallpaper art
             menuPanel.addView(section("svcrow", Icon.EYE, t(R.string.svc_row), this::svcRowSub, this::addSvcRowRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 14));

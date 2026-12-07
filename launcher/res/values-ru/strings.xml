@@ -401,7 +401,8 @@
     <string name="cws_nuvio_only">Только Nuvio</string>
     <string name="cws_yes">ДА</string>
     <string name="cws_no">НЕТ</string>
-    <string name="cws_apps">Приложения</string>
+    <string name="cws_apps">Включённые приложения</string>
+    <string name="cw_row">Ряд «Продолжить просмотр»</string>
     <string name="cws_apps_on">ВКЛ: %d</string>
     <string name="cws_page">Приложения в «Продолжить просмотр»</string>
     <string name="cws_order_hint">Приложения сверху идут первыми</string>

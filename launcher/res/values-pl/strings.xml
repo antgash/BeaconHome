@@ -392,7 +392,8 @@
     <string name="cws_nuvio_only">Tylko Nuvio</string>
     <string name="cws_yes">TAK</string>
     <string name="cws_no">NIE</string>
-    <string name="cws_apps">Aplikacje</string>
+    <string name="cws_apps">Uwzględnione aplikacje</string>
+    <string name="cw_row">Rząd Oglądaj dalej</string>
     <string name="cws_apps_on">%d WŁ.</string>
     <string name="cws_page">Aplikacje w Oglądaj dalej</string>
     <string name="cws_order_hint">Aplikacje u góry mają pierwszeństwo</string>

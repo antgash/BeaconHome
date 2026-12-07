@@ -399,7 +399,8 @@
     <string name="cws_nuvio_only">Nuvio only</string>
     <string name="cws_yes">YES</string>
     <string name="cws_no">NO</string>
-    <string name="cws_apps">Apps</string>
+    <string name="cws_apps">Included Apps</string>
+    <string name="cw_row">Continue watching row</string>
     <string name="cws_apps_on">%d ON</string>
     <string name="cws_page">Continue watching apps</string>
     <string name="cws_order_hint">Apps at the top come first</string>

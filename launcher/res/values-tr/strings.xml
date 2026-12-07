@@ -388,7 +388,8 @@
     <string name="cws_nuvio_only">Yalnızca Nuvio</string>
     <string name="cws_yes">EVET</string>
     <string name="cws_no">HAYIR</string>
-    <string name="cws_apps">Uygulamalar</string>
+    <string name="cws_apps">Dahil edilen uygulamalar</string>
+    <string name="cw_row">İzlemeye devam et satırı</string>
     <string name="cws_apps_on">%d AÇIK</string>
     <string name="cws_page">İzlemeye devam et uygulamaları</string>
     <string name="cws_order_hint">Üstteki uygulamalar önce gelir</string>

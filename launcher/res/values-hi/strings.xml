@@ -388,7 +388,8 @@
     <string name="cws_nuvio_only">सिर्फ़ Nuvio</string>
     <string name="cws_yes">हाँ</string>
     <string name="cws_no">नहीं</string>
-    <string name="cws_apps">ऐप्स</string>
+    <string name="cws_apps">शामिल ऐप्स</string>
+    <string name="cw_row">देखना जारी रखें पंक्ति</string>
     <string name="cws_apps_on">%d चालू</string>
     <string name="cws_page">देखना जारी रखें ऐप्स</string>
     <string name="cws_order_hint">ऊपर वाले ऐप्स पहले आते हैं</string>
