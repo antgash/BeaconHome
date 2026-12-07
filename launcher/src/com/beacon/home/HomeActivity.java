@@ -133,6 +133,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final java.util.Set<String> cwKeys = new java.util.HashSet<>();
     private boolean cwLoadedOnce;
     private TextView cwHead;
+    // Star ratings by item key, looked up once per title. Kept here, not on the item: Continue watching reloads hand
+    // over fresh items, which would lose a rating stored on the old ones.
+    private final java.util.Map<Object, String> cwRatings = new java.util.HashMap<>();
+    private TextView cwSel;   // the backdrop title's full episode name or time left, above the heading
+    private View cwAnchor;    // the focused Continue watching item at the last layout, and where it sat
+    private int cwAnchorLeft;
 
     // state
     private boolean ambient, started, coldStart = true, swallowUp, receiversOn;
@@ -2932,6 +2938,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         tx.addView(logo, new LinearLayout.LayoutParams(logoW, logoH));
         TextView st = V.text(this, sub == null ? t(R.string.movie) : sub, (titles > 0 ? 7.5f : 8) * k, titles > 0 ? 400 : 500, 0xDDFFFFFF);
         V.ellipsize(st);
+        st.setTag(CW_TITLE);   // the line above the heading carries it while the backdrop shows this title
         tx.addView(st, lp(U.MATCH, U.WRAP, 0, 2 * k, 0, 0));
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(U.MATCH, U.MATCH);
         tlp.setMargins(V.dp(8 * k), V.dp(4 * k), V.dp(8 * k), V.dp(11 * k));
@@ -3680,6 +3687,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildContinue(LinearLayout col) {
         cwBlock = U.col(this);
+        cwSel = V.dim(V.text(this, "", 12.5f, 400, V.TEXT), 0.72f);
+        V.ellipsize(cwSel);
+        cwSel.setPadding(V.dp(EDGE + 6), 0, V.dp(EDGE), 0);   // indented a little from the heading
+        cwSel.setVisibility(View.INVISIBLE);
+        cwBlock.addView(cwSel, lp(U.MATCH, U.WRAP, 0, 0, 0, 2));
         LinearLayout h = U.row(this);
         h.setGravity(Gravity.BOTTOM);
         h.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
@@ -3692,6 +3704,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         h.addView(cwTonight, lp(U.WRAP, U.WRAP, 8, 0, 0, 4));
         cwBlock.addView(h);
         cwRow = row(cwBlock, 11);
+        // Pills opening and closing must not slide the selected item along: keep it where it was.
+        cwRow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            View f = cwRow.getFocusedChild();
+            if (f != null && f == cwAnchor && f.getLeft() != cwAnchorLeft && cwRow.getParent() instanceof HorizontalScrollView)
+                ((HorizontalScrollView) cwRow.getParent()).scrollBy(f.getLeft() - cwAnchorLeft, 0);
+            cwAnchor = f;
+            cwAnchorLeft = f == null ? 0 : f.getLeft();
+        });
         cwBlock.addView(space(8));
         col.addView(cwBlock, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         cwBlock.setVisibility(View.GONE);
@@ -3968,7 +3988,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 continue;
             }
             final boolean rings = style == 1;
-            LinearLayout p = rings ? V.pill(this, 62, 3, 20) : V.pill(this, 54, 6, 17);
+            final float S = cwPillScale();
+            final float padS = rings ? 3 * S : 6 * S, padE = rings ? 20 * S : 17 * S;
+            LinearLayout p = rings ? V.pill(this, 62 * S, padS, padE) : V.pill(this, 54 * S, padS, padE);
             if (rings) {
                 FrameLayout box = new FrameLayout(this);
                 final ProgressRing ring = new ProgressRing(this, it.progress());
@@ -3978,19 +4000,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 V.circle(thumb);
                 ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
                 thumb.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-                Img.load(this, Img.sized(it.cardArt(), "w500"), V.dp(80), b2 -> { if (b2 != null) iv.setImageBitmap(b2); });
-                box.addView(thumb, U.flp(V.dp(49), V.dp(49), Gravity.CENTER));
-                p.addView(box, new LinearLayout.LayoutParams(V.dp(58), V.dp(58)));
+                Img.load(this, Img.sized(it.cardArt(), "w500"), V.dp(80 * S), b2 -> { if (b2 != null) iv.setImageBitmap(b2); });
+                box.addView(thumb, U.flp(V.dp(49 * S), V.dp(49 * S), Gravity.CENTER));
+                p.addView(box, new LinearLayout.LayoutParams(V.dp(58 * S), V.dp(58 * S)));
             } else {
             FrameLayout thumb = new FrameLayout(this);
             thumb.setBackground(V.shape(0x1AFFFFFF, 21, 0));
             V.round(thumb, -1);
             ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
             thumb.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-            Img.load(this, Img.sized(it.cardArt(), "w500"), V.dp(80), b -> { if (b != null) iv.setImageBitmap(b); });
+            Img.load(this, Img.sized(it.cardArt(), "w500"), V.dp(92 * S), b -> { if (b != null) iv.setImageBitmap(b); });
             if (it.progress() > 0) {
                 View shadeV = Ui.gradient(this, GradientDrawable.Orientation.TOP_BOTTOM, 0x00000000, 0x8C000000);
-                thumb.addView(shadeV, U.flp(U.MATCH, V.dp(14), Gravity.BOTTOM));
+                thumb.addView(shadeV, U.flp(U.MATCH, V.dp(14 * S), Gravity.BOTTOM));
                 FrameLayout bar = new FrameLayout(this);
                 bar.setBackground(V.shape(0x59FFFFFF, 2, 0));
                 View fill = new View(this);
@@ -3998,33 +4020,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 fill.setPivotX(0);
                 fill.setScaleX(it.progress());
                 bar.addView(fill, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-                FrameLayout.LayoutParams blp = U.flp(U.MATCH, V.dp(2), Gravity.BOTTOM);
-                blp.setMargins(V.dp(13), 0, V.dp(13), V.dp(5));
+                FrameLayout.LayoutParams blp = U.flp(U.MATCH, V.dp(2 * S), Gravity.BOTTOM);
+                blp.setMargins(V.dp(13 * S), 0, V.dp(13 * S), V.dp(5 * S));
                 thumb.addView(bar, blp);
             }
-            p.addView(thumb, new LinearLayout.LayoutParams(V.dp(74), V.dp(42)));
+            p.addView(thumb, new LinearLayout.LayoutParams(V.dp(74 * S), V.dp(42 * S)));
             }
             final int titles = cwTitles();
             if (titles > 0) {
-                p.addView(cwLogoText(it, rings, titles == 2), lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
+                p.addView(cwLogoText(it, rings, titles == 2), lp(U.WRAP, U.WRAP, 10 * S, 0, 0, 0));
             } else {
             LinearLayout tx = U.col(this);
-            TextView t = V.text(this, it.title, 12, 700, V.TEXT);
+            TextView t = V.text(this, it.title, 12 * S, 700, V.TEXT);
             V.ellipsize(t);
             t.setTag(CW_TITLE);
             String sub = !TextUtils.isEmpty(it.episode) ? it.episode : remainingLine(it);
             if (rings && !TextUtils.isEmpty(it.episode) && it.durationMs > 0) sub = it.episode + "  ·  " + remainingLine(it);
-            TextView s = V.dim(V.text(this, sub == null ? t(R.string.movie) : sub, 9.5f, 500, V.TEXT), 0.72f);
+            TextView s = V.dim(V.text(this, sub == null ? t(R.string.movie) : sub, 9.5f * S, 500, V.TEXT), 0.72f);
             V.ellipsize(s);
             // Fixed width from the longer line (wrap_content cut titles short on this TV).
             int tw = (int) Math.ceil(Math.max(t.getPaint().measureText(t.getText().toString()),
                     s.getPaint().measureText(s.getText().toString()))) + V.dp(2);
-            tw = Math.min(tw, V.dp(220));
+            tw = Math.min(tw, V.dp(220 * S));
             tx.addView(t, new LinearLayout.LayoutParams(tw, U.WRAP));
-            tx.addView(s, lp(tw, U.WRAP, 0, 3, 0, 0));
-            p.addView(tx, lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
+            tx.addView(s, lp(tw, U.WRAP, 0, 3 * S, 0, 0));
+            p.addView(tx, lp(U.WRAP, U.WRAP, 10 * S, 0, 0, 0));
             }
-            final float r = rings ? 31 : 27;
+            final float r = (rings ? 31 : 27) * S;
+            p.setTag(R_CW_PAD, new float[] {padS, padE});
             p.setOnFocusChangeListener((v, has) -> {
                 V.stylePill(p, has, r, null);
                 if (has) {
@@ -4051,7 +4074,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      */
     private View cwLogoText(Nuvio.Item it, boolean rings, boolean colour) {
         LinearLayout tx = U.col(this);
-        TextView t = V.text(this, it.title, 12, 700, V.TEXT);
+        final float S = cwPillScale();
+        TextView t = V.text(this, it.title, 12 * S, 700, V.TEXT);
         V.ellipsize(t);
         t.setTag(CW_TITLE);
         String sub;
@@ -4059,12 +4083,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             java.util.regex.Matcher m = EP_NUM.matcher(it.episode);
             sub = m.find() ? m.group() : it.episode;
         } else sub = remainingLine(it);
-        TextView s = V.dim(V.text(this, sub == null ? t(R.string.movie) : sub, 8.5f, 400, V.TEXT), 0.72f);
+        TextView s = V.dim(V.text(this, sub == null ? t(R.string.movie) : sub, 8.5f * S, 400, V.TEXT), 0.72f);
         V.ellipsize(s);
-        final int maxW = V.dp(125), logoH = V.dp(rings ? 21 : 17), indent = V.dp(4), gap = V.dp(3);
+        final int maxW = V.dp(125 * S), logoH = V.dp((rings ? 21 : 17) * S), indent = V.dp(4 * S), gap = V.dp(3 * S);
         int tw = (int) Math.ceil(Math.max(t.getPaint().measureText(t.getText().toString()),
                 s.getPaint().measureText(s.getText().toString()) + indent)) + V.dp(2);
-        tw = Math.min(tw, V.dp(220));
+        tw = Math.min(tw, V.dp(220 * S));
         tx.addView(t, new LinearLayout.LayoutParams(tw, U.WRAP));
         final ImageView logo = new ImageView(this);
         logo.setScaleType(ImageView.ScaleType.FIT_START);
@@ -4075,7 +4099,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         logo.setVisibility(View.GONE);
         logo.setTag(CW_TITLE);
         tx.addView(logo, new LinearLayout.LayoutParams(maxW, logoH));
-        tx.addView(s, lp(tw, U.WRAP, 0, 3, 0, 0));
+        tx.addView(s, lp(tw, U.WRAP, 0, 3 * S, 0, 0));
         s.setPadding(0, 0, 0, 0);
         cwLogo(it, maxW, c -> {
             int w = Math.min(maxW, Math.round(logoH * (c.getWidth() / (float) c.getHeight())));
@@ -4083,10 +4107,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             logo.setImageBitmap(c);
             logo.setLayoutParams(new LinearLayout.LayoutParams(w, h));
             logo.setVisibility(View.VISIBLE);
-            logo.setAlpha(cwOnBackdrop(it) ? 0f : 1f);   // the logo can turn up after the backdrop showed it
             t.setVisibility(View.GONE);
             int sw = (int) Math.ceil(s.getPaint().measureText(s.getText().toString())) + indent + V.dp(2);
-            s.setLayoutParams(lp(Math.max(w, sw), U.WRAP, 0, 3, 0, 0));
+            s.setLayoutParams(lp(Math.max(w, sw), U.WRAP, 0, 3 * S, 0, 0));
             s.setPadding(indent, 0, 0, 0);
             // Push the pair down by the line's height so the logo itself sits in the middle of the card.
             s.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
@@ -4111,14 +4134,114 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
 
-    /** Whether this item's title should give way: Cards style only, while its title artwork is on the backdrop. */
-    private boolean cwOnBackdrop(Nuvio.Item it) { return cwArtKey != null && cwArtKey.equals(it.key()) && cwStyle() >= 2; }
+    /** Whether this Continue watching item's title artwork is on the backdrop right now. */
+    private boolean cwOnBackdrop(Nuvio.Item it) { return cwArtKey != null && cwArtKey.equals(it.key()); }
 
     /** Hides the title in whichever Continue watching item has its title artwork on the backdrop; shows the rest. */
     private void syncCwTitles() {
         if (cwRow == null) return;
-        for (int i = 0; i < cwRow.getChildCount() && i < cwItems.size(); i++) cwTitleShown(cwRow.getChildAt(i), !cwOnBackdrop(cwItems.get(i)));
+        syncCwSel();
+        boolean cards = cwStyle() >= 2;
+        for (int i = 0; i < cwRow.getChildCount() && i < cwItems.size(); i++) {
+            View v = cwRow.getChildAt(i);
+            boolean on = cwOnBackdrop(cwItems.get(i));
+            if (cards) cwTitleShown(v, !on);
+            else cwCollapse(v, on);
+        }
     }
+
+    /**
+     * The title on the backdrop gets its full episode name (or, for a film, the time left) on a small line above the
+     * Continue watching heading, so its own pill, circle or card can leave it out.
+     */
+    private void syncCwSel() {
+        if (cwSel == null || cwSel.getVisibility() == View.GONE) return;
+        Nuvio.Item on = null;
+        for (Nuvio.Item it : cwItems) if (cwOnBackdrop(it)) { on = it; break; }
+        String line = null;
+        if (on != null) {
+            if (!TextUtils.isEmpty(on.episode)) {
+                // "S2 E1: I Wanna Be Your Dog"
+                java.util.regex.Matcher m = EP_NUM.matcher(on.episode);
+                String rest = m.find() ? on.episode.substring(m.end()).trim() : null;
+                line = rest == null ? on.episode : rest.isEmpty() ? m.group() : m.group() + ": " + rest;
+            } else line = remainingLine(on);
+            if (line == null) line = t(R.string.movie);
+            final Object rk = on.key();
+            String rating = !TextUtils.isEmpty(on.rating) ? on.rating : cwRatings.get(rk);
+            if (!TextUtils.isEmpty(rating)) line += "   " + rating;
+            else if (!cwRatings.containsKey(rk)) {
+                cwRatings.put(rk, null);   // asked
+                final Nuvio.Item it = on;
+                U.IO.execute(() -> {
+                    // TMDB when the item has an id; Nuvio's Continue watching has none, so then IMDb's via Cinemeta.
+                    String r = it.tmdbId > 0 ? Streaming.tmdbRating(getApplicationContext(), it) : null;
+                    if (r == null) r = Streaming.ratingByTitle(getApplicationContext(), it);
+                    final String got = r;
+                    U.MAIN.post(() -> { cwRatings.put(rk, got == null ? "" : got); if (got != null) syncCwSel(); });
+                });
+            }
+        }
+        cwSel.setText(line == null ? "" : line);
+        cwSel.setVisibility(line == null ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    /** Pills and Circles are 25% bigger when the Streaming row is off (Anthony, Dec 7), normal size otherwise. */
+    private float cwPillScale() { return prefs.getBoolean("svc_off", false) ? 1.25f : 1f; }
+    /** Tag on a Continue watching pill: its {start, end} padding in dp. */
+    private static final int R_CW_PAD = 0x7f0f01c3;
+
+    /**
+     * Pills and Circles: while an item's title artwork is on the backdrop, its words (title or logo, and the line under
+     * it) go and the pill closes in around the thumbnail in a quick slide; it opens again when the backdrop moves on.
+     */
+    private void cwCollapse(View v, boolean collapse) {
+        if (!(v instanceof LinearLayout) || ((LinearLayout) v).getChildCount() < 2 || !(v.getTag(R_CW_PAD) instanceof float[])) return;
+        final LinearLayout p = (LinearLayout) v;
+        final View tx = p.getChildAt(1);
+        if (Boolean.valueOf(collapse).equals(tx.getTag(R_CW_PAD))) return;   // already that way
+        tx.setTag(R_CW_PAD, collapse);
+        float[] pad = (float[]) p.getTag(R_CW_PAD);
+        final int padS = V.dp(pad[0]), padE = V.dp(pad[1]), gapW = V.dp(10 * cwPillScale());
+        final LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) tx.getLayoutParams();
+        tx.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        final int full = tx.getMeasuredWidth();
+        final int from = l.width == 0 ? 0 : tx.getWidth() > 0 ? tx.getWidth() : full;
+        final int to = collapse ? 0 : full;
+        Object old = tx.getTag(R_CW_ANIM);
+        if (old instanceof android.animation.ValueAnimator) ((android.animation.ValueAnimator) old).cancel();
+        if (!p.isLaidOut()) {   // not on screen yet: no animation
+            l.width = collapse ? 0 : U.WRAP;
+            l.leftMargin = collapse ? 0 : gapW;
+            tx.setLayoutParams(l);
+            tx.setAlpha(collapse ? 0f : 1f);
+            p.setPadding(padS, 0, collapse ? padS : padE, 0);
+            return;
+        }
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        a.setDuration(160);
+        a.setInterpolator(new DecelerateInterpolator());
+        final float a0 = tx.getAlpha();
+        a.addUpdateListener(an -> {
+            float f = (Float) an.getAnimatedValue();
+            l.width = Math.round(from + (to - from) * f);
+            float open = Math.min(1f, l.width / (float) Math.max(1, full));   // how open the pill is now
+            l.leftMargin = Math.round(gapW * open);
+            tx.setLayoutParams(l);
+            tx.setAlpha(a0 + ((collapse ? 0f : 1f) - a0) * f);
+            p.setPadding(padS, 0, Math.round(padS + (padE - padS) * open), 0);
+        });
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator an) {
+                if (tx.getTag(R_CW_ANIM) != an) return;
+                if (!collapse) { l.width = U.WRAP; tx.setLayoutParams(l); }   // back to fitting its words (a logo may arrive later)
+            }
+        });
+        tx.setTag(R_CW_ANIM, a);
+        a.start();
+    }
+
+    private static final int R_CW_ANIM = 0x7f0f01c4;
 
     /** The title's logo, trimmed, at most maxW wide: looked up (TMDB, then by title) when Nuvio didn't send one. */
     private void cwLogo(final Nuvio.Item it, final int maxW, final java.util.function.Consumer<Bitmap> got) {

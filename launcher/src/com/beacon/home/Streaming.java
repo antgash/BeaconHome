@@ -507,11 +507,27 @@ private static List<Row> catalogGenreRows(final Context c, final Service s) {
     static String tmdbLogo(Context c, Nuvio.Item it) {
         String k = tmdbKey(c);
         if (TextUtils.isEmpty(k) || it.tmdbId == 0) return null;
-        JSONArray logos = cachedGet(c, "https://api.themoviedb.org/3/" + ("series".equals(it.type) ? "tv" : "movie") + "/" + it.tmdbId
-                + "/images?api_key=" + k + "&include_image_language=en,null", "logos");
+        JSONObject d = cachedJson(c, tmdbDetailsUrl(it, k));
+        JSONObject im = d == null ? null : d.optJSONObject("images");
+        JSONArray logos = im == null ? null : im.optJSONArray("logos");
         if (logos == null || logos.length() == 0) return null;
         JSONObject best = logos.optJSONObject(0);
         return best == null ? null : "https://image.tmdb.org/t/p/w500" + best.optString("file_path");
+    }
+
+    /** One TMDB request for a title's details and its logos (rating and artwork share it, and its 6-hour cache). */
+    private static String tmdbDetailsUrl(Nuvio.Item it, String k) {
+        return "https://api.themoviedb.org/3/" + ("series".equals(it.type) ? "tv" : "movie") + "/" + it.tmdbId
+                + "?api_key=" + k + "&append_to_response=images&include_image_language=en,null";
+    }
+
+    /** The title's TMDB score as "★ 7.8" (the show's own score for episodes), or null. */
+    static String tmdbRating(Context c, Nuvio.Item it) {
+        String k = tmdbKey(c);
+        if (TextUtils.isEmpty(k) || it.tmdbId == 0) return null;
+        JSONObject d = cachedJson(c, tmdbDetailsUrl(it, k));
+        double v = d == null ? 0 : d.optDouble("vote_average", 0);
+        return v > 0 ? "\u2605 " + String.format(java.util.Locale.ROOT, "%.1f", v) : null;
     }
 
     /**
@@ -527,6 +543,44 @@ private static List<Row> catalogGenreRows(final Context c, final Service s) {
             if (l != null) return l;
         }
         return null;
+    }
+
+    /**
+     * Star rating for an item that only has a name (Nuvio's Continue watching): the IMDb score from the same cached
+     * Cinemeta search the logo comes from, as "★ 8.1"; null when there is none.
+     */
+    static String ratingByTitle(Context c, Nuvio.Item it) {
+        if (it == null || TextUtils.isEmpty(it.title)) return null;
+        boolean series = !TextUtils.isEmpty(it.episode) || "series".equals(it.type);
+        for (String type : series ? new String[] {"series", "movie"} : new String[] {"movie", "series"}) {
+            JSONObject m = metaFor(c, it, type);
+            if (m == null) continue;
+            String r = score(m.optString("imdbRating", ""));
+            String imdb = m.optString("imdb_id", m.optString("id", ""));
+            if (r == null && imdb.startsWith("tt")) {
+                // search results can leave the score out: the title's full Cinemeta entry has it
+                JSONObject full = cachedJson(c, "https://v3-cinemeta.strem.io/meta/" + type + "/" + imdb + ".json");
+                JSONObject fm = full == null ? null : full.optJSONObject("meta");
+                if (fm != null) r = score(fm.optString("imdbRating", ""));
+            }
+            if (r == null && imdb.startsWith("tt")) {
+                // last resort: TMDB's score, found by the IMDb id
+                String k = tmdbKey(c);
+                JSONObject f = TextUtils.isEmpty(k) ? null
+                        : cachedJson(c, "https://api.themoviedb.org/3/find/" + imdb + "?api_key=" + k + "&external_source=imdb_id");
+                JSONArray res = f == null ? null : f.optJSONArray("series".equals(type) ? "tv_results" : "movie_results");
+                JSONObject o = res == null || res.length() == 0 ? null : res.optJSONObject(0);
+                double v = o == null ? 0 : o.optDouble("vote_average", 0);
+                if (v > 0) r = String.format(java.util.Locale.ROOT, "%.1f", v);
+            }
+            return r == null ? null : "\u2605 " + r;
+        }
+        return null;
+    }
+
+    private static String score(String r) {
+        if (TextUtils.isEmpty(r) || "null".equals(r)) return null;
+        try { return Double.parseDouble(r) > 0 ? r : null; } catch (NumberFormatException e) { return null; }
     }
 
     private static Set<String> words(String s) {
@@ -698,6 +752,11 @@ private static List<Row> catalogGenreRows(final Context c, final Service s) {
     // ---------------------------------------------------------------- http + disk cache
 
     private static JSONArray cachedGet(Context c, String url, String arrayKey) {
+        JSONObject o = cachedJson(c, url);
+        return o == null ? null : o.optJSONArray(arrayKey);
+    }
+
+    private static JSONObject cachedJson(Context c, String url) {
         try {
             File f = Img.file(c, "json:" + url);
             String body = null;
@@ -708,7 +767,7 @@ private static List<Row> catalogGenreRows(final Context c, final Service s) {
             }
             if (body == null && f.exists()) body = read(f);
             if (body == null) return null;
-            return new JSONObject(body).optJSONArray(arrayKey);
+            return new JSONObject(body);
         } catch (Throwable t) {
             Log.w(TAG, "get " + url.replaceAll("api_key=[^&]+", "api_key=…"), t);
             return null;

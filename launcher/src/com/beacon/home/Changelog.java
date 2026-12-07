@@ -32,6 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Pills and circles tuck in", "Dec 7", "Continue watching steps aside for the backdrop, and grows when the Streaming row is off", null,
+                    Icon.EYE, "When a title's artwork is on the backdrop, its pill or circle drops its words and closes in around the picture",
+                    Icon.APPS, "With the Streaming row off, pills and circles are 25% bigger",
+                    Icon.PLAY, "That title's full episode name (\"S2 E1: Name\") or time left and its star rating sit just above Continue watching, so pills, circles and cards leave it out"),
             new Entry("Continue watching keeps up on every TV", "Dec 7", "Updates now arrive on TVs where Nuvio Beacon is seldom opened", null,
                     Icon.PLAY, "beacon waits while Nuvio Beacon fetches your progress, so Android can't put the update off for hours",
                     Icon.EYE, "If Nuvio Beacon isn't signed in on this TV yet, Continue watching shows a card to sign in once"),
