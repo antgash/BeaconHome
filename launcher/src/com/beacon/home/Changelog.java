@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Pills and circles tuck in", "Dec 7", "Continue watching pills and circles are bigger, and step aside for the backdrop", null,
+                    Icon.EYE, "When a title's artwork is on the backdrop, its pill or circle drops its words and closes in around the picture",
+                    Icon.APPS, "Pills and circles are 25% bigger"),
             new Entry("Less repeating on Continue watching", "Dec 7", "With the Cards style, a title on the backdrop isn't repeated on its card", null,
                     Icon.EYE, "The card whose title artwork is on the backdrop hides its title or logo, keeping just the episode or time left"),
             new Entry("Continue watching cards with logos", "Dec 7", "The Cards style now shows title logos too, and gets bigger when there's room", null,
