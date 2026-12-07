@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Wallpaper always there
+
+**Dec 7** · Home no longer comes back without a wallpaper after an update or leaving an app
+
+- If nothing else has put a picture up, Home shows the backdrop of the Continue watching title you last highlighted
+- If that title has left Continue watching, the left-most one is used instead
+- beacon remembers that picture, so it's there straight away after an update or restart, before the row has loaded
+
 ## Back to your last channel
 
 **Dec 7** · Press Left while watching Live TV to jump to the channel you were just on
