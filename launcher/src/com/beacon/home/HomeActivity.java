@@ -2504,14 +2504,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(toggleButton(Icon.NUVIO, t(R.string.beacon_badges), t(R.string.beacon_badges_sub), NuvioProfiles.P_BADGES, true),
                     lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             // Continue watching sources: Nuvio only, or the chosen apps in priority order (Apps opens their list)
-            menuPanel.addView(section("cwsrc", Icon.PLAY, t(R.string.cw), this::cwSrcSub, this::addCwSourceRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            menuPanel.addView(section("cwsrc", Icon.PLAY, t(R.string.cw_row), this::cwSrcSub, this::addCwSourceRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             if ("cwsrc".equals(openSection) && menuFocusKey == null && menuKeyed.get("cwsrc") != null) menuFirst = menuKeyed.get("cwsrc");
-            View svc = valueRow(Icon.EYE, t(R.string.svc_row), this::svcRowLabel, () -> { menuFocusKey = "svc"; pickSvcRow(); });
-            menuKeyed.put("svc", svc);
-            menuPanel.addView(svc, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            // Off: the streaming row leaves the backdrop alone, so Continue watching's picture stays up
-            menuPanel.addView(toggleButton(Icon.EYE, t(R.string.svc_art), t(R.string.svc_art_sub), P_SVC_ART, true),
-                    lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            // Streaming row opens in place: Contents (Off / Streaming services / a collection), then Wallpaper art
+            menuPanel.addView(section("svcrow", Icon.EYE, t(R.string.svc_row), this::svcRowSub, this::addSvcRowRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 14));
             if (openSection != null && menuKeyed.get(openSection) != null) menuFirst = menuKeyed.get(openSection);
         } else if ("sound".equals(page)) {
             menuFirst = soundToggle();
@@ -2788,7 +2784,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return t(R.string.cws_apps_on, on);
         }, () -> CwAppsDialog.show(this, () -> { cwSourcesChanged(); refreshMenuValues(); }));
         menuKeyed.put("cwapps", apps);
-        into.addView(apps, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+        into.addView(apps, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(toggleButton(Icon.PLAY, t(R.string.cw_anim), t(R.string.cw_anim_sub), P_CW_ANIM, false),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+    }
+
+    // ------------------------------------------------------------ Streaming row (Features)
+
+    private String svcRowSub() {
+        return svcRowLabel() + " \u00b7 " + t(R.string.svc_art) + " " + t(prefs.getBoolean(P_SVC_ART, true) ? R.string.on_caps : R.string.off_caps);
+    }
+
+    private void addSvcRowRows(LinearLayout into) {
+        View svc = valueRow(Icon.EYE, t(R.string.svc_contents), this::svcRowLabel, () -> { menuFocusKey = "svc"; pickSvcRow(); });
+        menuKeyed.put("svc", svc);
+        into.addView(svc, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        // Off: the streaming row leaves the backdrop alone, so Continue watching's picture stays up
+        into.addView(toggleButton(Icon.EYE, t(R.string.svc_art), t(R.string.svc_art_sub), P_SVC_ART, true),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
     private View toggleButton(int icon, String title, String key, boolean def) {
@@ -2807,6 +2820,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             paint.run();
             if ("weather".equals(key)) loadWeather();
             if (NuvioProfiles.P_BADGES.equals(key)) NuvioProfiles.sendBadgeDefault(this);
+            if (P_CW_ANIM.equals(key)) syncCwTitles();
         });
         return row;
     }
@@ -4146,7 +4160,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             View v = cwRow.getChildAt(i);
             boolean on = cwOnBackdrop(cwItems.get(i));
             if (cards) cwTitleShown(v, !on);
-            else cwCollapse(v, on);
+            else cwCollapse(v, on && cwAnim());   // Animations off: pills and circles keep their titles
         }
     }
 
@@ -4185,6 +4199,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwSel.setText(line == null ? "" : line);
         cwSel.setVisibility(line == null ? View.INVISIBLE : View.VISIBLE);
     }
+
+    /** Features > Continue watching row > Animations: pills/circles fold around the backdrop's title (off by default). */
+    static final String P_CW_ANIM = "cw_anim";
+    private boolean cwAnim() { return prefs.getBoolean(P_CW_ANIM, false); }
 
     /** Pills and Circles are 25% bigger when the Streaming row is off (Anthony, Dec 7), normal size otherwise. */
     private float cwPillScale() { return prefs.getBoolean("svc_off", false) ? 1.25f : 1f; }

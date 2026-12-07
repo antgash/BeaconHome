@@ -22,7 +22,8 @@
     <string name="art_every">तस्वीरें इतनी देर में बदलती हैं</string>
     <string name="beacon_badges">बैज</string>
     <string name="beacon_badges_sub">beacon बैज जोड़ें</string>
-    <string name="svc_art">स्ट्रीमिंग पंक्ति आर्ट</string>
+    <string name="svc_art">वॉलपेपर आर्ट</string>
+    <string name="svc_contents">सामग्री</string>
     <string name="svc_art_sub">स्ट्रीमिंग सेवाओं के वॉलपेपर</string>
     <string name="automatic">अपने-आप</string>
     <string name="back">वापस</string>
@@ -387,7 +388,10 @@
     <string name="cws_nuvio_only">सिर्फ़ Nuvio</string>
     <string name="cws_yes">हाँ</string>
     <string name="cws_no">नहीं</string>
-    <string name="cws_apps">ऐप्स</string>
+    <string name="cws_apps">शामिल ऐप्स</string>
+    <string name="cw_row">देखना जारी रखें पंक्ति</string>
+    <string name="cw_anim">एनिमेशन</string>
+    <string name="cw_anim_sub">पिल और सर्कल बैकड्रॉप वाले टाइटल पर सिमट जाते हैं</string>
     <string name="cws_apps_on">%d चालू</string>
     <string name="cws_page">देखना जारी रखें ऐप्स</string>
     <string name="cws_order_hint">ऊपर वाले ऐप्स पहले आते हैं</string>

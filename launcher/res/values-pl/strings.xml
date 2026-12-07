@@ -22,7 +22,8 @@
     <string name="art_every">Obrazy zmieniają się co</string>
     <string name="beacon_badges">Odznaki</string>
     <string name="beacon_badges_sub">Dodaj odznaki beacon</string>
-    <string name="svc_art">Tła rzędu streamingu</string>
+    <string name="svc_art">Tapety</string>
+    <string name="svc_contents">Zawartość</string>
     <string name="svc_art_sub">Tapety serwisów streamingowych</string>
     <string name="automatic">Automatycznie</string>
     <string name="back">Wstecz</string>
@@ -391,7 +392,10 @@
     <string name="cws_nuvio_only">Tylko Nuvio</string>
     <string name="cws_yes">TAK</string>
     <string name="cws_no">NIE</string>
-    <string name="cws_apps">Aplikacje</string>
+    <string name="cws_apps">Uwzględnione aplikacje</string>
+    <string name="cw_row">Rząd Oglądaj dalej</string>
+    <string name="cw_anim">Animacje</string>
+    <string name="cw_anim_sub">Pigułki i kółka zwijają się wokół tytułu w tle</string>
     <string name="cws_apps_on">%d WŁ.</string>
     <string name="cws_page">Aplikacje w Oglądaj dalej</string>
     <string name="cws_order_hint">Aplikacje u góry mają pierwszeństwo</string>

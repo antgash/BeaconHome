@@ -22,7 +22,8 @@
     <string name="art_every">Las imágenes cambian cada</string>
     <string name="beacon_badges">Insignias</string>
     <string name="beacon_badges_sub">Añadir insignias de beacon</string>
-    <string name="svc_art">Fondos de la fila de streaming</string>
+    <string name="svc_art">Fondos de pantalla</string>
+    <string name="svc_contents">Contenido</string>
     <string name="svc_art_sub">Fondos de los servicios de streaming</string>
     <string name="automatic">Automática</string>
     <string name="back">Atrás</string>
@@ -398,7 +399,10 @@
     <string name="cws_nuvio_only">Solo Nuvio</string>
     <string name="cws_yes">SÍ</string>
     <string name="cws_no">NO</string>
-    <string name="cws_apps">Apps</string>
+    <string name="cws_apps">Apps incluidas</string>
+    <string name="cw_row">Fila de Seguir viendo</string>
+    <string name="cw_anim">Animaciones</string>
+    <string name="cw_anim_sub">Las píldoras y círculos se pliegan junto al título del fondo</string>
     <string name="cws_apps_on">%d ACTIVAS</string>
     <string name="cws_page">Apps de Seguir viendo</string>
     <string name="cws_order_hint">Las apps de arriba van primero</string>

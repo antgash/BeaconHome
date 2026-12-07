@@ -22,7 +22,8 @@
     <string name="art_every">As imagens mudam a cada</string>
     <string name="beacon_badges">Selos</string>
     <string name="beacon_badges_sub">Adicionar selos do beacon</string>
-    <string name="svc_art">Arte da fileira de streaming</string>
+    <string name="svc_art">Arte de fundo</string>
+    <string name="svc_contents">Conteúdo</string>
     <string name="svc_art_sub">Fundos dos serviços de streaming</string>
     <string name="automatic">Automático</string>
     <string name="back">Voltar</string>
@@ -387,7 +388,10 @@
     <string name="cws_nuvio_only">Só Nuvio</string>
     <string name="cws_yes">SIM</string>
     <string name="cws_no">NÃO</string>
-    <string name="cws_apps">Apps</string>
+    <string name="cws_apps">Apps incluídos</string>
+    <string name="cw_row">Fileira Continuar assistindo</string>
+    <string name="cw_anim">Animações</string>
+    <string name="cw_anim_sub">Pílulas e círculos se recolhem em torno do título no fundo</string>
     <string name="cws_apps_on">%d ATIVOS</string>
     <string name="cws_page">Apps de Continuar assistindo</string>
     <string name="cws_order_hint">Os apps no topo vêm primeiro</string>

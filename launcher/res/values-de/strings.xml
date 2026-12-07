@@ -22,7 +22,8 @@
     <string name="art_every">Bilder wechseln alle</string>
     <string name="beacon_badges">Badges</string>
     <string name="beacon_badges_sub">beacon-Badges hinzufügen</string>
-    <string name="svc_art">Streaming-Reihe: Hintergründe</string>
+    <string name="svc_art">Hintergrundbilder</string>
+    <string name="svc_contents">Inhalt</string>
     <string name="svc_art_sub">Hintergründe für Streamingdienste</string>
     <string name="automatic">Automatisch</string>
     <string name="back">Zurück</string>
@@ -387,7 +388,10 @@
     <string name="cws_nuvio_only">Nur Nuvio</string>
     <string name="cws_yes">JA</string>
     <string name="cws_no">NEIN</string>
-    <string name="cws_apps">Apps</string>
+    <string name="cws_apps">Enthaltene Apps</string>
+    <string name="cw_row">Weiterschauen-Reihe</string>
+    <string name="cw_anim">Animationen</string>
+    <string name="cw_anim_sub">Pillen und Kreise falten sich um den Titel im Hintergrund</string>
     <string name="cws_apps_on">%d AN</string>
     <string name="cws_page">Apps für Weiterschauen</string>
     <string name="cws_order_hint">Apps oben kommen zuerst</string>

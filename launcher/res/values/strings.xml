@@ -22,7 +22,8 @@
     <string name="art_every">Artwork changes every</string>
     <string name="beacon_badges">Badges</string>
     <string name="beacon_badges_sub">Add beacon badges</string>
-    <string name="svc_art">Streaming row art</string>
+    <string name="svc_art">Wallpaper art</string>
+    <string name="svc_contents">Contents</string>
     <string name="svc_art_sub">Wallpapers for streaming services</string>
     <string name="automatic">Automatic</string>
     <string name="back">Back</string>
@@ -398,7 +399,10 @@
     <string name="cws_nuvio_only">Nuvio only</string>
     <string name="cws_yes">YES</string>
     <string name="cws_no">NO</string>
-    <string name="cws_apps">Apps</string>
+    <string name="cws_apps">Included Apps</string>
+    <string name="cw_row">Continue watching row</string>
+    <string name="cw_anim">Animations</string>
+    <string name="cw_anim_sub">Pills and circles fold around the title on the backdrop</string>
     <string name="cws_apps_on">%d ON</string>
     <string name="cws_page">Continue watching apps</string>
     <string name="cws_order_hint">Apps at the top come first</string>

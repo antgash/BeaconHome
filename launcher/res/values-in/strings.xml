@@ -22,7 +22,8 @@
     <string name="art_every">Gambar berganti setiap</string>
     <string name="beacon_badges">Lencana</string>
     <string name="beacon_badges_sub">Tambahkan lencana beacon</string>
-    <string name="svc_art">Gambar baris streaming</string>
+    <string name="svc_art">Gambar wallpaper</string>
+    <string name="svc_contents">Isi</string>
     <string name="svc_art_sub">Wallpaper untuk layanan streaming</string>
     <string name="automatic">Otomatis</string>
     <string name="back">Kembali</string>
@@ -385,7 +386,10 @@
     <string name="cws_nuvio_only">Hanya Nuvio</string>
     <string name="cws_yes">YA</string>
     <string name="cws_no">TIDAK</string>
-    <string name="cws_apps">Aplikasi</string>
+    <string name="cws_apps">Aplikasi yang disertakan</string>
+    <string name="cw_row">Baris Lanjutkan menonton</string>
+    <string name="cw_anim">Animasi</string>
+    <string name="cw_anim_sub">Pil dan lingkaran melipat di sekitar judul di latar</string>
     <string name="cws_apps_on">%d AKTIF</string>
     <string name="cws_page">Aplikasi Lanjutkan menonton</string>
     <string name="cws_order_hint">Aplikasi teratas didahulukan</string>

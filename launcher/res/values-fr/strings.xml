@@ -22,7 +22,8 @@
     <string name="art_every">Les images changent toutes les</string>
     <string name="beacon_badges">Badges</string>
     <string name="beacon_badges_sub">Ajouter les badges beacon</string>
-    <string name="svc_art">Fonds de la rangée streaming</string>
+    <string name="svc_art">Fonds d\'écran</string>
+    <string name="svc_contents">Contenu</string>
     <string name="svc_art_sub">Fonds d\'écran des services de streaming</string>
     <string name="automatic">Automatique</string>
     <string name="back">Retour</string>
@@ -389,7 +390,10 @@
     <string name="cws_nuvio_only">Nuvio uniquement</string>
     <string name="cws_yes">OUI</string>
     <string name="cws_no">NON</string>
-    <string name="cws_apps">Apps</string>
+    <string name="cws_apps">Apps incluses</string>
+    <string name="cw_row">Rangée Reprendre la lecture</string>
+    <string name="cw_anim">Animations</string>
+    <string name="cw_anim_sub">Les pilules et cercles se replient autour du titre en fond</string>
     <string name="cws_apps_on">%d ACTIVÉES</string>
     <string name="cws_page">Apps de Reprendre la lecture</string>
     <string name="cws_order_hint">Les apps en haut passent en premier</string>

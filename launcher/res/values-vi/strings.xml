@@ -22,7 +22,8 @@
     <string name="art_every">Ảnh đổi sau mỗi</string>
     <string name="beacon_badges">Huy hiệu</string>
     <string name="beacon_badges_sub">Thêm huy hiệu beacon</string>
-    <string name="svc_art">Ảnh nền hàng streaming</string>
+    <string name="svc_art">Ảnh hình nền</string>
+    <string name="svc_contents">Nội dung</string>
     <string name="svc_art_sub">Hình nền cho dịch vụ streaming</string>
     <string name="automatic">Tự động</string>
     <string name="back">Quay lại</string>
@@ -385,7 +386,10 @@
     <string name="cws_nuvio_only">Chỉ Nuvio</string>
     <string name="cws_yes">CÓ</string>
     <string name="cws_no">KHÔNG</string>
-    <string name="cws_apps">Ứng dụng</string>
+    <string name="cws_apps">Ứng dụng được bao gồm</string>
+    <string name="cw_row">Hàng Xem tiếp</string>
+    <string name="cw_anim">Hiệu ứng</string>
+    <string name="cw_anim_sub">Viên và vòng tròn thu gọn quanh tiêu đề trên nền</string>
     <string name="cws_apps_on">%d BẬT</string>
     <string name="cws_page">Ứng dụng Xem tiếp</string>
     <string name="cws_order_hint">Ứng dụng ở trên được ưu tiên</string>
