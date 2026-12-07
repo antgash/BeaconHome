@@ -133,7 +133,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final java.util.Set<String> cwKeys = new java.util.HashSet<>();
     private boolean cwLoadedOnce;
     private TextView cwHead;
-    private TextView cwSel;   // Streaming row off: the backdrop title's full episode name or time left, above the heading
+    private TextView cwSel;   // the backdrop title's full episode name or time left, above the heading
     private View cwAnchor;    // the focused Continue watching item at the last layout, and where it sat
     private int cwAnchorLeft;
 
@@ -2933,7 +2933,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         tx.addView(logo, new LinearLayout.LayoutParams(logoW, logoH));
         TextView st = V.text(this, sub == null ? t(R.string.movie) : sub, (titles > 0 ? 7.5f : 8) * k, titles > 0 ? 400 : 500, 0xDDFFFFFF);
         V.ellipsize(st);
-        if (big) st.setTag(CW_TITLE);   // the line above the heading carries it while the backdrop shows this title
+        st.setTag(CW_TITLE);   // the line above the heading carries it while the backdrop shows this title
         tx.addView(st, lp(U.MATCH, U.WRAP, 0, 2 * k, 0, 0));
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(U.MATCH, U.MATCH);
         tlp.setMargins(V.dp(8 * k), V.dp(4 * k), V.dp(8 * k), V.dp(11 * k));
@@ -3682,10 +3682,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildContinue(LinearLayout col) {
         cwBlock = U.col(this);
-        cwSel = V.dim(V.text(this, "", 11, 400, V.TEXT), 0.72f);
+        cwSel = V.dim(V.text(this, "", 12.5f, 400, V.TEXT), 0.72f);
         V.ellipsize(cwSel);
-        cwSel.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
-        cwSel.setVisibility(prefs.getBoolean("svc_off", false) ? View.INVISIBLE : View.GONE);
+        cwSel.setPadding(V.dp(EDGE + 6), 0, V.dp(EDGE), 0);   // indented a little from the heading
+        cwSel.setVisibility(View.INVISIBLE);
         cwBlock.addView(cwSel, lp(U.MATCH, U.WRAP, 0, 0, 0, 2));
         LinearLayout h = U.row(this);
         h.setGravity(Gravity.BOTTOM);
@@ -3972,7 +3972,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 continue;
             }
             final boolean rings = style == 1;
-            final float S = CW_PILL_SCALE;
+            final float S = cwPillScale();
             final float padS = rings ? 3 * S : 6 * S, padE = rings ? 20 * S : 17 * S;
             LinearLayout p = rings ? V.pill(this, 62 * S, padS, padE) : V.pill(this, 54 * S, padS, padE);
             if (rings) {
@@ -4058,7 +4058,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      */
     private View cwLogoText(Nuvio.Item it, boolean rings, boolean colour) {
         LinearLayout tx = U.col(this);
-        final float S = CW_PILL_SCALE;
+        final float S = cwPillScale();
         TextView t = V.text(this, it.title, 12 * S, 700, V.TEXT);
         V.ellipsize(t);
         t.setTag(CW_TITLE);
@@ -4135,8 +4135,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /**
-     * Streaming row off: the title on the backdrop gets its full episode name (or, for a film, the time left) on a small
-     * line above the Continue watching heading, so its own pill, circle or card can leave it out.
+     * The title on the backdrop gets its full episode name (or, for a film, the time left) on a small line above the
+     * Continue watching heading, so its own pill, circle or card can leave it out.
      */
     private void syncCwSel() {
         if (cwSel == null || cwSel.getVisibility() == View.GONE) return;
@@ -4152,8 +4152,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwSel.setVisibility(line == null ? View.INVISIBLE : View.VISIBLE);
     }
 
-    /** Pills and Circles are 25% bigger than they first were (Anthony, Dec 7). */
-    private static final float CW_PILL_SCALE = 1.25f;
+    /** Pills and Circles are 25% bigger when the Streaming row is off (Anthony, Dec 7), normal size otherwise. */
+    private float cwPillScale() { return prefs.getBoolean("svc_off", false) ? 1.25f : 1f; }
     /** Tag on a Continue watching pill: its {start, end} padding in dp. */
     private static final int R_CW_PAD = 0x7f0f01c3;
 
@@ -4168,7 +4168,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (Boolean.valueOf(collapse).equals(tx.getTag(R_CW_PAD))) return;   // already that way
         tx.setTag(R_CW_PAD, collapse);
         float[] pad = (float[]) p.getTag(R_CW_PAD);
-        final int padS = V.dp(pad[0]), padE = V.dp(pad[1]), gapW = V.dp(10 * CW_PILL_SCALE);
+        final int padS = V.dp(pad[0]), padE = V.dp(pad[1]), gapW = V.dp(10 * cwPillScale());
         final LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) tx.getLayoutParams();
         tx.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         final int full = tx.getMeasuredWidth();
