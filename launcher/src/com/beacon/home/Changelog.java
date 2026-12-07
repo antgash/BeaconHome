@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Streaming row settings in one place", "Dec 7", "Features has a Streaming row section, like Screensaver and Weather", null,
+                    Icon.EYE, "Open Features > Streaming row to choose its Contents: Off, Streaming services or one of your Nuvio collections",
+                    Icon.APPS, "Wallpaper art (On/Off) sits with it, so both streaming row settings are together"),
             new Entry("Pills and circles tuck in", "Dec 7", "Continue watching steps aside for the backdrop, and grows when the Streaming row is off", null,
                     Icon.EYE, "When a title's artwork is on the backdrop, its pill or circle drops its words and closes in around the picture",
                     Icon.APPS, "With the Streaming row off, pills and circles are 25% bigger",

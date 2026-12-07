@@ -22,7 +22,8 @@
     <string name="art_every">Artwork changes every</string>
     <string name="beacon_badges">Badges</string>
     <string name="beacon_badges_sub">Add beacon badges</string>
-    <string name="svc_art">Streaming row art</string>
+    <string name="svc_art">Wallpaper art</string>
+    <string name="svc_contents">Contents</string>
     <string name="svc_art_sub">Wallpapers for streaming services</string>
     <string name="automatic">Automatic</string>
     <string name="back">Back</string>

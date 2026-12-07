@@ -22,7 +22,8 @@
     <string name="art_every">Les images changent toutes les</string>
     <string name="beacon_badges">Badges</string>
     <string name="beacon_badges_sub">Ajouter les badges beacon</string>
-    <string name="svc_art">Fonds de la rangée streaming</string>
+    <string name="svc_art">Fonds d\'écran</string>
+    <string name="svc_contents">Contenu</string>
     <string name="svc_art_sub">Fonds d\'écran des services de streaming</string>
     <string name="automatic">Automatique</string>
     <string name="back">Retour</string>

@@ -22,7 +22,8 @@
     <string name="art_every">Obrazy zmieniają się co</string>
     <string name="beacon_badges">Odznaki</string>
     <string name="beacon_badges_sub">Dodaj odznaki beacon</string>
-    <string name="svc_art">Tła rzędu streamingu</string>
+    <string name="svc_art">Tapety</string>
+    <string name="svc_contents">Zawartość</string>
     <string name="svc_art_sub">Tapety serwisów streamingowych</string>
     <string name="automatic">Automatycznie</string>
     <string name="back">Wstecz</string>

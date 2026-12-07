@@ -22,7 +22,8 @@
     <string name="art_every">Bilder wechseln alle</string>
     <string name="beacon_badges">Badges</string>
     <string name="beacon_badges_sub">beacon-Badges hinzufügen</string>
-    <string name="svc_art">Streaming-Reihe: Hintergründe</string>
+    <string name="svc_art">Hintergrundbilder</string>
+    <string name="svc_contents">Inhalt</string>
     <string name="svc_art_sub">Hintergründe für Streamingdienste</string>
     <string name="automatic">Automatisch</string>
     <string name="back">Zurück</string>

@@ -2506,12 +2506,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // Continue watching sources: Nuvio only, or the chosen apps in priority order (Apps opens their list)
             menuPanel.addView(section("cwsrc", Icon.PLAY, t(R.string.cw), this::cwSrcSub, this::addCwSourceRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             if ("cwsrc".equals(openSection) && menuFocusKey == null && menuKeyed.get("cwsrc") != null) menuFirst = menuKeyed.get("cwsrc");
-            View svc = valueRow(Icon.EYE, t(R.string.svc_row), this::svcRowLabel, () -> { menuFocusKey = "svc"; pickSvcRow(); });
-            menuKeyed.put("svc", svc);
-            menuPanel.addView(svc, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            // Off: the streaming row leaves the backdrop alone, so Continue watching's picture stays up
-            menuPanel.addView(toggleButton(Icon.EYE, t(R.string.svc_art), t(R.string.svc_art_sub), P_SVC_ART, true),
-                    lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            // Streaming row opens in place: Contents (Off / Streaming services / a collection), then Wallpaper art
+            menuPanel.addView(section("svcrow", Icon.EYE, t(R.string.svc_row), this::svcRowSub, this::addSvcRowRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 14));
             if (openSection != null && menuKeyed.get(openSection) != null) menuFirst = menuKeyed.get(openSection);
         } else if ("sound".equals(page)) {
             menuFirst = soundToggle();
@@ -2789,6 +2785,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }, () -> CwAppsDialog.show(this, () -> { cwSourcesChanged(); refreshMenuValues(); }));
         menuKeyed.put("cwapps", apps);
         into.addView(apps, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+    }
+
+    // ------------------------------------------------------------ Streaming row (Features)
+
+    private String svcRowSub() {
+        return svcRowLabel() + " \u00b7 " + t(R.string.svc_art) + " " + t(prefs.getBoolean(P_SVC_ART, true) ? R.string.on_caps : R.string.off_caps);
+    }
+
+    private void addSvcRowRows(LinearLayout into) {
+        View svc = valueRow(Icon.EYE, t(R.string.svc_contents), this::svcRowLabel, () -> { menuFocusKey = "svc"; pickSvcRow(); });
+        menuKeyed.put("svc", svc);
+        into.addView(svc, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        // Off: the streaming row leaves the backdrop alone, so Continue watching's picture stays up
+        into.addView(toggleButton(Icon.EYE, t(R.string.svc_art), t(R.string.svc_art_sub), P_SVC_ART, true),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
     private View toggleButton(int icon, String title, String key, boolean def) {

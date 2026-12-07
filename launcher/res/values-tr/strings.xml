@@ -22,7 +22,8 @@
     <string name="art_every">Görseller şu sürede değişir</string>
     <string name="beacon_badges">Rozetler</string>
     <string name="beacon_badges_sub">beacon rozetlerini ekle</string>
-    <string name="svc_art">Yayın satırı görselleri</string>
+    <string name="svc_art">Duvar kağıdı görselleri</string>
+    <string name="svc_contents">İçerik</string>
     <string name="svc_art_sub">Yayın hizmetleri için duvar kağıtları</string>
     <string name="automatic">Otomatik</string>
     <string name="back">Geri</string>

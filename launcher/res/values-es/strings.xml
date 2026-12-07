@@ -22,7 +22,8 @@
     <string name="art_every">Las imágenes cambian cada</string>
     <string name="beacon_badges">Insignias</string>
     <string name="beacon_badges_sub">Añadir insignias de beacon</string>
-    <string name="svc_art">Fondos de la fila de streaming</string>
+    <string name="svc_art">Fondos de pantalla</string>
+    <string name="svc_contents">Contenido</string>
     <string name="svc_art_sub">Fondos de los servicios de streaming</string>
     <string name="automatic">Automática</string>
     <string name="back">Atrás</string>

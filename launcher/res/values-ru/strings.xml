@@ -22,7 +22,8 @@
     <string name="art_every">Картинки меняются каждые</string>
     <string name="beacon_badges">Значки</string>
     <string name="beacon_badges_sub">Добавить значки beacon</string>
-    <string name="svc_art">Фоны ряда стриминга</string>
+    <string name="svc_art">Обои</string>
+    <string name="svc_contents">Содержимое</string>
     <string name="svc_art_sub">Обои для стриминговых сервисов</string>
     <string name="automatic">Автоматически</string>
     <string name="back">Назад</string>

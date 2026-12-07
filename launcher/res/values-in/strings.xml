@@ -22,7 +22,8 @@
     <string name="art_every">Gambar berganti setiap</string>
     <string name="beacon_badges">Lencana</string>
     <string name="beacon_badges_sub">Tambahkan lencana beacon</string>
-    <string name="svc_art">Gambar baris streaming</string>
+    <string name="svc_art">Gambar wallpaper</string>
+    <string name="svc_contents">Isi</string>
     <string name="svc_art_sub">Wallpaper untuk layanan streaming</string>
     <string name="automatic">Otomatis</string>
     <string name="back">Kembali</string>
