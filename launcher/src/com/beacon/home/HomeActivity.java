@@ -260,6 +260,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.MAIN.postDelayed(idleTick, 10000);
         U.MAIN.removeCallbacks(cwPoll);
         U.MAIN.postDelayed(cwPoll, cwPollMs());
+        checkWallSoon(WALL_CHECK_MS);
     }
 
     @Override protected void onResume() {
@@ -296,6 +297,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.MAIN.removeCallbacks(cwPoll);
         U.MAIN.removeCallbacks(memTick);
         U.MAIN.removeCallbacks(resumeWall);
+        U.MAIN.removeCallbacks(wallCheck);
         unregisterReceivers();
         if (ambient) exitAmbient(false);
         if (lowMem) freePictures();
@@ -592,6 +594,54 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         updateNetwork();
         loadWeather();
         if (reopenMenu) { reopenMenu = false; U.MAIN.post(() -> showMenu(true)); }
+        checkWallSoon(WALL_CHECK_MS);
+    }
+
+    // ------------------------------------------------------------------ fallback wallpaper
+
+    /** Last Continue watching item highlighted, and its backdrop: the wallpaper when nothing else has put one up. */
+    private static final String P_WALL_KEY = "last_wall_key", P_WALL_ART = "last_wall_art";
+    /** Long enough for the item that gets focus to put up its own picture first, so the screen doesn't fade twice. */
+    private static final long WALL_CHECK_MS = 700;
+    private final Runnable wallCheck = this::ensureWall;
+
+    private void checkWallSoon(long ms) {
+        U.MAIN.removeCallbacks(wallCheck);
+        U.MAIN.postDelayed(wallCheck, ms);
+    }
+
+    private void rememberWall(Nuvio.Item it, String art) {
+        if (TextUtils.isEmpty(art) || art.equals(prefs.getString(P_WALL_ART, null)) && it.key().equals(prefs.getString(P_WALL_KEY, null))) return;
+        prefs.edit().putString(P_WALL_KEY, it.key()).putString(P_WALL_ART, art).apply();
+    }
+
+    /**
+     * The fallback picture: the last highlighted Continue watching item if it's still in the row, otherwise the
+     * left-most one. Before the row has loaded (just updated, or Android closed beacon while a film played) it's
+     * the saved picture of the last highlighted item.
+     */
+    private String fallbackWall() {
+        String key = prefs.getString(P_WALL_KEY, null);
+        Nuvio.Item pick = null;
+        for (Nuvio.Item it : cwItems) if (it.key().equals(key)) { pick = it; break; }
+        if (pick == null && !cwItems.isEmpty()) pick = cwItems.get(0);
+        String a = pick == null ? null : Img.sized(pick.art(), "w1280");
+        return !TextUtils.isEmpty(a) ? a : prefs.getString(P_WALL_ART, null);
+    }
+
+    /** Home has no wallpaper up (fresh start, a rebuild, or a picture that failed to load): put the fallback up. */
+    private void ensureWall() {
+        if (wall == null || wall.hasImage() || isDestroyed()) return;
+        final String art = fallbackWall();
+        if (TextUtils.isEmpty(art)) return;
+        final HeroWall w = wall;
+        Img.load(this, art, WALL_W, bm -> {
+            if (bm == null || wall != w || w.hasImage()) return;
+            wallArt = art;
+            w.show(bm);
+            if (root.getBackground() != null) root.setBackground(null);
+            if (artMode() && V.artTint(this) && artColors.get(art) != null && (heroKey == null || "greet".equals(heroKey))) setAccent(artColors.get(art));
+        });
     }
 
     /** beacon's text in the chosen language (System > Language). */
@@ -3592,7 +3642,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (token != heroToken) return;
                 if (art.equals(wallArt) && !first) return; // same picture already up: don't fade or re-zoom it
                 Img.load(this, art, WALL_W, bm -> {
-                    if (token != heroToken || bm == null) return;
+                    if (bm == null) { checkWallSoon(0); return; }   // picture couldn't load (no network yet): never leave the screen bare
+                    if (token != heroToken) return;
                     if (art.equals(wallArt) && !first) return;
                     if (wall != null) {
                         wallArt = art;
@@ -4327,7 +4378,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final boolean art = true;   // title artwork is always on
         String logo = art ? it.logo : null;
         cwHeroKey = it.key();
-        setHero(it.key(), label, it.title, logo, "", 0, null, Img.sized(it.art(), "w1280"));
+        final String wallPic = Img.sized(it.art(), "w1280");
+        rememberWall(it, wallPic);
+        setHero(it.key(), label, it.title, logo, "", 0, null, wallPic);
         if (art && TextUtils.isEmpty(logo)) {
             final Object k = it.key();
             U.IO.execute(() -> {
@@ -5285,6 +5338,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     else if (switched) { cwSwitchFlashed = true; cwSwitchSettleUntil = Math.max(cwSwitchSettleUntil, nowMs + CW_SWITCH_SETTLE_MS); }
                 }
                 fillContinue();
+                checkWallSoon(WALL_CHECK_MS);
                 stopAtEdges(cwRow);
                 defaultFocusId = cwRow.getChildCount() > 0 ? cwRow.getChildAt(0).getId()
                         : svcRow.getChildCount() > 0 ? svcRow.getChildAt(0).getId() : defaultFocusId;
