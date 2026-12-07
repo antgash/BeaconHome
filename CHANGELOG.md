@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Back to your last channel
+
+**Dec 7** · Press Left while watching Live TV to jump to the channel you were just on
+
+- Left on the remote flips back to your previous channel, and Left again returns, like a TV's Last button
+- Nothing happens until you've watched a second channel. OK still opens the channel list over the picture
+- Works the same in the Live TV app
+
 ## Streaming row settings in one place
 
 **Dec 7** · Features has a Streaming row section, like Screensaver and Weather
