@@ -2919,11 +2919,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         tx.setGravity(Gravity.BOTTOM | Gravity.START);
         TextView title = V.text(this, it.title, 9.5f * k, 700, 0xFFFFFFFF);
         V.ellipsize(title);
+        title.setTag(CW_TITLE);
         tx.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         final ImageView logo = new ImageView(this);
         logo.setScaleType(ImageView.ScaleType.FIT_START);
         logo.setVisibility(View.GONE);
         if (titles == 1) logo.setColorFilter(0xFFFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN);
+        logo.setTag(CW_TITLE);
         final int logoW = Math.round(w * 0.62f), logoH = V.dp(17 * k);
         tx.addView(logo, new LinearLayout.LayoutParams(logoW, logoH));
         TextView st = V.text(this, sub == null ? t(R.string.movie) : sub, (titles > 0 ? 7.5f : 8) * k, titles > 0 ? 400 : 500, 0xDDFFFFFF);
@@ -2939,6 +2941,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             logo.setImageBitmap(c);
             logo.setLayoutParams(new LinearLayout.LayoutParams(lw, lh));
             logo.setVisibility(View.VISIBLE);
+            logo.setAlpha(cwOnBackdrop(it) ? 0f : 1f);   // the logo can turn up after the backdrop showed it
             title.setVisibility(View.GONE);
         });
         if (it.progress() > 0) {
@@ -3338,6 +3341,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroLogo.setMaxHeight(V.dp(78));
         heroLogo.setMaxWidth(V.dp(420));
         heroLogo.setVisibility(View.GONE);
+        cwArtKey = null;
         hero.addView(heroLogo, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
         heroTitle = V.text(this, "", 44, 800, V.TEXT);
         heroTitle.setLetterSpacing(-0.03f);
@@ -3382,6 +3386,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private String wantLogo;
     private boolean heroSwapping;
 
+    private Object cwArtKey;    // key of the Continue watching item whose title artwork is on the backdrop
     private Object cwHeroKey;   // key of the Continue watching item the hero is (about to be) showing
     private boolean heroCw;     // true while the hero shows a Continue watching item: bigger artwork, no extra lines
 
@@ -3464,6 +3469,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroLogo.setAlpha(cw ? 0f : 1f);
         heroLogo.setVisibility(View.VISIBLE);
         heroTitle.setVisibility(View.GONE);
+        cwArtKey = cw ? heroKey : null;
+        syncCwTitles();
         centerHeroLogo(cw);
     }
 
@@ -3536,6 +3543,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             heroTitle.setVisibility(logo == null ? View.VISIBLE : View.GONE);
             heroLogo.setVisibility(View.GONE);
             heroLogo.setImageDrawable(null);
+            if (cwArtKey != null) { cwArtKey = null; syncCwTitles(); }
             heroLine.setText(line == null ? "" : line);
             U.gone(heroLine, TextUtils.isEmpty(line));
             heroProgRow.setVisibility(!heroCw && (progress > 0 || !TextUtils.isEmpty(remaining)) ? View.VISIBLE : View.GONE);
@@ -3990,6 +3998,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout tx = U.col(this);
             TextView t = V.text(this, it.title, 12, 700, V.TEXT);
             V.ellipsize(t);
+            t.setTag(CW_TITLE);
             String sub = !TextUtils.isEmpty(it.episode) ? it.episode : remainingLine(it);
             if (rings && !TextUtils.isEmpty(it.episode) && it.durationMs > 0) sub = it.episode + "  ·  " + remainingLine(it);
             TextView s = V.dim(V.text(this, sub == null ? t(R.string.movie) : sub, 9.5f, 500, V.TEXT), 0.72f);
@@ -4015,6 +4024,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             addToRow(cwRow, p);
         }
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        syncCwTitles();
         cwTonight.setText((hour >= 17 || hour < 3) && queued >= 10 ? t(R.string.tonight, Nuvio.duration(this, queued * 60000L)) : "");
     }
 
@@ -4030,6 +4040,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout tx = U.col(this);
         TextView t = V.text(this, it.title, 12, 700, V.TEXT);
         V.ellipsize(t);
+        t.setTag(CW_TITLE);
         String sub;
         if (!TextUtils.isEmpty(it.episode)) {
             java.util.regex.Matcher m = EP_NUM.matcher(it.episode);
@@ -4049,6 +4060,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             logo.setTag(V.R_TINT, Boolean.TRUE);   // and dark on the white Fill focus, like the text
         }
         logo.setVisibility(View.GONE);
+        logo.setTag(CW_TITLE);
         tx.addView(logo, new LinearLayout.LayoutParams(maxW, logoH));
         tx.addView(s, lp(tw, U.WRAP, 0, 3, 0, 0));
         s.setPadding(0, 0, 0, 0);
@@ -4058,6 +4070,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             logo.setImageBitmap(c);
             logo.setLayoutParams(new LinearLayout.LayoutParams(w, h));
             logo.setVisibility(View.VISIBLE);
+            logo.setAlpha(cwOnBackdrop(it) ? 0f : 1f);   // the logo can turn up after the backdrop showed it
             t.setVisibility(View.GONE);
             int sw = (int) Math.ceil(s.getPaint().measureText(s.getText().toString())) + indent + V.dp(2);
             s.setLayoutParams(lp(Math.max(w, sw), U.WRAP, 0, 3, 0, 0));
@@ -4067,6 +4080,31 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             tx.setPadding(0, s.getMeasuredHeight() + gap, 0, 0);
         });
         return tx;
+    }
+
+    /** Tag on a Continue watching item's title text or logo: hidden while its title artwork is on the backdrop. */
+    private static final String CW_TITLE = "cw_title";
+
+    /**
+     * Fades the title (text or logo) of a Continue watching item in or out. When the item's title artwork is already
+     * big on the backdrop, its own card, pill or circle shows only the line under it. Fading, not hiding, keeps the
+     * item the same size so the row doesn't shift.
+     */
+    private static void cwTitleShown(View v, boolean shown) {
+        if (CW_TITLE.equals(v.getTag())) v.animate().alpha(shown ? 1f : 0f).setDuration(150).start();
+        else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) cwTitleShown(g.getChildAt(i), shown);
+        }
+    }
+
+    /** Whether this item's title should give way: Cards style only, while its title artwork is on the backdrop. */
+    private boolean cwOnBackdrop(Nuvio.Item it) { return cwArtKey != null && cwArtKey.equals(it.key()) && cwStyle() >= 2; }
+
+    /** Hides the title in whichever Continue watching item has its title artwork on the backdrop; shows the rest. */
+    private void syncCwTitles() {
+        if (cwRow == null) return;
+        for (int i = 0; i < cwRow.getChildCount() && i < cwItems.size(); i++) cwTitleShown(cwRow.getChildAt(i), !cwOnBackdrop(cwItems.get(i)));
     }
 
     /** The title's logo, trimmed, at most maxW wide: looked up (TMDB, then by title) when Nuvio didn't send one. */
