@@ -2941,6 +2941,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             logo.setImageBitmap(c);
             logo.setLayoutParams(new LinearLayout.LayoutParams(lw, lh));
             logo.setVisibility(View.VISIBLE);
+            logo.setAlpha(cwOnBackdrop(it) ? 0f : 1f);   // the logo can turn up after the backdrop showed it
             title.setVisibility(View.GONE);
         });
         if (it.progress() > 0) {
@@ -2965,7 +2966,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
             ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
             V.tileGlow(t, has, 12, 1.06f);
-            cwTitleShown(t, !has);
             if (has) {
                 cwCount.setText(cwItems.size() > 1 ? t(R.string.x_of_y, idx + 1, cwItems.size()) : "");
                 showItem(it, "");
@@ -3341,6 +3341,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroLogo.setMaxHeight(V.dp(78));
         heroLogo.setMaxWidth(V.dp(420));
         heroLogo.setVisibility(View.GONE);
+        cwArtKey = null;
         hero.addView(heroLogo, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
         heroTitle = V.text(this, "", 44, 800, V.TEXT);
         heroTitle.setLetterSpacing(-0.03f);
@@ -3385,6 +3386,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private String wantLogo;
     private boolean heroSwapping;
 
+    private Object cwArtKey;    // key of the Continue watching item whose title artwork is on the backdrop
     private Object cwHeroKey;   // key of the Continue watching item the hero is (about to be) showing
     private boolean heroCw;     // true while the hero shows a Continue watching item: bigger artwork, no extra lines
 
@@ -3467,6 +3469,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroLogo.setAlpha(cw ? 0f : 1f);
         heroLogo.setVisibility(View.VISIBLE);
         heroTitle.setVisibility(View.GONE);
+        cwArtKey = cw ? heroKey : null;
+        syncCwTitles();
         centerHeroLogo(cw);
     }
 
@@ -3539,6 +3543,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             heroTitle.setVisibility(logo == null ? View.VISIBLE : View.GONE);
             heroLogo.setVisibility(View.GONE);
             heroLogo.setImageDrawable(null);
+            if (cwArtKey != null) { cwArtKey = null; syncCwTitles(); }
             heroLine.setText(line == null ? "" : line);
             U.gone(heroLine, TextUtils.isEmpty(line));
             heroProgRow.setVisibility(!heroCw && (progress > 0 || !TextUtils.isEmpty(remaining)) ? View.VISIBLE : View.GONE);
@@ -4009,7 +4014,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final float r = rings ? 31 : 27;
             p.setOnFocusChangeListener((v, has) -> {
                 V.stylePill(p, has, r, null);
-                cwTitleShown(p, !has);
                 if (has) {
                     cwCount.setText(cwItems.size() > 1 ? t(R.string.x_of_y, idx + 1, cwItems.size()) : "");
                     showItem(it, "");
@@ -4020,6 +4024,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             addToRow(cwRow, p);
         }
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        syncCwTitles();
         cwTonight.setText((hour >= 17 || hour < 3) && queued >= 10 ? t(R.string.tonight, Nuvio.duration(this, queued * 60000L)) : "");
     }
 
@@ -4065,6 +4070,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             logo.setImageBitmap(c);
             logo.setLayoutParams(new LinearLayout.LayoutParams(w, h));
             logo.setVisibility(View.VISIBLE);
+            logo.setAlpha(cwOnBackdrop(it) ? 0f : 1f);   // the logo can turn up after the backdrop showed it
             t.setVisibility(View.GONE);
             int sw = (int) Math.ceil(s.getPaint().measureText(s.getText().toString())) + indent + V.dp(2);
             s.setLayoutParams(lp(Math.max(w, sw), U.WRAP, 0, 3, 0, 0));
@@ -4076,12 +4082,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return tx;
     }
 
-    /** Tag on a Continue watching item's title text or logo: hidden while that item is focused. */
+    /** Tag on a Continue watching item's title text or logo: hidden while its title artwork is on the backdrop. */
     private static final String CW_TITLE = "cw_title";
 
     /**
-     * Fades the title (text or logo) of a Continue watching item in or out. The focused item's title is already big on
-     * the backdrop, so its own card, pill or circle shows only the line under it. Fading, not hiding, keeps the
+     * Fades the title (text or logo) of a Continue watching item in or out. When the item's title artwork is already
+     * big on the backdrop, its own card, pill or circle shows only the line under it. Fading, not hiding, keeps the
      * item the same size so the row doesn't shift.
      */
     private static void cwTitleShown(View v, boolean shown) {
@@ -4090,6 +4096,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) cwTitleShown(g.getChildAt(i), shown);
         }
+    }
+
+    /** Whether this Continue watching item's title artwork is on the backdrop right now. */
+    private boolean cwOnBackdrop(Nuvio.Item it) { return cwArtKey != null && cwArtKey.equals(it.key()); }
+
+    /** Hides the title in whichever Continue watching item has its title artwork on the backdrop; shows the rest. */
+    private void syncCwTitles() {
+        if (cwRow == null) return;
+        for (int i = 0; i < cwRow.getChildCount() && i < cwItems.size(); i++) cwTitleShown(cwRow.getChildAt(i), !cwOnBackdrop(cwItems.get(i)));
     }
 
     /** The title's logo, trimmed, at most maxW wide: looked up (TMDB, then by title) when Nuvio didn't send one. */

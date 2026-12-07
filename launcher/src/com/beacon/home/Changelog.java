@@ -32,8 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
-            new Entry("Less repeating on Continue watching", "Dec 7", "The selected title shows on the backdrop, so its card no longer repeats it", null,
-                    Icon.EYE, "The selected pill, circle or card hides its title or logo and keeps just the episode or time left"),
+            new Entry("Less repeating on Continue watching", "Dec 7", "When a title's artwork is on the backdrop, its card no longer repeats it", null,
+                    Icon.EYE, "The pill, circle or card whose title artwork is on the backdrop hides its title or logo, keeping just the episode or time left"),
             new Entry("Continue watching cards with logos", "Dec 7", "The Cards style now shows title logos too, and gets bigger when there's room", null,
                     Icon.EYE, "Cards follow the Titles setting: text, white logo or colour logo, in the lower left of each card",
                     Icon.PLAY, "With a logo, episodes show just \"S2 E3\" under it and movies the time left, like Pills and Circles",
