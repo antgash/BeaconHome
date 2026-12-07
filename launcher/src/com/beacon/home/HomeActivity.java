@@ -133,6 +133,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final java.util.Set<String> cwKeys = new java.util.HashSet<>();
     private boolean cwLoadedOnce;
     private TextView cwHead;
+    private final java.util.Set<Object> cwRatingAsked = new java.util.HashSet<>();   // TMDB score looked up once per title
     private TextView cwSel;   // the backdrop title's full episode name or time left, above the heading
     private View cwAnchor;    // the focused Continue watching item at the last layout, and where it sat
     private int cwAnchorLeft;
@@ -4144,9 +4145,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         for (Nuvio.Item it : cwItems) if (cwOnBackdrop(it)) { on = it; break; }
         String line = null;
         if (on != null) {
-            if (!TextUtils.isEmpty(on.episode)) line = on.episode;
-            else line = remainingLine(on);
+            if (!TextUtils.isEmpty(on.episode)) {
+                // "S2 E1: I Wanna Be Your Dog"
+                java.util.regex.Matcher m = EP_NUM.matcher(on.episode);
+                String rest = m.find() ? on.episode.substring(m.end()).trim() : null;
+                line = rest == null ? on.episode : rest.isEmpty() ? m.group() : m.group() + ": " + rest;
+            } else line = remainingLine(on);
             if (line == null) line = t(R.string.movie);
+            if (!TextUtils.isEmpty(on.rating)) line += "   " + on.rating;
+            else if (on.tmdbId > 0 && cwRatingAsked.add(on.key())) {
+                final Nuvio.Item it = on;
+                U.IO.execute(() -> {
+                    String r = Streaming.tmdbRating(getApplicationContext(), it);
+                    if (r != null) U.MAIN.post(() -> { it.rating = r; syncCwSel(); });
+                });
+            }
         }
         cwSel.setText(line == null ? "" : line);
         cwSel.setVisibility(line == null ? View.INVISIBLE : View.VISIBLE);

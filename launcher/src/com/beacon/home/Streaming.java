@@ -507,11 +507,27 @@ private static List<Row> catalogGenreRows(final Context c, final Service s) {
     static String tmdbLogo(Context c, Nuvio.Item it) {
         String k = tmdbKey(c);
         if (TextUtils.isEmpty(k) || it.tmdbId == 0) return null;
-        JSONArray logos = cachedGet(c, "https://api.themoviedb.org/3/" + ("series".equals(it.type) ? "tv" : "movie") + "/" + it.tmdbId
-                + "/images?api_key=" + k + "&include_image_language=en,null", "logos");
+        JSONObject d = cachedJson(c, tmdbDetailsUrl(it, k));
+        JSONObject im = d == null ? null : d.optJSONObject("images");
+        JSONArray logos = im == null ? null : im.optJSONArray("logos");
         if (logos == null || logos.length() == 0) return null;
         JSONObject best = logos.optJSONObject(0);
         return best == null ? null : "https://image.tmdb.org/t/p/w500" + best.optString("file_path");
+    }
+
+    /** One TMDB request for a title's details and its logos (rating and artwork share it, and its 6-hour cache). */
+    private static String tmdbDetailsUrl(Nuvio.Item it, String k) {
+        return "https://api.themoviedb.org/3/" + ("series".equals(it.type) ? "tv" : "movie") + "/" + it.tmdbId
+                + "?api_key=" + k + "&append_to_response=images&include_image_language=en,null";
+    }
+
+    /** The title's TMDB score as "★ 7.8" (the show's own score for episodes), or null. */
+    static String tmdbRating(Context c, Nuvio.Item it) {
+        String k = tmdbKey(c);
+        if (TextUtils.isEmpty(k) || it.tmdbId == 0) return null;
+        JSONObject d = cachedJson(c, tmdbDetailsUrl(it, k));
+        double v = d == null ? 0 : d.optDouble("vote_average", 0);
+        return v > 0 ? "\u2605 " + String.format(java.util.Locale.ROOT, "%.1f", v) : null;
     }
 
     /**
@@ -698,6 +714,11 @@ private static List<Row> catalogGenreRows(final Context c, final Service s) {
     // ---------------------------------------------------------------- http + disk cache
 
     private static JSONArray cachedGet(Context c, String url, String arrayKey) {
+        JSONObject o = cachedJson(c, url);
+        return o == null ? null : o.optJSONArray(arrayKey);
+    }
+
+    private static JSONObject cachedJson(Context c, String url) {
         try {
             File f = Img.file(c, "json:" + url);
             String body = null;
@@ -708,7 +729,7 @@ private static List<Row> catalogGenreRows(final Context c, final Service s) {
             }
             if (body == null && f.exists()) body = read(f);
             if (body == null) return null;
-            return new JSONObject(body).optJSONArray(arrayKey);
+            return new JSONObject(body);
         } catch (Throwable t) {
             Log.w(TAG, "get " + url.replaceAll("api_key=[^&]+", "api_key=…"), t);
             return null;

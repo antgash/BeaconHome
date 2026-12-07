@@ -35,7 +35,7 @@ final class Changelog {
             new Entry("Pills and circles tuck in", "Dec 7", "Continue watching steps aside for the backdrop, and grows when the Streaming row is off", null,
                     Icon.EYE, "When a title's artwork is on the backdrop, its pill or circle drops its words and closes in around the picture",
                     Icon.APPS, "With the Streaming row off, pills and circles are 25% bigger",
-                    Icon.PLAY, "That title's full episode name or time left sits just above Continue watching, so pills, circles and cards leave it out"),
+                    Icon.PLAY, "That title's full episode name (\"S2 E1: Name\") or time left and its star rating sit just above Continue watching, so pills, circles and cards leave it out"),
             new Entry("Less repeating on Continue watching", "Dec 7", "With the Cards style, a title on the backdrop isn't repeated on its card", null,
                     Icon.EYE, "The card whose title artwork is on the backdrop hides its title or logo, keeping just the episode or time left"),
             new Entry("Continue watching cards with logos", "Dec 7", "The Cards style now shows title logos too, and gets bigger when there's room", null,
