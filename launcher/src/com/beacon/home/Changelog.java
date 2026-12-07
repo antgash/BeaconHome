@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Continue watching on a new TV", "Dec 7", "If Nuvio Beacon was never signed in on this TV, Home says so", null,
+                    Icon.PLAY, "Continue watching shows a card to sign in to Nuvio Beacon when it's installed but not set up on this TV",
+                    Icon.EYE, "Sign in once and the row keeps itself up to date from then on, without opening Nuvio Beacon"),
             new Entry("Less repeating on Continue watching", "Dec 7", "With the Cards style, a title on the backdrop isn't repeated on its card", null,
                     Icon.EYE, "The card whose title artwork is on the backdrop hides its title or logo, keeping just the episode or time left"),
             new Entry("Continue watching cards with logos", "Dec 7", "The Cards style now shows title logos too, and gets bigger when there's room", null,

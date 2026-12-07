@@ -46,6 +46,7 @@
     <string name="cw_named">Xem tiếp của %1$s</string>
     <string name="cw_named_s">Xem tiếp của %1$s</string>
     <string name="cw_updated">Đã cập nhật Xem tiếp</string>
+    <string name="cw_sign_in">Đăng nhập %1$s một lần trên TV này để xem Tiếp tục xem</string>
     <string name="switched_profile">Đã chuyển sang hồ sơ của %1$s</string>
     <string name="switched_profile_s">Đã chuyển sang hồ sơ của %1$s</string>
     <string name="dock_style">Kiểu dock</string>
