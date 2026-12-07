@@ -133,6 +133,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final java.util.Set<String> cwKeys = new java.util.HashSet<>();
     private boolean cwLoadedOnce;
     private TextView cwHead;
+    private TextView cwSel;   // Streaming row off: the backdrop title's full episode name or time left, above the heading
+    private View cwAnchor;    // the focused Continue watching item at the last layout, and where it sat
+    private int cwAnchorLeft;
 
     // state
     private boolean ambient, started, coldStart = true, swallowUp, receiversOn;
@@ -2930,6 +2933,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         tx.addView(logo, new LinearLayout.LayoutParams(logoW, logoH));
         TextView st = V.text(this, sub == null ? t(R.string.movie) : sub, (titles > 0 ? 7.5f : 8) * k, titles > 0 ? 400 : 500, 0xDDFFFFFF);
         V.ellipsize(st);
+        if (big) st.setTag(CW_TITLE);   // the line above the heading carries it while the backdrop shows this title
         tx.addView(st, lp(U.MATCH, U.WRAP, 0, 2 * k, 0, 0));
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(U.MATCH, U.MATCH);
         tlp.setMargins(V.dp(8 * k), V.dp(4 * k), V.dp(8 * k), V.dp(11 * k));
@@ -3678,6 +3682,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildContinue(LinearLayout col) {
         cwBlock = U.col(this);
+        cwSel = V.dim(V.text(this, "", 11, 400, V.TEXT), 0.72f);
+        V.ellipsize(cwSel);
+        cwSel.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
+        cwSel.setVisibility(prefs.getBoolean("svc_off", false) ? View.INVISIBLE : View.GONE);
+        cwBlock.addView(cwSel, lp(U.MATCH, U.WRAP, 0, 0, 0, 2));
         LinearLayout h = U.row(this);
         h.setGravity(Gravity.BOTTOM);
         h.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
@@ -3690,6 +3699,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         h.addView(cwTonight, lp(U.WRAP, U.WRAP, 8, 0, 0, 4));
         cwBlock.addView(h);
         cwRow = row(cwBlock, 11);
+        // Pills opening and closing must not slide the selected item along: keep it where it was.
+        cwRow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            View f = cwRow.getFocusedChild();
+            if (f != null && f == cwAnchor && f.getLeft() != cwAnchorLeft && cwRow.getParent() instanceof HorizontalScrollView)
+                ((HorizontalScrollView) cwRow.getParent()).scrollBy(f.getLeft() - cwAnchorLeft, 0);
+            cwAnchor = f;
+            cwAnchorLeft = f == null ? 0 : f.getLeft();
+        });
         cwBlock.addView(space(8));
         col.addView(cwBlock, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         cwBlock.setVisibility(View.GONE);
@@ -4107,6 +4124,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Hides the title in whichever Continue watching item has its title artwork on the backdrop; shows the rest. */
     private void syncCwTitles() {
         if (cwRow == null) return;
+        syncCwSel();
         boolean cards = cwStyle() >= 2;
         for (int i = 0; i < cwRow.getChildCount() && i < cwItems.size(); i++) {
             View v = cwRow.getChildAt(i);
@@ -4114,6 +4132,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (cards) cwTitleShown(v, !on);
             else cwCollapse(v, on);
         }
+    }
+
+    /**
+     * Streaming row off: the title on the backdrop gets its full episode name (or, for a film, the time left) on a small
+     * line above the Continue watching heading, so its own pill, circle or card can leave it out.
+     */
+    private void syncCwSel() {
+        if (cwSel == null || cwSel.getVisibility() == View.GONE) return;
+        Nuvio.Item on = null;
+        for (Nuvio.Item it : cwItems) if (cwOnBackdrop(it)) { on = it; break; }
+        String line = null;
+        if (on != null) {
+            if (!TextUtils.isEmpty(on.episode)) line = on.episode;
+            else line = remainingLine(on);
+            if (line == null) line = t(R.string.movie);
+        }
+        cwSel.setText(line == null ? "" : line);
+        cwSel.setVisibility(line == null ? View.INVISIBLE : View.VISIBLE);
     }
 
     /** Pills and Circles are 25% bigger than they first were (Anthony, Dec 7). */
