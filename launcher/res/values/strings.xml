@@ -401,6 +401,8 @@
     <string name="cws_no">NO</string>
     <string name="cws_apps">Included Apps</string>
     <string name="cw_row">Continue watching row</string>
+    <string name="cw_anim">Animations</string>
+    <string name="cw_anim_sub">Pills and circles fold around the title on the backdrop</string>
     <string name="cws_apps_on">%d ON</string>
     <string name="cws_page">Continue watching apps</string>
     <string name="cws_order_hint">Apps at the top come first</string>

@@ -392,6 +392,8 @@
     <string name="cws_no">NO</string>
     <string name="cws_apps">App incluse</string>
     <string name="cw_row">Riga Continua a guardare</string>
+    <string name="cw_anim">Animazioni</string>
+    <string name="cw_anim_sub">Pillole e cerchi si chiudono attorno al titolo sullo sfondo</string>
     <string name="cws_apps_on">%d ATTIVE</string>
     <string name="cws_page">App di Continua a guardare</string>
     <string name="cws_order_hint">Le app in alto vengono prima</string>

@@ -390,6 +390,8 @@
     <string name="cws_no">NEIN</string>
     <string name="cws_apps">Enthaltene Apps</string>
     <string name="cw_row">Weiterschauen-Reihe</string>
+    <string name="cw_anim">Animationen</string>
+    <string name="cw_anim_sub">Pillen und Kreise falten sich um den Titel im Hintergrund</string>
     <string name="cws_apps_on">%d AN</string>
     <string name="cws_page">Apps für Weiterschauen</string>
     <string name="cws_order_hint">Apps oben kommen zuerst</string>

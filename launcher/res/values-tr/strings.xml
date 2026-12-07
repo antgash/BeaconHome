@@ -390,6 +390,8 @@
     <string name="cws_no">HAYIR</string>
     <string name="cws_apps">Dahil edilen uygulamalar</string>
     <string name="cw_row">İzlemeye devam et satırı</string>
+    <string name="cw_anim">Animasyonlar</string>
+    <string name="cw_anim_sub">Hap ve daireler arka plandaki başlığın etrafında katlanır</string>
     <string name="cws_apps_on">%d AÇIK</string>
     <string name="cws_page">İzlemeye devam et uygulamaları</string>
     <string name="cws_order_hint">Üstteki uygulamalar önce gelir</string>

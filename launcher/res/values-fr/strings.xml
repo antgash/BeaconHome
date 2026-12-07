@@ -392,6 +392,8 @@
     <string name="cws_no">NON</string>
     <string name="cws_apps">Apps incluses</string>
     <string name="cw_row">Rangée Reprendre la lecture</string>
+    <string name="cw_anim">Animations</string>
+    <string name="cw_anim_sub">Les pilules et cercles se replient autour du titre en fond</string>
     <string name="cws_apps_on">%d ACTIVÉES</string>
     <string name="cws_page">Apps de Reprendre la lecture</string>
     <string name="cws_order_hint">Les apps en haut passent en premier</string>

@@ -388,6 +388,8 @@
     <string name="cws_no">TIDAK</string>
     <string name="cws_apps">Aplikasi yang disertakan</string>
     <string name="cw_row">Baris Lanjutkan menonton</string>
+    <string name="cw_anim">Animasi</string>
+    <string name="cw_anim_sub">Pil dan lingkaran melipat di sekitar judul di latar</string>
     <string name="cws_apps_on">%d AKTIF</string>
     <string name="cws_page">Aplikasi Lanjutkan menonton</string>
     <string name="cws_order_hint">Aplikasi teratas didahulukan</string>

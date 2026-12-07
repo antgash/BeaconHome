@@ -2784,7 +2784,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return t(R.string.cws_apps_on, on);
         }, () -> CwAppsDialog.show(this, () -> { cwSourcesChanged(); refreshMenuValues(); }));
         menuKeyed.put("cwapps", apps);
-        into.addView(apps, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+        into.addView(apps, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(toggleButton(Icon.PLAY, t(R.string.cw_anim), t(R.string.cw_anim_sub), P_CW_ANIM, false),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
     // ------------------------------------------------------------ Streaming row (Features)
@@ -2818,6 +2820,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             paint.run();
             if ("weather".equals(key)) loadWeather();
             if (NuvioProfiles.P_BADGES.equals(key)) NuvioProfiles.sendBadgeDefault(this);
+            if (P_CW_ANIM.equals(key)) syncCwTitles();
         });
         return row;
     }
@@ -4157,7 +4160,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             View v = cwRow.getChildAt(i);
             boolean on = cwOnBackdrop(cwItems.get(i));
             if (cards) cwTitleShown(v, !on);
-            else cwCollapse(v, on);
+            else cwCollapse(v, on && cwAnim());   // Animations off: pills and circles keep their titles
         }
     }
 
@@ -4196,6 +4199,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwSel.setText(line == null ? "" : line);
         cwSel.setVisibility(line == null ? View.INVISIBLE : View.VISIBLE);
     }
+
+    /** Features > Continue watching row > Animations: pills/circles fold around the backdrop's title (off by default). */
+    static final String P_CW_ANIM = "cw_anim";
+    private boolean cwAnim() { return prefs.getBoolean(P_CW_ANIM, false); }
 
     /** Pills and Circles are 25% bigger when the Streaming row is off (Anthony, Dec 7), normal size otherwise. */
     private float cwPillScale() { return prefs.getBoolean("svc_off", false) ? 1.25f : 1f; }

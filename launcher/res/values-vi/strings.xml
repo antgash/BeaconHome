@@ -388,6 +388,8 @@
     <string name="cws_no">KHÔNG</string>
     <string name="cws_apps">Ứng dụng được bao gồm</string>
     <string name="cw_row">Hàng Xem tiếp</string>
+    <string name="cw_anim">Hiệu ứng</string>
+    <string name="cw_anim_sub">Viên và vòng tròn thu gọn quanh tiêu đề trên nền</string>
     <string name="cws_apps_on">%d BẬT</string>
     <string name="cws_page">Ứng dụng Xem tiếp</string>
     <string name="cws_order_hint">Ứng dụng ở trên được ưu tiên</string>

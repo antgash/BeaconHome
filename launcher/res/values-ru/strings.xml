@@ -403,6 +403,8 @@
     <string name="cws_no">НЕТ</string>
     <string name="cws_apps">Включённые приложения</string>
     <string name="cw_row">Ряд «Продолжить просмотр»</string>
+    <string name="cw_anim">Анимации</string>
+    <string name="cw_anim_sub">Пилюли и круги сворачиваются вокруг названия на фоне</string>
     <string name="cws_apps_on">ВКЛ: %d</string>
     <string name="cws_page">Приложения в «Продолжить просмотр»</string>
     <string name="cws_order_hint">Приложения сверху идут первыми</string>
