@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Continue watching keeps up on every TV
+
+**Dec 7** · Updates now arrive on TVs where Nuvio Beacon is seldom opened
+
+- beacon waits while Nuvio Beacon fetches your progress, so Android can't put the update off for hours
+- If Nuvio Beacon isn't signed in on this TV yet, Continue watching shows a card to sign in once
+
 ## Less repeating on Continue watching
 
 **Dec 7** · With the Cards style, a title on the backdrop isn't repeated on its card
