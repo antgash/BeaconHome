@@ -4098,8 +4098,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
 
-    /** Whether this Continue watching item's title artwork is on the backdrop right now. */
-    private boolean cwOnBackdrop(Nuvio.Item it) { return cwArtKey != null && cwArtKey.equals(it.key()); }
+    /** Whether this item's title should give way: Cards style only, while its title artwork is on the backdrop. */
+    private boolean cwOnBackdrop(Nuvio.Item it) { return cwArtKey != null && cwArtKey.equals(it.key()) && cwStyle() >= 2; }
 
     /** Hides the title in whichever Continue watching item has its title artwork on the backdrop; shows the rest. */
     private void syncCwTitles() {
