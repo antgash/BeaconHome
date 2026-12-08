@@ -2534,11 +2534,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuFirst = menuFocusDot ? selectedThemeDot() : themeOption;
             menuFocusDot = false;
             menuPanel.addView(focusStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            // Continue watching opens in place: Style (Pills / Circles / Cards), then Titles (Text / White logo / Color logo)
-            menuPanel.addView(section("cw", Icon.BEACON, t(R.string.cw), this::cwSub, this::addCwRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
-            if ("cw".equals(openSection) && menuKeyed.get("cw") != null) menuFirst = menuKeyed.get("cw");
             menuPanel.addView(surfaceToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(appStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            // Continue watching opens in place: Style (Pills / Circles / Cards), Titles (Text / White logo / Color logo), Animations
+            menuPanel.addView(section("cw", Icon.BEACON, t(R.string.cw), this::cwSub, this::addCwRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            if ("cw".equals(openSection) && menuKeyed.get("cw") != null) menuFirst = menuKeyed.get("cw");
             final int[] edges = {48, 64, 80};
             View edgeRow = cycleRow(Icon.SLIDERS, t(R.string.edge_margin), new String[] {t(R.string.size_small), t(R.string.size_medium), t(R.string.size_large)}, () -> {
                 int v = Math.min(80, prefs.getInt("edge", 48));
