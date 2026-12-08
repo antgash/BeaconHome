@@ -4,11 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
-## Animations moved
+## Continue watching settings together
 
 **Dec 8** · The Continue watching Animations switch now sits with the row's other look settings
 
 - Find it in Menu > Appearance > Continue watching, right under Titles
+- Continue watching now comes right after Dock style in Appearance
 - It works the same as before and keeps each profile's choice
 
 ## Wallpaper always there
