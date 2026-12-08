@@ -32,8 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
-            new Entry("Animations moved", "Dec 8", "The Continue watching Animations switch now sits with the row's other look settings", null,
+            new Entry("Continue watching settings together", "Dec 8", "The Continue watching Animations switch now sits with the row's other look settings", null,
                     Icon.PLAY, "Find it in Menu > Appearance > Continue watching, right under Titles",
+                    Icon.SLIDERS, "Continue watching now comes right after Dock style in Appearance",
                     Icon.CHECK, "It works the same as before and keeps each profile's choice"),
             new Entry("Wallpaper always there", "Dec 7", "Home no longer comes back without a wallpaper after an update or leaving an app", null,
                     Icon.EYE, "If nothing else has put a picture up, Home shows the backdrop of the Continue watching title you last highlighted",
