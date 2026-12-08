@@ -2834,9 +2834,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return t(R.string.cws_apps_on, on);
         }, () -> CwAppsDialog.show(this, () -> { cwSourcesChanged(); refreshMenuValues(); }));
         menuKeyed.put("cwapps", apps);
-        into.addView(apps, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-        into.addView(toggleButton(Icon.PLAY, t(R.string.cw_anim), t(R.string.cw_anim_sub), P_CW_ANIM, false),
-                lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+        into.addView(apps, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
     // ------------------------------------------------------------ Streaming row (Features)
@@ -2904,7 +2902,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             prefs.edit().putInt("cw_titles", i).apply();
             cwSig = "";
             fillContinue();
-        }, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+        }, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(toggleButton(Icon.PLAY, t(R.string.cw_anim), t(R.string.cw_anim_sub), P_CW_ANIM, false),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
     /** Pill and button surface: frosted glass, smoke or slate (the last two have no borders). Left/Right change it. */
