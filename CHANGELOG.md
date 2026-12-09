@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Clearer TV inputs list
+
+**Dec 9** · Channel apps in the TV inputs list are no longer called Antenna / cable
+
+- Apps that offer live channels, like Pluto TV, are marked as a channels app and listed after the TV's own inputs
+- HDMI ports only show on TVs with Android built in. A box like the Shield plugs into the TV, so it has none of its own
+
 ## Neater inputs button
 
 **Dec 9** · The TV inputs button's arrow now sits fully inside its box
