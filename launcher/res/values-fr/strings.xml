@@ -402,4 +402,10 @@
     <string name="shortcut_added_home">%1$s ajouté à l’accueil</string>
     <string name="shortcut_added_apps">%1$s ajouté à Toutes les applis · la rangée d’accueil est pleine</string>
     <string name="remove_shortcut">Supprimer le raccourci</string>
+    <string name="inputs">Entrées TV</string>
+    <string name="inputs_none">Cet appareil n\'a aucune entrée TV vers laquelle basculer</string>
+    <string name="input_failed">Impossible de passer à cette entrée</string>
+    <string name="input_tuner">Antenne / câble</string>
+    <string name="input_component">Composantes</string>
+    <string name="input_composite">Composite</string>
 </resources>

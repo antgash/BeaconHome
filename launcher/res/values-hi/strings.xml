@@ -400,4 +400,10 @@
     <string name="shortcut_added_home">%1$s होम में जोड़ा गया</string>
     <string name="shortcut_added_apps">%1$s सभी ऐप्स में जोड़ा गया · होम की पंक्ति भरी है</string>
     <string name="remove_shortcut">शॉर्टकट हटाएं</string>
+    <string name="inputs">TV इनपुट</string>
+    <string name="inputs_none">इस डिवाइस में बदलने के लिए कोई TV इनपुट नहीं है</string>
+    <string name="input_failed">उस इनपुट पर नहीं बदल सका</string>
+    <string name="input_tuner">एंटीना / केबल</string>
+    <string name="input_component">कंपोनेंट</string>
+    <string name="input_composite">कंपोज़िट</string>
 </resources>

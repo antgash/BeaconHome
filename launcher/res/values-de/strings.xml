@@ -400,4 +400,10 @@
     <string name="shortcut_added_home">%1$s zum Startbildschirm hinzugefügt</string>
     <string name="shortcut_added_apps">%1$s zu Alle Apps hinzugefügt · die Startleiste ist voll</string>
     <string name="remove_shortcut">Verknüpfung entfernen</string>
+    <string name="inputs">TV-Eingänge</string>
+    <string name="inputs_none">Dieses Gerät hat keine TV-Eingänge zum Umschalten</string>
+    <string name="input_failed">Wechsel zu diesem Eingang nicht möglich</string>
+    <string name="input_tuner">Antenne / Kabel</string>
+    <string name="input_component">Component</string>
+    <string name="input_composite">Composite</string>
 </resources>

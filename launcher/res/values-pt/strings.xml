@@ -400,4 +400,10 @@
     <string name="shortcut_added_home">%1$s adicionado ao Início</string>
     <string name="shortcut_added_apps">%1$s adicionado a Todos os apps · a fileira do Início está cheia</string>
     <string name="remove_shortcut">Remover atalho</string>
+    <string name="inputs">Entradas de TV</string>
+    <string name="inputs_none">Este dispositivo não tem entradas de TV para alternar</string>
+    <string name="input_failed">Não foi possível mudar para essa entrada</string>
+    <string name="input_tuner">Antena / cabo</string>
+    <string name="input_component">Componente</string>
+    <string name="input_composite">Composto</string>
 </resources>

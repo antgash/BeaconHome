@@ -411,4 +411,10 @@
     <string name="shortcut_added_home">%1$s añadido a Inicio</string>
     <string name="shortcut_added_apps">%1$s añadido a Todas las apps · la fila de Inicio está llena</string>
     <string name="remove_shortcut">Quitar acceso directo</string>
+    <string name="inputs">Entradas de TV</string>
+    <string name="inputs_none">Este dispositivo no tiene entradas de TV a las que cambiar</string>
+    <string name="input_failed">No se pudo cambiar a esa entrada</string>
+    <string name="input_tuner">Antena / cable</string>
+    <string name="input_component">Componentes</string>
+    <string name="input_composite">Compuesto</string>
 </resources>

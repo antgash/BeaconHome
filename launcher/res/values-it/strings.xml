@@ -402,4 +402,10 @@
     <string name="shortcut_added_home">%1$s aggiunto alla Home</string>
     <string name="shortcut_added_apps">%1$s aggiunto a Tutte le app · la riga della Home è piena</string>
     <string name="remove_shortcut">Rimuovi scorciatoia</string>
+    <string name="inputs">Ingressi TV</string>
+    <string name="inputs_none">Questo dispositivo non ha ingressi TV a cui passare</string>
+    <string name="input_failed">Impossibile passare a quell\'ingresso</string>
+    <string name="input_tuner">Antenna / cavo</string>
+    <string name="input_component">Component</string>
+    <string name="input_composite">Composito</string>
 </resources>

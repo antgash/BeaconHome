@@ -413,4 +413,10 @@
     <string name="shortcut_added_home">%1$s добавлено на главный экран</string>
     <string name="shortcut_added_apps">%1$s добавлено во Все приложения · ряд на главном экране заполнен</string>
     <string name="remove_shortcut">Удалить ярлык</string>
+    <string name="inputs">Входы ТВ</string>
+    <string name="inputs_none">На этом устройстве нет входов ТВ для переключения</string>
+    <string name="input_failed">Не удалось переключиться на этот вход</string>
+    <string name="input_tuner">Антенна / кабель</string>
+    <string name="input_component">Компонентный</string>
+    <string name="input_composite">Композитный</string>
 </resources>

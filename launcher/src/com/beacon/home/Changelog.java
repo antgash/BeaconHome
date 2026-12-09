@@ -32,6 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Switch TV inputs from Home", "Dec 9", "The network button at the top right is now a TV inputs button", null,
+                    Icon.INPUT, "Select it to see the TV's inputs, like HDMI, DisplayPort, VGA or antenna, and pick one to switch to it",
+                    Icon.CHECK, "It opens just like the profile list, right under the button",
+                    Icon.GEAR, "Wi-Fi is still in Settings. Boxes with no inputs of their own, like the Shield, say so instead"),
             new Entry("Continue watching settings together", "Dec 8", "The Continue watching Animations switch now sits with the row's other look settings", null,
                     Icon.PLAY, "Find it in Menu > Appearance > Continue watching, right under Titles",
                     Icon.SLIDERS, "Continue watching now comes right after Dock style in Appearance",
