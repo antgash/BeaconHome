@@ -355,15 +355,14 @@ final class Icon extends View {
                 r.set(9, 8, 17, 16); c.drawArc(r, -50, 100, false, p);
                 r.set(6, 5, 20, 19); c.drawArc(r, -50, 100, false, p);
                 break;
-            case INPUT:    // TV inputs button: a square TV with an arrow coming in from the left through a gap in its side
+            case INPUT:    // TV inputs button: a box open on the left, with an arrow coming in to its middle (centred as a whole)
                 path.reset();
-                path.moveTo(8, 8.3f); path.lineTo(8, 6.5f); path.quadTo(8, 5, 9.5f, 5); path.lineTo(19.5f, 5);
-                path.quadTo(21, 5, 21, 6.5f); path.lineTo(21, 15.5f); path.quadTo(21, 17, 19.5f, 17);
-                path.lineTo(9.5f, 17); path.quadTo(8, 17, 8, 15.5f); path.lineTo(8, 13.7f);
+                path.moveTo(7, 9); path.lineTo(7, 8); path.quadTo(7, 6, 9, 6); path.lineTo(19, 6);
+                path.quadTo(21, 6, 21, 8); path.lineTo(21, 16); path.quadTo(21, 18, 19, 18);
+                path.lineTo(9, 18); path.quadTo(7, 18, 7, 16); path.lineTo(7, 15);
                 c.drawPath(path, p);
-                c.drawLine(11.5f, 20, 17.5f, 20, p);
-                c.drawLine(2.5f, 11, 14, 11, p);
-                path.reset(); path.moveTo(11, 8); path.lineTo(14, 11); path.lineTo(11, 14);
+                c.drawLine(3, 12, 15.5f, 12, p);
+                path.reset(); path.moveTo(12.5f, 9); path.lineTo(15.5f, 12); path.lineTo(12.5f, 15);
                 c.drawPath(path, p);
                 break;
             case ANTENNA:  // antenna / cable tuner input
