@@ -23,8 +23,6 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
-import android.net.wifi.WifiInfo;
-import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -76,7 +74,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (started) U.MAIN.postDelayed(this, 15000);
         }
     };
-    private Icon weatherIcon, wifiIcon;
+    private Icon weatherIcon;
+    private View inputBtn;
 
     // hero
     private LinearLayout hero;
@@ -253,7 +252,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (picturesFreed) restorePictures();
         registerReceivers();
         updateClock();
-        updateNetwork();
         loadWeather();
         startBackground();
         U.MAIN.removeCallbacks(idleTick);
@@ -591,7 +589,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         buildApps(col);
         showGreeting();
         updateClock();
-        updateNetwork();
         loadWeather();
         if (reopenMenu) { reopenMenu = false; U.MAIN.post(() -> showMenu(true)); }
         checkWallSoon(WALL_CHECK_MS);
@@ -709,7 +706,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         mid.addView(weatherText);
         bar.addView(mid, U.flp(U.WRAP, U.WRAP, Gravity.CENTER));
 
-        // Right: HDMI, Wi-Fi, projector settings
+        // Right: profile, ad blocking, TV inputs, settings
         LinearLayout right = U.row(this);
         right.setClipChildren(false);
         // The active Nuvio profile's picture; Select lists the profiles to switch to. Shown whenever a Nuvio app that
@@ -720,10 +717,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         adStatsBtn = V.iconButton(this, adIcon, t(R.string.ad_block));
         adStatsBtn.setOnClickListener(v -> showAdStats());
         right.addView(adStatsBtn, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        wifiIcon = new Icon(this, Icon.WIFI);
-        View wifi = V.iconButton(this, wifiIcon, t(R.string.wifi));
-        wifi.setOnClickListener(v -> openSetting(Settings.ACTION_WIFI_SETTINGS));
-        right.addView(wifi, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
+        // TV inputs: Select lists the device's inputs (HDMI, DisplayPort, antenna...) to switch to, like the profile button.
+        inputBtn = V.iconButton(this, new Icon(this, Icon.INPUT), t(R.string.inputs));
+        inputBtn.setOnClickListener(v -> showInputMenu());
+        right.addView(inputBtn, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         View gear = roundButton(Icon.GEAR, t(R.string.projector_settings), v -> openProjectorSettings());
         right.addView(gear, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         bar.addView(right, U.flp(U.WRAP, U.WRAP, Gravity.END | Gravity.CENTER_VERTICAL));
@@ -1401,6 +1398,150 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else {
             Toast.makeText(this, t(R.string.open_nuvio_failed), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    // ------------------------------------------------------------------ TV inputs
+
+    /** One TV input the device offers (HDMI port, HDMI-CEC device, DisplayPort, antenna/cable tuner...). */
+    private static final class TvIn {
+        final TvInputInfo info;
+        final String name, kind;
+        TvIn(TvInputInfo info, String name, String kind) { this.info = info; this.name = name; this.kind = kind; }
+    }
+
+    /** The inputs to list, physical ones first (in the device's order), then tuners. Hidden inputs are left out. */
+    private List<TvIn> tvInputs() {
+        List<TvIn> hw = new ArrayList<>(), tuners = new ArrayList<>();
+        try {
+            TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
+            if (tim == null) return hw;
+            for (TvInputInfo info : tim.getTvInputList()) {
+                try { if (info.isHidden(this)) continue; } catch (Throwable ignored) {}
+                CharSequence label = null;
+                try { label = info.loadCustomLabel(this); } catch (Throwable ignored) {}
+                if (label == null || label.length() == 0) try { label = info.loadLabel(this); } catch (Throwable ignored) {}
+                String kind = inputKind(info.getType());
+                String name = label == null || label.length() == 0 ? (kind != null ? kind : info.getId()) : label.toString().trim();
+                // Leave the type off when the name already says it ("HDMI 1").
+                if (kind != null && name.toLowerCase(java.util.Locale.ROOT).contains(kind.toLowerCase(java.util.Locale.ROOT))) kind = null;
+                (info.getType() == TvInputInfo.TYPE_TUNER ? tuners : hw).add(new TvIn(info, name, kind));
+            }
+        } catch (Throwable ignored) {}
+        hw.addAll(tuners);
+        return hw;
+    }
+
+    private String inputKind(int type) {
+        switch (type) {
+            case TvInputInfo.TYPE_HDMI: return "HDMI";
+            case TvInputInfo.TYPE_DISPLAY_PORT: return "DisplayPort";
+            case TvInputInfo.TYPE_VGA: return "VGA";
+            case TvInputInfo.TYPE_DVI: return "DVI";
+            case TvInputInfo.TYPE_SCART: return "SCART";
+            case TvInputInfo.TYPE_SVIDEO: return "S-Video";
+            case TvInputInfo.TYPE_COMPONENT: return t(R.string.input_component);
+            case TvInputInfo.TYPE_COMPOSITE: return t(R.string.input_composite);
+            case TvInputInfo.TYPE_TUNER: return t(R.string.input_tuner);
+            default: return null;
+        }
+    }
+
+    /** The panel under the inputs button, laid out like the profile list: Select on an input switches to it. */
+    private void showInputMenu() {
+        final List<TvIn> list = tvInputs();
+        final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
+        android.view.Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            w.setGravity(Gravity.TOP | Gravity.END);
+            android.view.WindowManager.LayoutParams a = w.getAttributes();
+            int[] at = new int[2];
+            inputBtn.getLocationOnScreen(at);
+            int screenW = getResources().getDisplayMetrics().widthPixels;
+            a.x = Math.max(0, screenW - (at[0] + inputBtn.getWidth()) - V.dp(8));
+            a.y = at[1] + inputBtn.getHeight() + V.dp(8);
+            w.setAttributes(a);
+        }
+
+        LinearLayout col = U.col(this);
+        col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
+        col.setBackground(V.shape(V.MENU_PANEL, 18, V.MENU_PANEL_LINE));
+        TextView title = V.text(this, t(R.string.inputs), 10, 500, U.alpha(V.TEXT, 0.65f));
+        title.setPadding(V.dp(8), V.dp(4), 0, V.dp(6));
+        col.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+
+        View focus = null;
+        if (list.isEmpty()) {
+            // Streaming boxes like the Shield have no inputs of their own: say so rather than show an empty panel.
+            final TextView none = V.text(this, t(R.string.inputs_none), 12, 500, U.alpha(V.TEXT, 0.8f));
+            none.setPadding(V.dp(8), V.dp(4), V.dp(8), V.dp(8));
+            none.setFocusable(true);
+            none.setOnClickListener(v -> d.dismiss());
+            col.addView(none, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+            focus = none;
+        }
+        for (final TvIn in : list) {
+            final LinearLayout row = U.row(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(V.dp(6), 0, V.dp(12), 0);
+            row.setFocusable(true);
+            row.setFocusableInTouchMode(true);
+            row.setBackground(V.shape(0, 25, 0));
+
+            final FrameLayout face = new FrameLayout(this);
+            face.setBackground(V.shape(V.GLASS_STRONG, 14, 0));
+            V.circle(face);
+            int type = in.info.getType();
+            final Icon glyph = new Icon(this, type == TvInputInfo.TYPE_HDMI ? Icon.HDMI : type == TvInputInfo.TYPE_TUNER ? Icon.ANTENNA : Icon.INPUT);
+            glyph.setColor(V.TEXT);
+            face.addView(glyph, U.flp(V.dp(16), V.dp(16), Gravity.CENTER));
+            row.addView(face, new LinearLayout.LayoutParams(V.dp(28), V.dp(28)));
+
+            final TextView name = V.text(this, in.name, 12.5f, 600, V.TEXT);
+            V.ellipsize(name);
+            row.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+            ((LinearLayout.LayoutParams) name.getLayoutParams()).leftMargin = V.dp(10);
+            final TextView kind = in.kind == null ? null : V.text(this, in.kind, 9.5f, 700, U.alpha(V.TEXT, 0.6f));
+            if (kind != null) row.addView(kind, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
+
+            row.setOnFocusChangeListener((v, has) -> {
+                row.setBackground(V.shape(has ? V.TEXT : 0, 25, 0));
+                name.setTextColor(has ? V.INK : V.TEXT);
+                if (kind != null) kind.setTextColor(has ? U.alpha(V.INK, 0.6f) : U.alpha(V.TEXT, 0.6f));
+            });
+            row.setOnClickListener(v -> {
+                Sfx.select();
+                d.dismiss();
+                switchInput(in.info);
+            });
+            LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.MATCH, V.dp(40));
+            rp.topMargin = V.dp(4);
+            col.addView(row, rp);
+            if (focus == null) focus = row;
+        }
+        d.setContentView(col, new ViewGroup.LayoutParams(V.dp(240), U.WRAP));
+        d.show();
+        Sfx.watch(d.getWindow());
+        Sfx.open();
+        final View f = focus;
+        if (f != null) f.post(f::requestFocus);
+    }
+
+    /** Hands the input to the TV's own Live TV app: physical inputs by their passthrough channel, tuners at their first channel. */
+    private void switchInput(TvInputInfo info) {
+        if (info.isPassthroughInput()) {
+            if (Apps.start(this, new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(info.getId())))) return;
+        } else {
+            long ch = -1;
+            try (android.database.Cursor c = getContentResolver().query(TvContract.buildChannelsUriForInput(info.getId()),
+                    new String[] {TvContract.Channels._ID}, null, null, null)) {
+                if (c != null && c.moveToFirst()) ch = c.getLong(0);
+            } catch (Throwable ignored) {}
+            if (ch >= 0 && Apps.start(this, new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUri(ch)))) return;
+            // No channels beacon can see: open the tuner's own app instead.
+            try { if (Apps.launchPackage(this, info.getServiceInfo().packageName)) return; } catch (Throwable ignored) {}
+        }
+        Toast.makeText(this, t(R.string.input_failed), Toast.LENGTH_SHORT).show();
     }
 
     // ------------------------------------------------------------------ beacon menu (Veil-style dropdown)
@@ -5478,24 +5619,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         clock.setText(DateFormat.getTimeFormat(this).format(new Date()));
     }
 
-    private void updateNetwork() {
-        if (wifiIcon == null) return;
-        try {
-            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-            Network n = cm.getActiveNetwork();
-            NetworkCapabilities nc = n == null ? null : cm.getNetworkCapabilities(n);
-            if (nc == null) { wifiIcon.setType(Icon.WIFI_OFF); return; }
-            if (nc.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) { wifiIcon.setType(Icon.ETHERNET); return; }
-            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
-            WifiInfo wi = wm.getConnectionInfo();
-            int level = wi == null ? 0 : WifiManager.calculateSignalLevel(wi.getRssi(), 5);
-            wifiIcon.setType(Icon.WIFI);
-            wifiIcon.setLevel(Math.max(1, level));
-        } catch (Throwable t) {
-            wifiIcon.setType(Icon.WIFI);
-        }
-    }
-
     private void registerReceivers() {
         if (receiversOn) return;
         receiversOn = true;
@@ -5514,11 +5637,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         try {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
             netCb = new ConnectivityManager.NetworkCallback() {
-                @Override public void onAvailable(Network network) { U.MAIN.post(HomeActivity.this::updateNetwork); }
                 @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities c) {
-                    U.MAIN.post(() -> { updateNetwork(); if (wakePending) refreshAfterWake(); });
+                    U.MAIN.post(() -> { if (wakePending) refreshAfterWake(); });
                 }
-                @Override public void onLost(Network network) { U.MAIN.post(HomeActivity.this::updateNetwork); }
             };
             cm.registerDefaultNetworkCallback(netCb);
         } catch (Throwable ignored) {}

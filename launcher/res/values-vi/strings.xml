@@ -398,4 +398,10 @@
     <string name="shortcut_added_home">Đã thêm %1$s vào Màn hình chính</string>
     <string name="shortcut_added_apps">Đã thêm %1$s vào Tất cả ứng dụng · hàng Màn hình chính đã đầy</string>
     <string name="remove_shortcut">Xóa lối tắt</string>
+    <string name="inputs">Đầu vào TV</string>
+    <string name="inputs_none">Thiết bị này không có đầu vào TV nào để chuyển</string>
+    <string name="input_failed">Không thể chuyển sang đầu vào đó</string>
+    <string name="input_tuner">Ăng-ten / cáp</string>
+    <string name="input_component">Component</string>
+    <string name="input_composite">Composite</string>
 </resources>

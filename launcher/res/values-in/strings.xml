@@ -398,4 +398,10 @@
     <string name="shortcut_added_home">%1$s ditambahkan ke Beranda</string>
     <string name="shortcut_added_apps">%1$s ditambahkan ke Semua aplikasi · baris Beranda penuh</string>
     <string name="remove_shortcut">Hapus pintasan</string>
+    <string name="inputs">Input TV</string>
+    <string name="inputs_none">Perangkat ini tidak punya input TV untuk dipilih</string>
+    <string name="input_failed">Tidak bisa beralih ke input itu</string>
+    <string name="input_tuner">Antena / kabel</string>
+    <string name="input_component">Komponen</string>
+    <string name="input_composite">Komposit</string>
 </resources>

@@ -15,7 +15,7 @@ final class Icon extends View {
             // genres (streaming service pages)
             G_ACTION = 35, G_COMEDY = 36, G_DRAMA = 37, G_SCIFI = 38, G_HORROR = 39, G_THRILLER = 40, G_CRIME = 41,
             G_ANIMATION = 42, G_DOCUMENTARY = 43, G_FAMILY = 44, G_ROMANCE = 45, G_MYSTERY = 46,
-            GLOBE = 47, COMPASS = 48, PERSON = 49;
+            GLOBE = 47, COMPASS = 48, PERSON = 49, INPUT = 50, ANTENNA = 51;
 
     private int type;
     private int level = 4;
@@ -354,6 +354,23 @@ final class Icon extends View {
                 c.drawPath(path, p);
                 r.set(9, 8, 17, 16); c.drawArc(r, -50, 100, false, p);
                 r.set(6, 5, 20, 19); c.drawArc(r, -50, 100, false, p);
+                break;
+            case INPUT:    // TV inputs button: a square TV with an arrow coming in from the left through a gap in its side
+                path.reset();
+                path.moveTo(8, 9); path.lineTo(8, 6.5f); path.quadTo(8, 5, 9.5f, 5); path.lineTo(19.5f, 5);
+                path.quadTo(21, 5, 21, 6.5f); path.lineTo(21, 15.5f); path.quadTo(21, 17, 19.5f, 17);
+                path.lineTo(9.5f, 17); path.quadTo(8, 17, 8, 15.5f); path.lineTo(8, 13);
+                c.drawPath(path, p);
+                c.drawLine(11.5f, 20, 17.5f, 20, p);
+                c.drawLine(2.5f, 11, 14, 11, p);
+                path.reset(); path.moveTo(11, 8); path.lineTo(14, 11); path.lineTo(11, 14);
+                c.drawPath(path, p);
+                break;
+            case ANTENNA:  // antenna / cable tuner input
+                r.set(4, 10, 20, 20);
+                c.drawRoundRect(r, 2, 2, p);
+                c.drawLine(12, 10, 7.5f, 4, p);
+                c.drawLine(12, 10, 16.5f, 4, p);
                 break;
             case PERSON:   // profile button before Nuvio has said whose profile is active
                 c.drawCircle(12, 8.5f, 3.6f, p);
