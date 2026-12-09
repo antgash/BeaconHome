@@ -112,6 +112,12 @@ final class Apps {
             try { a.banner = pm.getApplicationBanner(pkg); } catch (Throwable ignored) {}
         }
         try { a.icon = ri.loadIcon(pm); } catch (Throwable ignored) {}
+        // TizenTube is YouTube with the ads taken out; show it with YouTube's own art (banner_youtube.png
+        // and ic_youtube.xml in res/) instead of the banner its APK ships, on Home and in All apps.
+        if ("io.gh.reisxd.tizentube.cobalt".equals(pkg)) {
+            a.banner = c.getDrawable(R.drawable.banner_youtube);
+            a.icon = c.getDrawable(R.drawable.ic_youtube);
+        }
         a.category = prefs.getString("cat_" + pkg, null);
         if (a.category == null) a.category = guess(ri.activityInfo.applicationInfo, pkg);
         a.color = dominant(a.icon);

@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("TizenTube looks like YouTube", "Dec 8", "The no-ads YouTube build is drawn with YouTube's art on Home and in All apps", null,
+                    Icon.PLAY, "Its own light-blue banner is replaced by YouTube's play mark and wordmark; the tile keeps its name and still opens TizenTube"),
             new Entry("Continue watching settings together", "Dec 8", "The Continue watching Animations switch now sits with the row's other look settings", null,
                     Icon.PLAY, "Find it in Menu > Appearance > Continue watching, right under Titles",
                     Icon.SLIDERS, "Continue watching now comes right after Dock style in Appearance",
