@@ -406,4 +406,5 @@
     <string name="input_tuner">एंटीना / केबल</string>
     <string name="input_component">कंपोनेंट</string>
     <string name="input_composite">कंपोज़िट</string>
+    <string name="input_app">चैनल ऐप</string>
 </resources>

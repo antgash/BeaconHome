@@ -406,4 +406,5 @@
     <string name="input_tuner">Antenne / Kabel</string>
     <string name="input_component">Component</string>
     <string name="input_composite">Composite</string>
+    <string name="input_app">Sender-App</string>
 </resources>

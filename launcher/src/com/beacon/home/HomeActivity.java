@@ -1406,12 +1406,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private static final class TvIn {
         final TvInputInfo info;
         final String name, kind;
-        TvIn(TvInputInfo info, String name, String kind) { this.info = info; this.name = name; this.kind = kind; }
+        final boolean app;
+        TvIn(TvInputInfo info, String name, String kind, boolean app) { this.info = info; this.name = name; this.kind = kind; this.app = app; }
     }
 
     /** The inputs to list, physical ones first (in the device's order), then tuners. Hidden inputs are left out. */
     private List<TvIn> tvInputs() {
-        List<TvIn> hw = new ArrayList<>(), tuners = new ArrayList<>();
+        List<TvIn> hw = new ArrayList<>(), tuners = new ArrayList<>(), apps = new ArrayList<>();
         try {
             TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
             if (tim == null) return hw;
@@ -1420,15 +1421,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 CharSequence label = null;
                 try { label = info.loadCustomLabel(this); } catch (Throwable ignored) {}
                 if (label == null || label.length() == 0) try { label = info.loadLabel(this); } catch (Throwable ignored) {}
-                String kind = inputKind(info.getType());
+                // Tuner inputs from ordinary apps (Pluto TV, Google TV's free channels...) are channel apps, not an antenna.
+                boolean app = info.getType() == TvInputInfo.TYPE_TUNER && !systemInput(info);
+                String kind = app ? t(R.string.input_app) : inputKind(info.getType());
                 String name = label == null || label.length() == 0 ? (kind != null ? kind : info.getId()) : label.toString().trim();
                 // Leave the type off when the name already says it ("HDMI 1").
                 if (kind != null && name.toLowerCase(java.util.Locale.ROOT).contains(kind.toLowerCase(java.util.Locale.ROOT))) kind = null;
-                (info.getType() == TvInputInfo.TYPE_TUNER ? tuners : hw).add(new TvIn(info, name, kind));
+                (info.getType() == TvInputInfo.TYPE_TUNER ? (app ? apps : tuners) : hw).add(new TvIn(info, name, kind, app));
             }
         } catch (Throwable ignored) {}
         hw.addAll(tuners);
+        hw.addAll(apps);
         return hw;
+    }
+
+    /** True when the input comes with the device (a real tuner or port), not from an app someone installed. */
+    private static boolean systemInput(TvInputInfo info) {
+        try {
+            int f = info.getServiceInfo().applicationInfo.flags;
+            return (f & (android.content.pm.ApplicationInfo.FLAG_SYSTEM | android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
+        } catch (Throwable t) { return true; }
     }
 
     private String inputKind(int type) {
@@ -1492,7 +1504,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             face.setBackground(V.shape(V.GLASS_STRONG, 14, 0));
             V.circle(face);
             int type = in.info.getType();
-            final Icon glyph = new Icon(this, type == TvInputInfo.TYPE_HDMI ? Icon.HDMI : type == TvInputInfo.TYPE_TUNER ? Icon.ANTENNA : Icon.INPUT);
+            final Icon glyph = new Icon(this, type == TvInputInfo.TYPE_HDMI ? Icon.HDMI : in.app ? Icon.PLAY : type == TvInputInfo.TYPE_TUNER ? Icon.ANTENNA : Icon.INPUT);
             glyph.setColor(V.TEXT);
             face.addView(glyph, U.flp(V.dp(16), V.dp(16), Gravity.CENTER));
             row.addView(face, new LinearLayout.LayoutParams(V.dp(28), V.dp(28)));

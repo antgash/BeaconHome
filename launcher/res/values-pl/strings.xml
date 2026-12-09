@@ -410,4 +410,5 @@
     <string name="input_tuner">Antena / kablówka</string>
     <string name="input_component">Komponentowe</string>
     <string name="input_composite">Kompozytowe</string>
+    <string name="input_app">Aplikacja z kanałami</string>
 </resources>
