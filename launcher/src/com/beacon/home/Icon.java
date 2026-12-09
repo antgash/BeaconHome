@@ -357,9 +357,9 @@ final class Icon extends View {
                 break;
             case INPUT:    // TV inputs button: a square TV with an arrow coming in from the left through a gap in its side
                 path.reset();
-                path.moveTo(8, 9); path.lineTo(8, 6.5f); path.quadTo(8, 5, 9.5f, 5); path.lineTo(19.5f, 5);
+                path.moveTo(8, 8.3f); path.lineTo(8, 6.5f); path.quadTo(8, 5, 9.5f, 5); path.lineTo(19.5f, 5);
                 path.quadTo(21, 5, 21, 6.5f); path.lineTo(21, 15.5f); path.quadTo(21, 17, 19.5f, 17);
-                path.lineTo(9.5f, 17); path.quadTo(8, 17, 8, 15.5f); path.lineTo(8, 13);
+                path.lineTo(9.5f, 17); path.quadTo(8, 17, 8, 15.5f); path.lineTo(8, 13.7f);
                 c.drawPath(path, p);
                 c.drawLine(11.5f, 20, 17.5f, 20, p);
                 c.drawLine(2.5f, 11, 14, 11, p);
