@@ -419,4 +419,5 @@
     <string name="input_tuner">Антенна / кабель</string>
     <string name="input_component">Компонентный</string>
     <string name="input_composite">Композитный</string>
+    <string name="input_app">Приложение каналов</string>
 </resources>

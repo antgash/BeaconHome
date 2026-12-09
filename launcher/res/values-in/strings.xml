@@ -404,4 +404,5 @@
     <string name="input_tuner">Antena / kabel</string>
     <string name="input_component">Komponen</string>
     <string name="input_composite">Komposit</string>
+    <string name="input_app">Aplikasi saluran</string>
 </resources>

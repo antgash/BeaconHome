@@ -406,4 +406,5 @@
     <string name="input_tuner">Antena / cabo</string>
     <string name="input_component">Componente</string>
     <string name="input_composite">Composto</string>
+    <string name="input_app">App de canais</string>
 </resources>

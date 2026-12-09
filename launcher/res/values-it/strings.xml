@@ -408,4 +408,5 @@
     <string name="input_tuner">Antenna / cavo</string>
     <string name="input_component">Component</string>
     <string name="input_composite">Composito</string>
+    <string name="input_app">App canali</string>
 </resources>

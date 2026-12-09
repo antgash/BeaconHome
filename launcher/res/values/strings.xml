@@ -417,4 +417,5 @@
     <string name="input_tuner">Antenna / cable</string>
     <string name="input_component">Component</string>
     <string name="input_composite">Composite</string>
+    <string name="input_app">Channels app</string>
 </resources>

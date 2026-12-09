@@ -408,4 +408,5 @@
     <string name="input_tuner">Antenne / câble</string>
     <string name="input_component">Composantes</string>
     <string name="input_composite">Composite</string>
+    <string name="input_app">App de chaînes</string>
 </resources>
