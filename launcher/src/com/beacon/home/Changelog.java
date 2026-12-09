@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Neater inputs button", "Dec 9", "The TV inputs button's arrow now sits fully inside its box", null,
+                    Icon.INPUT, "The icon is the same size as the buttons around it"),
             new Entry("Switch TV inputs from Home", "Dec 9", "The network button at the top right is now a TV inputs button", null,
                     Icon.INPUT, "Select it to see the TV's inputs, like HDMI, DisplayPort, VGA or antenna, and pick one to switch to it",
                     Icon.CHECK, "It opens just like the profile list, right under the button",
