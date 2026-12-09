@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Neater inputs button
+
+**Dec 9** · The TV inputs button's arrow now sits fully inside its box
+
+- The icon is the same size as the buttons around it
+
 ## Switch TV inputs from Home
 
 **Dec 9** · The network button at the top right is now a TV inputs button
