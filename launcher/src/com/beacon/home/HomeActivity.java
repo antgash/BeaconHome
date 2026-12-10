@@ -5372,7 +5372,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void selectFirstCw() {
         if (menuOpen || ambient || !started || cwRow == null || cwRow.getChildCount() == 0) return;
         View first = cwRow.getChildAt(0);
-        if (first != null && first.isFocusable()) first.requestFocus();
+        if (first == null || !first.isFocusable()) return;
+        first.requestFocus();
+        // Pills open around the selection and the row can still be laying out new titles: make sure it ends up
+        // scrolled fully left, so the first title is never left hanging off the left edge.
+        cwAnchor = null;
+        scrollCwToStart();
+        U.MAIN.postDelayed(() -> { if (cwRow != null && cwRow.getChildCount() > 0 && cwRow.getChildAt(0).hasFocus()) scrollCwToStart(); }, 350);
     }
 
     /** When a key was last pressed on Home (not reset by Home reopening, unlike lastInput). */
