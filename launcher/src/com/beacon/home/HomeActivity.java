@@ -5385,7 +5385,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * watched) item is highlighted. If you're busy in another row, the top bar or a menu, the selection stays
      * with you and the row is just scrolled back, so Up/Down lands on the first item.
      */
-    private void cwToFirst(boolean wasOnCw) {
+    private void cwToFirst(boolean force) {
         if (cwRow == null || cwRow.getChildCount() == 0) return;
         rowMemory[0] = 0;
         cwFresh = true;
@@ -5396,10 +5396,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         scrollCwToStart();
         View f = getCurrentFocus();
-        boolean onCw = wasOnCw || f != null && f.getParent() == cwRow;
+        boolean onCw = force || f != null && f.getParent() == cwRow;
         boolean idle = android.os.SystemClock.elapsedRealtime() - lastKeyAt > CW_BUSY_MS;
         boolean free = !menuOpen && !ambient && rearrangeView == null && hasWindowFocus();
-        // Already in the row (a pop-up over it included): the selection moves to the first item.
+        // Already in the row (a pop-up over it included), or a profile switch: the selection moves to the first item.
         if (onCw || free && (f == null || idle)) cwRow.post(this::selectFirstCw);
     }
 
@@ -5527,7 +5527,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         : svcRow.getChildCount() > 0 ? svcRow.getChildAt(0).getId() : defaultFocusId;
                 if (switched) flashCw();
                 // Any change to the row brings it back to its first item, the one watched most recently.
-                cwToFirst(onCw);
+                // A profile switch (and the rest of its rows arriving) always takes the selection to the new profile's first title.
+                cwToFirst(onCw || switched || nowMs < cwSwitchSettleUntil);
             };
             U.MAIN.post(show);
             // episodes not seen before: fetch their series wallpaper, then refresh once
