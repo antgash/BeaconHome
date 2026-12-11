@@ -73,9 +73,12 @@ final class NuvioBeaconInstaller {
     /** False when the app has no build for this device's processor (TizenTube on an x86 emulator). */
     static boolean fitsDevice(Target t) { return t != TIZENTUBE || t.asset != null; }
 
-    /** The app version a release tag stands for: v32.87-beacon.3 is SmartTube 32.87. */
+    /**
+     * The app version a release tag stands for: v32.93-beacon.25 is SmartTube 32.93.25. Our SmartTube builds carry
+     * the beacon build number as a last version part, so a new beacon build of the same SmartTube counts as an update.
+     */
     static String tagVersion(Target t, String tag) {
-        return t == SMARTTUBE && tag != null ? tag.replaceFirst("-beacon\\..*$", "") : tag;
+        return t == SMARTTUBE && tag != null ? tag.replaceFirst("-beacon\\.", ".") : tag;
     }
 
     /**
