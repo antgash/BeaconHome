@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## SmartTube updates
+
+**Dec 10** · Download SmartTube now spots every new beacon build of SmartTube
+
+- Before, it only saw an update when SmartTube itself got a new version number
+
 ## Clearer TV inputs list
 
 **Dec 9** · Channel apps in the TV inputs list are no longer called Antenna / cable
