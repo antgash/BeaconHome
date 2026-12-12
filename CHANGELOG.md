@@ -4,6 +4,15 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Latest title first
+
+**Dec 11** · Whenever Continue watching updates, it goes back to the title you watched most recently
+
+- The row scrolls back to the start and the left-most title is highlighted, with its backdrop behind Home
+- Waking the TV does the same, so you can carry on with what you last watched straight away
+- Switching profile always highlights the new profile's latest title
+- If you're busy in another row or a menu, the selection stays with you; Up or Down then lands on the first title
+
 ## SmartTube updates
 
 **Dec 10** · Download SmartTube now spots every new beacon build of SmartTube
