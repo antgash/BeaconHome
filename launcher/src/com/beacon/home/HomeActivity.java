@@ -394,6 +394,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             wakePending = true;
             U.MAIN.removeCallbacks(wakeCheck);
             U.MAIN.post(wakeCheck);
+            // Waking up counts as a refresh: the row starts again from the most recently watched item.
+            U.MAIN.post(() -> { if (started && !isDestroyed()) cwToFirst(false); });
         }
     };
     /** Wi-Fi often takes a few seconds to come back after sleep, so wait for a working connection first. */
@@ -454,6 +456,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         lastInput = System.currentTimeMillis();
+        if (e.getAction() == KeyEvent.ACTION_DOWN) lastKeyAt = android.os.SystemClock.elapsedRealtime();
         if (ambient) {
             if (e.getAction() == KeyEvent.ACTION_DOWN) {
                 int k = e.getKeyCode();
@@ -5369,7 +5372,41 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void selectFirstCw() {
         if (menuOpen || ambient || !started || cwRow == null || cwRow.getChildCount() == 0) return;
         View first = cwRow.getChildAt(0);
-        if (first != null && first.isFocusable()) first.requestFocus();
+        if (first == null || !first.isFocusable()) return;
+        first.requestFocus();
+        // Pills open around the selection and the row can still be laying out new titles: make sure it ends up
+        // scrolled fully left, so the first title is never left hanging off the left edge.
+        cwAnchor = null;
+        scrollCwToStart();
+        U.MAIN.postDelayed(() -> { if (cwRow != null && cwRow.getChildCount() > 0 && cwRow.getChildAt(0).hasFocus()) scrollCwToStart(); }, 350);
+    }
+
+    /** When a key was last pressed on Home (not reset by Home reopening, unlike lastInput). */
+    private long lastKeyAt;
+    /** Pressing keys more recently than this means you're finding your way somewhere: Continue watching doesn't take the selection. */
+    private static final long CW_BUSY_MS = 6000;
+
+    /**
+     * Continue watching changed, or the TV woke: the row goes back to its start and its first (most recently
+     * watched) item is highlighted. If you're busy in another row, the top bar or a menu, the selection stays
+     * with you and the row is just scrolled back, so Up/Down lands on the first item.
+     */
+    private void cwToFirst(boolean force) {
+        if (cwRow == null || cwRow.getChildCount() == 0) return;
+        rowMemory[0] = 0;
+        cwFresh = true;
+        if (!cwItems.isEmpty()) {
+            // The fallback backdrop follows the first item too, not the one highlighted before the change.
+            Nuvio.Item first = cwItems.get(0);
+            rememberWall(first, Img.sized(first.art(), "w1280"));
+        }
+        scrollCwToStart();
+        View f = getCurrentFocus();
+        boolean onCw = force || f != null && f.getParent() == cwRow;
+        boolean idle = android.os.SystemClock.elapsedRealtime() - lastKeyAt > CW_BUSY_MS;
+        boolean free = !menuOpen && !ambient && rearrangeView == null && hasWindowFocus();
+        // Already in the row (a pop-up over it included), or a profile switch: the selection moves to the first item.
+        if (onCw || free && (f == null || idle)) cwRow.post(this::selectFirstCw);
     }
 
     private void scrollCwToStart() {
@@ -5481,7 +5518,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 Sfx.hush(900);
                 View f = getCurrentFocus();
                 boolean onCw = f != null && f.getParent() == cwRow;
-                final int focusedAt = onCw ? cwRow.indexOfChild(f) : -1;
                 boolean switched = detectCwSwitch(r);
                 long nowMs = android.os.SystemClock.elapsedRealtime();
                 if (nowMs >= cwSwitchSettleUntil) cwSwitchFlashed = false;
@@ -5495,9 +5531,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 stopAtEdges(cwRow);
                 defaultFocusId = cwRow.getChildCount() > 0 ? cwRow.getChildAt(0).getId()
                         : svcRow.getChildCount() > 0 ? svcRow.getChildAt(0).getId() : defaultFocusId;
-                if (switched) { rowMemory[0] = 0; cwFresh = true; scrollCwToStart(); flashCw(); cwRow.post(this::selectFirstCw); } // row 0 is Continue watching: forget the old place
-                if (onCw && !switched && focusedAt >= 0 && cwRow.getChildCount() > 0) cwRow.getChildAt(Math.min(focusedAt, cwRow.getChildCount() - 1)).requestFocus(); // stay where you were
-                else if (onCw || getCurrentFocus() == null) focusDefault();
+                if (switched) flashCw();
+                // Any change to the row brings it back to its first item, the one watched most recently.
+                // A profile switch (and the rest of its rows arriving) always takes the selection to the new profile's first title.
+                cwToFirst(onCw || switched || nowMs < cwSwitchSettleUntil);
             };
             U.MAIN.post(show);
             // episodes not seen before: fetch their series wallpaper, then refresh once
