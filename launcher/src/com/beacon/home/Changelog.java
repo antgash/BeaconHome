@@ -32,11 +32,13 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
-            new Entry("Latest title first", "Dec 10", "Whenever Continue watching updates, it goes back to the title you watched most recently", null,
+            new Entry("Latest title first", "Dec 11", "Whenever Continue watching updates, it goes back to the title you watched most recently", null,
                     Icon.PLAY, "The row scrolls back to the start and the left-most title is highlighted, with its backdrop behind Home",
                     Icon.EYE, "Waking the TV does the same, so you can carry on with what you last watched straight away",
                     Icon.CHECK, "Switching profile always highlights the new profile's latest title",
                     Icon.CHECK, "If you're busy in another row or a menu, the selection stays with you; Up or Down then lands on the first title"),
+            new Entry("SmartTube updates", "Dec 10", "Download SmartTube now spots every new beacon build of SmartTube", null,
+                    Icon.CHECK, "Before, it only saw an update when SmartTube itself got a new version number"),
             new Entry("Clearer TV inputs list", "Dec 9", "Channel apps in the TV inputs list are no longer called Antenna / cable", null,
                     Icon.PLAY, "Apps that offer live channels, like Pluto TV, are marked as a channels app and listed after the TV's own inputs",
                     Icon.INPUT, "HDMI ports only show on TVs with Android built in. A box like the Shield plugs into the TV, so it has none of its own"),
