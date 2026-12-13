@@ -32,7 +32,7 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
-            new Entry("Lighter Home backdrops", "Dec 13", "The artwork behind Home is brighter, with only a light shadow around the edges", null,
+            new Entry("Lighter Home backdrops", "Dec 13", "The artwork behind Home is brighter, with a soft shadow around the edges", null,
                     Icon.EYE, "The middle and right of the picture stay clear; a light shadow sits along the left, the top and the bottom",
                     Icon.SUN, "No more brown haze over bright artwork",
                     Icon.CHECK, "The time, weather, title artwork and Continue watching heading have a soft shadow so they stay readable on white backgrounds",

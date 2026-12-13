@@ -142,8 +142,8 @@ final class Shade extends FrameLayout {
      * Sizes are for a 1920x1080 screen and scale with the image.
      */
     private static final float BOX_X0 = 400f, BOX_Y0 = 100f, BOX_Y1 = 975f, BOX_R = 320f;
-    private static final float FADE_IN = 170f, FADE_OUT = 260f, SIDE_ALPHA = 0.62f;
-    private static final float BOTTOM_FROM = 0.48f, BOTTOM_ALPHA = 0.72f;
+    private static final float FADE_IN = 170f, FADE_OUT = 260f, SIDE_ALPHA = 0.70f;   // 0.62 until Dec 13 "a little darker"
+    private static final float BOTTOM_FROM = 0.48f, BOTTOM_ALPHA = 0.80f;   // 0.72 until Dec 13
 
     private static float smooth(float e0, float e1, float t) {
         float x = Math.max(0f, Math.min(1f, (t - e0) / (e1 - e0)));
