@@ -184,7 +184,7 @@ final class V {
         p.setPadding(dp(padStart), 0, dp(padEnd), 0);
         p.setFocusable(true);
         p.setFocusableInTouchMode(true);
-        p.setBackground(restShape(fill, heightDp / 2f));
+        p.setBackground(shape(fill, heightDp / 2f, LINE));
         p.setElevation(0.01f);
         p.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(heightDp)));
         final float r = heightDp / 2f;
@@ -201,7 +201,7 @@ final class V {
             p.setBackground(focused ? shape(TEXT, radiusDp, 0) : shape(fillColor, radiusDp, LINE));
             tint(p, focused ? INK : TEXT);
         } else {
-            p.setBackground(focused ? glowShape(radiusDp, fillColor) : restShape(fillColor, radiusDp));
+            p.setBackground(focused ? glowShape(radiusDp, fillColor) : shape(fillColor, radiusDp, LINE));
             tint(p, TEXT);
             if (focused) tintIcons(p, accent());
             glow(p, focused);
@@ -211,17 +211,6 @@ final class V {
         if (extra != null) extra.run();
     }
 
-    /** Unfocused Home row pill. In Smoke (with the accent glow) it gets the same faint theme tint as the focused
-     *  one, so focus only adds the ring and glow and the pill itself looks the same either way. */
-    static android.graphics.drawable.Drawable restShape(int fill, float radiusDp) {
-        if (surface == 1 && glowFocus && fill == ROW) {
-            Glow g = new Glow(radiusDp, 0.14f, 3);
-            g.base.setColor(fill);
-            return g;
-        }
-        return shape(fill, radiusDp, LINE);
-    }
-
     /** Focused look: the glass stays, with a ring in the theme colour and a soft glow drawn around it. */
     static android.graphics.drawable.Drawable glowShape(float radiusDp) {
         return glowShape(radiusDp, GLASS);
@@ -229,7 +218,8 @@ final class V {
 
     /** Same, keeping the item's own surface (frosted glass, smoke or slate) underneath the ring. */
     static android.graphics.drawable.Drawable glowShape(float radiusDp, int surfaceFill) {
-        Glow g = new Glow(radiusDp, 0.14f);
+        // Smoke stays neutral: no theme-colour tint inside, so the focused item has the same fill as the rest.
+        Glow g = new Glow(radiusDp, surface == 1 ? 0f : 0.14f);
         g.base.setColor(surfaceFill);
         return g;
     }
@@ -246,7 +236,7 @@ final class V {
         private final android.graphics.RectF rect = new android.graphics.RectF();
         private final android.graphics.Path path = new android.graphics.Path();
 
-        private final int mode; // 0 ring + halo, 1 ring only, 2 halo only, 3 surface + tint only
+        private final int mode; // 0 ring + halo, 1 ring only, 2 halo only
 
         Glow(float radiusDp, float fillAlpha) { this(radiusDp, fillAlpha, 0); }
 
@@ -273,9 +263,9 @@ final class V {
             fill.setColor(U.alpha(a, fillAlpha));
             ring.setColor(glowFocus ? a : TEXT);
             android.graphics.Rect b = getBounds();
-            float s = mode == 3 ? 0f : ring.getStrokeWidth() / 2f;
+            float s = ring.getStrokeWidth() / 2f;
             rect.set(b.left + s, b.top + s, b.right - s, b.bottom - s);
-            if (mode != 1 && mode != 3 && glowFocus) {
+            if (mode != 1 && glowFocus) {
                 // Only outward: cut the shape itself out of the halo so nothing spills inside the item.
                 c.save();
                 path.rewind();
@@ -287,7 +277,7 @@ final class V {
             if (mode == 2) return;
             if (base.getColor() != 0) c.drawRoundRect(rect, r, r, base);
             if (fillAlpha > 0f) c.drawRoundRect(rect, r, r, fill);
-            if (mode != 3) c.drawRoundRect(rect, r, r, ring);
+            c.drawRoundRect(rect, r, r, ring);
         }
         @Override public void setAlpha(int alpha) {}
         @Override public void setColorFilter(android.graphics.ColorFilter cf) {}
