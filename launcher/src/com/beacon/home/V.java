@@ -78,7 +78,7 @@ final class V {
     static void loadTheme(Context c) {
         glowFocus = U.prefs(c).getBoolean("focus_glow", true);
         surface = U.prefs(c).getInt("surface", 0);
-        if (surface == 1) { GLASS = 0x9C0A0A0E; GLASS_STRONG = 0xB00A0A0E; LINE = 0; MENU_ROW = 0xFF24242A; }          // smoke
+        if (surface == 1) { GLASS = 0x9C17171C; GLASS_STRONG = 0xB017171C; LINE = 0; MENU_ROW = 0xFF24242A; }          // smoke
         else if (surface == 2) { GLASS = 0xA62E3544; GLASS_STRONG = 0xB8363E4E; LINE = 0; MENU_ROW = 0xFF3C4455; }      // slate (semi-transparent)
         else { GLASS = 0x14FFFFFF; GLASS_STRONG = 0x1FFFFFFF; LINE = 0x29FFFFFF; }
         ROW = surface == 1 ? GLASS : surface == 2 ? 0xC4363E4E : 0x2BFFFFFF;
