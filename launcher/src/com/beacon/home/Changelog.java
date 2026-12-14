@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Smoke menu a shade lighter", "Dec 14", "In Smoke, the beacon menu and pop-up panels are a shade lighter so they stand out from the darker Home", null,
+                    Icon.EYE, "The menu panel, long-press menus and their rows are one step lighter in Smoke; Frosted glass and Slate are unchanged"),
             new Entry("Home backdrops shaded like the screensaver", "Dec 14", "The artwork behind Home now has the same shading as the screensaver", null,
                     Icon.EYE, "A plain dark fade from the left and a stronger one rising from the bottom, the same as the screensaver",
                     Icon.SUN, "No coloured glow, so bright artwork turns grey rather than brown",
