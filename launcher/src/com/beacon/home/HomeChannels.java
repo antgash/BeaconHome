@@ -25,8 +25,8 @@ final class HomeChannels {
     static final String PREFIX = "ch:";
 
     /**
-     * Tiles shown at most, before the "+N more" tile. Each one keeps a decoded 112x63dp picture (about 250 KB on a
-     * 4K Shield). SmartTube usually publishes about 15 per row, so 14 leaves the 15th for the "+N more" tile
+     * Tiles shown at most, before the "See all" tile. Each one keeps a decoded 112x63dp picture (about 250 KB on a
+     * 4K Shield). SmartTube usually publishes about 15 per row, so 14 leaves the 15th for the "See all" tile
      * (Anthony, Dec 15). Reduced memory mode keeps 12.
      */
     static final int MAX = 14, MAX_LOW_MEM = 12;
@@ -97,7 +97,7 @@ final class HomeChannels {
     static final class Row {
         Channel channel;   // null: the app or its row is gone
         final List<Nuvio.Item> items = new ArrayList<>();
-        /** Titles past the limit: how many, and the first few pictures for the "+N more" tile. */
+        /** Titles past the limit: how many, and the first one's picture for the "See all" tile. */
         int more;
         final List<String> moreArt = new ArrayList<>();
         String sig() {
@@ -149,7 +149,7 @@ final class HomeChannels {
                 for (Integer i : idx) {
                     if (r.items.size() < max) { r.items.add(all.get(i)); continue; }
                     r.more++;
-                    if (r.moreArt.size() < 3) r.moreArt.add(all.get(i).cardArt());
+                    if (r.moreArt.isEmpty()) r.moreArt.add(all.get(i).cardArt());
                 }
             }
         } catch (Throwable t) {

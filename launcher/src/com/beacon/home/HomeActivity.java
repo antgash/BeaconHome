@@ -4727,8 +4727,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /**
-     * Last tile when the app has more titles than the row shows: the next few pictures fanned out and dimmed
-     * behind "+N more". Opens the app (at that row when it links to it).
+     * Last tile when the app has more titles than the row shows: the first hidden title's picture, darker toward
+     * the right, with "See all ›" on the right. Opens the app (at that row when it links to it), which starts from
+     * the first title, hence "all" rather than a count (Anthony, Dec 15: SmartTube keeps loading more anyway).
      */
     private void addMoreTile(final HomeChannels.Row row, int tw, int th) {
         final HomeChannels.Channel ch = row.channel;
@@ -4739,42 +4740,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setFocusableInTouchMode(true);
         t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
         V.round(t, 12);
-        t.setClipChildren(false);
-        // The next titles' pictures fanned to the right, front one (the first hidden title) darkest so the count
-        // reads. With just one hidden title its picture fills the tile.
-        int n = row.moreArt.size();
-        final int step = V.dp(11), cw = tw - Math.max(0, n - 1) * step, chh = n > 1 ? th - V.dp(10) : th;
-        final float[] dim = {0.7f, 0.6f, 0.5f};
-        for (int i = n - 1; i >= 0; i--) {
-            final FrameLayout card = new FrameLayout(this);
-            V.round(card, n > 1 ? 8 : 12);
-            card.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF20242E, 0xFF08090C}));
-            card.setElevation(V.dp(2 + (n - i)));
-            final ImageView pic = V.image(this, ImageView.ScaleType.CENTER_CROP);
-            card.addView(pic, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-            View shade = new View(this);
-            shade.setBackgroundColor(Color.argb(Math.round(255 * dim[i]), 10, 10, 16));
-            card.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-            Img.load(this, row.moreArt.get(i), cw, b -> { if (b != null) pic.setImageBitmap(b); });
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(cw, chh);
-            lp.leftMargin = i * step;
-            lp.topMargin = (th - chh) / 2;
-            t.addView(card, lp);
-        }
-        final LinearLayout label = U.col(this);
-        label.setGravity(Gravity.CENTER);
-        label.addView(V.text(this, "+" + row.more, 15, 800, V.TEXT));
-        label.addView(V.text(this, t(R.string.more_arrow), 9, 700, V.TEXT));
-        label.setElevation(V.dp(8));
-        FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(cw, chh);
-                llp.topMargin = (th - chh) / 2;
-        t.addView(label, llp);
+        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF20242E, 0xFF08090C}));
+        final ImageView pic = V.image(this, ImageView.ScaleType.CENTER_CROP);
+        t.addView(pic, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        final String art = row.moreArt.isEmpty() ? null : row.moreArt.get(0);
+        if (art != null) Img.load(this, art, tw, b -> { if (b != null) pic.setImageBitmap(b); });
+        View shade = new View(this);
+        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[] {0x730A0A10, 0xD90A0A10}));
+        t.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        TextView label = V.text(this, t(R.string.see_all), 12, 800, V.TEXT);
+        label.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        t.addView(label, U.flp(U.WRAP, U.WRAP, Gravity.END | Gravity.CENTER_VERTICAL, 0, 0, 7, 0));
         final View ring = new View(this);
         ring.setBackground(new V.Glow(11, 0f, 1));
         ring.setAlpha(0f);
-        ring.setElevation(V.dp(9));
         t.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        final String desc = t(R.string.more_in, row.more, ch.app);
+        final String desc = t(R.string.see_all_in, ch.app);
         t.setContentDescription(desc);
         t.setOnFocusChangeListener((v, has) -> {
             t.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f)
@@ -4783,8 +4764,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             V.tileGlow(t, has, 12, 1.08f);
             if (has) {
                 if (gifHost != null) stopGif();
-                setHero("ch:more:" + ch.src(), ch.title(), desc, null, t(R.string.opens_in, ch.app), 0, null,
-                        svcArt(row.moreArt.isEmpty() ? null : row.moreArt.get(0)));
+                setHero("ch:more:" + ch.src(), ch.title(), desc, null, t(R.string.opens_in, ch.app), 0, null, svcArt(art));
             }
         });
         t.setOnClickListener(v -> HomeChannels.open(this, ch));
