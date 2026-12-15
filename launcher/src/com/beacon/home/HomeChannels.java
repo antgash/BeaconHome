@@ -33,7 +33,7 @@ final class HomeChannels {
 
     static final class Channel {
         long id;
-        String pkg, name, app;
+        String pkg, name, app, link;
         int count;
         String src() { return PREFIX + pkg + "/" + name; }
         String title() { return TextUtils.isEmpty(name) || name.equals(app) ? app : app + "  ·  " + name; }
@@ -50,7 +50,8 @@ final class HomeChannels {
         PackageManager pm = c.getPackageManager();
         try (Cursor cur = c.getContentResolver().query(TvContract.Channels.CONTENT_URI,
                 new String[] {TvContract.Channels._ID, TvContract.Channels.COLUMN_PACKAGE_NAME,
-                        TvContract.Channels.COLUMN_DISPLAY_NAME, TvContract.Channels.COLUMN_TYPE}, null, null, null)) {
+                        TvContract.Channels.COLUMN_DISPLAY_NAME, TvContract.Channels.COLUMN_TYPE,
+                        TvContract.Channels.COLUMN_APP_LINK_INTENT_URI}, null, null, null)) {
             if (cur != null) while (cur.moveToNext()) {
                 // Only the home-screen kind; tuner channels (Live Channels, HDMI inputs) aren't rows.
                 if (!TvContract.Channels.TYPE_PREVIEW.equals(cur.getString(3))) continue;
@@ -58,6 +59,7 @@ final class HomeChannels {
                 ch.id = cur.getLong(0);
                 ch.pkg = cur.getString(1);
                 ch.name = cur.getString(2);
+                ch.link = cur.getString(4);
                 if (TextUtils.isEmpty(ch.pkg) || ch.pkg.equals(c.getPackageName())) continue;
                 if (!labels.containsKey(ch.pkg)) {
                     String l;
@@ -95,11 +97,30 @@ final class HomeChannels {
     static final class Row {
         Channel channel;   // null: the app or its row is gone
         final List<Nuvio.Item> items = new ArrayList<>();
+        /** Titles past the limit: how many, and the first few pictures for the "+N more" tile. */
+        int more;
+        final List<String> moreArt = new ArrayList<>();
         String sig() {
             StringBuilder sb = new StringBuilder(channel == null ? "-" : channel.src());
+            sb.append("+").append(more);
+            for (String a : moreArt) sb.append('|').append(a);
             for (Nuvio.Item it : items) sb.append('|').append(it.key()).append('#').append(it.cardArt());
             return sb.toString();
         }
+    }
+
+    /** Opens the app at that row when it gives a link for it, otherwise just the app. */
+    static boolean open(Context c, Channel ch) {
+        if (!TextUtils.isEmpty(ch.link)) {
+            try {
+                android.content.Intent i = android.content.Intent.parseUri(ch.link, android.content.Intent.URI_INTENT_SCHEME);
+                if (i.getPackage() == null && i.getComponent() == null) i.setPackage(ch.pkg);
+                if (Apps.start(c, i)) { Apps.noteLaunch(c, ch.pkg); return true; }
+            } catch (Throwable t) {
+                Log.w(TAG, "row link", t);
+            }
+        }
+        return Apps.launchPackage(c, ch.pkg);
     }
 
     /** The chosen row's titles, in the app's order, at most [max]. Runs on a background thread. */
@@ -125,7 +146,11 @@ final class HomeChannels {
                 Integer[] idx = new Integer[all.size()];
                 for (int i = 0; i < idx.length; i++) idx[i] = i;
                 java.util.Arrays.sort(idx, (a, b) -> Long.compare(weights.get(b), weights.get(a)));
-                for (Integer i : idx) { if (r.items.size() >= max) break; r.items.add(all.get(i)); }
+                for (Integer i : idx) {
+                    if (r.items.size() < max) { r.items.add(all.get(i)); continue; }
+                    r.more++;
+                    if (r.moreArt.size() < 3) r.moreArt.add(all.get(i).cardArt());
+                }
             }
         } catch (Throwable t) {
             Log.w(TAG, "programs", t);

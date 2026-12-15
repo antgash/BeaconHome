@@ -4681,7 +4681,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             svcHead.setText(TextUtils.isEmpty(title) ? t(R.string.svc_header) : title);
         }
         if (!liveHidden()) addLiveTile(tw, th);
-        if (row != null && row.channel != null) for (Nuvio.Item it : row.items) addChannelTile(row.channel, it, tw, th);
+        if (row != null && row.channel != null) {
+            for (Nuvio.Item it : row.items) addChannelTile(row.channel, it, tw, th);
+            if (row.more > 0) addMoreTile(row, tw, th);
+        }
         if (liveHidden()) addPlusTile(tw, th);
     }
 
@@ -4720,6 +4723,70 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         });
         t.setOnClickListener(v -> Nuvio.open(this, it));
+        addToRow(svcRow, t);
+    }
+
+    /**
+     * Last tile when the app has more titles than the row shows: the next few pictures fanned out and dimmed
+     * behind "+N more". Opens the app (at that row when it links to it).
+     */
+    private void addMoreTile(final HomeChannels.Row row, int tw, int th) {
+        final HomeChannels.Channel ch = row.channel;
+        final FrameLayout t = new FrameLayout(this);
+        t.setTag("ch:more");
+        t.setOnLongClickListener(v -> { pickSvcRow(); return true; });
+        t.setFocusable(true);
+        t.setFocusableInTouchMode(true);
+        t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
+        V.round(t, 12);
+        t.setClipChildren(false);
+        // Cards 90x53dp fanned to the right; the front one (next title) darkest so the count reads.
+        final int cw = tw - V.dp(22), chh = th - V.dp(10), step = V.dp(11);
+        final float[] dim = {0.75f, 0.6f, 0.5f};
+        int n = row.moreArt.size();
+        for (int i = n - 1; i >= 0; i--) {
+            final FrameLayout card = new FrameLayout(this);
+            V.round(card, 8);
+            card.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF20242E, 0xFF08090C}));
+            card.setElevation(V.dp(2 + (n - i)));
+            final ImageView pic = V.image(this, ImageView.ScaleType.CENTER_CROP);
+            card.addView(pic, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            View shade = new View(this);
+            shade.setBackgroundColor(Color.argb(Math.round(255 * dim[i]), 10, 10, 16));
+            card.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            Img.load(this, row.moreArt.get(i), cw, b -> { if (b != null) pic.setImageBitmap(b); });
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(cw, chh);
+            lp.leftMargin = i * step;
+            lp.topMargin = V.dp(5);
+            t.addView(card, lp);
+        }
+        final LinearLayout label = U.col(this);
+        label.setGravity(Gravity.CENTER);
+        label.addView(V.text(this, "+" + row.more, 15, 800, V.TEXT));
+        label.addView(V.text(this, t(R.string.more_arrow), 9, 700, V.TEXT));
+        label.setElevation(V.dp(8));
+        FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(cw, chh);
+                llp.topMargin = V.dp(5);
+        t.addView(label, llp);
+        final View ring = new View(this);
+        ring.setBackground(new V.Glow(11, 0f, 1));
+        ring.setAlpha(0f);
+        ring.setElevation(V.dp(9));
+        t.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        final String desc = t(R.string.more_in, row.more, ch.app);
+        t.setContentDescription(desc);
+        t.setOnFocusChangeListener((v, has) -> {
+            t.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f)
+                    .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
+            ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
+            V.tileGlow(t, has, 12, 1.08f);
+            if (has) {
+                if (gifHost != null) stopGif();
+                setHero("ch:more:" + ch.src(), ch.title(), desc, null, t(R.string.opens_in, ch.app), 0, null,
+                        svcArt(row.moreArt.isEmpty() ? null : row.moreArt.get(0)));
+            }
+        });
+        t.setOnClickListener(v -> HomeChannels.open(this, ch));
         addToRow(svcRow, t);
     }
 
