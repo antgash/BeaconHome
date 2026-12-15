@@ -25,11 +25,11 @@ final class HomeChannels {
     static final String PREFIX = "ch:";
 
     /**
-     * Tiles shown at most. Each one keeps a decoded 112x63dp picture (about 250 KB on a 4K Shield), so 20 costs
-     * roughly 5 MB, inside the 20 MB picture cache with Continue watching beside it. Reduced memory mode (8 MB
-     * cache) keeps 12. Apps rarely publish more than 20-30 per row anyway.
+     * Tiles shown at most, before the "+N more" tile. Each one keeps a decoded 112x63dp picture (about 250 KB on a
+     * 4K Shield). SmartTube usually publishes about 15 per row, so 14 leaves the 15th for the "+N more" tile
+     * (Anthony, Dec 15). Reduced memory mode keeps 12.
      */
-    static final int MAX = 20, MAX_LOW_MEM = 12;
+    static final int MAX = 14, MAX_LOW_MEM = 12;
 
     static final class Channel {
         long id;

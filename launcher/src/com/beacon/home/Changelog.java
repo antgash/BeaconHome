@@ -34,7 +34,8 @@ final class Changelog {
     static final Entry[] ENTRIES = {
             new Entry("\"+N more\" at the end of app rows", "Dec 15", "When an app's Home screen row has more titles than the streaming row shows, a last tile says how many and opens the app", null,
                     Icon.APPS, "The tile shows the next few titles' pictures fanned out and dimmed, with \"+18 more\" (the real count) on top",
-                    Icon.CHECK, "Selecting it opens the app, straight to that row when the app links to it"),
+                    Icon.CHECK, "Selecting it opens the app, straight to that row when the app links to it",
+                    Icon.EYE, "App rows now show 14 titles (12 in Reduced memory mode), so SmartTube's usual 15th title becomes the +N more tile"),
             new Entry("Other apps' rows in the streaming row", "Dec 15", "The streaming row can now show a row another app puts on the Home screen, like SmartTube's Recommended", null,
                     Icon.APPS, "Features > Streaming row > Contents has a new choice, Apps on the Home screen, listing every row apps publish to the TV's Home screen",
                     Icon.CHECK, "Pick one and its titles fill the streaming row after Live TV, in the app's own order, and open straight in their app",

@@ -4740,13 +4740,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
         V.round(t, 12);
         t.setClipChildren(false);
-        // Cards 90x53dp fanned to the right; the front one (next title) darkest so the count reads.
-        final int cw = tw - V.dp(22), chh = th - V.dp(10), step = V.dp(11);
-        final float[] dim = {0.75f, 0.6f, 0.5f};
+        // The next titles' pictures fanned to the right, front one (the first hidden title) darkest so the count
+        // reads. With just one hidden title its picture fills the tile.
         int n = row.moreArt.size();
+        final int step = V.dp(11), cw = tw - Math.max(0, n - 1) * step, chh = n > 1 ? th - V.dp(10) : th;
+        final float[] dim = {0.7f, 0.6f, 0.5f};
         for (int i = n - 1; i >= 0; i--) {
             final FrameLayout card = new FrameLayout(this);
-            V.round(card, 8);
+            V.round(card, n > 1 ? 8 : 12);
             card.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF20242E, 0xFF08090C}));
             card.setElevation(V.dp(2 + (n - i)));
             final ImageView pic = V.image(this, ImageView.ScaleType.CENTER_CROP);
@@ -4757,7 +4758,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             Img.load(this, row.moreArt.get(i), cw, b -> { if (b != null) pic.setImageBitmap(b); });
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(cw, chh);
             lp.leftMargin = i * step;
-            lp.topMargin = V.dp(5);
+            lp.topMargin = (th - chh) / 2;
             t.addView(card, lp);
         }
         final LinearLayout label = U.col(this);
@@ -4766,7 +4767,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         label.addView(V.text(this, t(R.string.more_arrow), 9, 700, V.TEXT));
         label.setElevation(V.dp(8));
         FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(cw, chh);
-                llp.topMargin = V.dp(5);
+                llp.topMargin = (th - chh) / 2;
         t.addView(label, llp);
         final View ring = new View(this);
         ring.setBackground(new V.Glow(11, 0f, 1));
