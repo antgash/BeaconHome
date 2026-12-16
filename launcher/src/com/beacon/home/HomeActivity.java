@@ -339,6 +339,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // ------------------------------------------------------------------ reduced memory mode
 
     /** The System switch changed: apply it at once, without rebuilding Home. */
+    /** Continue watching shows up to 20 titles, 12 in Reduced memory mode (every item is built up front, pictures and all). */
+    private int cwMax() { return lowMem ? 12 : 20; }
+
     private void applyLowMem() {
         lowMem = U.lowMem(this);
         Img.setLowMem(lowMem);
@@ -346,6 +349,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (lowMem) svcLogos.clear();
         else prefetchServiceLogos();
         if (started) { U.MAIN.removeCallbacks(cwPoll); U.MAIN.postDelayed(cwPoll, cwPollMs()); }
+        if (cwRow != null) { cwSig = ""; fillContinue(); }
     }
 
     /**
@@ -4323,7 +4327,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void fillContinue() {
         cwRow.removeAllViews();
         cwItems.clear();
-        if (nuvio != null) for (Nuvio.Item it : CwSources.mix(this, nuvio.continueWatching, nuvio.otherContinue)) { if (cwItems.size() < 12) cwItems.add(it); }
+        if (nuvio != null) for (Nuvio.Item it : CwSources.mix(this, nuvio.continueWatching, nuvio.otherContinue)) { if (cwItems.size() < cwMax()) cwItems.add(it); }
         final String signIn = cwItems.isEmpty() ? NuvioProfiles.cwSignedOut : null;
         cwBlock.setVisibility(cwItems.isEmpty() && signIn == null ? View.GONE : View.VISIBLE);
         if (signIn != null) {
