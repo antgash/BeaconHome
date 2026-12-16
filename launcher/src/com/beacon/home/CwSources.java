@@ -18,8 +18,8 @@ import java.util.Map;
  * watched comes first.
  *
  * The list holds the Nuvio app (as {@link #NUVIO}, so it follows a change of Nuvio build) plus every app beacon has
- * seen publish to Watch Next on this TV. New apps join at the bottom, switched off (Nuvio alone by default).
- * The old "Nuvio only" switch is gone: a profile that had it on gets only Nuvio ticked, once ({@link #migrate}).
+ * seen publish to Watch Next on this TV. New apps join at the bottom, switched on; Nuvio stays on top, so its
+ * items come first. The old "Nuvio only" switch is gone: a profile that had it on gets every app ticked, once ({@link #migrate}).
  */
 final class CwSources {
     static final String P_ONLY = "cw_nuvio_only";   // personal, default true; retired, read once by migrate()
@@ -36,14 +36,14 @@ final class CwSources {
 
     private CwSources() {}
 
-    /** A profile that had "Nuvio only" on keeps its row: every other app is switched off in the list, then the switch is cleared. */
+    /** A profile that had "Nuvio only" on gets every app switched on in the list, then the switch is cleared. */
     private static void migrate(Context c, SharedPreferences p) {
         if (!p.getBoolean(P_ONLY, true)) return;
         List<String> parts = new ArrayList<>();
         for (String part : split(p.getString(P_LIST, ""))) {
             int i = part.lastIndexOf(':');
             String k = i > 0 ? part.substring(0, i) : part;
-            parts.add(k + ":" + (NUVIO.equals(k) ? "1" : "0"));
+            parts.add(k + ":1");
         }
         p.edit().putString(P_LIST, TextUtils.join(",", parts)).putBoolean(P_ONLY, false).apply();
     }
@@ -77,7 +77,7 @@ final class CwSources {
             m.putAll(out);
             out = m;
         }
-        for (String pkg : split(p.getString(P_SEEN, ""))) if (!out.containsKey(pkg) && !pkg.equals(U.nuvio())) out.put(pkg, new Entry(pkg, false));
+        for (String pkg : split(p.getString(P_SEEN, ""))) if (!out.containsKey(pkg) && !pkg.equals(U.nuvio())) out.put(pkg, new Entry(pkg, true));
         List<Entry> list = new ArrayList<>();
         for (Entry e : out.values()) if (NUVIO.equals(e.key) || installed(c, e.key)) list.add(e);
         return list;

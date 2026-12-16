@@ -41,7 +41,7 @@ final class Changelog {
                     Icon.SPEAKER, "Sounds moved into System, and every download is under Updates & apps > Get apps",
                     Icon.INFO, "The changelog moved to its own What's new page, and each page's line in the menu shows what it's set to now",
                     Icon.DOWNLOAD, "Get apps lists apps by name only, with UPDATE on the right when there's a newer version",
-                    Icon.APPS, "Continue watching's \"Nuvio only\" switch is gone: tick the apps you want in Included apps (only Nuvio is ticked if Nuvio only was on)"),
+                    Icon.APPS, "Continue watching's \"Nuvio only\" switch is gone: every app is now on, Nuvio first; untick any in Included apps"),
             new Entry("Fewer, bigger updates", "Dec 16", "beacon and its apps now update less often, with several changes at once", null,
                     Icon.DOWNLOAD, "New builds are tried out first and reach everyone together, so Update beacon and the app rows offer updates less often",
                     Icon.CHECK, "Applies to beacon, Nuvio Beacon, Live TV and SmartTube beacon"),
