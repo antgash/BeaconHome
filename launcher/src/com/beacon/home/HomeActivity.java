@@ -3095,7 +3095,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // ------------------------------------------------------------ Continue watching sources (Features)
 
     private String cwSrcSub() {
-        return CwSources.nuvioOnly(prefs) ? t(R.string.cws_nuvio_only) : t(R.string.cws_sub_mix, CwSources.othersOn(this));
+        return CwSources.othersOn(this) == 0 ? t(R.string.cws_nuvio_only) : t(R.string.cws_sub_mix, CwSources.othersOn(this));
     }
 
     private void cwSourcesChanged() {
@@ -3104,10 +3104,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void addCwSourceRows(LinearLayout into) {
-        into.addView(cycleRow(Icon.NUVIO, t(R.string.cws_nuvio_only), new String[] {t(R.string.cws_yes), t(R.string.cws_no)},
-                () -> CwSources.nuvioOnly(prefs) ? 0 : 1,
-                i -> { prefs.edit().putBoolean(CwSources.P_ONLY, i == 0).apply(); cwSourcesChanged(); }, false),
-                lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
         View apps = valueRow(Icon.APPS, t(R.string.cws_apps), () -> {
             int on = 0;
             for (CwSources.Entry e : CwSources.list(this)) if (e.on) on++;
