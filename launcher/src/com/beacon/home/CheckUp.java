@@ -213,6 +213,8 @@ final class CheckUp {
             sv.setClipToOutline(true);
             body = U.col(h);
             body.setPadding(V.dp(28), V.dp(24), V.dp(28), V.dp(20));
+            body.setClipChildren(false);   // the focused row grows a little; keep its ring and glow whole
+            body.setClipToPadding(false);
             sv.addView(body, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(V.dp(800), U.WRAP, Gravity.CENTER);
             lp.topMargin = V.dp(20);
