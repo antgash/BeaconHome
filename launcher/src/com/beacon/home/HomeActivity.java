@@ -1910,7 +1910,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         box.addView(id);
         box.addView(key);
         new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(t(R.string.nextdns_name))
+                .setTitle(t(R.string.setup_ad_nextdns))
                 .setMessage(t(R.string.nextdns_msg))
                 .setView(box)
                 .setPositiveButton(t(R.string.apply), (d, w) -> {
@@ -1964,7 +1964,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         box.addView(status, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
         pe.onOpened(() -> status.setText(t(R.string.phone_opened)));
         dlg[0] = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(t(R.string.nextdns_name))
+                .setTitle(t(R.string.setup_ad_nextdns))
                 .setMessage(t(R.string.phone_scan))
                 .setView(box)
                 .setNeutralButton(t(R.string.enter_manually), (d, w) -> editNextDnsManual(curId, curKey))
