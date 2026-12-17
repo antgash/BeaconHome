@@ -608,19 +608,19 @@
     <string name="tb_default">domyślnie na tym urządzeniu</string>
     <string name="tb_hold">Przytrzymaj OK, aby zmienić ten przycisk</string>
     <plurals name="chk_todo">
-        <item quantity="other">%1$d rzecz do zrobienia</item>
+        <item quantity="one">%1$d rzecz do zrobienia</item>
         <item quantity="few">%1$d rzeczy do zrobienia</item>
         <item quantity="many">%1$d rzeczy do zrobienia</item>
         <item quantity="other">%1$d rzeczy do zrobienia</item>
     </plurals>
     <plurals name="chk_days">
-        <item quantity="other">%1$d dzień</item>
+        <item quantity="one">%1$d dzień</item>
         <item quantity="few">%1$d dni</item>
         <item quantity="many">%1$d dni</item>
         <item quantity="other">%1$d dnia</item>
     </plurals>
     <plurals name="chk_hours">
-        <item quantity="other">%1$d godzinę</item>
+        <item quantity="one">%1$d godzinę</item>
         <item quantity="few">%1$d godziny</item>
         <item quantity="many">%1$d godzin</item>
         <item quantity="other">%1$d godziny</item>

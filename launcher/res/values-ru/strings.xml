@@ -617,19 +617,19 @@
     <string name="tb_default">по умолчанию на этом устройстве</string>
     <string name="tb_hold">Удерживайте OK, чтобы изменить кнопку</string>
     <plurals name="chk_todo">
-        <item quantity="other">%1$d пункт стоит поправить</item>
+        <item quantity="one">%1$d пункт стоит поправить</item>
         <item quantity="few">%1$d пункта стоит поправить</item>
         <item quantity="many">%1$d пунктов стоит поправить</item>
         <item quantity="other">%1$d пункта стоит поправить</item>
     </plurals>
     <plurals name="chk_days">
-        <item quantity="other">%1$d день</item>
+        <item quantity="one">%1$d день</item>
         <item quantity="few">%1$d дня</item>
         <item quantity="many">%1$d дней</item>
         <item quantity="other">%1$d дня</item>
     </plurals>
     <plurals name="chk_hours">
-        <item quantity="other">%1$d час</item>
+        <item quantity="one">%1$d час</item>
         <item quantity="few">%1$d часа</item>
         <item quantity="many">%1$d часов</item>
         <item quantity="other">%1$d часа</item>
