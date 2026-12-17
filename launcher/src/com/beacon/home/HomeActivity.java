@@ -581,12 +581,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private List<Nuvio.Item> sampleItems() {
         List<Nuvio.Item> out = new ArrayList<>();
+        // made-up titles, each with its own logo (assets/cw-sample-logo-N.png) on art of a contrasting colour
+        String[] names = {"Night Train", "The Long Road", "Harbour Lights", "Quiet Hours"};
         long[][] times = {{42, 118}, {12, 54}, {75, 96}, {20, 140}};
         for (int i = 0; i < 4; i++) {
             Nuvio.Item it = new Nuvio.Item();
             it.pkg = SAMPLE_PKG;
-            it.title = t(R.string.setup_sample, i + 1);
+            it.title = names[i];
+            if (i == 1) it.episode = "S2 E3";
             it.poster = it.thumb = "asset:cw-sample-" + (i + 1) + ".jpg";
+            it.logo = "asset:cw-sample-logo-" + (i + 1) + ".png";
             it.positionMs = times[i][0] * 60000L;
             it.durationMs = times[i][1] * 60000L;
             out.add(it);
