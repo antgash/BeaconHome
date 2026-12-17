@@ -546,4 +546,5 @@
     <string name="setup_not_yet">Пока нет</string>
     <string name="setup_again">Пройти настройку снова</string>
     <string name="setup_again_sub">Вернуться к выбору при первом запуске</string>
+    <string name="setup_sample">Название %1$d</string>
 </resources>

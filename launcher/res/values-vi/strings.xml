@@ -531,4 +531,5 @@
     <string name="setup_not_yet">Chưa</string>
     <string name="setup_again">Chạy lại thiết lập</string>
     <string name="setup_again_sub">Làm lại các lựa chọn lần đầu</string>
+    <string name="setup_sample">Tiêu đề %1$d</string>
 </resources>

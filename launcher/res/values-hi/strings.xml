@@ -533,4 +533,5 @@
     <string name="setup_not_yet">अभी नहीं</string>
     <string name="setup_again">सेटअप फिर से चलाएँ</string>
     <string name="setup_again_sub">पहली बार वाले चुनाव फिर से करें</string>
+    <string name="setup_sample">शीर्षक %1$d</string>
 </resources>

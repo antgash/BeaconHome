@@ -533,4 +533,5 @@
     <string name="setup_not_yet">Henüz değil</string>
     <string name="setup_again">Kurulumu yeniden çalıştır</string>
     <string name="setup_again_sub">İlk açılış seçimlerini yeniden yapın</string>
+    <string name="setup_sample">Başlık %1$d</string>
 </resources>
