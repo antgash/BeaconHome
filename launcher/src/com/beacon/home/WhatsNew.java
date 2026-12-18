@@ -82,7 +82,15 @@ final class WhatsNew {
     static void markSeen(Context c) { base(c).edit().putInt(P_SEEN, EDITION).apply(); }
 
     /** True once after an update that brought a new edition. */
-    static boolean pending(Context c) { return PAGES.length > 0 && base(c).getInt(P_SEEN, 0) < EDITION; }
+    static boolean pending(Context c) {
+        if (PAGES.length == 0 || base(c).getInt(P_SEEN, 0) >= EDITION) return false;
+        // Belt and braces: never on a new install, even if setup didn't run (it marks the edition seen too)
+        try {
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            if (pi.firstInstallTime == pi.lastUpdateTime) { markSeen(c); return false; }
+        } catch (Throwable ignored) {}
+        return true;
+    }
 
     static void show(HomeActivity h) {
         if (showing || PAGES.length == 0) return;
