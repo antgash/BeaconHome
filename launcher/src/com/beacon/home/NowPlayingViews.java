@@ -105,9 +105,14 @@ final class NowPlayingViews {
         private boolean playing;
         private float[] shown = new float[0];
         private long lastFrame;
+        /** 1 on Home; bigger in the screensaver. */
+        private final float sc;
 
-        Dots(Context c) {
+        Dots(Context c) { this(c, 1f); }
+
+        Dots(Context c, float scale) {
             super(c);
+            sc = scale;
             still = noAnimations(c);
         }
 
@@ -119,11 +124,11 @@ final class NowPlayingViews {
 
         @Override protected void onMeasure(int wSpec, int hSpec) {
             // takes the width its column gives it (the longer of the two text lines), never asks for more
-            setMeasuredDimension(MeasureSpec.getMode(wSpec) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(wSpec) : 0, V.dp(HEIGHT_DP));
+            setMeasuredDimension(MeasureSpec.getMode(wSpec) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(wSpec) : 0, V.dp(HEIGHT_DP * sc));
         }
 
         @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight(), step = V.dpf(4.5f), rad = V.dpf(1.15f), gap = V.dpf(3.1f);
+            float w = getWidth(), h = getHeight(), step = V.dpf(4.5f * sc), rad = V.dpf(1.15f * sc), gap = V.dpf(3.1f * sc);
             int n = Math.max(2, (int) ((w - 2 * rad) / step) + 1);
             if (shown.length != n) shown = new float[n];
             long now = SystemClock.uptimeMillis();
@@ -146,7 +151,7 @@ final class NowPlayingViews {
                 for (int j = 0; j < k; j++) {
                     dot.setColor(col);
                     dot.setAlpha(Math.round(255 * (1f - j * 0.15f)));
-                    c.drawCircle(x, h - rad - V.dpf(0.5f) - j * gap, rad, dot);
+                    c.drawCircle(x, h - rad - V.dpf(0.5f * sc) - j * gap, rad, dot);
                 }
             }
             if ((playing && !still) || moving) {
