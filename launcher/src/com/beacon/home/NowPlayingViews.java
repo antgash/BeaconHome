@@ -162,11 +162,131 @@ final class NowPlayingViews {
         }
 
         /** Made-up music when the real levels aren't available: a beat on the left, ripples across. */
-        private static float fake(float x, float t) {
+        static float fake(float x, float t) {
             float bass = (float) Math.pow(Math.max(0, Math.sin(t * 9.1)), 2) * (1 - x) * (1 - x);
             float v = 0.25f + 0.55f * bass + 0.18f * (float) Math.sin(x * 11 + t * 13)
                     + 0.14f * (float) Math.sin(x * 23 - t * 17) + 0.1f * (float) Math.sin(x * 5 + t * 7);
             return Math.max(0.06f, Math.min(1f, v));
+        }
+    }
+
+    /**
+     * The screensaver's background while music plays: the cover's colours, blurred, with four soft lights in
+     * those colours that swell and brighten with the music (bass, low mids, mids, treble) and drift slowly.
+     * Cheap on purpose: a 12x7 copy of the cover stretched by the GPU, four gradient circles whose shaders are
+     * made once per song, about 30 frames a second only while it plays. With animations off it stays still.
+     */
+    static final class Glow extends View {
+        private static final int N = 4;
+        private static final float[][] SPOT = {{0.20f, 0.30f}, {0.78f, 0.26f}, {0.58f, 0.82f}, {0.92f, 0.70f}};
+        private static final int[][] BAND = {{0, 3}, {4, 8}, {9, 14}, {15, 20}};
+        private final Paint bgPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private final Paint[] light = new Paint[N];
+        private final float[] shown = new float[N];
+        private final android.graphics.Rect src = new android.graphics.Rect();
+        private final android.graphics.RectF dst = new android.graphics.RectF();
+        private final boolean still;
+        private final long t0 = SystemClock.uptimeMillis();
+        private Bitmap tiny, art;
+        private int[] colours;
+        private float base;
+        private NowPlaying source;
+        private boolean playing;
+        private long lastFrame;
+
+        Glow(Context c) {
+            super(c);
+            still = noAnimations(c);
+            for (int i = 0; i < N; i++) light[i] = new Paint(Paint.ANTI_ALIAS_FLAG);
+        }
+
+        void bind(NowPlaying src, NowPlaying.Track t) {
+            source = src;
+            playing = t != null && t.playing;
+            Bitmap a = t != null ? t.art : null;
+            if (a != art) {
+                art = a;
+                tiny = null;
+                colours = null;
+                if (a != null) try { tiny = Bitmap.createScaledBitmap(a, 12, 7, true); } catch (Throwable ignored) {}
+                if (tiny != null) colours = pickColours(tiny);
+                base = 0; // shaders are made for the view's size in onDraw
+            }
+            invalidate();
+        }
+
+        /** The average colour of each quarter of the cover, made brighter and richer so it glows. */
+        private static int[] pickColours(Bitmap b) {
+            int[] out = new int[N];
+            int w = b.getWidth(), h = b.getHeight();
+            int[][] q = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+            for (int i = 0; i < N; i++) {
+                long r = 0, g = 0, bl = 0;
+                int n = 0;
+                for (int y = q[i][1] * h / 2; y < (q[i][1] + 1) * h / 2; y++)
+                    for (int x = q[i][0] * w / 2; x < (q[i][0] + 1) * w / 2; x++) {
+                        int p = b.getPixel(x, y);
+                        r += (p >> 16) & 255; g += (p >> 8) & 255; bl += p & 255; n++;
+                    }
+                int col = n == 0 ? 0xFF7FD6F5 : 0xFF000000 | ((int) (r / n) << 16) | ((int) (g / n) << 8) | (int) (bl / n);
+                float[] hsv = new float[3];
+                android.graphics.Color.colorToHSV(col, hsv);
+                hsv[1] = Math.min(1f, hsv[1] * 1.35f + 0.08f);
+                hsv[2] = Math.max(0.65f, Math.min(1f, hsv[2] * 1.4f));
+                out[i] = android.graphics.Color.HSVToColor(hsv);
+            }
+            return out;
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            if (tiny != null) {
+                src.set(0, 0, tiny.getWidth(), tiny.getHeight());
+                // a little bigger than the screen so the stretched edges never show
+                dst.set(-w * 0.06f, -h * 0.06f, w * 1.06f, h * 1.06f);
+                c.drawBitmap(tiny, src, dst, bgPaint);
+            }
+            if (colours == null) return;
+            float r0 = Math.max(w, h) * 0.42f;
+            if (base != r0) {
+                base = r0;
+                for (int i = 0; i < N; i++)
+                    light[i].setShader(new android.graphics.RadialGradient(0, 0, r0,
+                            new int[] {colours[i], colours[i] & 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
+            }
+            long now = SystemClock.uptimeMillis();
+            float t = (now - t0) / 1000f;
+            float[] real = source != null ? source.levels : null;
+            boolean moving = false;
+            for (int i = 0; i < N; i++) {
+                float target;
+                if (!playing) target = 0f;
+                else if (still) target = 0.4f;
+                else if (real != null) {
+                    float sum = 0;
+                    for (int b = BAND[i][0]; b <= BAND[i][1]; b++) sum += real[Math.min(NowPlaying.BANDS - 1, b)];
+                    target = sum / (BAND[i][1] - BAND[i][0] + 1);
+                } else target = Dots.fake(i / (float) (N - 1), t);
+                float s = shown[i];
+                s += (target - s) * (target > s ? 0.45f : 0.12f); // swells fast, fades slowly: breathes, never flickers
+                if (Math.abs(target - s) > 0.005f) moving = true;
+                shown[i] = s;
+                float dx = still ? 0 : (float) Math.sin(t * 0.11f + i * 1.7f) * 0.05f;
+                float dy = still ? 0 : (float) Math.cos(t * 0.09f + i * 2.3f) * 0.05f;
+                float scale = 0.7f + 0.55f * s;
+                light[i].setAlpha(Math.round(255 * Math.min(1f, 0.28f + 0.62f * s)));
+                c.save();
+                c.translate((SPOT[i][0] + dx) * w, (SPOT[i][1] + dy) * h);
+                c.scale(scale, scale);
+                c.drawCircle(0, 0, r0, light[i]);
+                c.restore();
+            }
+            if ((playing && !still) || moving) {
+                long wait = Math.max(0, 33 - (now - lastFrame));
+                lastFrame = now + wait;
+                postInvalidateDelayed(wait);
+            }
         }
     }
 

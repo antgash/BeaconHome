@@ -37,17 +37,15 @@ final class AmbientView extends FrameLayout {
     // blurred behind, the round cover bottom-left, the rising dots, "Now playing · app", song and artist.
     private NowPlaying np;
     private FrameLayout music;
-    private ImageView musicBg;
+    private NowPlayingViews.Glow musicBg;
     private NowPlayingViews.Cover musicCover;
     private NowPlayingViews.Dots musicDots;
     private TextView musicApp, musicTitle, musicArtist;
-    private android.graphics.Bitmap musicBgSrc;
 
     private void buildMusic(Context c) {
         music = new FrameLayout(c);
         music.setVisibility(View.GONE);
-        musicBg = new ImageView(c);
-        musicBg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        musicBg = new NowPlayingViews.Glow(c);
         music.addView(musicBg, new LayoutParams(U.MATCH, U.MATCH));
         View veil = new View(c);
         veil.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[] {0xB8000000, 0x4D000000, 0x73000000}));
@@ -103,18 +101,8 @@ final class AmbientView extends FrameLayout {
             musicApp.setText(L.s(getContext(), R.string.np_title) + "  \u00b7  " + np.appName(t.pkg));
             musicTitle.setText(t.title);
             musicArtist.setText(t.artist != null ? t.artist : "");
-            if (t.art != musicBgSrc) {
-                musicBgSrc = t.art;
-                // a tiny copy stretched over the screen: a soft blur of the cover's colours
-                android.graphics.Bitmap tiny = null;
-                if (t.art != null) try { tiny = android.graphics.Bitmap.createScaledBitmap(t.art, 12, 7, true); } catch (Throwable ignored) {}
-                if (tiny != null) {
-                    android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(getResources(), tiny);
-                    d.setFilterBitmap(true);
-                    musicBg.setImageDrawable(d);
-                } else musicBg.setImageDrawable(null);
-            }
         }
+        musicBg.bind(np, t);
         if (on == musicShowing()) return;
         music.setVisibility(on ? View.VISIBLE : View.GONE);
         if (on) wall.pause(); else if (running) wall.resume();
