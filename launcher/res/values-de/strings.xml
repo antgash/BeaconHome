@@ -655,5 +655,5 @@
     <string name="wn_st_2">Ein schwebendes Player-Feld, Farbthemen und schneller Kontowechsel</string>
     <string name="wn_st_home">Start</string>
     <string name="wn_st_player">Player</string>
-    <string name="wn_st_again">SmartTube schon früher über beacon geladen? Lade es erneut unter Menü, %1$s, %2$s. Die alte Version bekommt keine Updates mehr.</string>
+    <string name="wn_st_again">SmartTube schon über beacon installiert? Es heißt jetzt SmartTube Beacon und ist eine neue App, die alte bekommt keine Updates mehr. Lade es erneut unter Menü, %1$s, %2$s.</string>
 </resources>

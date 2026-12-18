@@ -666,5 +666,5 @@
     <string name="wn_st_2">A floating player panel, colour themes and quick account switching</string>
     <string name="wn_st_home">Home</string>
     <string name="wn_st_player">Player</string>
-    <string name="wn_st_again">Downloaded SmartTube from beacon before? Download it again from Menu, %1$s, %2$s. The old copy won\'t get updates any more.</string>
+    <string name="wn_st_again">Had SmartTube from beacon before? It\'s been renamed SmartTube Beacon and is now a new app, so the old one won\'t get updates. Download it again from Menu, %1$s, %2$s.</string>
 </resources>

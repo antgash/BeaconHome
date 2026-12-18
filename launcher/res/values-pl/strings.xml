@@ -665,5 +665,5 @@
     <string name="wn_st_2">Pływający panel odtwarzacza, motywy kolorów i szybka zmiana konta</string>
     <string name="wn_st_home">Start</string>
     <string name="wn_st_player">Odtwarzacz</string>
-    <string name="wn_st_again">Pobierałeś SmartTube z beacon wcześniej? Pobierz go ponownie w Menu, %1$s, %2$s. Stara kopia nie będzie już aktualizowana.</string>
+    <string name="wn_st_again">Masz SmartTube z beacon? Zmienił nazwę na SmartTube Beacon i jest teraz nową aplikacją, więc stara nie będzie aktualizowana. Pobierz go ponownie w Menu, %1$s, %2$s.</string>
 </resources>

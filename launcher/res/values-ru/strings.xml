@@ -674,5 +674,5 @@
     <string name="wn_st_2">Плавающая панель плеера, цветовые темы и быстрая смена аккаунта</string>
     <string name="wn_st_home">Главная</string>
     <string name="wn_st_player">Плеер</string>
-    <string name="wn_st_again">Уже скачивали SmartTube из beacon? Скачайте снова: Меню, %1$s, %2$s. Старая копия больше не будет обновляться.</string>
+    <string name="wn_st_again">Уже был SmartTube из beacon? Он переименован в SmartTube Beacon и стал новым приложением, поэтому старое не будет обновляться. Скачайте снова: Меню, %1$s, %2$s.</string>
 </resources>

@@ -666,5 +666,5 @@
     <string name="wn_st_2">Un panel de reproducción flotante, temas de color y cambio rápido de cuenta</string>
     <string name="wn_st_home">Inicio</string>
     <string name="wn_st_player">Reproductor</string>
-    <string name="wn_st_again">¿Descargaste SmartTube desde beacon antes? Descárgalo de nuevo en Menú, %1$s, %2$s. La copia antigua ya no recibirá actualizaciones.</string>
+    <string name="wn_st_again">¿Tenías SmartTube de beacon? Ahora se llama SmartTube Beacon y es una app nueva, así que la antigua no recibirá actualizaciones. Descárgala de nuevo en Menú, %1$s, %2$s.</string>
 </resources>

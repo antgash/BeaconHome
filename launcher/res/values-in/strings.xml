@@ -650,5 +650,5 @@
     <string name="wn_st_2">Panel pemutar mengambang, tema warna, dan ganti akun dengan cepat</string>
     <string name="wn_st_home">Beranda</string>
     <string name="wn_st_player">Pemutar</string>
-    <string name="wn_st_again">Pernah mengunduh SmartTube dari beacon? Unduh lagi dari Menu, %1$s, %2$s. Salinan lama tidak akan mendapat pembaruan lagi.</string>
+    <string name="wn_st_again">Pernah memasang SmartTube dari beacon? Namanya kini SmartTube Beacon dan menjadi aplikasi baru, jadi yang lama tidak akan diperbarui. Unduh lagi dari Menu, %1$s, %2$s.</string>
 </resources>

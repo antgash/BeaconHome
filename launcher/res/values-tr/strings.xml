@@ -655,5 +655,5 @@
     <string name="wn_st_2">Yüzen oynatıcı paneli, renk temaları ve hızlı hesap değiştirme</string>
     <string name="wn_st_home">Ana ekran</string>
     <string name="wn_st_player">Oynatıcı</string>
-    <string name="wn_st_again">SmartTube\'u daha önce beacon\'dan indirdiniz mi? Menü, %1$s, %2$s içinden yeniden indirin. Eski kopya artık güncelleme almayacak.</string>
+    <string name="wn_st_again">SmartTube\'u daha önce beacon\'dan mı yüklediniz? Adı SmartTube Beacon oldu ve artık yeni bir uygulama, eskisi güncelleme almayacak. Menü, %1$s, %2$s içinden yeniden indirin.</string>
 </resources>

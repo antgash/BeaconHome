@@ -650,5 +650,5 @@
     <string name="wn_st_2">Bảng trình phát nổi, chủ đề màu và đổi tài khoản nhanh</string>
     <string name="wn_st_home">Trang chủ</string>
     <string name="wn_st_player">Trình phát</string>
-    <string name="wn_st_again">Đã tải SmartTube từ beacon trước đây? Tải lại trong Menu, %1$s, %2$s. Bản cũ sẽ không được cập nhật nữa.</string>
+    <string name="wn_st_again">Đã cài SmartTube từ beacon trước đây? Ứng dụng đã đổi tên thành SmartTube Beacon và là ứng dụng mới, nên bản cũ sẽ không được cập nhật. Tải lại trong Menu, %1$s, %2$s.</string>
 </resources>

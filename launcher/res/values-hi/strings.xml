@@ -655,5 +655,5 @@
     <string name="wn_st_2">तैरता प्लेयर पैनल, रंग थीम और जल्दी अकाउंट बदलना</string>
     <string name="wn_st_home">होम</string>
     <string name="wn_st_player">प्लेयर</string>
-    <string name="wn_st_again">पहले beacon से SmartTube डाउनलोड किया था? मेन्यू, %1$s, %2$s से फिर से डाउनलोड करें। पुरानी कॉपी को अब अपडेट नहीं मिलेंगे।</string>
+    <string name="wn_st_again">पहले beacon से SmartTube लिया था? इसका नाम अब SmartTube Beacon है और यह नया ऐप है, इसलिए पुराने को अपडेट नहीं मिलेंगे। मेन्यू, %1$s, %2$s से फिर से डाउनलोड करें।</string>
 </resources>

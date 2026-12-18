@@ -655,5 +655,5 @@
     <string name="wn_st_2">Um painel de leitor flutuante, temas de cores e troca rápida de conta</string>
     <string name="wn_st_home">Início</string>
     <string name="wn_st_player">Leitor</string>
-    <string name="wn_st_again">Já transferiu o SmartTube pelo beacon? Transfira-o de novo em Menu, %1$s, %2$s. A cópia antiga deixa de receber atualizações.</string>
+    <string name="wn_st_again">Já tinha o SmartTube do beacon? Passou a chamar-se SmartTube Beacon e é uma app nova, por isso a antiga não recebe atualizações. Transfira-a de novo em Menu, %1$s, %2$s.</string>
 </resources>

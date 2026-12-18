@@ -657,5 +657,5 @@
     <string name="wn_st_2">Un panneau de lecture flottant, des thèmes de couleur et un changement de compte rapide</string>
     <string name="wn_st_home">Accueil</string>
     <string name="wn_st_player">Lecteur</string>
-    <string name="wn_st_again">Vous avez déjà téléchargé SmartTube depuis beacon ? Téléchargez-le à nouveau via Menu, %1$s, %2$s. L\'ancienne copie ne sera plus mise à jour.</string>
+    <string name="wn_st_again">Vous aviez SmartTube via beacon ? Il s\'appelle maintenant SmartTube Beacon et c\'est une nouvelle appli : l\'ancienne ne sera plus mise à jour. Téléchargez-la à nouveau via Menu, %1$s, %2$s.</string>
 </resources>

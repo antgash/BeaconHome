@@ -657,5 +657,5 @@
     <string name="wn_st_2">Un pannello del player fluttuante, temi a colori e cambio account rapido</string>
     <string name="wn_st_home">Home</string>
     <string name="wn_st_player">Player</string>
-    <string name="wn_st_again">Hai già scaricato SmartTube da beacon? Scaricalo di nuovo da Menu, %1$s, %2$s. La vecchia copia non riceverà più aggiornamenti.</string>
+    <string name="wn_st_again">Avevi SmartTube da beacon? Ora si chiama SmartTube Beacon ed è una nuova app, quindi la vecchia non riceverà aggiornamenti. Scaricala di nuovo da Menu, %1$s, %2$s.</string>
 </resources>
