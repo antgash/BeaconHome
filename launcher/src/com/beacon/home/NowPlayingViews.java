@@ -174,8 +174,8 @@ final class NowPlayingViews {
      * The screensaver's background while music plays: the cover's colours, softly blurred, with five lights in
      * those colours that flow around like a lava lamp. The music sets how fast each one drifts (bass, low mids,
      * mids, upper mids, treble) and lifts its glow a little, so it moves with the song without pulsing.
-     * Cheap on purpose: the blur is worked out once per song on a 64x36 copy, the lights are gradient circles
-     * whose shaders are made once per song, about 30 frames a second only while it plays. Animations off: still.
+     * Cheap on purpose: the blur is worked out once per song on a 64x36 copy, the lights are five gradient circles
+     * (new colour each frame), about 30 frames a second only while it plays. Animations off: still.
      */
     static final class Glow extends View {
         private static final int N = 5;
@@ -185,6 +185,8 @@ final class NowPlayingViews {
         private static final float[] FALL = {1f, 0.82f, 0.52f, 0.24f, 0.07f, 0f}; // roughly a bell curve: no edge
         private static final int BW = 64, BH = 36;
         private final Paint bgPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+        private final float[] hsv = new float[3];
+        private final int[] cols = new int[STOPS.length];
         private final Paint[] light = new Paint[N];
         private final float[] shown = new float[N], phase = new float[N];
         private final android.graphics.Rect src = new android.graphics.Rect(0, 0, BW, BH);
@@ -192,7 +194,6 @@ final class NowPlayingViews {
         private final boolean still;
         private Bitmap blur, art;
         private int[] colours;
-        private float base;
         private NowPlaying source;
         private boolean playing;
         private long lastFrame, lastTick;
@@ -200,6 +201,8 @@ final class NowPlayingViews {
         Glow(Context c) {
             super(c);
             still = noAnimations(c);
+            // the blurred cover is only the backdrop: dimmed so the moving lights carry the colour
+            bgPaint.setColorFilter(new android.graphics.LightingColorFilter(0x5A5A5A, 0));
             for (int i = 0; i < N; i++) {
                 light[i] = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
                 phase[i] = i * 1.9f;
@@ -222,7 +225,6 @@ final class NowPlayingViews {
                     blur = Bitmap.createBitmap(px, BW, BH, Bitmap.Config.ARGB_8888);
                     colours = pickColours(small);
                 } catch (Throwable ignored) {}
-                base = 0; // shaders are made for the view's size in onDraw
             }
             invalidate();
         }
@@ -262,8 +264,10 @@ final class NowPlayingViews {
                 int col = n == 0 ? 0xFF7FD6F5 : 0xFF000000 | ((int) (r / n) << 16) | ((int) (g / n) << 8) | (int) (bl / n);
                 float[] hsv = new float[3];
                 android.graphics.Color.colorToHSV(col, hsv);
-                hsv[1] = Math.min(1f, hsv[1] * 1.3f + 0.06f);
-                hsv[2] = Math.max(0.6f, Math.min(1f, hsv[2] * 1.35f));
+                // spread the hues so the lights differ even on a one-colour cover
+                hsv[0] = (hsv[0] + (i - 2) * 28f + 360f) % 360f;
+                hsv[1] = Math.max(0.55f, Math.min(1f, hsv[1] * 1.5f + 0.1f));
+                hsv[2] = Math.max(0.8f, Math.min(1f, hsv[2] * 1.5f));
                 out[i] = android.graphics.Color.HSVToColor(hsv);
             }
             return out;
@@ -277,15 +281,7 @@ final class NowPlayingViews {
                 c.drawBitmap(blur, src, dst, bgPaint);
             }
             if (colours == null) return;
-            float r0 = Math.max(w, h) * 0.45f;
-            if (base != r0) {
-                base = r0;
-                for (int i = 0; i < N; i++) {
-                    int[] cols = new int[STOPS.length];
-                    for (int k = 0; k < cols.length; k++) cols[k] = (Math.round(255 * FALL[k]) << 24) | (colours[i] & 0x00FFFFFF);
-                    light[i].setShader(new android.graphics.RadialGradient(0, 0, r0, cols, STOPS, Shader.TileMode.CLAMP));
-                }
-            }
+            float r0 = Math.max(w, h) * 0.42f;
             long now = SystemClock.uptimeMillis();
             float dt = lastTick == 0 ? 0 : Math.min(0.1f, (now - lastTick) / 1000f);
             lastTick = now;
@@ -301,19 +297,25 @@ final class NowPlayingViews {
                     target = sum / (BAND[i][1] - BAND[i][0] + 1);
                 } else target = 0.35f + 0.25f * (float) Math.sin(now / 1700.0 + i * 1.3);
                 float s = shown[i];
-                s += (target - s) * 0.06f; // eases over about half a second: follows the song, never jumps
+                s += (target - s) * (target > s ? 0.2f : 0.08f); // quick to rise, eases back: lively, no flicker
                 if (Math.abs(target - s) > 0.005f) moving = true;
                 shown[i] = s;
-                if (playing && !still) phase[i] += dt * (0.12f + 0.9f * s); // louder = flows faster
+                if (playing && !still) phase[i] += dt * (0.35f + 3.2f * s); // louder = flows much faster
                 float p = phase[i];
-                // each light wanders its own loop (two slow waves per axis), so the shapes keep melting together
-                float x = SPOT[i][0] + 0.16f * (float) Math.sin(p * 0.7f + i) + 0.06f * (float) Math.sin(p * 1.9f + 2 * i);
-                float y = SPOT[i][1] + 0.14f * (float) Math.cos(p * 0.6f + 2 * i) + 0.05f * (float) Math.cos(p * 1.7f + i);
-                float scale = 0.85f + 0.25f * s + 0.08f * (float) Math.sin(p * 0.5f + i);
-                light[i].setAlpha(Math.round(255 * Math.min(1f, 0.35f + 0.5f * s)));
+                // each light wanders a wide loop of its own (two waves per axis), so the shapes keep melting together
+                float x = SPOT[i][0] + 0.28f * (float) Math.sin(p * 0.7f + i) + 0.1f * (float) Math.sin(p * 1.9f + 2 * i);
+                float y = SPOT[i][1] + 0.24f * (float) Math.cos(p * 0.6f + 2 * i) + 0.08f * (float) Math.cos(p * 1.7f + i);
+                float scale = 0.6f + 0.75f * s + 0.12f * (float) Math.sin(p * 0.5f + i);
+                // the colour itself drifts too: hue swings up to about 50 degrees, faster with the music
+                android.graphics.Color.colorToHSV(colours[i], hsv);
+                hsv[0] = (hsv[0] + 50f * (float) Math.sin(p * 0.45f + i * 1.3f) + 360f) % 360f;
+                int col = android.graphics.Color.HSVToColor(hsv) & 0x00FFFFFF;
+                float alpha = Math.min(1f, 0.3f + 0.75f * s);
+                for (int k = 0; k < cols.length; k++) cols[k] = (Math.round(255 * FALL[k] * alpha) << 24) | col;
+                light[i].setShader(new android.graphics.RadialGradient(0, 0, r0, cols, STOPS, Shader.TileMode.CLAMP));
                 c.save();
                 c.translate(x * w, y * h);
-                c.scale(scale * 1.25f, scale); // a little wider than tall: softer, less like circles
+                c.scale(scale * 1.3f, scale); // a little wider than tall: softer, less like circles
                 c.drawCircle(0, 0, r0, light[i]);
                 c.restore();
             }
