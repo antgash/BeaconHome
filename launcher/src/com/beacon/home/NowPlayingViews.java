@@ -24,13 +24,15 @@ final class NowPlayingViews {
         catch (Throwable t) { return false; }
     }
 
-    /** The song's cover as a circle. Selected: a white ring and a pause (or play) symbol over a dark veil. */
+    /** The song's cover as a circle (or a rounded square, see {@link #setCorner}). Selected: a white ring and a pause (or play) symbol over a dark veil. */
     static final class Cover extends View {
         private final Paint cover = new Paint(Paint.ANTI_ALIAS_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG),
                 ring = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path tri = new Path();
         private Bitmap art;
         private boolean playing, selected;
+        private float corner = -1; // px; below 0 = a circle
+        private final android.graphics.RectF box = new android.graphics.RectF();
 
         Cover(Context c) {
             super(c);
@@ -50,6 +52,19 @@ final class NowPlayingViews {
 
         void setSelectedLook(boolean s) { selected = s; invalidate(); }
 
+        /** A square with this corner radius instead of a circle. */
+        void setCorner(float px) { corner = px; invalidate(); }
+
+        /** The circle or rounded square, inset by {@code in}. */
+        private void shape(Canvas c, float in, Paint p) {
+            float w = getWidth(), h = getHeight();
+            if (corner < 0) { c.drawCircle(w / 2f, h / 2f, Math.min(w, h) / 2f - in, p); return; }
+            float side = Math.min(w, h);
+            box.set((w - side) / 2f + in, (h - side) / 2f + in, (w + side) / 2f - in, (h + side) / 2f - in);
+            float rr = Math.max(0, corner - in);
+            c.drawRoundRect(box, rr, rr, p);
+        }
+
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f, r = Math.min(w, h) / 2f;
             if (art != null) {
@@ -58,10 +73,10 @@ final class NowPlayingViews {
                 m.setScale(sc, sc);
                 m.postTranslate(cx - art.getWidth() * sc / 2f, cy - art.getHeight() * sc / 2f);
                 cover.getShader().setLocalMatrix(m);
-                c.drawCircle(cx, cy, r, cover);
+                shape(c, 0, cover);
             } else {
                 fill.setColor(0xFF2A2D3A);
-                c.drawCircle(cx, cy, r, fill);
+                shape(c, 0, fill);
                 if (!selected) { // a simple note
                     fill.setColor(0xCCFFFFFF);
                     c.drawCircle(cx - r * 0.18f, cy + r * 0.28f, r * 0.16f, fill);
@@ -73,10 +88,10 @@ final class NowPlayingViews {
             }
             if (!selected) return;
             fill.setColor(0x73000000);
-            c.drawCircle(cx, cy, r, fill);
+            shape(c, 0, fill);
             ring.setColor(0xFFFFFFFF);
             ring.setStrokeWidth(V.dpf(1.5f));
-            c.drawCircle(cx, cy, r - V.dpf(0.75f), ring);
+            shape(c, V.dpf(0.75f), ring);
             fill.setColor(0xFFFFFFFF);
             float s = r * 0.36f;
             if (playing) { // pause: two rounded bars

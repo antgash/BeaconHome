@@ -34,7 +34,7 @@ final class AmbientView extends FrameLayout {
 
     // ---------------------------------------------------------------- now playing
     // While music plays in the background, the screensaver shows it instead of the title stills: the cover
-    // blurred behind, the round cover bottom-left, the rising dots, "Now playing · app", song and artist.
+    // blurred behind, the square cover (rounded corners) bottom-left, the rising dots, "Now playing · app", song and artist.
     private NowPlaying np;
     private FrameLayout music;
     private NowPlayingViews.Glow musicBg;
@@ -54,9 +54,10 @@ final class AmbientView extends FrameLayout {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         musicCover = new NowPlayingViews.Cover(c);
+        musicCover.setCorner(V.dpf(12)); // the screensaver shows a square cover with slightly rounded corners
         musicCover.setElevation(V.dpf(12));
         musicCover.setOutlineProvider(new android.view.ViewOutlineProvider() {
-            @Override public void getOutline(View v, android.graphics.Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); }
+            @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), V.dpf(12)); }
         });
         row.addView(musicCover, new LinearLayout.LayoutParams(V.dp(150), V.dp(150)));
         LinearLayout col = new LinearLayout(c);
