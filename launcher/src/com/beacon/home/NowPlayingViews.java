@@ -171,33 +171,39 @@ final class NowPlayingViews {
     }
 
     /**
-     * The screensaver's background while music plays: the cover's colours, blurred, with four soft lights in
-     * those colours that swell and brighten with the music (bass, low mids, mids, treble) and drift slowly.
-     * Cheap on purpose: a 12x7 copy of the cover stretched by the GPU, four gradient circles whose shaders are
-     * made once per song, about 30 frames a second only while it plays. With animations off it stays still.
+     * The screensaver's background while music plays: the cover's colours, softly blurred, with five lights in
+     * those colours that flow around like a lava lamp. The music sets how fast each one drifts (bass, low mids,
+     * mids, upper mids, treble) and lifts its glow a little, so it moves with the song without pulsing.
+     * Cheap on purpose: the blur is worked out once per song on a 64x36 copy, the lights are gradient circles
+     * whose shaders are made once per song, about 30 frames a second only while it plays. Animations off: still.
      */
     static final class Glow extends View {
-        private static final int N = 4;
-        private static final float[][] SPOT = {{0.20f, 0.30f}, {0.78f, 0.26f}, {0.58f, 0.82f}, {0.92f, 0.70f}};
-        private static final int[][] BAND = {{0, 3}, {4, 8}, {9, 14}, {15, 20}};
-        private final Paint bgPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private static final int N = 5;
+        private static final float[][] SPOT = {{0.22f, 0.32f}, {0.76f, 0.28f}, {0.52f, 0.78f}, {0.90f, 0.72f}, {0.40f, 0.50f}};
+        private static final int[][] BAND = {{0, 3}, {4, 7}, {8, 11}, {12, 15}, {16, 20}};
+        private static final float[] STOPS = {0f, 0.2f, 0.4f, 0.6f, 0.8f, 1f};
+        private static final float[] FALL = {1f, 0.82f, 0.52f, 0.24f, 0.07f, 0f}; // roughly a bell curve: no edge
+        private static final int BW = 64, BH = 36;
+        private final Paint bgPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
         private final Paint[] light = new Paint[N];
-        private final float[] shown = new float[N];
-        private final android.graphics.Rect src = new android.graphics.Rect();
+        private final float[] shown = new float[N], phase = new float[N];
+        private final android.graphics.Rect src = new android.graphics.Rect(0, 0, BW, BH);
         private final android.graphics.RectF dst = new android.graphics.RectF();
         private final boolean still;
-        private final long t0 = SystemClock.uptimeMillis();
-        private Bitmap tiny, art;
+        private Bitmap blur, art;
         private int[] colours;
         private float base;
         private NowPlaying source;
         private boolean playing;
-        private long lastFrame;
+        private long lastFrame, lastTick;
 
         Glow(Context c) {
             super(c);
             still = noAnimations(c);
-            for (int i = 0; i < N; i++) light[i] = new Paint(Paint.ANTI_ALIAS_FLAG);
+            for (int i = 0; i < N; i++) {
+                light[i] = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+                phase[i] = i * 1.9f;
+            }
         }
 
         void bind(NowPlaying src, NowPlaying.Track t) {
@@ -206,33 +212,58 @@ final class NowPlayingViews {
             Bitmap a = t != null ? t.art : null;
             if (a != art) {
                 art = a;
-                tiny = null;
+                blur = null;
                 colours = null;
-                if (a != null) try { tiny = Bitmap.createScaledBitmap(a, 12, 7, true); } catch (Throwable ignored) {}
-                if (tiny != null) colours = pickColours(tiny);
+                if (a != null) try {
+                    Bitmap small = Bitmap.createScaledBitmap(a, BW, BH, true);
+                    int[] px = new int[BW * BH];
+                    small.getPixels(px, 0, BW, 0, 0, BW, BH);
+                    for (int k = 0; k < 3; k++) { boxBlur(px, BW, BH, 5, true); boxBlur(px, BW, BH, 5, false); }
+                    blur = Bitmap.createBitmap(px, BW, BH, Bitmap.Config.ARGB_8888);
+                    colours = pickColours(small);
+                } catch (Throwable ignored) {}
                 base = 0; // shaders are made for the view's size in onDraw
             }
             invalidate();
         }
 
-        /** The average colour of each quarter of the cover, made brighter and richer so it glows. */
+        /** One pass of a box blur along rows or columns; three of each come close to a gaussian. */
+        private static void boxBlur(int[] px, int w, int h, int r, boolean rows) {
+            int len = rows ? w : h, lines = rows ? h : w;
+            int[] rr = new int[len], gg = new int[len], bb = new int[len];
+            for (int l = 0; l < lines; l++) {
+                for (int i = 0; i < len; i++) {
+                    int p = px[rows ? l * w + i : i * w + l];
+                    rr[i] = (p >> 16) & 255; gg[i] = (p >> 8) & 255; bb[i] = p & 255;
+                }
+                int sr = 0, sg = 0, sb = 0, n = 2 * r + 1;
+                for (int i = -r; i <= r; i++) { int j = Math.max(0, Math.min(len - 1, i)); sr += rr[j]; sg += gg[j]; sb += bb[j]; }
+                for (int i = 0; i < len; i++) {
+                    px[rows ? l * w + i : i * w + l] = 0xFF000000 | ((sr / n) << 16) | ((sg / n) << 8) | (sb / n);
+                    int out = Math.max(0, i - r), in = Math.min(len - 1, i + r + 1);
+                    sr += rr[in] - rr[out]; sg += gg[in] - gg[out]; sb += bb[in] - bb[out];
+                }
+            }
+        }
+
+        /** Average colours of five parts of the cover, made brighter and richer so they glow. */
         private static int[] pickColours(Bitmap b) {
             int[] out = new int[N];
             int w = b.getWidth(), h = b.getHeight();
-            int[][] q = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+            float[][] q = {{0, 0, .5f, .5f}, {.5f, 0, 1, .5f}, {0, .5f, .5f, 1}, {.5f, .5f, 1, 1}, {.25f, .25f, .75f, .75f}};
             for (int i = 0; i < N; i++) {
                 long r = 0, g = 0, bl = 0;
                 int n = 0;
-                for (int y = q[i][1] * h / 2; y < (q[i][1] + 1) * h / 2; y++)
-                    for (int x = q[i][0] * w / 2; x < (q[i][0] + 1) * w / 2; x++) {
+                for (int y = (int) (q[i][1] * h); y < (int) (q[i][3] * h); y++)
+                    for (int x = (int) (q[i][0] * w); x < (int) (q[i][2] * w); x++) {
                         int p = b.getPixel(x, y);
                         r += (p >> 16) & 255; g += (p >> 8) & 255; bl += p & 255; n++;
                     }
                 int col = n == 0 ? 0xFF7FD6F5 : 0xFF000000 | ((int) (r / n) << 16) | ((int) (g / n) << 8) | (int) (bl / n);
                 float[] hsv = new float[3];
                 android.graphics.Color.colorToHSV(col, hsv);
-                hsv[1] = Math.min(1f, hsv[1] * 1.35f + 0.08f);
-                hsv[2] = Math.max(0.65f, Math.min(1f, hsv[2] * 1.4f));
+                hsv[1] = Math.min(1f, hsv[1] * 1.3f + 0.06f);
+                hsv[2] = Math.max(0.6f, Math.min(1f, hsv[2] * 1.35f));
                 out[i] = android.graphics.Color.HSVToColor(hsv);
             }
             return out;
@@ -241,22 +272,23 @@ final class NowPlayingViews {
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight();
             if (w <= 0 || h <= 0) return;
-            if (tiny != null) {
-                src.set(0, 0, tiny.getWidth(), tiny.getHeight());
-                // a little bigger than the screen so the stretched edges never show
-                dst.set(-w * 0.06f, -h * 0.06f, w * 1.06f, h * 1.06f);
-                c.drawBitmap(tiny, src, dst, bgPaint);
+            if (blur != null) {
+                dst.set(-w * 0.08f, -h * 0.08f, w * 1.08f, h * 1.08f);
+                c.drawBitmap(blur, src, dst, bgPaint);
             }
             if (colours == null) return;
-            float r0 = Math.max(w, h) * 0.42f;
+            float r0 = Math.max(w, h) * 0.45f;
             if (base != r0) {
                 base = r0;
-                for (int i = 0; i < N; i++)
-                    light[i].setShader(new android.graphics.RadialGradient(0, 0, r0,
-                            new int[] {colours[i], colours[i] & 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
+                for (int i = 0; i < N; i++) {
+                    int[] cols = new int[STOPS.length];
+                    for (int k = 0; k < cols.length; k++) cols[k] = (Math.round(255 * FALL[k]) << 24) | (colours[i] & 0x00FFFFFF);
+                    light[i].setShader(new android.graphics.RadialGradient(0, 0, r0, cols, STOPS, Shader.TileMode.CLAMP));
+                }
             }
             long now = SystemClock.uptimeMillis();
-            float t = (now - t0) / 1000f;
+            float dt = lastTick == 0 ? 0 : Math.min(0.1f, (now - lastTick) / 1000f);
+            lastTick = now;
             float[] real = source != null ? source.levels : null;
             boolean moving = false;
             for (int i = 0; i < N; i++) {
@@ -267,18 +299,21 @@ final class NowPlayingViews {
                     float sum = 0;
                     for (int b = BAND[i][0]; b <= BAND[i][1]; b++) sum += real[Math.min(NowPlaying.BANDS - 1, b)];
                     target = sum / (BAND[i][1] - BAND[i][0] + 1);
-                } else target = Dots.fake(i / (float) (N - 1), t);
+                } else target = 0.35f + 0.25f * (float) Math.sin(now / 1700.0 + i * 1.3);
                 float s = shown[i];
-                s += (target - s) * (target > s ? 0.45f : 0.12f); // swells fast, fades slowly: breathes, never flickers
+                s += (target - s) * 0.06f; // eases over about half a second: follows the song, never jumps
                 if (Math.abs(target - s) > 0.005f) moving = true;
                 shown[i] = s;
-                float dx = still ? 0 : (float) Math.sin(t * 0.11f + i * 1.7f) * 0.05f;
-                float dy = still ? 0 : (float) Math.cos(t * 0.09f + i * 2.3f) * 0.05f;
-                float scale = 0.7f + 0.55f * s;
-                light[i].setAlpha(Math.round(255 * Math.min(1f, 0.28f + 0.62f * s)));
+                if (playing && !still) phase[i] += dt * (0.12f + 0.9f * s); // louder = flows faster
+                float p = phase[i];
+                // each light wanders its own loop (two slow waves per axis), so the shapes keep melting together
+                float x = SPOT[i][0] + 0.16f * (float) Math.sin(p * 0.7f + i) + 0.06f * (float) Math.sin(p * 1.9f + 2 * i);
+                float y = SPOT[i][1] + 0.14f * (float) Math.cos(p * 0.6f + 2 * i) + 0.05f * (float) Math.cos(p * 1.7f + i);
+                float scale = 0.85f + 0.25f * s + 0.08f * (float) Math.sin(p * 0.5f + i);
+                light[i].setAlpha(Math.round(255 * Math.min(1f, 0.35f + 0.5f * s)));
                 c.save();
-                c.translate((SPOT[i][0] + dx) * w, (SPOT[i][1] + dy) * h);
-                c.scale(scale, scale);
+                c.translate(x * w, y * h);
+                c.scale(scale * 1.25f, scale); // a little wider than tall: softer, less like circles
                 c.drawCircle(0, 0, r0, light[i]);
                 c.restore();
             }
@@ -286,7 +321,7 @@ final class NowPlayingViews {
                 long wait = Math.max(0, 33 - (now - lastFrame));
                 lastFrame = now + wait;
                 postInvalidateDelayed(wait);
-            }
+            } else lastTick = 0;
         }
     }
 
