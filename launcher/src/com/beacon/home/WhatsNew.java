@@ -27,7 +27,7 @@ import android.widget.TextView;
  */
 final class WhatsNew {
     /** Raise this when PAGES changes, so people who saw the last set see the new one once. */
-    static final int EDITION = 1;
+    static final int EDITION = 2;
     private static final String P_SEEN = "whats_new_seen"; // device-wide: the last edition shown
 
     /** While the card is up, Home's screensaver timer waits. */
@@ -57,7 +57,7 @@ final class WhatsNew {
         }
     }
 
-    /** Edition 1 (Dec 2026): Now playing (Home + screensaver, pictures fade between them), the setup wizard, SmartTube Beacon. */
+    /** Edition 2 (Dec 2026): Now playing (Home + screensaver, pictures fade between them), the setup wizard, SmartTube Beacon. */
     private static final Page[] PAGES = {
             new Page(R.string.np_title, R.string.wn_np_body,
                     new int[] {R.string.wn_np_1, R.string.wn_np_2, R.string.wn_np_3},
