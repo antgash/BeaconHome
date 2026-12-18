@@ -669,4 +669,10 @@
     <string name="wn_setup_3">Удобно для настройки устройств семьи</string>
     <string name="wn_highlights">Главное в обновлении</string>
     <string name="wn_highlights_sub">Что нового в этом обновлении, по страницам</string>
+    <string name="wn_st_body">Наша версия SmartTube, приложения YouTube без рекламы: современнее на вид и удобнее.</string>
+    <string name="wn_st_1">Выдвижное боковое меню, строка поиска сверху и крупные карточки видео</string>
+    <string name="wn_st_2">Плавающая панель плеера, цветовые темы и быстрая смена аккаунта</string>
+    <string name="wn_st_home">Главная</string>
+    <string name="wn_st_player">Плеер</string>
+    <string name="wn_st_again">Уже скачивали SmartTube из beacon? Скачайте снова: Меню, %1$s, %2$s. Старая копия больше не будет обновляться.</string>
 </resources>

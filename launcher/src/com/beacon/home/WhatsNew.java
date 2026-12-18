@@ -38,6 +38,10 @@ final class WhatsNew {
         final int[] points;
         final String image, image2;
         final int label, label2;
+        /** Optional notice in a box under the points (filled with "Updates & downloads" and "Get apps"). */
+        int warn;
+
+        Page warn(int fmt) { warn = fmt; return this; }
 
         Page(int title, int body, int[] points, int whereFmt, int where1, int where2, String image, int label, String image2, int label2) {
             this.title = title;
@@ -53,7 +57,7 @@ final class WhatsNew {
         }
     }
 
-    /** Edition 1 (Dec 2026): Now playing (Home + screensaver, pictures fade between them) and the setup wizard. */
+    /** Edition 1 (Dec 2026): Now playing (Home + screensaver, pictures fade between them), the setup wizard, SmartTube Beacon. */
     private static final Page[] PAGES = {
             new Page(R.string.np_title, R.string.wn_np_body,
                     new int[] {R.string.wn_np_1, R.string.wn_np_2, R.string.wn_np_3},
@@ -63,6 +67,11 @@ final class WhatsNew {
                     new int[] {R.string.wn_setup_1, R.string.wn_setup_2, R.string.wn_setup_3},
                     R.string.wn_run_from, R.string.page_system, R.string.setup_again,
                     "asset:wn-setup.jpg", 0, null, 0),
+            new Page(R.string.st_download, R.string.wn_st_body,
+                    new int[] {R.string.wn_st_1, R.string.wn_st_2},
+                    0, 0, 0,
+                    "asset:wn-st-home.jpg", R.string.wn_st_home, "asset:wn-st-player.jpg", R.string.wn_st_player)
+                    .warn(R.string.wn_st_again),
     };
 
     private WhatsNew() {}
@@ -135,7 +144,7 @@ final class WhatsNew {
             second = false;
             root.removeAllViews();
             View card = card();
-            FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(V.dp(700), V.dp(370), Gravity.CENTER);
+            FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(V.dp(700), V.dp(392), Gravity.CENTER);
             root.addView(card, cp);
             V.unclipAll(root);
             View f = root.findViewWithTag("primary");
@@ -195,8 +204,22 @@ final class WhatsNew {
                 row.addView(pt, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
                 col.addView(row, lp(U.MATCH, U.WRAP, 0, 0, 0, V.dp(7)));
             }
-            TextView where = V.dim(V.text(h, t(cur.whereFmt, t(cur.where1), t(cur.where2)), 8.5f, 600, V.TEXT), 0.7f);
-            col.addView(where, lp(U.MATCH, U.WRAP, 0, V.dp(2), 0, 0));
+            if (cur.whereFmt != 0) {
+                TextView where = V.dim(V.text(h, t(cur.whereFmt, t(cur.where1), t(cur.where2)), 8.5f, 600, V.TEXT), 0.7f);
+                col.addView(where, lp(U.MATCH, U.WRAP, 0, V.dp(2), 0, 0));
+            }
+            if (cur.warn != 0) {
+                LinearLayout box = new LinearLayout(h);
+                box.setPadding(V.dp(9), V.dp(7), V.dp(9), V.dp(7));
+                box.setBackground(V.shape(0x29FFC857, 9, 0x66FFC857));
+                Icon dl = new Icon(h, Icon.DOWNLOAD);
+                dl.setColor(0xFFFFD27A);
+                box.addView(dl, lp(V.dp(12), V.dp(12), 0, V.dp(1), V.dp(7), 0));
+                TextView wt = V.text(h, t(cur.warn, t(R.string.page_updates), t(R.string.get_apps)), 9, 600, 0xFFFFE6B0);
+                wt.setLineSpacing(0, 1.25f);
+                box.addView(wt, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+                col.addView(box, lp(U.MATCH, U.WRAP, 0, V.dp(3), 0, 0));
+            }
             body.addView(col, new LinearLayout.LayoutParams(0, U.WRAP, 1f) {{ leftMargin = V.dp(28); }});
             FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(U.MATCH, U.WRAP, Gravity.TOP);
             bp.setMargins(V.dp(28), V.dp(65), V.dp(28), 0);

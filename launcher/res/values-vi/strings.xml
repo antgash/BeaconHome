@@ -645,4 +645,10 @@
     <string name="wn_setup_3">Tiện để thiết lập thiết bị cho gia đình</string>
     <string name="wn_highlights">Điểm nổi bật của bản cập nhật</string>
     <string name="wn_highlights_sub">Có gì mới trong bản cập nhật này, từng trang</string>
+    <string name="wn_st_body">Phiên bản SmartTube của riêng chúng tôi, ứng dụng YouTube không quảng cáo, trông hiện đại hơn và tiện hơn.</string>
+    <string name="wn_st_1">Menu bên trượt ra, thanh tìm kiếm ở trên và thẻ video lớn hơn</string>
+    <string name="wn_st_2">Bảng trình phát nổi, chủ đề màu và đổi tài khoản nhanh</string>
+    <string name="wn_st_home">Trang chủ</string>
+    <string name="wn_st_player">Trình phát</string>
+    <string name="wn_st_again">Đã tải SmartTube từ beacon trước đây? Tải lại trong Menu, %1$s, %2$s. Bản cũ sẽ không được cập nhật nữa.</string>
 </resources>

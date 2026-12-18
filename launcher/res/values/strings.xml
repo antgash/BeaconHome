@@ -661,4 +661,10 @@
     <string name="wn_setup_3">Handy for setting up family devices</string>
     <string name="wn_highlights">Update highlights</string>
     <string name="wn_highlights_sub">What\'s new in this update, page by page</string>
+    <string name="wn_st_body">Our own version of SmartTube, the ad-free YouTube app, made to look more modern and work better.</string>
+    <string name="wn_st_1">A side menu that slides out, a search bar on top and bigger video cards</string>
+    <string name="wn_st_2">A floating player panel, colour themes and quick account switching</string>
+    <string name="wn_st_home">Home</string>
+    <string name="wn_st_player">Player</string>
+    <string name="wn_st_again">Downloaded SmartTube from beacon before? Download it again from Menu, %1$s, %2$s. The old copy won\'t get updates any more.</string>
 </resources>

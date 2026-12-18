@@ -650,4 +650,10 @@
     <string name="wn_setup_3">Prático para preparar os dispositivos da família</string>
     <string name="wn_highlights">Destaques da atualização</string>
     <string name="wn_highlights_sub">Novidades desta atualização, página a página</string>
+    <string name="wn_st_body">A nossa versão do SmartTube, a app de YouTube sem anúncios, com um visual mais moderno e mais funcional.</string>
+    <string name="wn_st_1">Um menu lateral que desliza, uma barra de pesquisa no topo e cartões de vídeo maiores</string>
+    <string name="wn_st_2">Um painel de leitor flutuante, temas de cores e troca rápida de conta</string>
+    <string name="wn_st_home">Início</string>
+    <string name="wn_st_player">Leitor</string>
+    <string name="wn_st_again">Já transferiu o SmartTube pelo beacon? Transfira-o de novo em Menu, %1$s, %2$s. A cópia antiga deixa de receber atualizações.</string>
 </resources>

@@ -650,4 +650,10 @@
     <string name="wn_setup_3">Ailenin cihazlarını kurmak için kullanışlı</string>
     <string name="wn_highlights">Güncellemenin öne çıkanları</string>
     <string name="wn_highlights_sub">Bu güncellemedeki yenilikler, sayfa sayfa</string>
+    <string name="wn_st_body">Reklamsız YouTube uygulaması SmartTube\'un daha modern görünen ve daha işlevli kendi sürümümüz.</string>
+    <string name="wn_st_1">Kayan bir yan menü, üstte arama çubuğu ve daha büyük video kartları</string>
+    <string name="wn_st_2">Yüzen oynatıcı paneli, renk temaları ve hızlı hesap değiştirme</string>
+    <string name="wn_st_home">Ana ekran</string>
+    <string name="wn_st_player">Oynatıcı</string>
+    <string name="wn_st_again">SmartTube\'u daha önce beacon\'dan indirdiniz mi? Menü, %1$s, %2$s içinden yeniden indirin. Eski kopya artık güncelleme almayacak.</string>
 </resources>
