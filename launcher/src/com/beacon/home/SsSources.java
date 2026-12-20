@@ -25,7 +25,8 @@ final class SsSources {
 
     private SsSources() {}
 
-    static boolean on(Context c, String key) { return U.prefs(c).getBoolean(key, true); }
+    /** On by default: Continue watching, Now playing music, Nuvio Ambient Mode catalogs (and Nuvio rows). Streaming services start off. */
+    static boolean on(Context c, String key) { return U.prefs(c).getBoolean(key, !P_SVC.equals(key)); }
 
     static Set<String> off(Context c, String key) {
         String raw = U.prefs(c).getString(key, "");
