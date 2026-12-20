@@ -11,15 +11,15 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Menu > Screensaver > Shows: which sources fill the screensaver. Three switches (Continue watching, Nuvio's Home
- * rows, streaming services), and for the last two, which rows / services. Device-wide like the other screensaver
+ * Menu > Screensaver > Shows: which sources fill the screensaver. Switches for Continue watching, Nuvio's Home rows,
+ * Nuvio's own Ambient Mode catalogs and the streaming services; for the rows and services, which ones. Device-wide like the other screensaver
  * settings. Rows and services are stored as the ones switched OFF, so new ones join on their own.
  *
  * If the choices leave nothing to show (everything off, or only an empty Continue watching), the screensaver
  * falls back to Nuvio's rows and then the streaming services, so it never sits on a blank screen.
  */
 final class SsSources {
-    static final String P_CW = "ss_cw", P_ROWS = "ss_rows", P_SVC = "ss_svc";
+    static final String P_CW = "ss_cw", P_ROWS = "ss_rows", P_SVC = "ss_svc", P_AMB = "ss_nuvio_ambient";
     static final String P_ROWS_OFF = "ss_rows_off", P_SVC_OFF = "ss_svc_off";
     private static final String SEP = "\u001f";
 
@@ -39,7 +39,7 @@ final class SsSources {
     }
 
     /** Every source switched off: treated as all on (the screensaver needs something). */
-    private static boolean allOff(Context c) { return !on(c, P_CW) && !on(c, P_ROWS) && !on(c, P_SVC); }
+    private static boolean allOff(Context c) { return !on(c, P_CW) && !on(c, P_ROWS) && !on(c, P_SVC) && !on(c, P_AMB); }
 
     /** Names of Nuvio's Home rows that the screensaver can draw from, in Nuvio's order. */
     static List<String> rowNames(Nuvio.Result r) {
@@ -71,20 +71,72 @@ final class SsSources {
             Set<String> hide = all ? new HashSet<>() : off(c, P_ROWS_OFF);
             for (Nuvio.Item it : r.picks) if (it.channel == null || !hide.contains(it.channel)) out.add(it);
         }
-        if (!hasArt(out) && !all && !on(c, P_SVC) && r != null) {
+        if (!hasArt(out) && !all && !on(c, P_SVC) && !on(c, P_AMB) && r != null) {
             out.addAll(r.continueWatching);
             out.addAll(r.picks);
         }
         return out;
     }
 
-    /** Streaming-service titles to add (run off the main thread). Empty when switched off, unless nothing else shows. */
+    /**
+     * Titles to add (run off the main thread): Nuvio's Ambient Mode titles and the streaming services', each when
+     * switched on. The services are left out when switched off, unless nothing else shows.
+     */
     static List<Nuvio.Item> extras(Context c, List<Nuvio.Item> own) {
         boolean all = allOff(c);
+        List<Nuvio.Item> amb = all || on(c, P_AMB) ? nuvioAmbient(c) : new ArrayList<>();
+        List<Nuvio.Item> mine = new ArrayList<>(own);
+        mine.addAll(amb);
+        amb.addAll(services(c, mine, all));
+        return amb;
+    }
+
+    private static List<Nuvio.Item> services(Context c, List<Nuvio.Item> own, boolean all) {
         if (!all && !on(c, P_SVC)) return hasArt(own) ? new ArrayList<>() : Streaming.ambientExtras(c, own, null);
         Set<String> hide = all ? null : off(c, P_SVC_OFF);
         List<Nuvio.Item> out = Streaming.ambientExtras(c, own, hide);
         if (out.isEmpty() && hide != null && !hide.isEmpty() && !hasArt(own)) out = Streaming.ambientExtras(c, own, null);
+        return out;
+    }
+
+    /**
+     * The titles Nuvio Beacon's own Ambient Mode shows (the catalogs chosen in Nuvio's Settings > Ambient Mode, or its
+     * hero catalogs). Empty when Nuvio Beacon is too old to say, or can't reach its catalogs.
+     */
+    static List<Nuvio.Item> nuvioAmbient(Context c) {
+        List<Nuvio.Item> out = new ArrayList<>();
+        try {
+            android.os.Bundle b = c.getApplicationContext().getContentResolver()
+                    .call(NuvioProfiles.uri(U.beaconApp()), "ambient_slides", null, new android.os.Bundle());
+            String json = b == null ? null : b.getString("json");
+            if (json == null) return out;
+            org.json.JSONArray arr = new org.json.JSONObject(json).optJSONArray("slides");
+            if (arr == null) return out;
+            for (int i = 0; i < arr.length(); i++) {
+                org.json.JSONObject o = arr.optJSONObject(i);
+                if (o == null) continue;
+                String id = o.optString("id", ""), bd = o.optString("backdrop", "");
+                int colon = id.indexOf(':');
+                if (colon <= 0 || TextUtils.isEmpty(bd)) continue;
+                Nuvio.Item it = new Nuvio.Item();
+                it.pkg = U.nuvio();
+                it.type = id.substring(0, colon);
+                it.imdbId = id.substring(colon + 1);
+                if (it.imdbId.startsWith("tmdb:")) try { it.tmdbId = Long.parseLong(it.imdbId.substring(5)); } catch (NumberFormatException ignored) {}
+                it.title = o.optString("title", "");
+                if (TextUtils.isEmpty(it.title)) continue;
+                it.poster = bd;
+                String lg = o.optString("logo", "");
+                if (!TextUtils.isEmpty(lg)) it.logo = lg;
+                org.json.JSONArray g = o.optJSONArray("genres");
+                if (g != null && g.length() > 0) {
+                    List<String> gs = new ArrayList<>();
+                    for (int k = 0; k < g.length(); k++) gs.add(g.optString(k));
+                    it.genre = TextUtils.join(", ", gs);
+                }
+                out.add(it);
+            }
+        } catch (Throwable ignored) {}
         return out;
     }
 

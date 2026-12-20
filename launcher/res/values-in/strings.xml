@@ -676,4 +676,5 @@
     <string name="ss_src_all">SEMUA</string>
     <string name="ss_src_use">Tampilkan di screensaver</string>
     <string name="ss_src_none">Belum ada yang bisa dipilih. Buka Nuvio Beacon sekali lalu coba lagi.</string>
+    <string name="ss_src_amb">Katalog Mode Ambient Nuvio</string>
 </resources>
