@@ -119,6 +119,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">YouTube cho TV không quảng cáo, của yuliskov</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, ứng dụng không chính thức của Yigder</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">Tải SmartTube hoặc TizenTube</string>
     <string name="tt_download">TizenTube</string>
@@ -281,6 +283,12 @@
     <string name="test_builds">Bản thử nghiệm đang bật</string>
     <string name="test_builds_on">Bản thử nghiệm đang bật · beacon giờ cũng cung cấp các bản chưa phát hành cho mọi người</string>
     <string name="test_builds_off">Bản thử nghiệm đã tắt · quay lại các bản cập nhật cho mọi người</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="other">Còn %1$d lần nhấn nữa để vào bản thử nghiệm</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="other">Còn %1$d lần nhấn nữa để rời bản thử nghiệm</item>
+    </plurals>
     <string name="volume">Âm lượng</string>
     <string name="watch_full">▶  Xem toàn màn hình</string>
     <string name="which_nuvio">Ứng dụng Nuvio nào?</string>
@@ -614,6 +622,7 @@
     <string name="chk_mem_apps">Bộ nhớ theo ứng dụng</string>
     <string name="chk_mem_apps_sub">Xem mỗi ứng dụng đang dùng bao nhiêu bộ nhớ</string>
     <string name="chk_mem_none">Không đọc được danh sách ứng dụng. Hãy kiểm tra gỡ lỗi qua mạng vẫn đang bật.</string>
+    <string name="np_close">Ẩn Đang phát</string>
     <string name="np_title">Đang phát</string>
     <string name="np_sub">Nhạc đang phát trong nền, trên Màn hình chính</string>
     <string name="np_hint">OK để phát hoặc tạm dừng · giữ OK để xem thêm</string>
@@ -662,4 +671,13 @@
     <string name="setup_ss_music_sub">Trình bảo vệ màn hình sẽ hiện bài hát: bìa, thanh tiến trình và vầng sáng chuyển động theo nhạc. Cần bật Đang phát.</string>
     <string name="setup_ss_shows">Phim của bạn</string>
     <string name="setup_ss_music_chip">Khi đang phát nhạc</string>
+    <string name="ss_src_shows">Bảo vệ màn hình hiển thị</string>
+    <string name="ss_src_cw">Xem tiếp</string>
+    <string name="ss_src_rows">Các hàng trang chủ Nuvio</string>
+    <string name="ss_src_svc">Dịch vụ streaming</string>
+    <string name="ss_src_all">TẤT CẢ</string>
+    <string name="ss_src_use">Hiện trong bảo vệ màn hình</string>
+    <string name="ss_src_none">Chưa có gì để chọn. Hãy mở Nuvio Beacon một lần rồi thử lại.</string>
+    <string name="ss_src_amb">Danh mục Chế độ nền của Nuvio</string>
+    <string name="ss_src_music">Nhạc đang phát</string>
 </resources>

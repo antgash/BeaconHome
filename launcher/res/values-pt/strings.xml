@@ -119,6 +119,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">YouTube para TV sem anúncios, por yuliskov</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, app não oficial de Yigder</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">Baixar o SmartTube ou o TizenTube</string>
     <string name="tt_download">TizenTube</string>
@@ -281,6 +283,14 @@
     <string name="test_builds">Versões de teste ativadas</string>
     <string name="test_builds_on">Versões de teste ativadas · o beacon agora também oferece versões ainda não lançadas para todos</string>
     <string name="test_builds_off">Versões de teste desativadas · de volta às atualizações de todos</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="one">Falta %1$d toque para as versões de teste</item>
+        <item quantity="other">Faltam %1$d toques para as versões de teste</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="one">Falta %1$d toque para sair das versões de teste</item>
+        <item quantity="other">Faltam %1$d toques para sair das versões de teste</item>
+    </plurals>
     <string name="volume">Volume</string>
     <string name="watch_full">▶  Assistir em tela cheia</string>
     <string name="which_nuvio">Qual app do Nuvio?</string>
@@ -619,6 +629,7 @@
     <string name="chk_mem_apps">Memória por app</string>
     <string name="chk_mem_apps_sub">Veja quanta memória cada app está usando</string>
     <string name="chk_mem_none">Não foi possível ler a lista de apps. Confira se a depuração pela rede ainda está ativada.</string>
+    <string name="np_close">Ocultar A tocar agora</string>
     <string name="np_title">A tocar agora</string>
     <string name="np_sub">Música a tocar em segundo plano, no Início</string>
     <string name="np_hint">OK para tocar ou pausar · segure OK para mais</string>
@@ -667,4 +678,13 @@
     <string name="setup_ss_music_sub">A proteção de ecrã mostra a música: a capa, uma barra de progresso e um brilho que se mexe com a música. Precisa de A tocar agora ativado.</string>
     <string name="setup_ss_shows">As suas séries</string>
     <string name="setup_ss_music_chip">Enquanto toca música</string>
+    <string name="ss_src_shows">O protetor de tela mostra</string>
+    <string name="ss_src_cw">Continuar assistindo</string>
+    <string name="ss_src_rows">Fileiras do início do Nuvio</string>
+    <string name="ss_src_svc">Serviços de streaming</string>
+    <string name="ss_src_all">TUDO</string>
+    <string name="ss_src_use">Mostrar no protetor de tela</string>
+    <string name="ss_src_none">Ainda não há nada para escolher. Abra o Nuvio Beacon uma vez e tente de novo.</string>
+    <string name="ss_src_amb">Catálogos do Modo Ambiente do Nuvio</string>
+    <string name="ss_src_music">Música tocando agora</string>
 </resources>

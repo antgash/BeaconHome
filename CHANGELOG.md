@@ -4,11 +4,40 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Prism (YouTube Music)
+
+**Dec 20** · Download Prism, a YouTube Music app, from Updates & downloads
+
+- It sits right under SmartTube Beacon and installs the newest Prism from its GitHub page
+- Once installed, the row checks for a newer Prism and says Update when one is out
+
+## Music in the screensaver: your choice
+
+**Dec 20** · Choose whether the screensaver switches to the song while music plays
+
+- Menu > Screensaver > Screensaver shows > Now playing music. Off: the artwork keeps going while music plays
+- The Now playing button on Home works as before either way
+
+## Choose what the screensaver shows
+
+**Dec 20** · Pick the sources the screensaver draws its artwork from
+
+- Menu > Screensaver > Screensaver shows: switch Continue watching, Nuvio Ambient Mode catalogs and Streaming services on or off
+- Nuvio Ambient Mode catalogs shows the same titles as Nuvio Beacon's own Ambient Mode: the catalogs you pick in Nuvio's Settings > Ambient Mode. Needs the latest Nuvio Beacon
+- Open Streaming services to choose which services it uses. Switch everything off and it shows them all, so it's never blank
+
+## Sharper backdrops
+
+**Dec 20** · The artwork behind Home is now full HD and in full colour
+
+- Backdrops are loaded at 1920 pixels wide instead of 1280, in full colour so skies and dark fades stay smooth. Reduced memory mode keeps the lighter 1280 pictures
+- TV shows now use the show's full-size backdrop too, so episodes look as sharp as films
+
 ## Now playing
 
 **Dec 18** · Music playing in the background shows on Home: its cover, the song and artist, and dots that rise with the music
 
-- It sits centred between the beacon menu and the clock. Press OK on it to pause or play, hold OK for previous, next, to open the app or to start the screensaver
+- It sits centred between the beacon menu and the clock. Press OK on it to pause or play, hold OK for previous, next, to open the app, to start the screensaver, or to hide it until the next song
 - While music plays, the screensaver shows it too: the cover, the dots, the song and the artist (long names scroll), over the cover's colours flowing with the music. A bar shows how far into the song you are. OK brings up previous, pause and next, with the time played and left
 - Turn it on in Menu > System > Now playing. If Android asks to allow network debugging, choose Always allow
 - Setup has a Now playing step before Screensaver, and the Screensaver step shows what it looks like while music plays
@@ -16,6 +45,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 - New update notice: no more Update available pill. The compass in the beacon menu glows in colour while an update waits, "Update ready" slides out of the beacon menu every few seconds (down under it while music plays), and pressing it goes straight to Update beacon
 - Continue watching with Animations on: the selected title now always stays right under the heading while pills open and close around it
 - Lighter on memory: title and service logos are kept at the size they're shown instead of up to four times bigger, so they look the same and take less room. When the TV runs short of memory during a film, beacon now hands back its row pictures
+- Live TV guide is updating again: what's on now and next had been stuck since Dec 13
 
 ## Device check-up
 

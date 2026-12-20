@@ -119,6 +119,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">बिना विज्ञापन के TV के लिए YouTube, yuliskov द्वारा</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, Yigder का अनौपचारिक ऐप</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">SmartTube या TizenTube डाउनलोड करें</string>
     <string name="tt_download">TizenTube</string>
@@ -281,6 +283,14 @@
     <string name="test_builds">टेस्ट बिल्ड चालू</string>
     <string name="test_builds_on">टेस्ट बिल्ड चालू · beacon अब ऐसे बिल्ड भी देगा जो अभी सबके लिए जारी नहीं हुए</string>
     <string name="test_builds_off">टेस्ट बिल्ड बंद · फिर से वही अपडेट जो सबको मिलते हैं</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="one">टेस्ट बिल्ड से बस %1$d बार और दबाएँ</item>
+        <item quantity="other">टेस्ट बिल्ड से बस %1$d बार और दबाएँ</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="one">टेस्ट बिल्ड छोड़ने के लिए %1$d बार और दबाएँ</item>
+        <item quantity="other">टेस्ट बिल्ड छोड़ने के लिए %1$d बार और दबाएँ</item>
+    </plurals>
     <string name="volume">आवाज़</string>
     <string name="watch_full">▶  पूरी स्क्रीन पर देखें</string>
     <string name="which_nuvio">कौन-सा Nuvio ऐप?</string>
@@ -619,6 +629,7 @@
     <string name="chk_mem_apps">ऐप के हिसाब से मेमोरी</string>
     <string name="chk_mem_apps_sub">देखें हर ऐप कितनी मेमोरी इस्तेमाल कर रहा है</string>
     <string name="chk_mem_none">ऐप सूची नहीं पढ़ी जा सकी। देखें कि नेटवर्क डीबगिंग अब भी चालू है।</string>
+    <string name="np_close">अभी चल रहा है छिपाएँ</string>
     <string name="np_title">अभी चल रहा है</string>
     <string name="np_sub">बैकग्राउंड में चल रहा संगीत, होम पर</string>
     <string name="np_hint">चलाने या रोकने के लिए OK · और विकल्पों के लिए OK दबाए रखें</string>
@@ -667,4 +678,13 @@
     <string name="setup_ss_music_sub">स्क्रीनसेवर गाना दिखाता है: कवर, प्रोग्रेस बार और संगीत के साथ हिलती चमक। अभी चल रहा है चालू होना चाहिए।</string>
     <string name="setup_ss_shows">आपके शो</string>
     <string name="setup_ss_music_chip">संगीत चलते समय</string>
+    <string name="ss_src_shows">स्क्रीन सेवर में दिखेगा</string>
+    <string name="ss_src_cw">देखना जारी रखें</string>
+    <string name="ss_src_rows">Nuvio होम की पंक्तियाँ</string>
+    <string name="ss_src_svc">स्ट्रीमिंग सेवाएँ</string>
+    <string name="ss_src_all">सभी</string>
+    <string name="ss_src_use">स्क्रीन सेवर में दिखाएँ</string>
+    <string name="ss_src_none">अभी चुनने को कुछ नहीं है। एक बार Nuvio Beacon खोलें और फिर कोशिश करें।</string>
+    <string name="ss_src_amb">Nuvio एम्बिएंट मोड के कैटलॉग</string>
+    <string name="ss_src_music">अभी चल रहा संगीत</string>
 </resources>

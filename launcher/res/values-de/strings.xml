@@ -119,6 +119,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">YouTube für den Fernseher ohne Werbung, von yuliskov</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, inoffizielle App von Yigder</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">SmartTube oder TizenTube herunterladen</string>
     <string name="tt_download">TizenTube</string>
@@ -281,6 +283,14 @@
     <string name="test_builds">Testversionen an</string>
     <string name="test_builds_on">Testversionen an · beacon bietet jetzt auch Versionen an, die noch nicht für alle veröffentlicht sind</string>
     <string name="test_builds_off">Testversionen aus · wieder die Updates, die alle bekommen</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="one">Noch %1$d Klick bis zu den Testversionen</item>
+        <item quantity="other">Noch %1$d Klicks bis zu den Testversionen</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="one">Noch %1$d Klick, um die Testversionen zu verlassen</item>
+        <item quantity="other">Noch %1$d Klicks, um die Testversionen zu verlassen</item>
+    </plurals>
     <string name="volume">Lautstärke</string>
     <string name="watch_full">▶  Im Vollbild ansehen</string>
     <string name="which_nuvio">Welche Nuvio-App?</string>
@@ -619,6 +629,7 @@
     <string name="chk_mem_apps">Speicher pro App</string>
     <string name="chk_mem_apps_sub">Sehen, wie viel Arbeitsspeicher jede App nutzt</string>
     <string name="chk_mem_none">Die App-Liste ließ sich nicht lesen. Prüfe, ob Netzwerk-Debugging noch an ist.</string>
+    <string name="np_close">„Läuft gerade“ ausblenden</string>
     <string name="np_title">Läuft gerade</string>
     <string name="np_sub">Musik, die im Hintergrund läuft, auf dem Startbildschirm</string>
     <string name="np_hint">OK zum Abspielen oder Pausieren · OK halten für mehr</string>
@@ -667,4 +678,13 @@
     <string name="setup_ss_music_sub">Der Bildschirmschoner zeigt dann den Song: Cover, Fortschrittsbalken und ein Leuchten, das sich zur Musik bewegt. „Läuft gerade“ muss an sein.</string>
     <string name="setup_ss_shows">Deine Serien</string>
     <string name="setup_ss_music_chip">Während Musik läuft</string>
+    <string name="ss_src_shows">Bildschirmschoner zeigt</string>
+    <string name="ss_src_cw">Weiterschauen</string>
+    <string name="ss_src_rows">Nuvio-Startseitenzeilen</string>
+    <string name="ss_src_svc">Streamingdienste</string>
+    <string name="ss_src_all">ALLE</string>
+    <string name="ss_src_use">Im Bildschirmschoner zeigen</string>
+    <string name="ss_src_none">Noch nichts zur Auswahl. Öffne Nuvio Beacon einmal und versuche es erneut.</string>
+    <string name="ss_src_amb">Kataloge des Nuvio-Ambient-Modus</string>
+    <string name="ss_src_music">Aktuelle Musik</string>
 </resources>

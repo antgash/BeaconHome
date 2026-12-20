@@ -32,8 +32,21 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Prism (YouTube Music)", "Dec 20", "Download Prism, a YouTube Music app, from Updates & downloads", null,
+                    Icon.DOWNLOAD, "It sits right under SmartTube Beacon and installs the newest Prism from its GitHub page",
+                    Icon.CHECK, "Once installed, the row checks for a newer Prism and says Update when one is out"),
+            new Entry("Music in the screensaver: your choice", "Dec 20", "Choose whether the screensaver switches to the song while music plays", null,
+                    Icon.SPEAKER, "Menu > Screensaver > Screensaver shows > Now playing music. Off: the artwork keeps going while music plays",
+                    Icon.CHECK, "The Now playing button on Home works as before either way"),
+            new Entry("Choose what the screensaver shows", "Dec 20", "Pick the sources the screensaver draws its artwork from", null,
+                    Icon.MOON, "Menu > Screensaver > Screensaver shows: switch Continue watching, Nuvio Ambient Mode catalogs and Streaming services on or off",
+                    Icon.NUVIO, "Nuvio Ambient Mode catalogs shows the same titles as Nuvio Beacon's own Ambient Mode: the catalogs you pick in Nuvio's Settings > Ambient Mode. Needs the latest Nuvio Beacon",
+                    Icon.CHECK, "Open Streaming services to choose which services it uses. Switch everything off and it shows them all, so it's never blank"),
+            new Entry("Sharper backdrops", "Dec 20", "The artwork behind Home is now full HD and in full colour", null,
+                    Icon.EYE, "Backdrops are loaded at 1920 pixels wide instead of 1280, in full colour so skies and dark fades stay smooth. Reduced memory mode keeps the lighter 1280 pictures",
+                    Icon.EYE, "TV shows now use the show's full-size backdrop too, so episodes look as sharp as films"),
             new Entry("Now playing", "Dec 18", "Music playing in the background shows on Home: its cover, the song and artist, and dots that rise with the music", null,
-                    Icon.PLAY, "It sits centred between the beacon menu and the clock. Press OK on it to pause or play, hold OK for previous, next, to open the app or to start the screensaver",
+                    Icon.PLAY, "It sits centred between the beacon menu and the clock. Press OK on it to pause or play, hold OK for previous, next, to open the app, to start the screensaver, or to hide it until the next song",
                     Icon.MOON, "While music plays, the screensaver shows it too: the cover, the dots, the song and the artist (long names scroll), over the cover's colours flowing with the music. A bar shows how far into the song you are. OK brings up previous, pause and next, with the time played and left",
                     Icon.GEAR, "Turn it on in Menu > System > Now playing. If Android asks to allow network debugging, choose Always allow",
                     Icon.COMPASS, "Setup has a Now playing step before Screensaver, and the Screensaver step shows what it looks like while music plays",

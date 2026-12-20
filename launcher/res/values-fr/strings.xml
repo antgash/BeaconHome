@@ -119,6 +119,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">YouTube pour la TV sans publicité, par yuliskov</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, appli non officielle de Yigder</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">Télécharger SmartTube ou TizenTube</string>
     <string name="tt_download">TizenTube</string>
@@ -281,6 +283,14 @@
     <string name="test_builds">Versions de test activées</string>
     <string name="test_builds_on">Versions de test activées · beacon propose aussi des versions pas encore publiées pour tous</string>
     <string name="test_builds_off">Versions de test désactivées · retour aux mises à jour de tout le monde</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="one">Plus que %1$d appui avant les versions de test</item>
+        <item quantity="other">Plus que %1$d appuis avant les versions de test</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="one">Plus que %1$d appui pour quitter les versions de test</item>
+        <item quantity="other">Plus que %1$d appuis pour quitter les versions de test</item>
+    </plurals>
     <string name="volume">Volume</string>
     <string name="watch_full">▶  Regarder en plein écran</string>
     <string name="which_nuvio">Quelle appli Nuvio ?</string>
@@ -621,6 +631,7 @@
     <string name="chk_mem_apps">Mémoire par appli</string>
     <string name="chk_mem_apps_sub">Voir combien de mémoire chaque appli utilise</string>
     <string name="chk_mem_none">Impossible de lire la liste des applis. Vérifiez que le débogage réseau est toujours activé.</string>
+    <string name="np_close">Masquer En cours de lecture</string>
     <string name="np_title">En cours de lecture</string>
     <string name="np_sub">La musique jouée en arrière-plan, sur l\'accueil</string>
     <string name="np_hint">OK pour lire ou mettre en pause · maintenez OK pour plus</string>
@@ -669,4 +680,13 @@
     <string name="setup_ss_music_sub">L\'économiseur affiche alors le morceau : pochette, barre de progression et une lueur qui bouge avec la musique. Nécessite En cours de lecture.</string>
     <string name="setup_ss_shows">Vos séries</string>
     <string name="setup_ss_music_chip">Pendant la musique</string>
+    <string name="ss_src_shows">L’économiseur affiche</string>
+    <string name="ss_src_cw">Reprendre</string>
+    <string name="ss_src_rows">Rangées d’accueil Nuvio</string>
+    <string name="ss_src_svc">Services de streaming</string>
+    <string name="ss_src_all">TOUT</string>
+    <string name="ss_src_use">Afficher dans l’économiseur</string>
+    <string name="ss_src_none">Rien à choisir pour l’instant. Ouvrez Nuvio Beacon une fois, puis réessayez.</string>
+    <string name="ss_src_amb">Catalogues du mode Ambiance de Nuvio</string>
+    <string name="ss_src_music">Musique en cours</string>
 </resources>

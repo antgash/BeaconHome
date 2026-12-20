@@ -119,6 +119,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">YouTube na telewizor bez reklam, autor: yuliskov</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, nieoficjalna aplikacja od Yigder</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">Pobierz SmartTube lub TizenTube</string>
     <string name="tt_download">TizenTube</string>
@@ -281,6 +283,18 @@
     <string name="test_builds">Wersje testowe włączone</string>
     <string name="test_builds_on">Wersje testowe włączone · beacon oferuje teraz też wersje jeszcze niewydane dla wszystkich</string>
     <string name="test_builds_off">Wersje testowe wyłączone · znów aktualizacje dla wszystkich</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="one">Jeszcze %1$d naciśnięcie do wersji testowych</item>
+        <item quantity="few">Jeszcze %1$d naciśnięcia do wersji testowych</item>
+        <item quantity="many">Jeszcze %1$d naciśnięć do wersji testowych</item>
+        <item quantity="other">Jeszcze %1$d naciśnięcia do wersji testowych</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="one">Jeszcze %1$d naciśnięcie, by opuścić wersje testowe</item>
+        <item quantity="few">Jeszcze %1$d naciśnięcia, by opuścić wersje testowe</item>
+        <item quantity="many">Jeszcze %1$d naciśnięć, by opuścić wersje testowe</item>
+        <item quantity="other">Jeszcze %1$d naciśnięcia, by opuścić wersje testowe</item>
+    </plurals>
     <string name="volume">Głośność</string>
     <string name="watch_full">▶  Oglądaj na pełnym ekranie</string>
     <string name="which_nuvio">Która aplikacja Nuvio?</string>
@@ -629,6 +643,7 @@
     <string name="chk_mem_apps">Pamięć według aplikacji</string>
     <string name="chk_mem_apps_sub">Zobacz, ile pamięci używa każda aplikacja</string>
     <string name="chk_mem_none">Nie udało się odczytać listy aplikacji. Sprawdź, czy debugowanie sieciowe jest nadal włączone.</string>
+    <string name="np_close">Ukryj Teraz odtwarzane</string>
     <string name="np_title">Teraz odtwarzane</string>
     <string name="np_sub">Muzyka grająca w tle, na ekranie głównym</string>
     <string name="np_hint">OK, aby odtworzyć lub wstrzymać · przytrzymaj OK, aby zobaczyć więcej</string>
@@ -677,4 +692,13 @@
     <string name="setup_ss_music_sub">Wygaszacz pokaże utwór: okładkę, pasek postępu i poświatę, która porusza się z muzyką. Wymaga włączonego Teraz odtwarzane.</string>
     <string name="setup_ss_shows">Twoje seriale</string>
     <string name="setup_ss_music_chip">Gdy gra muzyka</string>
+    <string name="ss_src_shows">Wygaszacz pokazuje</string>
+    <string name="ss_src_cw">Oglądaj dalej</string>
+    <string name="ss_src_rows">Rzędy ekranu głównego Nuvio</string>
+    <string name="ss_src_svc">Serwisy streamingowe</string>
+    <string name="ss_src_all">WSZYSTKO</string>
+    <string name="ss_src_use">Pokazuj w wygaszaczu</string>
+    <string name="ss_src_none">Na razie nie ma z czego wybierać. Otwórz raz Nuvio Beacon i spróbuj ponownie.</string>
+    <string name="ss_src_amb">Katalogi trybu Ambient Nuvio</string>
+    <string name="ss_src_music">Odtwarzana muzyka</string>
 </resources>

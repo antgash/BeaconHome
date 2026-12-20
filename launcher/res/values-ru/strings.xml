@@ -125,6 +125,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">YouTube для ТВ без рекламы от yuliskov</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, неофициальное приложение от Yigder</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">Скачать SmartTube или TizenTube</string>
     <string name="tt_download">TizenTube</string>
@@ -289,6 +291,18 @@
     <string name="test_builds">Тестовые сборки включены</string>
     <string name="test_builds_on">Тестовые сборки включены · beacon теперь предлагает и сборки, ещё не выпущенные для всех</string>
     <string name="test_builds_off">Тестовые сборки выключены · снова обычные обновления для всех</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="one">До тестовых сборок осталось %1$d нажатие</item>
+        <item quantity="few">До тестовых сборок осталось %1$d нажатия</item>
+        <item quantity="many">До тестовых сборок осталось %1$d нажатий</item>
+        <item quantity="other">До тестовых сборок осталось %1$d нажатия</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="one">До выхода из тестовых сборок осталось %1$d нажатие</item>
+        <item quantity="few">До выхода из тестовых сборок осталось %1$d нажатия</item>
+        <item quantity="many">До выхода из тестовых сборок осталось %1$d нажатий</item>
+        <item quantity="other">До выхода из тестовых сборок осталось %1$d нажатия</item>
+    </plurals>
     <string name="volume">Громкость</string>
     <string name="watch_full">▶  Смотреть на весь экран</string>
     <string name="which_nuvio">Какое приложение Nuvio?</string>
@@ -638,6 +652,7 @@
     <string name="chk_mem_apps">Память по приложениям</string>
     <string name="chk_mem_apps_sub">Посмотреть, сколько памяти занимает каждое приложение</string>
     <string name="chk_mem_none">Не удалось прочитать список приложений. Проверьте, что отладка по сети всё ещё включена.</string>
+    <string name="np_close">Скрыть «Сейчас играет»</string>
     <string name="np_title">Сейчас играет</string>
     <string name="np_sub">Музыка, играющая в фоне, на главном экране</string>
     <string name="np_hint">OK — пуск или пауза · удерживайте OK для других действий</string>
@@ -686,4 +701,13 @@
     <string name="setup_ss_music_sub">Заставка покажет песню: обложку, полосу прогресса и свечение, которое движется с музыкой. Нужна включённая функция «Сейчас играет».</string>
     <string name="setup_ss_shows">Ваши сериалы</string>
     <string name="setup_ss_music_chip">Когда играет музыка</string>
+    <string name="ss_src_shows">Заставка показывает</string>
+    <string name="ss_src_cw">Продолжить просмотр</string>
+    <string name="ss_src_rows">Ряды главной Nuvio</string>
+    <string name="ss_src_svc">Стриминговые сервисы</string>
+    <string name="ss_src_all">ВСЕ</string>
+    <string name="ss_src_use">Показывать в заставке</string>
+    <string name="ss_src_none">Пока не из чего выбрать. Откройте Nuvio Beacon и попробуйте снова.</string>
+    <string name="ss_src_amb">Каталоги фонового режима Nuvio</string>
+    <string name="ss_src_music">Играющая музыка</string>
 </resources>

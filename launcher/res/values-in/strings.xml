@@ -119,6 +119,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">YouTube untuk TV tanpa iklan, oleh yuliskov</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, aplikasi tidak resmi dari Yigder</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">Unduh SmartTube atau TizenTube</string>
     <string name="tt_download">TizenTube</string>
@@ -281,6 +283,12 @@
     <string name="test_builds">Build uji aktif</string>
     <string name="test_builds_on">Build uji aktif · beacon kini juga menawarkan build yang belum dirilis untuk semua orang</string>
     <string name="test_builds_off">Build uji nonaktif · kembali ke pembaruan untuk semua orang</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="other">%1$d tekan lagi untuk build uji</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="other">%1$d tekan lagi untuk keluar dari build uji</item>
+    </plurals>
     <string name="volume">Volume</string>
     <string name="watch_full">▶  Tonton layar penuh</string>
     <string name="which_nuvio">Aplikasi Nuvio yang mana?</string>
@@ -614,6 +622,7 @@
     <string name="chk_mem_apps">Memori per aplikasi</string>
     <string name="chk_mem_apps_sub">Lihat berapa memori yang dipakai tiap aplikasi</string>
     <string name="chk_mem_none">Daftar aplikasi tidak bisa dibaca. Pastikan debugging jaringan masih aktif.</string>
+    <string name="np_close">Sembunyikan Sedang diputar</string>
     <string name="np_title">Sedang diputar</string>
     <string name="np_sub">Musik yang diputar di latar belakang, di Beranda</string>
     <string name="np_hint">OK untuk putar atau jeda · tahan OK untuk lainnya</string>
@@ -662,4 +671,13 @@
     <string name="setup_ss_music_sub">Screensaver menampilkan lagunya: sampul, bilah progres, dan cahaya yang bergerak mengikuti musik. Perlu Sedang diputar aktif.</string>
     <string name="setup_ss_shows">Tontonan Anda</string>
     <string name="setup_ss_music_chip">Saat musik diputar</string>
+    <string name="ss_src_shows">Screensaver menampilkan</string>
+    <string name="ss_src_cw">Lanjutkan menonton</string>
+    <string name="ss_src_rows">Baris Beranda Nuvio</string>
+    <string name="ss_src_svc">Layanan streaming</string>
+    <string name="ss_src_all">SEMUA</string>
+    <string name="ss_src_use">Tampilkan di screensaver</string>
+    <string name="ss_src_none">Belum ada yang bisa dipilih. Buka Nuvio Beacon sekali lalu coba lagi.</string>
+    <string name="ss_src_amb">Katalog Mode Ambient Nuvio</string>
+    <string name="ss_src_music">Musik yang diputar</string>
 </resources>

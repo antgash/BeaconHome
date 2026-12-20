@@ -125,6 +125,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">YouTube para TV sin anuncios, de yuliskov</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, app no oficial de Yigder</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">Descargar SmartTube o TizenTube</string>
     <string name="tt_download">TizenTube</string>
@@ -289,6 +291,14 @@
     <string name="test_builds">Versiones de prueba activadas</string>
     <string name="test_builds_on">Versiones de prueba activadas · beacon ahora también ofrece versiones que aún no se han publicado para todos</string>
     <string name="test_builds_off">Versiones de prueba desactivadas · vuelves a las actualizaciones de todos</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="one">Te falta %1$d pulsación para las versiones de prueba</item>
+        <item quantity="other">Te faltan %1$d pulsaciones para las versiones de prueba</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="one">Te falta %1$d pulsación para salir de las versiones de prueba</item>
+        <item quantity="other">Te faltan %1$d pulsaciones para salir de las versiones de prueba</item>
+    </plurals>
     <string name="volume">Volumen</string>
     <string name="watch_full">▶  Ver en pantalla completa</string>
     <string name="which_nuvio">¿Qué app de Nuvio?</string>
@@ -630,6 +640,7 @@
     <string name="chk_mem_apps">Memoria por app</string>
     <string name="chk_mem_apps_sub">Mira cuánta memoria usa cada app</string>
     <string name="chk_mem_none">No se pudo leer la lista de apps. Comprueba que la depuración por red sigue activada.</string>
+    <string name="np_close">Ocultar Reproduciendo</string>
     <string name="np_title">Reproduciendo</string>
     <string name="np_sub">Música que suena de fondo, en Inicio</string>
     <string name="np_hint">OK para reproducir o pausar · mantén OK para más</string>
@@ -678,4 +689,13 @@
     <string name="setup_ss_music_sub">El salvapantallas muestra la canción: su portada, una barra de progreso y un brillo que se mueve con la música. Requiere Reproduciendo activado.</string>
     <string name="setup_ss_shows">Tus series</string>
     <string name="setup_ss_music_chip">Mientras suena música</string>
+    <string name="ss_src_shows">El salvapantallas muestra</string>
+    <string name="ss_src_cw">Seguir viendo</string>
+    <string name="ss_src_rows">Filas de inicio de Nuvio</string>
+    <string name="ss_src_svc">Servicios de streaming</string>
+    <string name="ss_src_all">TODO</string>
+    <string name="ss_src_use">Mostrar en el salvapantallas</string>
+    <string name="ss_src_none">Aún no hay nada que elegir. Abre Nuvio Beacon una vez y vuelve a intentarlo.</string>
+    <string name="ss_src_amb">Catálogos del modo ambiente de Nuvio</string>
+    <string name="ss_src_music">Música en reproducción</string>
 </resources>

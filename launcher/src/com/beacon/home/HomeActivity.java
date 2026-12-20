@@ -63,8 +63,14 @@ import java.util.Locale;
  */
 public class HomeActivity extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
     private static float EDGE = 64;
-    /** Backdrops sit under a dark shade and drift slowly: 1280 px wide looks the same and uses half the memory of 1920. */
-    static final int WALL_W = 1280;
+    /**
+     * Backdrop width: 1920 px in full colour (sharp on 1080p and 4K TVs), or 1280 px in 16-bit colour in Reduced
+     * memory mode (about a quarter of the memory per picture).
+     */
+    static int wallW(Context c) { return U.lowMem(c) ? 1280 : 1920; }
+
+    /** TMDB size asked for a backdrop: TMDB has no 1920 size, so full quality takes the original (decoded to 1920). */
+    static String wallSize(Context c) { return U.lowMem(c) ? "w1280" : "original"; }
 
     private SharedPreferences prefs;
     private FrameLayout root, ui;
@@ -660,6 +666,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         endRearrange(false);
         boolean alreadyHome = started;
         if (menuOpen) closeMenu();   // Home closes the beacon menu, wherever in it you are
+        CheckUp.close();             // and the device check-up
         if (ambient) exitAmbient(true);
         if (alreadyHome) focusFirstApp(); else focusDefault();
     }
@@ -906,7 +913,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Nuvio.Item pick = null;
         for (Nuvio.Item it : cwItems) if (it.key().equals(key)) { pick = it; break; }
         if (pick == null && !cwItems.isEmpty() && !SAMPLE_PKG.equals(cwItems.get(0).pkg)) pick = cwItems.get(0);
-        String a = pick == null ? null : Img.sized(pick.art(), "w1280");
+        String a = pick == null ? null : Img.sized(pick.art(), wallSize(this));
         return !TextUtils.isEmpty(a) ? a : prefs.getString(P_WALL_ART, null);
     }
 
@@ -916,7 +923,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final String art = fallbackWall();
         if (TextUtils.isEmpty(art)) return;
         final HeroWall w = wall;
-        Img.load(this, art, WALL_W, bm -> {
+        Img.load(this, art, wallW(this), bm -> {
             if (bm == null || wall != w || w.hasImage()) return;
             wallArt = art;
             w.show(bm);
@@ -1043,7 +1050,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         catch (Throwable t) { return pkg; }
     }
 
-    /** Hold OK on Now playing: previous, play/pause, next, open the app that's playing, start the screensaver. */
+    /** Hold OK on Now playing: previous, play/pause, next, open the app that's playing, start the screensaver, close. */
     private void showNpMenu() {
         final NowPlaying.Track tr = np == null ? null : np.track();
         if (tr == null) return;
@@ -1057,6 +1064,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     if (i != null) try { startActivity(i); } catch (Throwable ignored) {}
                 })
                 .add(t(R.string.ss_start), Icon.MOON, () -> U.MAIN.postDelayed(this::enterAmbient, 300))
+                .add(t(R.string.np_close), Icon.CLOSE, () -> np.close())
                 .show();
     }
 
@@ -1204,6 +1212,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         View.OnLayoutChangeListener centreNp = (v, l, t, r, b, ol, ot, or, ob) -> {
             if (npView.getVisibility() != View.VISIBLE || mid.getWidth() == 0) return;
             int gap = mid.getLeft() - (left.getLeft() + menu.getRight());
+            // a long song name shortens (ends in "...") rather than run into the clock: the text may take what's
+            // left of the gap after 20dp each side, the cover and the padding, and never more than 180dp
+            View textCol = (View) npTop.getParent();
+            int other = npView.getWidth() - textCol.getWidth();
+            int textCap = Math.max(V.dp(60), Math.min(V.dp(180), gap - V.dp(40) - other));
+            if (npTop.getMaxWidth() != textCap) {
+                npTop.setMaxWidth(textCap);
+                npSub.setMaxWidth(textCap);
+                npView.post(npView::requestLayout);
+                return; // centred on the next pass, at the new width
+            }
             int want = Math.max(V.dp(20), (gap - npView.getWidth()) / 2);
             LinearLayout.LayoutParams nl = (LinearLayout.LayoutParams) npView.getLayoutParams();
             if (nl.leftMargin != want) { nl.leftMargin = want; npView.post(npView::requestLayout); }
@@ -3078,6 +3097,81 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
+    private TextView prSub, prTitle, prMark;
+    private String prState;
+    private boolean prBusy, prChecking;
+    /** The newest Prism release seen on GitHub, and when it was looked up (checked again after 10 minutes). */
+    private NuvioBeaconInstaller.Release prLatest;
+    private long prCheckedAt;
+
+    private void setPrState(String t) {
+        prState = t;
+        if (prSub != null) prSub.setText(t);
+    }
+
+    private boolean prUpdateReady() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.PRISM);
+        return have != null && prLatest != null && NuvioBeaconInstaller.newer(NuvioBeaconInstaller.tagVersion(NuvioBeaconInstaller.PRISM, prLatest.tag), have);
+    }
+
+    /** Title, subtitle and the right-hand mark for the Prism row: Download, Update (with versions) or up to date. */
+    private void refreshPrismRow() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.PRISM);
+        boolean update = prUpdateReady();
+        if (prTitle != null) prTitle.setText(t(update ? R.string.pr_title : R.string.pr_title));
+        if (prMark != null) prMark.setText(have == null ? "" : t(update ? R.string.mark_update : R.string.mark_installed));
+        if (prBusy) return;
+        if (have == null) setPrState(t(R.string.pr_sub));
+        else if (update) setPrState(t(R.string.lt_update_avail, NuvioBeaconInstaller.tagVersion(NuvioBeaconInstaller.PRISM, prLatest.tag).replaceFirst("^v", ""), have));
+        else if (prChecking) setPrState(t(R.string.ver_checking, have));
+        else if (prLatest != null) setPrState(t(R.string.ver_uptodate, have));
+        else setPrState(t(R.string.ver_select, have));
+    }
+
+    /** Looks up the newest Prism release in the background when Prism is installed and the last look is stale. */
+    private void checkPrismUpdate(boolean force) {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.PRISM;
+        if (prBusy || prChecking || NuvioBeaconInstaller.installed(this, t) == null) return;
+        if (!force && prLatest != null && System.currentTimeMillis() - prCheckedAt < 10 * 60 * 1000) return;
+        prChecking = true;
+        refreshPrismRow();
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            prChecking = false;
+            if (ok && r != null) { prLatest = r; prCheckedAt = System.currentTimeMillis(); }
+            refreshPrismRow();
+            if (!ok && force && !prBusy) setPrState(t(R.string.github_retry));
+        });
+    }
+
+    /** Not installed: downloads and installs it. Installed: installs the newer release if there is one, else checks again. */
+    private void downloadPrism() {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.PRISM;
+        if (prBusy || prChecking) return;
+        String have = NuvioBeaconInstaller.installed(this, t);
+        if (have != null && !prUpdateReady()) { checkPrismUpdate(true); return; }
+        prBusy = true;
+        if (have != null) { installPrism(t, prLatest); return; }
+        setPrState(t(R.string.checking_github));
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            if (!ok || r == null) {
+                prBusy = false;
+                setPrState(t(!ok ? R.string.github_retry : R.string.no_build));
+                return;
+            }
+            prLatest = r;
+            prCheckedAt = System.currentTimeMillis();
+            installPrism(t, r);
+        });
+    }
+
+    private void installPrism(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
+        setPrState(t(R.string.downloading, 0));
+        NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setPrState(t(R.string.downloading, pct)), msg -> {
+            prBusy = false;
+            setPrState(msg);
+        });
+    }
+
     private TextView ttSub, ttTitle, ttMark;
     private String ttState;
     private boolean ttBusy, ttChecking;
@@ -3235,13 +3329,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /**
      * Hidden: OK pressed 7 times in a row on About switches test builds on or off (like Android's developer options).
+     * The last 4 presses show a countdown pop-up ("You're 3 presses away from test builds" / "...from leaving test builds").
      * With them on, beacon offers builds that haven't been released to everyone yet (see {@link Updater#P_TEST}).
      */
     private void aboutPressed() {
         long now = System.currentTimeMillis();
         aboutPresses = now - aboutPressedAt < 1500 ? aboutPresses + 1 : 1;
         aboutPressedAt = now;
-        if (aboutPresses < 7) return;
+        if (aboutPresses < 7) {
+            // countdown like Android's developer options, only for the last 4 presses
+            int left = 7 - aboutPresses;
+            if (left <= 4) {
+                int id = Updater.testBuilds(this) ? R.plurals.test_builds_leave_in : R.plurals.test_builds_join_in;
+                showAboutToast(L.p(this, id, left), Toast.LENGTH_SHORT);
+            }
+            return;
+        }
         aboutPresses = 0;
         boolean on = !Updater.testBuilds(this);
         prefs.edit().putBoolean(Updater.P_TEST, on).apply();
@@ -3251,9 +3354,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (updateSub != null) updateSub.setText(t(R.string.update_tap));
         ltLatest = null;
         stLatest = null;
+        prLatest = null;
         prefs.edit().remove(Updater.P_PEND_CODE).remove(Updater.P_PEND_PUB).apply();
         if (aboutSub != null) aboutSub.setText(aboutSub());
-        Toast.makeText(this, t(on ? R.string.test_builds_on : R.string.test_builds_off), Toast.LENGTH_LONG).show();
+        showAboutToast(t(on ? R.string.test_builds_on : R.string.test_builds_off), Toast.LENGTH_LONG);
+    }
+
+    private Toast aboutToast;
+
+    /** Replaces the last countdown pop-up straight away instead of queueing behind it. */
+    private void showAboutToast(String msg, int length) {
+        if (aboutToast != null) aboutToast.cancel();
+        aboutToast = Toast.makeText(this, msg, length);
+        aboutToast.show();
     }
 
     private void checkOrInstallUpdate() {
@@ -3490,6 +3603,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         into.addView(chipRow(sNames, selS, i -> prefs.edit().putInt(U.P_HERO_SECS, secs[i]).apply()),
                 lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
 
+        addScreensaverSourceRows(into);
+
         if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null && pkgEnabled("com.google.android.apps.tv.dreamx")) {
             // Google TV: the Home button helper opens beacon's screensaver in place of Ambient mode
             into.addView(valueRow(Icon.MOON, t(R.string.ss_gtv), () -> t(ambientActivityOn() ? R.string.ss_on : R.string.off), () -> {
@@ -3501,7 +3616,40 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         into.addView(menuButton(Icon.MOON, t(R.string.ss_system), t(R.string.ss_system_sub), this::openDreamSettings), lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
-    /** SmartTube and TizenTube downloads, shown inside the Youtube no-ads section of Updates & downloads. */
+    /** Screensaver > Shows: Continue watching on/off, and which Nuvio rows and streaming services (SsSources). */
+    private void addScreensaverSourceRows(LinearLayout into) {
+        into.addView(menuLabel(t(R.string.ss_src_shows)));
+        into.addView(valueRow(Icon.BEACON, t(R.string.ss_src_cw),
+                () -> t(SsSources.on(this, SsSources.P_CW) ? R.string.on_caps : R.string.off_caps),
+                () -> prefs.edit().putBoolean(SsSources.P_CW, !SsSources.on(this, SsSources.P_CW)).apply()),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        // Nuvio Beacon publishes only its Continue Watching row to the TV's Home screen, which the switch above
+        // covers; this row only shows if a Nuvio build ever publishes other rows.
+        if (!SsSources.rowNames(nuvio).isEmpty()) into.addView(valueRow(Icon.NUVIO, t(R.string.ss_src_rows),
+                () -> SsSources.summary(this, SsSources.P_ROWS, SsSources.P_ROWS_OFF, SsSources.rowNames(nuvio)), () -> {
+            List<String> names = SsSources.rowNames(nuvio);
+            SsPickDialog.show(this, t(R.string.ss_src_rows), SsSources.P_ROWS, SsSources.P_ROWS_OFF, names, names, this::refreshMenuValues);
+        }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(valueRow(Icon.MOON, t(R.string.ss_src_amb),
+                () -> t(SsSources.on(this, SsSources.P_AMB) ? R.string.on_caps : R.string.off_caps),
+                () -> prefs.edit().putBoolean(SsSources.P_AMB, !SsSources.on(this, SsSources.P_AMB)).apply()),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(valueRow(Icon.SPEAKER, t(R.string.ss_src_music),
+                () -> t(SsSources.on(this, SsSources.P_MUSIC) ? R.string.on_caps : R.string.off_caps),
+                () -> prefs.edit().putBoolean(SsSources.P_MUSIC, !SsSources.on(this, SsSources.P_MUSIC)).apply()),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(valueRow(Icon.APPS, t(R.string.ss_src_svc), () -> {
+            List<String> keys = new ArrayList<>();
+            for (Streaming.Service sv : SsSources.services(this)) keys.add(sv.key);
+            return SsSources.summary(this, SsSources.P_SVC, SsSources.P_SVC_OFF, keys);
+        }, () -> {
+            List<String> keys = new ArrayList<>(), names = new ArrayList<>();
+            for (Streaming.Service sv : SsSources.services(this)) { keys.add(sv.key); names.add(sv.name); }
+            SsPickDialog.show(this, t(R.string.ss_src_svc), SsSources.P_SVC, SsSources.P_SVC_OFF, keys, names, this::refreshMenuValues);
+        }), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+    }
+
+    /** SmartTube Beacon and Prism (YouTube Music) downloads, shown inside the Youtube no-ads section of Updates & downloads. */
     private void addYoutubeRows(LinearLayout into) {
         LinearLayout st = menuButton(Icon.DOWNLOAD, t(R.string.st_download), stBusy ? stState : t(R.string.st_sub), this::downloadSmartTube);
         stTitle = (TextView) ((LinearLayout) st.getChildAt(1)).getChildAt(0);
@@ -3511,7 +3659,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         refreshSmartTubeRow();
         menuRefreshers.add(this::refreshSmartTubeRow);
         // TizenTube is no longer offered here (Anthony, Dec 17); SmartTube Beacon is the YouTube app
-        into.addView(st, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+        into.addView(st, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        // Prism (Yigder/Prism), YouTube Music, right under SmartTube Beacon (Anthony, Dec 20)
+        LinearLayout pr = menuButton(Icon.DOWNLOAD, t(R.string.pr_title), prBusy ? prState : t(R.string.pr_sub), this::downloadPrism);
+        prTitle = (TextView) ((LinearLayout) pr.getChildAt(1)).getChildAt(0);
+        prSub = (TextView) ((LinearLayout) pr.getChildAt(1)).getChildAt(1);
+        prMark = V.text(this, "", 10, 800, V.TEXT);
+        trail(pr, prMark, U.WRAP, U.WRAP);
+        refreshPrismRow();
+        menuRefreshers.add(this::refreshPrismRow);
+        into.addView(pr, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
     /** Weather settings, shown inside the Weather section of Features. */
@@ -3640,6 +3797,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             checkLiveTvUpdate(false);
             checkSmartTubeUpdate(false);
+            checkPrismUpdate(false);
             View news = hubRow(Icon.INFO, t(R.string.whats_new), Changelog.ENTRIES.length > 0 ? Changelog.ENTRIES[0].title + " · " + Changelog.ENTRIES[0].date : null,
                     () -> openMenuPage("news"));
             menuKeyed.put("news", news);
@@ -3662,7 +3820,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             View full = changelogQr();
             if (full != null) menuPanel.addView(full, lp(U.MATCH, U.WRAP, 0, 6, 0, 0));
             menuPanel.addView(new View(this), lp(U.MATCH, V.dp(6), 0, 0, 0, 0));
-            menuPanel.addView(menuButton(Icon.INFO, t(R.string.about), t(R.string.version_x, versionName()) + "  ·  " + t(R.string.ad_free), () -> {}), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            // OK x7 on About switches test builds on/off (hidden, see aboutPressed)
+            LinearLayout about = menuButton(Icon.INFO, t(R.string.about), aboutSub(), this::aboutPressed);
+            aboutSub = (TextView) ((LinearLayout) about.getChildAt(1)).getChildAt(1);
+            menuPanel.addView(about, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         }
         menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back), null, this::menuBack), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
     }
@@ -4691,7 +4852,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             U.MAIN.postDelayed(() -> {
                 if (token != heroToken) return;
                 if (art.equals(wallArt) && !first) return; // same picture already up: don't fade or re-zoom it
-                Img.load(this, art, WALL_W, bm -> {
+                Img.load(this, art, wallW(this), bm -> {
                     if (bm == null) { checkWallSoon(0); return; }   // picture couldn't load (no network yet): never leave the screen bare
                     if (token != heroToken) return;
                     if (art.equals(wallArt) && !first) return;
@@ -5450,7 +5611,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final boolean art = true;   // title artwork is always on
         String logo = art ? it.logo : null;
         cwHeroKey = it.key();
-        final String wallPic = Img.sized(it.art(), "w1280");
+        final String wallPic = Img.sized(it.art(), wallSize(this));
         rememberWall(it, wallPic);
         setHero(it.key(), label, it.title, logo, "", 0, null, wallPic);
         if (art && TextUtils.isEmpty(logo)) {
@@ -6470,7 +6631,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!cwItems.isEmpty()) {
             // The fallback backdrop follows the first item too, not the one highlighted before the change.
             Nuvio.Item first = cwItems.get(0);
-            rememberWall(first, Img.sized(first.art(), "w1280"));
+            rememberWall(first, Img.sized(first.art(), wallSize(this)));
         }
         scrollCwToStart();
         View f = getCurrentFocus();
@@ -6683,8 +6844,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         stopGif();
         if (wall != null) wall.pause();
         final AmbientView av = new AmbientView(this);
-        List<Nuvio.Item> pool = new ArrayList<>(cwItems);
-        if (nuvio != null) { pool.addAll(nuvio.continueWatching); pool.addAll(nuvio.picks); }
+        final List<Nuvio.Item> cwNow = new ArrayList<>(cwItems);
+        final List<Nuvio.Item> pool = SsSources.own(this, nuvio, cwNow);
         av.setItems(pool);
         av.setAlpha(0f);
         root.addView(av, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
@@ -6695,12 +6856,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (nr != null) {
             final Nuvio.Result fr = nr;
             U.IO.execute(() -> {
-                final List<Nuvio.Item> more = Streaming.ambientExtras(getApplicationContext(), pool);
+                final List<Nuvio.Item> more = SsSources.extras(getApplicationContext(), pool);
                 U.MAIN.post(() -> { if (ambientView == av) av.addItems(more); });
                 if (Nuvio.applyWallpapers(getApplicationContext(), fr, true) > 0) U.MAIN.post(() -> {
                     if (ambientView == av) {
-                        List<Nuvio.Item> p2 = new ArrayList<>(fr.continueWatching);
-                        p2.addAll(fr.picks);
+                        List<Nuvio.Item> p2 = SsSources.own(this, fr, cwNow);
                         p2.addAll(more); // keep the streaming titles added above
                         av.setItems(p2);
                     }
