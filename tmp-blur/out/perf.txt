@@ -1,0 +1,146 @@
+Performing Streamed Install
+Success
+home.xml: 1 file pushed, 0 skipped. 3.7 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file_contexts
+home.xml: 1 file pushed, 0 skipped. 6.1 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file_contexts
+home.xml: 1 file pushed, 0 skipped. 3.7 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file_contexts
+home.xml: 1 file pushed, 0 skipped. 6.3 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file_contexts
+== before keys round 1 cpu ticks 978
+Total frames rendered: 459
+Janky frames: 459 (100.00%)
+50th percentile: 42ms
+90th percentile: 53ms
+95th percentile: 57ms
+99th percentile: 69ms
+50th gpu percentile: 4ms
+90th gpu percentile: 17ms
+95th gpu percentile: 18ms
+99th gpu percentile: 20ms
+== before keys round 2 cpu ticks 1003
+Total frames rendered: 460
+Janky frames: 460 (100.00%)
+50th percentile: 42ms
+90th percentile: 53ms
+95th percentile: 57ms
+99th percentile: 61ms
+50th gpu percentile: 5ms
+90th gpu percentile: 17ms
+95th gpu percentile: 18ms
+99th gpu percentile: 21ms
+== before keys round 3 cpu ticks 972
+Total frames rendered: 448
+Janky frames: 448 (100.00%)
+50th percentile: 42ms
+90th percentile: 57ms
+95th percentile: 57ms
+99th percentile: 65ms
+50th gpu percentile: 4ms
+90th gpu percentile: 17ms
+95th gpu percentile: 18ms
+99th gpu percentile: 21ms
+== before idle drift round 1 cpu ticks 1069
+Total frames rendered: 485
+Janky frames: 485 (100.00%)
+50th percentile: 40ms
+90th percentile: 48ms
+95th percentile: 48ms
+99th percentile: 53ms
+50th gpu percentile: 3ms
+90th gpu percentile: 17ms
+95th gpu percentile: 18ms
+99th gpu percentile: 20ms
+== before idle drift round 2 cpu ticks 1057
+Total frames rendered: 481
+Janky frames: 481 (100.00%)
+50th percentile: 42ms
+90th percentile: 48ms
+95th percentile: 48ms
+99th percentile: 53ms
+50th gpu percentile: 3ms
+90th gpu percentile: 16ms
+95th gpu percentile: 18ms
+99th gpu percentile: 20ms
+  Native Heap    38984    38912        0        0    41440    48924    40452     4801
+        TOTAL    57929    48264     1504        0    57929    57326    44669     8986
+         Native Heap:    38912                          41440
+            Graphics:        0                              0
+           TOTAL PSS:    57929            TOTAL RSS:   183176      TOTAL SWAP (KB):        0
+Performing Streamed Install
+Success
+home.xml: 1 file pushed, 0 skipped. 5.2 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file_contexts
+home.xml: 1 file pushed, 0 skipped. 6.0 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file_contexts
+home.xml: 1 file pushed, 0 skipped. 6.9 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file_contexts
+home.xml: 1 file pushed, 0 skipped. 4.8 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file_contexts
+home.xml: 1 file pushed, 0 skipped. 6.2 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file_contexts
+home.xml: 1 file pushed, 0 skipped. 5.7 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file_contexts
+home.xml: 1 file pushed, 0 skipped. 5.9 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file_contexts
+== after keys round 1 cpu ticks 951
+Total frames rendered: 637
+Janky frames: 636 (99.84%)
+50th percentile: 48ms
+90th percentile: 73ms
+95th percentile: 81ms
+99th percentile: 89ms
+50th gpu percentile: 4ms
+90th gpu percentile: 16ms
+95th gpu percentile: 19ms
+99th gpu percentile: 22ms
+== after keys round 2 cpu ticks 969
+Total frames rendered: 647
+Janky frames: 647 (100.00%)
+50th percentile: 48ms
+90th percentile: 73ms
+95th percentile: 81ms
+99th percentile: 89ms
+50th gpu percentile: 4ms
+90th gpu percentile: 16ms
+95th gpu percentile: 19ms
+99th gpu percentile: 21ms
+== after keys round 3 cpu ticks 951
+Total frames rendered: 631
+Janky frames: 630 (99.84%)
+50th percentile: 48ms
+90th percentile: 77ms
+95th percentile: 81ms
+99th percentile: 89ms
+50th gpu percentile: 4ms
+90th gpu percentile: 16ms
+95th gpu percentile: 19ms
+99th gpu percentile: 22ms
+== after idle drift round 1 cpu ticks 1006
+Total frames rendered: 665
+Janky frames: 664 (99.85%)
+50th percentile: 48ms
+90th percentile: 77ms
+95th percentile: 81ms
+99th percentile: 85ms
+50th gpu percentile: 5ms
+90th gpu percentile: 16ms
+95th gpu percentile: 18ms
+99th gpu percentile: 21ms
+== after idle drift round 2 cpu ticks 1002
+Total frames rendered: 679
+Janky frames: 677 (99.71%)
+50th percentile: 48ms
+90th percentile: 73ms
+95th percentile: 81ms
+99th percentile: 85ms
+50th gpu percentile: 4ms
+90th gpu percentile: 16ms
+95th gpu percentile: 18ms
+99th gpu percentile: 21ms
+  Native Heap    47203    47132        0        0    49652    55392    49392     2860
+        TOTAL    66914    57136     1648        0    66914    64395    53894     7361
+         Native Heap:    47132                          49652
+            Graphics:        0                              0
+           TOTAL PSS:    66914            TOTAL RSS:   192396      TOTAL SWAP (KB):        0

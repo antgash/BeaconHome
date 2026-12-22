@@ -1,0 +1,17 @@
+--------- beginning of crash
+12-22 17:25:47.703   915   915 E AndroidRuntime: FATAL EXCEPTION: main
+12-22 17:25:47.703   915   915 E AndroidRuntime: Process: com.android.launcher3, PID: 915
+12-22 17:25:47.703   915   915 E AndroidRuntime: java.lang.RuntimeException: Position exceeds the bound of this CellLayout
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at com.android.launcher3.CellLayout.isOccupied(CellLayout.java:2550)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at com.android.launcher3.Launcher.bindItems(Launcher.java:2122)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at com.android.launcher3.model.BaseLoaderResults$WorkspaceBinder.lambda$bindWorkspaceItems$5(BaseLoaderResults.java:241)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at com.android.launcher3.model.-$$Lambda$BaseLoaderResults$WorkspaceBinder$u3fVFEA_dzybIfdOdmLuq72EG4o.execute(Unknown Source:6)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at com.android.launcher3.model.BaseLoaderResults$WorkspaceBinder.lambda$executeCallbacksTask$8$BaseLoaderResults$WorkspaceBinder(BaseLoaderResults.java:267)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at com.android.launcher3.model.-$$Lambda$BaseLoaderResults$WorkspaceBinder$DoJdszY9e4_DUwoU7ASsVyUHvxU.run(Unknown Source:4)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-22 17:25:47.703   915   915 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
