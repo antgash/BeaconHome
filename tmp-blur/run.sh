@@ -15,23 +15,18 @@ o=$(adb shell stat -c %u /data/data/$P | tr -d '\r'); adb shell chown -R $o:$o $
 adb shell am start -W -n $P/.HomeActivity >/dev/null; sleep 9; }
 shot() { adb exec-out screencap -p > /tmp/s.png; convert /tmp/s.png -quality 88 out/$1.jpg; }
 cpu() { adb shell "cat /proc/\$(pidof $P)/stat" | awk '{print $14+$15}'; }
-for b in before after; do
-  adb install -r -g $b.apk
-  for s in 0 1 2; do prefs $s 1 1; shot $b-s$s
-    if [ $b = after ]; then prefs $s 0 0; shot $b-s$s-pills; fi; done
-  prefs 0 1 1
-  adb shell input keyevent 22; sleep 3; shot $b-moved
-  adb shell input keyevent 22 22; sleep 0.75; shot $b-fading; sleep 3; shot $b-faded
-  adb shell input keyevent 21 21 21; sleep 3
+home() { adb shell input keyevent 19; sleep 1; adb shell input keyevent 19; sleep 1; adb shell input keyevent 20; sleep 1; adb shell input keyevent 21 21 21; sleep 4; }
+for b in before after before2 after2; do
+  adb install -r -g ${b%2}.apk; prefs 0 1 1; home; shot $b-start
+  adb shell input keyevent 22; sleep 3.5; shot $b-moved; home
+  adb shell "input keyevent 22; sleep 0.75; screencap -p /data/local/tmp/f.png"; adb pull /data/local/tmp/f.png /tmp/f.png; convert /tmp/f.png -quality 88 out/$b-fading.jpg; sleep 3
+  home
   for r in 1 2 3; do
     adb shell dumpsys gfxinfo $P reset >/dev/null; c0=$(cpu)
     for i in 1 2 3; do adb shell input keyevent 22; sleep 0.4; done; sleep 2.5
     for i in 1 2 3; do adb shell input keyevent 21; sleep 0.4; done; sleep 2.5
-    c1=$(cpu); echo "== $b keys round $r cpu ticks $((c1-c0))"; adb shell dumpsys gfxinfo $P | grep -E "Total frames|Janky frames:|percentile" 
-  done
-  sleep 3; for r in 1 2; do adb shell dumpsys gfxinfo $P reset >/dev/null; c0=$(cpu); sleep 12; c1=$(cpu)
-  echo "== $b idle drift round $r cpu ticks $((c1-c0))"; adb shell dumpsys gfxinfo $P | grep -E "Total frames|Janky frames:|percentile"; done
-  adb shell dumpsys meminfo $P | grep -E "TOTAL|Native Heap|Graphics|EGL" | head -6
+    c1=$(cpu); echo "== $b keys round $r cpu ticks $((c1-c0))"; adb shell dumpsys gfxinfo $P | grep -E "Total frames|percentile"
+  done; shot $b-end
 done > out/perf.txt 2>&1
 adb logcat -d -b crash > out/crash.txt
 true
