@@ -7,7 +7,7 @@ P=com.beacon.home; D=/data/data/$P/shared_prefs
 prefs() { # surface app_style
 cat > home.xml <<X
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map><boolean name="setup_done" value="true" /><int name="surface" value="$1" /><int name="app_style" value="$2" /><int name="cw_style" value="$3" />
+<map><int name="whats_new_seen" value="999" /><boolean name="setup_done" value="true" /><int name="surface" value="$1" /><int name="app_style" value="$2" /><int name="cw_style" value="$3" />
 <string name="last_wall_key">x</string><string name="last_wall_art">asset:live-backdrop-v9.jpg</string><int name="ambient_min" value="0" /></map>
 X
 adb shell am force-stop $P; adb shell mkdir -p $D; adb push home.xml $D/home.xml >/dev/null
