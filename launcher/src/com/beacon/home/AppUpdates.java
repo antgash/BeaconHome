@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * Which of the apps beacon installs have an update waiting. The newest release seen for each app is remembered between
- * checks, so the update dot is there as soon as Home shows, and goes once the installed app has caught up.
+ * checks, so "Update ready" and the menu's dots are there as soon as Home shows, and go once the installed app has caught up.
  * Nuvio Beacon isn't here: it updates itself.
  */
 final class AppUpdates {
@@ -16,7 +16,7 @@ final class AppUpdates {
 
     private static final String P_LAST = "app_update_last";
     private static final String P_TAG = "app_update_tag_";   // + package name: tag of the newest release seen
-    private static final long EVERY = 12L * 3600 * 1000;
+    private static final long EVERY = 6L * 3600 * 1000;
 
     static final NuvioBeaconInstaller.Target[] APPS = {
             NuvioBeaconInstaller.NUVIO_IPTV, NuvioBeaconInstaller.LIVE_TV, NuvioBeaconInstaller.SMARTTUBE, NuvioBeaconInstaller.PRISM};
@@ -47,7 +47,7 @@ final class AppUpdates {
         e.apply();
     }
 
-    /** True when "Check for updates" is on and the last look was at least half a day ago. */
+    /** True when "Check for updates" is on and the last look was at least six hours ago. */
     static boolean due(Context c) {
         SharedPreferences p = U.prefs(c);
         return p.getBoolean(Updater.P_AUTO, true) && System.currentTimeMillis() - p.getLong(P_LAST, 0) > EVERY;
@@ -59,7 +59,7 @@ final class AppUpdates {
         for (NuvioBeaconInstaller.Target t : APPS) {
             if (NuvioBeaconInstaller.installed(app, t) == null) continue;
             NuvioBeaconInstaller.latest(app, t, (r, ok) -> {
-                if (!ok) return;   // couldn't reach GitHub: the next visit to Home tries again
+                if (!ok) return;   // couldn't reach GitHub: the next round tries again
                 U.prefs(app).edit().putLong(P_LAST, System.currentTimeMillis()).apply();
                 if (r != null) found(app, t, r);
                 done.run();

@@ -2,6 +2,15 @@ package com.beacon.home;
 
 import android.Manifest;
 import android.app.Activity;
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.ValueAnimator;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Color;
 import android.widget.ScrollView;
 import android.app.AlertDialog;
@@ -211,7 +220,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void onPackagesChanged(String pkg) {
         loadApps();
         if (menuOpen) refreshMenuValues();   // e.g. the Live TV row after an update installs
-        refreshUpdateDots();
+        refreshUpdates();
         if (pkg != null && (pkg.equals(U.nuvio()) || U.beaconBuild(pkg))) {
             profilePkg = null;            // observe it again
             observeProfiles();
@@ -332,24 +341,178 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         loadChannelRow();
         observeProfiles();
         refreshProfilesAfresh(0);
-        refreshUpdateDots();
+        refreshUpdates();
         refreshCheckDot();
         if (menuOpen) refreshMenuValues();
-        if (Updater.due(this)) U.MAIN.postDelayed(() -> Updater.check(this, (info, ok) -> refreshUpdateDots()), 6000);
-        if (AppUpdates.due(this)) U.MAIN.postDelayed(() -> AppUpdates.check(this, this::refreshUpdateDots), 9000);
+        U.MAIN.removeCallbacks(updateCheck);
+        U.MAIN.postDelayed(updateCheck, 6000);
         maybeWhatsNew();
     }
 
-    /** The dot on the beacon button, and on the open menu's rows, while beacon or an app it installed has an update waiting. */
-    private void refreshUpdateDots() {
-        if (menuPill == null) return;
-        boolean on = Updater.pending(this) || !AppUpdates.names(this).isEmpty();
-        if (on != (menuPill.getForeground() != null)) {
-            menuPill.setForeground(on ? UpdateDot.onPill() : null);
-            menuPill.setContentDescription(t(R.string.menu_customise) + (on ? ", " + t(R.string.update_available) : ""));
+    /** True while a newer beacon build, or a newer version of an app beacon installed, is waiting. */
+    private boolean anyUpdate() { return Updater.pending(this) || !AppUpdates.names(this).isEmpty(); }
+
+    /**
+     * While any update waits, the menu pill's mark glows in colour and "Update ready" slides out now and then; back to
+     * the plain mark once everything is installed. The open menu's dots follow along.
+     */
+    private void refreshUpdates() {
+        if (menuMarkBox == null) return;
+        boolean on = anyUpdate();
+        boolean glowing = menuMarkBox.getChildAt(0) instanceof Setup.PulseMark;
+        if (on) startUpdNotice(); else stopUpdNotice();
+        if (on != glowing) {
+            menuMarkBox.removeAllViews();
+            if (on) menuMarkBox.addView(new Setup.PulseMark(this, true), new FrameLayout.LayoutParams(V.dp(24), V.dp(24), Gravity.CENTER));
+            else menuMarkBox.addView(menuMark, new FrameLayout.LayoutParams(V.dp(14), V.dp(14), Gravity.CENTER));
+            if (menuPill != null) menuPill.setContentDescription(t(on ? R.string.update_available : R.string.menu_customise));
         }
         if (menuOpen) for (Runnable r : menuDots) r.run();
     }
+
+    /**
+     * While Home is showing: looks for beacon and app updates when a look is due, then asks again every half hour, so a
+     * TV left on Home finds them too. Each kind of look keeps its own pace (see Updater.due and AppUpdates.due).
+     */
+    private final Runnable updateCheck = new Runnable() {
+        @Override public void run() {
+            if (!started) return;
+            if (Updater.due(HomeActivity.this)) Updater.check(HomeActivity.this, (info, ok) -> refreshUpdates());
+            if (AppUpdates.due(HomeActivity.this)) AppUpdates.check(HomeActivity.this, HomeActivity.this::refreshUpdates);
+            U.MAIN.postDelayed(this, 30 * 60 * 1000L);
+        }
+    };
+
+    // ------------------------------------------------------------------ "Update ready" notice
+
+    private View updLabBox, updLabRow, updCap;
+    private Animator updAnim;
+    private boolean updLooping;
+    private static final long UPD_EVERY = 9000, UPD_HOLD = 4000;
+
+    /** Every 9 s while an update waits on Home: "Update ready" shows for about 4 s, then tucks away again. */
+    private final Runnable updCycle = new Runnable() {
+        @Override public void run() {
+            if (!updLooping) return;
+            if (started && !menuOpen && !ambient && !Setup.showing && !WhatsNew.showing) playUpdNotice();
+            U.MAIN.postDelayed(this, UPD_EVERY);
+        }
+    };
+
+    private void startUpdNotice() {
+        if (updLooping || updLabBox == null) return;
+        updLooping = true;
+        U.MAIN.postDelayed(updCycle, 1500);
+    }
+
+    private void stopUpdNotice() {
+        updLooping = false;
+        U.MAIN.removeCallbacks(updCycle);
+        hideUpdNotice();
+    }
+
+    /** Puts both forms away at once (menu opening, leaving Home, update installed). */
+    private void hideUpdNotice() {
+        if (updAnim != null) updAnim.cancel();
+        updAnim = null;
+        if (updLabBox != null && updLabBox.getLayoutParams().width != 0) {
+            updLabBox.getLayoutParams().width = 0;
+            updLabBox.requestLayout();
+        }
+        if (updCap != null) {
+            updCap.animate().cancel();
+            updCap.setAlpha(0f);
+            updCap.setVisibility(View.INVISIBLE);
+        }
+    }
+
+    private void playUpdNotice() {
+        if (updAnim != null && updAnim.isRunning()) return;
+        boolean music = npBox != null && npBox.getVisibility() == View.VISIBLE;
+        if (music) playUpdCaption(); else playUpdLabel();
+    }
+
+    /** No music: the pill opens sideways to say it, holds, closes. */
+    private void playUpdLabel() {
+        updLabRow.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        final int full = updLabRow.getMeasuredWidth();
+        ValueAnimator open = ValueAnimator.ofInt(0, full).setDuration(420);
+        open.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
+        ValueAnimator close = ValueAnimator.ofInt(full, 0).setDuration(360);
+        close.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        close.setStartDelay(UPD_HOLD);
+        ValueAnimator.AnimatorUpdateListener w = a -> {
+            updLabBox.getLayoutParams().width = (int) a.getAnimatedValue();
+            updLabBox.requestLayout();
+        };
+        open.addUpdateListener(w);
+        close.addUpdateListener(w);
+        AnimatorSet set = new AnimatorSet();
+        set.playSequentially(open, close);
+        updAnim = set;
+        set.start();
+    }
+
+    /** Music playing: slides down out from behind the pill, centred under it, holds, slides back in. */
+    private void playUpdCaption() {
+        final View cap = updCap;
+        View left = (View) menuPill.getParent();
+        cap.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(V.dp(26), View.MeasureSpec.EXACTLY));
+        int cw = cap.getMeasuredWidth(), ch = V.dp(26);
+        float pillTop = left.getTop() + menuPill.getTop();
+        cap.setPivotX(cw / 2f);
+        cap.setPivotY(0f);
+        cap.setTranslationX(menuPill.getLeft() + (menuPill.getWidth() - cw) / 2f);
+        float hidden = pillTop + (menuPill.getHeight() - ch) / 2f, shown = pillTop + menuPill.getHeight() + V.dp(6);
+        cap.setTranslationY(hidden);
+        cap.setScaleX(0.7f);
+        cap.setScaleY(0.7f);
+        cap.setAlpha(0f);
+        cap.setVisibility(View.VISIBLE);
+        ObjectAnimator in = ObjectAnimator.ofPropertyValuesHolder(cap,
+                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, hidden, shown),
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 0.7f, 1f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.7f, 1f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 0f, 1f)).setDuration(440);
+        in.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
+        ObjectAnimator out = ObjectAnimator.ofPropertyValuesHolder(cap,
+                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, shown, hidden),
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 0.7f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 0.7f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 1f, 0f)).setDuration(380);
+        out.setInterpolator(new android.view.animation.AccelerateInterpolator(1.4f));
+        out.setStartDelay(UPD_HOLD);
+        AnimatorSet set = new AnimatorSet();
+        set.playSequentially(in, out);
+        set.addListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(Animator a) { cap.setVisibility(View.INVISIBLE); }
+        });
+        updAnim = set;
+        set.start();
+    }
+
+    /** Text in the compass's cyan-to-purple; turns to plain dark text when its pill is filled white (Fill focus style). */
+    static final class GradText extends TextView {
+        GradText(Context c, String s, float sp) {
+            super(c);
+            setText(s);
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, V.dpf(sp));
+            setTypeface(V.font(c, 800));
+            setIncludeFontPadding(false);
+            setSingleLine(true);
+            setTextColor(V.TEXT);
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            boolean light = android.graphics.Color.luminance(getCurrentTextColor()) > 0.5f;
+            getPaint().setShader(light ? new LinearGradient(0, 0, getWidth(), 0, 0xFF7FE3FF, 0xFFB79BFF, Shader.TileMode.CLAMP) : null);
+            super.onDraw(c);
+        }
+    }
+
+    // ------------------------------------------------------------------ update dots in the menu
 
     /** What keeps the open menu page's dots and update lines right; emptied when a page is built. */
     private final List<Runnable> menuDots = new ArrayList<>();
@@ -360,7 +523,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final View tile = row.getChildAt(0);
         Runnable paint = () -> {
             boolean want = on.getAsBoolean();
-            if (want != (tile.getForeground() != null)) tile.setForeground(want ? UpdateDot.onIcon(row) : null);
+            if (want != (tile.getForeground() != null)) tile.setForeground(want ? new UpdateDot(row) : null);
         };
         paint.run();
         menuDots.add(paint);
@@ -369,7 +532,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** The newest release of an app beacon installs, just looked up: remembered for the dots. */
     private void foundUpdate(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
         AppUpdates.found(this, t, r);
-        refreshUpdateDots();
+        refreshUpdates();
     }
 
     /** A menu row's second line. */
@@ -397,14 +560,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return names.isEmpty() ? t(R.string.get_apps_sub) : t(R.string.updates_for, TextUtils.join(", ", names));
     }
 
+    /**
+     * The glowing menu pill: opens Updates & apps on Update beacon, ready to install with one more press, or on Get apps
+     * when only apps have updates.
+     */
+    private void openMenuToUpdate() {
+        menuPage = "updates";
+        if (!Updater.pending(this)) menuFocusKey = "apps";
+        showMenu();
+    }
+
     @Override protected void onStop() {
         super.onStop();
         started = false;
         if (menuOpen) closeMenu();   // leaving Home (a film, another app) closes the menu too
         if (np != null) np.stop();
+        hideUpdNotice();
         if (player != null) player.stop();
         if (wall != null) wall.pause();
         stopGif();
+        U.MAIN.removeCallbacks(updateCheck);
         U.MAIN.removeCallbacks(idleTick);
         U.MAIN.removeCallbacks(cwPoll);
         U.MAIN.removeCallbacks(memTick);
@@ -1036,7 +1211,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(26 + (EDGE - 48) / 2);
         bar.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
 
-        // Left: beacon menu pill (customise Home). A dot sits on its edge while an update waits (refreshUpdateDots).
+        // Left: beacon menu pill (customise Home). While an update waits (beacon or an app it installed), its mark turns into the
+        // colour compass with glowing rings, and Select goes straight to the update (Back: the whole menu).
         LinearLayout menu = V.pill(this, 34, 12, 12);
         menu.setClipChildren(false);
         FrameLayout markBox = new FrameLayout(this);
@@ -1044,15 +1220,37 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menuMark = new Icon(this, Icon.BEACON);
         markBox.addView(menuMark, new FrameLayout.LayoutParams(V.dp(14), V.dp(14), Gravity.CENTER));
         menu.addView(markBox, new LinearLayout.LayoutParams(V.dp(18), V.dp(18)));
+        menuMarkBox = markBox;
         TextView mt = V.text(this, "beacon", 15, 800, V.TEXT);
         mt.setLetterSpacing(-0.02f);
         menu.addView(mt, lp(U.WRAP, U.WRAP, 5, 0, 6, 0));
+        // "Update ready", tucked away at zero width; slides out of the pill while an update waits (no music playing)
+        FrameLayout labBox = new FrameLayout(this) {
+            // the label keeps its full width while the box opens round it, so it slides into view rather than squashing
+            @Override protected void measureChildWithMargins(View ch, int ws, int wu, int hs, int hu) {
+                super.measureChildWithMargins(ch, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), 0, hs, hu);
+            }
+        };
+        LinearLayout labRow = U.row(this);
+        View div = new View(this);
+        div.setBackgroundColor(0x4DFFFFFF);
+        labRow.addView(div, lp(V.dp(1), V.dp(15), 2, 0, 9, 0));
+        labRow.addView(new GradText(this, t(R.string.update_ready), 13), lp(U.WRAP, U.WRAP, 0, 0, 7, 0));
+        labBox.addView(labRow, new FrameLayout.LayoutParams(U.WRAP, U.MATCH, Gravity.START | Gravity.CENTER_VERTICAL));
+        // The pill lets its glow spill (clipChildren off), which also stops this box clipping the label to its own
+        // width; clip to the box's outline instead, so the label only shows as far as the box has opened.
+        labBox.setOutlineProvider(android.view.ViewOutlineProvider.BOUNDS);
+        labBox.setClipToOutline(true);
+        menu.addView(labBox, new LinearLayout.LayoutParams(0, U.MATCH));
+        updLabBox = labBox;
+        updLabRow = labRow;
         Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
         menu.addView(chev, new LinearLayout.LayoutParams(V.dp(11), V.dp(11)));
         V.tint(menu, V.TEXT);
         menu.setContentDescription(t(R.string.menu_customise));
         menu.setOnClickListener(v -> {
             if (menuOpen) closeMenu();
+            else if (anyUpdate()) openMenuToUpdate();
             else showMenu();
         });
         menuPill = menu;
@@ -1062,6 +1260,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         left.addView(menu, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
         final View npView = buildNowPlaying();
         left.addView(npView, lp(U.WRAP, V.dp(46), 20, 0, 0, 0));
+        // While music plays (Now playing beside the pill), "Update ready" slides down out from behind the pill instead
+        LinearLayout cap = U.row(this);
+        android.graphics.drawable.GradientDrawable cg = V.shape(U.alpha(0xFF1E212C, 0.94f), 13, 0);
+        cg.setStroke(V.dp(1), 0x997FE3FF);
+        cap.setBackground(cg);
+        cap.setPadding(V.dp(12), 0, V.dp(12), 0);
+        cap.addView(new GradText(this, t(R.string.update_ready), 11.5f), new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
+        cap.setAlpha(0f);
+        cap.setVisibility(View.INVISIBLE);
+        cap.setElevation(0f);
+        bar.addView(cap, U.flp(U.WRAP, V.dp(26), Gravity.START | Gravity.TOP));
+        updCap = cap;
         bar.addView(left, U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
 
         // Centre: clock + weather
@@ -1101,7 +1311,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         mid.addOnLayoutChangeListener(centreNp);
 
         if (np != null) showTrack(np.track()); // Home rebuilt: keep showing the song
-        refreshUpdateDots();
+        refreshUpdates();
 
         // Right: profile, ad blocking, TV inputs, settings
         LinearLayout right = U.row(this);
@@ -2179,6 +2389,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private LinearLayout menuPanel;
     private View menuPill;
     private Icon menuMark;
+    private FrameLayout menuMarkBox;
     private boolean menuOpen, reopenMenu;
 
     private void showMenu() { showMenu(false); }
@@ -2187,6 +2398,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void showMenu(boolean instant) {
         if (menuOpen || ambient) return;
         menuOpen = true;
+        hideUpdNotice();
         if (scrim == null) {
             scrim = new View(this);
             scrim.setAlpha(0f);
@@ -3268,7 +3480,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         prLatest = null;
         prefs.edit().remove(Updater.P_PEND_CODE).remove(Updater.P_PEND_PUB).apply();
         AppUpdates.forget(this);
-        refreshUpdateDots();
+        refreshUpdates();
         if (aboutSub != null) aboutSub.setText(aboutSub());
         showAboutToast(t(on ? R.string.test_builds_on : R.string.test_builds_off), Toast.LENGTH_LONG);
     }
@@ -3286,7 +3498,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (pendingUpdate != null) { downloadAndInstall(pendingUpdate); return; }
         setUpdateState(t(R.string.checking));
         Updater.check(this, (info, ok) -> {
-            refreshUpdateDots();
+            refreshUpdates();
             if (!ok) { setUpdateState(t(R.string.github_unreachable)); return; }
             if (info == null) { setUpdateState(t(R.string.up_to_date_build, String.valueOf(Updater.installedCode(this)))); return; }
             pendingUpdate = info;
@@ -3332,7 +3544,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void addHubRow(String page, int icon, String title, String sub, int bottom) {
         LinearLayout row = hubRow(icon, title, sub, () -> openMenuPage(page));
         if ("updates".equals(page)) {
-            updateDot(row, () -> Updater.pending(this) || !AppUpdates.names(this).isEmpty());
+            updateDot(row, this::anyUpdate);
             subLine(row).setText(updatesSub());
             menuDots.add(() -> subLine(row).setText(updatesSub()));
         }
@@ -3687,7 +3899,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             updateDot(ur, () -> Updater.pending(this));
             if (Updater.pending(this)) {
                 subLine(ur).setText(blue(subLine(ur).getText().toString()));
-                if (pendingUpdate == null && updateState == null) checkOrInstallUpdate();   // looks up which build is waiting, so Select installs it
+                if (pendingUpdate == null) checkOrInstallUpdate();   // looks up which build is waiting, so Select installs it
             }
             menuFirst = ur;
             menuPanel.addView(ur, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
