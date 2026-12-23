@@ -99,7 +99,7 @@
     <string name="hub_sound_sub">%1$s · आवाज़</string>
     <string name="hub_ss_sub">%1$s · झलक, तस्वीरों की रफ़्तार</string>
     <string name="hub_system_sub">प्रोफ़ाइल सेटिंग, मेमोरी, होम स्क्रीन, Nuvio, छिपे ऐप, भाषा</string>
-    <string name="hub_updates_pending">beacon अपडेट उपलब्ध · डाउनलोड, नया क्या है</string>
+    <string name="hub_updates_pending">beacon अपडेट उपलब्ध</string>
     <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, नया क्या है</string>
     <string name="installer_failed">इंस्टॉलर शुरू नहीं हो सका · दोबारा कोशिश के लिए चुनें</string>
     <string name="lang_device">डिवाइस की भाषा</string>
@@ -431,6 +431,11 @@
     <string name="page_apps">अपडेट और ऐप्स</string>
     <string name="get_apps">ऐप्स पाएँ</string>
     <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="updates_for">अपडेट: %1$s</string>
+    <plurals name="app_updates">
+        <item quantity="one">%1$d ऐप अपडेट</item>
+        <item quantity="other">%1$d ऐप अपडेट</item>
+    </plurals>
     <string name="whats_new">नया क्या है</string>
     <string name="sounds">ध्वनियाँ</string>
     <string name="hidden_apps">छिपे हुए ऐप्स</string>

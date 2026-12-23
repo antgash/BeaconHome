@@ -220,6 +220,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void onPackagesChanged(String pkg) {
         loadApps();
         if (menuOpen) refreshMenuValues();   // e.g. the Live TV row after an update installs
+        refreshUpdates();
         if (pkg != null && (pkg.equals(U.nuvio()) || U.beaconBuild(pkg))) {
             profilePkg = null;            // observe it again
             observeProfiles();
@@ -340,29 +341,47 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         loadChannelRow();
         observeProfiles();
         refreshProfilesAfresh(0);
-        refreshUpdatePill();
+        refreshUpdates();
         refreshCheckDot();
         if (menuOpen) refreshMenuValues();
-        if (Updater.due(this)) U.MAIN.postDelayed(() -> Updater.check(this, (info, ok) -> refreshUpdatePill()), 6000);
+        U.MAIN.removeCallbacks(updateCheck);
+        U.MAIN.postDelayed(updateCheck, 6000);
         maybeWhatsNew();
     }
 
-    /** While a newer beacon build is known, the menu pill's mark glows in colour; back to the plain mark once installed. */
-    private void refreshUpdatePill() {
+    /** True while a newer beacon build, or a newer version of an app beacon installed, is waiting. */
+    private boolean anyUpdate() { return Updater.pending(this) || !AppUpdates.names(this).isEmpty(); }
+
+    /**
+     * While any update waits, the menu pill's mark glows in colour and "Update ready" slides out now and then; back to
+     * the plain mark once everything is installed. The open menu's dots follow along.
+     */
+    private void refreshUpdates() {
         if (menuMarkBox == null) return;
-        boolean on = Updater.pending(this);
+        boolean on = anyUpdate();
         boolean glowing = menuMarkBox.getChildAt(0) instanceof Setup.PulseMark;
         if (on) startUpdNotice(); else stopUpdNotice();
-        if (on == glowing) return;
-        menuMarkBox.removeAllViews();
-        if (on) {
-            menuMarkBox.addView(new Setup.PulseMark(this, true), new FrameLayout.LayoutParams(V.dp(24), V.dp(24), Gravity.CENTER));
-            if (menuPill != null) menuPill.setContentDescription(t(R.string.update_available));
-        } else {
-            menuMarkBox.addView(menuMark, new FrameLayout.LayoutParams(V.dp(14), V.dp(14), Gravity.CENTER));
-            if (menuPill != null) menuPill.setContentDescription(t(R.string.menu_customise));
+        if (on != glowing) {
+            menuMarkBox.removeAllViews();
+            if (on) menuMarkBox.addView(new Setup.PulseMark(this, true), new FrameLayout.LayoutParams(V.dp(24), V.dp(24), Gravity.CENTER));
+            else menuMarkBox.addView(menuMark, new FrameLayout.LayoutParams(V.dp(14), V.dp(14), Gravity.CENTER));
+            if (menuPill != null) menuPill.setContentDescription(t(on ? R.string.update_available : R.string.menu_customise));
         }
+        if (menuOpen) for (Runnable r : menuDots) r.run();
     }
+
+    /**
+     * While Home is showing: looks for beacon and app updates when a look is due, then asks again every half hour, so a
+     * TV left on Home finds them too. Each kind of look keeps its own pace (see Updater.due and AppUpdates.due).
+     */
+    private final Runnable updateCheck = new Runnable() {
+        @Override public void run() {
+            if (!started) return;
+            if (Updater.due(HomeActivity.this)) Updater.check(HomeActivity.this, (info, ok) -> refreshUpdates());
+            if (AppUpdates.due(HomeActivity.this)) AppUpdates.check(HomeActivity.this, HomeActivity.this::refreshUpdates);
+            U.MAIN.postDelayed(this, 30 * 60 * 1000L);
+        }
+    };
 
     // ------------------------------------------------------------------ "Update ready" notice
 
@@ -493,11 +512,62 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
 
-    /** The glowing menu pill: opens Updates & apps on Update beacon, ready to install with one more press. */
+    // ------------------------------------------------------------------ update dots in the menu
+
+    /** What keeps the open menu page's dots and update lines right; emptied when a page is built. */
+    private final List<Runnable> menuDots = new ArrayList<>();
+
+    /** Gives a menu row the update dot on its icon for as long as on says so. */
+    private void updateDot(LinearLayout row, java.util.function.BooleanSupplier on) {
+        row.setClipChildren(false);
+        final View tile = row.getChildAt(0);
+        Runnable paint = () -> {
+            boolean want = on.getAsBoolean();
+            if (want != (tile.getForeground() != null)) tile.setForeground(want ? new UpdateDot(row) : null);
+        };
+        paint.run();
+        menuDots.add(paint);
+    }
+
+    /** The newest release of an app beacon installs, just looked up: remembered for the dots. */
+    private void foundUpdate(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
+        AppUpdates.found(this, t, r);
+        refreshUpdates();
+    }
+
+    /** A menu row's second line. */
+    private static TextView subLine(LinearLayout row) { return (TextView) ((LinearLayout) row.getChildAt(1)).getChildAt(1); }
+
+    /** Text in the update blue; a span, so focus re-tinting the row leaves it blue. */
+    private static CharSequence blue(String s) {
+        android.text.SpannableString sp = new android.text.SpannableString(s);
+        sp.setSpan(new android.text.style.ForegroundColorSpan(UpdateDot.COLOUR), 0, sp.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return sp;
+    }
+
+    /** The menu's line for Updates & apps: beacon's version or its waiting update, then how many apps have one. */
+    private CharSequence updatesSub() {
+        boolean own = Updater.pending(this);
+        int apps = AppUpdates.names(this).size();
+        String s = own ? t(R.string.hub_updates_pending) : t(R.string.version_x, versionName());
+        if (apps > 0) s += " \u00b7 " + L.p(this, R.plurals.app_updates, apps);
+        return own ? blue(s) : s;
+    }
+
+    /** The line for Get apps: the apps with an update, or what's in there. */
+    private String getAppsSub() {
+        List<String> names = AppUpdates.names(this);
+        return names.isEmpty() ? t(R.string.get_apps_sub) : t(R.string.updates_for, TextUtils.join(", ", names));
+    }
+
+    /**
+     * The glowing menu pill: opens Updates & apps on Update beacon, ready to install with one more press, or on Get apps
+     * when only apps have updates.
+     */
     private void openMenuToUpdate() {
         menuPage = "updates";
+        if (!Updater.pending(this)) menuFocusKey = "apps";
         showMenu();
-        if (pendingUpdate == null) checkOrInstallUpdate();
     }
 
     @Override protected void onStop() {
@@ -509,6 +579,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (player != null) player.stop();
         if (wall != null) wall.pause();
         stopGif();
+        U.MAIN.removeCallbacks(updateCheck);
         U.MAIN.removeCallbacks(idleTick);
         U.MAIN.removeCallbacks(cwPoll);
         U.MAIN.removeCallbacks(memTick);
@@ -1140,8 +1211,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(26 + (EDGE - 48) / 2);
         bar.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
 
-        // Left: beacon menu pill (customise Home). While a newer beacon build waits, its mark turns into the
-        // colour compass with glowing rings, and Select goes straight to Update beacon (Back: the whole menu).
+        // Left: beacon menu pill (customise Home). While an update waits (beacon or an app it installed), its mark turns into the
+        // colour compass with glowing rings, and Select goes straight to the update (Back: the whole menu).
         LinearLayout menu = V.pill(this, 34, 12, 12);
         menu.setClipChildren(false);
         FrameLayout markBox = new FrameLayout(this);
@@ -1179,7 +1250,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menu.setContentDescription(t(R.string.menu_customise));
         menu.setOnClickListener(v -> {
             if (menuOpen) closeMenu();
-            else if (Updater.pending(this)) openMenuToUpdate();
+            else if (anyUpdate()) openMenuToUpdate();
             else showMenu();
         });
         menuPill = menu;
@@ -1240,7 +1311,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         mid.addOnLayoutChangeListener(centreNp);
 
         if (np != null) showTrack(np.track()); // Home rebuilt: keep showing the song
-        refreshUpdatePill();
+        refreshUpdates();
 
         // Right: profile, ad blocking, TV inputs, settings
         LinearLayout right = U.row(this);
@@ -2882,11 +2953,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void setUpdateState(String t) {
         updateState = t;
         if (updateSub == null) return;
-        if (t != null && Updater.pending(this)) {
-            android.text.SpannableString sp = new android.text.SpannableString(t);
-            sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF7FE3FF), 0, sp.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            updateSub.setText(sp);
-        } else updateSub.setText(t);
+        updateSub.setText(t != null && Updater.pending(this) ? blue(t) : t);
     }
 
     // ------------------------------------------------------------------ Nuvio Beacon download (Updates page)
@@ -2967,7 +3034,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         refreshNbiRow();
         NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
             nbiChecking = false;
-            if (ok && r != null) { nbiLatest = r; nbiCheckedAt = System.currentTimeMillis(); }
+            if (ok && r != null) { nbiLatest = r; nbiCheckedAt = System.currentTimeMillis(); foundUpdate(t, r); }
             refreshNbiRow();
             if (!ok && force && !nbiBusy) setNbiState(t(R.string.github_retry));
         });
@@ -3042,7 +3109,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         refreshLiveTvRow();
         NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
             ltChecking = false;
-            if (ok && r != null) { ltLatest = r; ltCheckedAt = System.currentTimeMillis(); }
+            if (ok && r != null) { ltLatest = r; ltCheckedAt = System.currentTimeMillis(); foundUpdate(t, r); }
             refreshLiveTvRow();
             if (!ok && force && !ltBusy) setLtState(t(R.string.github_retry));
         });
@@ -3117,7 +3184,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         refreshSmartTubeRow();
         NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
             stChecking = false;
-            if (ok && r != null) { stLatest = r; stCheckedAt = System.currentTimeMillis(); }
+            if (ok && r != null) { stLatest = r; stCheckedAt = System.currentTimeMillis(); foundUpdate(t, r); }
             refreshSmartTubeRow();
             if (!ok && force && !stBusy) setStState(t(R.string.github_retry));
         });
@@ -3192,7 +3259,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         refreshPrismRow();
         NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
             prChecking = false;
-            if (ok && r != null) { prLatest = r; prCheckedAt = System.currentTimeMillis(); }
+            if (ok && r != null) { prLatest = r; prCheckedAt = System.currentTimeMillis(); foundUpdate(t, r); }
             refreshPrismRow();
             if (!ok && force && !prBusy) setPrState(t(R.string.github_retry));
         });
@@ -3407,10 +3474,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         pendingUpdate = null;
         updateState = null;
         if (updateSub != null) updateSub.setText(t(R.string.update_tap));
+        nbiLatest = null;
         ltLatest = null;
         stLatest = null;
         prLatest = null;
         prefs.edit().remove(Updater.P_PEND_CODE).remove(Updater.P_PEND_PUB).apply();
+        AppUpdates.forget(this);
+        refreshUpdates();
         if (aboutSub != null) aboutSub.setText(aboutSub());
         showAboutToast(t(on ? R.string.test_builds_on : R.string.test_builds_off), Toast.LENGTH_LONG);
     }
@@ -3428,6 +3498,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (pendingUpdate != null) { downloadAndInstall(pendingUpdate); return; }
         setUpdateState(t(R.string.checking));
         Updater.check(this, (info, ok) -> {
+            refreshUpdates();
             if (!ok) { setUpdateState(t(R.string.github_unreachable)); return; }
             if (info == null) { setUpdateState(t(R.string.up_to_date_build, String.valueOf(Updater.installedCode(this)))); return; }
             pendingUpdate = info;
@@ -3449,30 +3520,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (menuPanel != null) menuPanel.post(this::fitMenu);
     }
 
-    private View hubRow(int icon, String title, String sub, Runnable r) {
+    private LinearLayout hubRow(int icon, String title, String sub, Runnable r) {
         LinearLayout row = menuButton(icon, title, sub, r);
         trail(row, new Icon(this, Icon.RIGHT), V.dp(14), V.dp(14));
         return row;
-    }
-
-    /** A row that points at a waiting beacon update: the pulsing colour compass on the right, its line in cyan. */
-    private void glowRow(LinearLayout row) {
-        FrameLayout box = new FrameLayout(this);
-        box.setClipChildren(false);
-        row.setClipChildren(false);
-        box.addView(new Setup.PulseMark(this, true), new FrameLayout.LayoutParams(V.dp(30), V.dp(30), Gravity.CENTER));
-        trail(row, box, V.dp(22), V.dp(22));
-        View tx = row.getChildAt(1);
-        if (tx instanceof LinearLayout && ((LinearLayout) tx).getChildCount() > 1) {
-            View st = ((LinearLayout) tx).getChildAt(1);
-            if (st instanceof TextView) {
-                // a colour span, so focus re-tinting the row leaves the line cyan
-                TextView tv = (TextView) st;
-                android.text.SpannableString sp = new android.text.SpannableString(tv.getText());
-                sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF7FE3FF), 0, sp.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                tv.setText(sp);
-            }
-        }
     }
 
     /**
@@ -3491,14 +3542,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** A hub row: opens one of the menu's pages. Back from that page lands on this row again. */
     private void addHubRow(String page, int icon, String title, String sub, int bottom) {
-        View row;
-        if ("updates".equals(page) && Updater.pending(this)) {
-            // an update is waiting: the row carries the pulsing compass instead of the arrow
-            LinearLayout r = menuButton(icon, title, sub, () -> openMenuPage(page));
-            glowRow(r);
-            row = r;
-        } else {
-            row = hubRow(icon, title, sub, () -> openMenuPage(page));
+        LinearLayout row = hubRow(icon, title, sub, () -> openMenuPage(page));
+        if ("updates".equals(page)) {
+            updateDot(row, this::anyUpdate);
+            subLine(row).setText(updatesSub());
+            menuDots.add(() -> subLine(row).setText(updatesSub()));
         }
         menuKeyed.put(page, row);
         menuPanel.addView(row, lp(U.MATCH, V.dp(48), 0, 0, 0, bottom));
@@ -3614,6 +3662,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         trail(nbi, nbiMark, U.WRAP, U.WRAP);
         refreshNbiRow();
         menuRefreshers.add(this::refreshNbiRow);
+        updateDot(nbi, () -> AppUpdates.ready(this, NuvioBeaconInstaller.NUVIO_IPTV));
         into.addView(nbi, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
         LinearLayout lt = menuButton(Icon.DOWNLOAD, t(R.string.lt_download), ltBusy ? ltState : t(R.string.lt_sub), this::downloadLiveTv);
         ltTitle = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(0);
@@ -3622,6 +3671,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         trail(lt, ltMark, U.WRAP, U.WRAP);
         refreshLiveTvRow();
         menuRefreshers.add(this::refreshLiveTvRow);
+        updateDot(lt, () -> AppUpdates.ready(this, NuvioBeaconInstaller.LIVE_TV));
         into.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
         into.addView(menuLabel(t(R.string.yt_title)));
         addYoutubeRows(into);
@@ -3714,6 +3764,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         refreshSmartTubeRow();
         menuRefreshers.add(this::refreshSmartTubeRow);
         // TizenTube is no longer offered here (Anthony, Dec 17); SmartTube Beacon is the YouTube app
+        updateDot(st, () -> AppUpdates.ready(this, NuvioBeaconInstaller.SMARTTUBE));
         into.addView(st, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
         // Prism (Yigder/Prism), YouTube Music, right under SmartTube Beacon (Anthony, Dec 20)
         LinearLayout pr = menuButton(Icon.DOWNLOAD, t(R.string.pr_title), prBusy ? prState : t(R.string.pr_sub), this::downloadPrism);
@@ -3723,6 +3774,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         trail(pr, prMark, U.WRAP, U.WRAP);
         refreshPrismRow();
         menuRefreshers.add(this::refreshPrismRow);
+        updateDot(pr, () -> AppUpdates.ready(this, NuvioBeaconInstaller.PRISM));
         into.addView(pr, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
@@ -3746,6 +3798,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menuPanel.removeAllViews();
         menuFirst = null;
         menuRefreshers.clear();
+        menuDots.clear();
         changelogClosers.clear();
         menuKeyed.clear();
         sectionToggles.clear();
@@ -3763,7 +3816,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             addHubRow("ss", Icon.MOON, t(R.string.page_screensaver), ssSub(), 8);
             addHubRow("nuvio", Icon.NUVIO, t(R.string.page_nuvio), nuvioSub(), 8);
             addHubRow("system", Icon.GEAR, t(R.string.page_system), systemSub(), 8);
-            addHubRow("updates", Icon.DOWNLOAD, t(R.string.page_apps), Updater.pending(this) ? t(R.string.hub_updates_pending) : t(R.string.version_x, versionName()), 14);
+            addHubRow("updates", Icon.DOWNLOAD, t(R.string.page_apps), updatesSub().toString(), 14);
             menuFirst = menuKeyed.get("look");
             menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  ·  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
             menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back_to_close), null, this::closeMenu), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
@@ -3843,13 +3896,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else if ("updates".equals(page)) {
             LinearLayout ur = menuButton(Icon.CHECK, t(R.string.update_beacon), updateState != null ? updateState : t(R.string.update_tap), this::checkOrInstallUpdate);
             updateSub = (TextView) ((LinearLayout) ur.getChildAt(1)).getChildAt(1);
-            if (Updater.pending(this)) glowRow(ur);
+            updateDot(ur, () -> Updater.pending(this));
+            if (Updater.pending(this)) {
+                subLine(ur).setText(blue(subLine(ur).getText().toString()));
+                if (pendingUpdate == null) checkOrInstallUpdate();   // looks up which build is waiting, so Select installs it
+            }
             menuFirst = ur;
             menuPanel.addView(ur, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.CHECK, t(R.string.check_updates), Updater.P_AUTO, true), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             // Every download in one section: Nuvio Beacon, + IPTV, Live TV, then the YouTube apps
-            menuPanel.addView(section("apps", Icon.DOWNLOAD, t(R.string.get_apps), () -> t(R.string.get_apps_sub), this::addGetAppsRows),
+            menuPanel.addView(section("apps", Icon.DOWNLOAD, t(R.string.get_apps), this::getAppsSub, this::addGetAppsRows),
                     lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            LinearLayout apps = (LinearLayout) menuKeyed.get("apps");
+            updateDot(apps, () -> !AppUpdates.names(this).isEmpty());
+            menuDots.add(() -> subLine(apps).setText(getAppsSub()));
             checkNbiUpdate(false);
             checkLiveTvUpdate(false);
             checkSmartTubeUpdate(false);

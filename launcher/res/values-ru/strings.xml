@@ -103,7 +103,7 @@
     <string name="hub_sound_sub">%1$s · громкость</string>
     <string name="hub_ss_sub">%1$s · предпросмотр, смена картинок</string>
     <string name="hub_system_sub">Настройки профиля, память, главный экран, Nuvio, скрытые приложения, язык</string>
-    <string name="hub_updates_pending">Доступно обновление beacon · загрузки, список изменений</string>
+    <string name="hub_updates_pending">Доступно обновление beacon</string>
     <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, список изменений</string>
     <string name="installer_failed">Не удалось запустить установщик · выберите, чтобы повторить</string>
     <string name="lang_device">Язык устройства</string>
@@ -448,6 +448,13 @@
     <string name="page_apps">Обновления и приложения</string>
     <string name="get_apps">Скачать приложения</string>
     <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="updates_for">Обновления: %1$s</string>
+    <plurals name="app_updates">
+        <item quantity="one">%1$d обновление приложений</item>
+        <item quantity="few">%1$d обновления приложений</item>
+        <item quantity="many">%1$d обновлений приложений</item>
+        <item quantity="other">%1$d обновления приложений</item>
+    </plurals>
     <string name="whats_new">Что нового</string>
     <string name="sounds">Звуки</string>
     <string name="hidden_apps">Скрытые приложения</string>

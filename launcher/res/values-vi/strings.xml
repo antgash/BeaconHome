@@ -99,7 +99,7 @@
     <string name="hub_sound_sub">%1$s · âm lượng</string>
     <string name="hub_ss_sub">%1$s · xem trước, tốc độ đổi ảnh</string>
     <string name="hub_system_sub">Cài đặt hồ sơ, bộ nhớ, màn hình chính, Nuvio, ứng dụng ẩn, ngôn ngữ</string>
-    <string name="hub_updates_pending">Có bản cập nhật beacon · tải xuống, có gì mới</string>
+    <string name="hub_updates_pending">Có bản cập nhật beacon</string>
     <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, có gì mới</string>
     <string name="installer_failed">Không mở được trình cài đặt · chọn để thử lại</string>
     <string name="lang_device">Ngôn ngữ thiết bị</string>
@@ -427,6 +427,10 @@
     <string name="page_apps">Cập nhật và ứng dụng</string>
     <string name="get_apps">Tải ứng dụng</string>
     <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="updates_for">Cập nhật: %1$s</string>
+    <plurals name="app_updates">
+        <item quantity="other">%1$d bản cập nhật ứng dụng</item>
+    </plurals>
     <string name="whats_new">Có gì mới</string>
     <string name="sounds">Âm thanh</string>
     <string name="hidden_apps">Ứng dụng đã ẩn</string>

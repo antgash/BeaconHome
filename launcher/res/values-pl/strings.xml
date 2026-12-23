@@ -99,7 +99,7 @@
     <string name="hub_sound_sub">%1$s · głośność</string>
     <string name="hub_ss_sub">%1$s · podgląd, tempo obrazów</string>
     <string name="hub_system_sub">Ustawienia profilu, pamięć, ekran główny, Nuvio, ukryte aplikacje, język</string>
-    <string name="hub_updates_pending">Dostępna aktualizacja beacon · pobieranie, co nowego</string>
+    <string name="hub_updates_pending">Dostępna aktualizacja beacon</string>
     <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, co nowego</string>
     <string name="installer_failed">Nie udało się uruchomić instalatora · wybierz, aby ponowić</string>
     <string name="lang_device">Język urządzenia</string>
@@ -439,6 +439,13 @@
     <string name="page_apps">Aktualizacje i aplikacje</string>
     <string name="get_apps">Pobierz aplikacje</string>
     <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="updates_for">Aktualizacje: %1$s</string>
+    <plurals name="app_updates">
+        <item quantity="one">%1$d aktualizacja aplikacji</item>
+        <item quantity="few">%1$d aktualizacje aplikacji</item>
+        <item quantity="many">%1$d aktualizacji aplikacji</item>
+        <item quantity="other">%1$d aktualizacji aplikacji</item>
+    </plurals>
     <string name="whats_new">Co nowego</string>
     <string name="sounds">Dźwięki</string>
     <string name="hidden_apps">Ukryte aplikacje</string>
