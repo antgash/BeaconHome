@@ -25,7 +25,8 @@ import java.util.Map;
  * the beacon menu.
  *
  * Hooking in is two lines per screen: Sfx.attach(this) in onCreate and Sfx.key(this, e) in dispatchKeyEvent.
- * attach() listens for focus moving anywhere in the window, so every list, row and menu ticks on its own.
+ * attach() listens for focus moving anywhere in the window, so every list, row and menu ticks on its own, and
+ * keeps Android's own clicks from playing on top (see {@link SystemClicks}).
  */
 final class Sfx {
     enum S { MOVE, SELECT, OPEN, BACK, ON, OFF, SUCCESS, ERROR }
@@ -89,6 +90,7 @@ final class Sfx {
         if (w == null) return;
         w.getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener(
                 (oldFocus, newFocus) -> { if (oldFocus != null && newFocus != null && oldFocus != newFocus && !hushed()) move(1f); });
+        SystemClicks.quiet(w);
     }
 
     private static long hushFrom, hushUntil, lastKeyDown;
