@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Updates for every app
+
+**Dec 23** · beacon now tells you when its apps have updates too
+
+- "Update ready" slides out for Live TV, LumiTube, Prism and Nuvio Beacon + IPTV as well as beacon itself
+- A small blue dot in the menu leads to the update: Updates & apps, Get apps, then the app
+- App updates are looked up in the background every few hours
+
 ## No more jumping to the front
 
 **Dec 22** · Continue watching refreshes around you
