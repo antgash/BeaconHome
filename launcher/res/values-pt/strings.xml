@@ -99,7 +99,7 @@
     <string name="hub_sound_sub">%1$s · volume</string>
     <string name="hub_ss_sub">%1$s · prévia, velocidade das imagens</string>
     <string name="hub_system_sub">Ajustes de perfil, memória, tela inicial, Nuvio, apps ocultos, idioma</string>
-    <string name="hub_updates_pending">Atualização do beacon disponível · downloads, novidades</string>
+    <string name="hub_updates_pending">Atualização do beacon disponível</string>
     <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, novidades</string>
     <string name="installer_failed">Não foi possível abrir o instalador · selecione para tentar de novo</string>
     <string name="lang_device">Idioma do dispositivo</string>
@@ -269,7 +269,6 @@
     <string name="unpin_home">Desafixar do Início</string>
     <string name="up_to_date_build">Atualizado (versão %1$s) · selecione para verificar de novo</string>
     <string name="update_available">Atualização disponível</string>
-    <string name="update_ready">Atualização pronta</string>
     <string name="update_beacon">Atualizar o beacon</string>
     <string name="update_not_installed">Atualização não instalada</string>
     <string name="update_tap">Toque para procurar uma nova versão</string>
@@ -431,6 +430,12 @@
     <string name="page_apps">Atualizações e apps</string>
     <string name="get_apps">Baixar apps</string>
     <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="updates_for">Atualizações: %1$s</string>
+    <plurals name="app_updates">
+        <item quantity="one">%1$d atualização de apps</item>
+        <item quantity="many">%1$d atualizações de apps</item>
+        <item quantity="other">%1$d atualizações de apps</item>
+    </plurals>
     <string name="whats_new">Novidades</string>
     <string name="sounds">Sons</string>
     <string name="hidden_apps">Apps ocultos</string>

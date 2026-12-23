@@ -32,6 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("A dot for updates", "Dec 23", "One quiet mark for beacon and app updates", null,
+                    Icon.DOWNLOAD, "A small blue dot on the beacon button says beacon or one of the apps from Get apps has an update",
+                    Icon.CHECK, "The same dot leads the way in the menu: Updates & apps, Get apps, then the app itself",
+                    Icon.MOON, "It replaces the sliding \"Update ready\" notice"),
             new Entry("No more jumping to the front", "Dec 22", "Continue watching refreshes around you", null,
                     Icon.CHECK, "When the row updates, the selection stays on the title you're on, even if that title moves",
                     Icon.CHECK, "Waking the TV or switching profile still starts at the title watched most recently"),

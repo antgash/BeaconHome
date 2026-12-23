@@ -99,7 +99,7 @@
     <string name="hub_sound_sub">%1$s · volume</string>
     <string name="hub_ss_sub">%1$s · pratinjau, kecepatan gambar</string>
     <string name="hub_system_sub">Setelan profil, memori, layar utama, Nuvio, aplikasi tersembunyi, bahasa</string>
-    <string name="hub_updates_pending">Pembaruan beacon tersedia · unduhan, yang baru</string>
+    <string name="hub_updates_pending">Pembaruan beacon tersedia</string>
     <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, yang baru</string>
     <string name="installer_failed">Tidak bisa memulai pemasang · pilih untuk mencoba lagi</string>
     <string name="lang_device">Bahasa perangkat</string>
@@ -269,7 +269,6 @@
     <string name="unpin_home">Lepas dari Beranda</string>
     <string name="up_to_date_build">Terbaru (versi %1$s) · pilih untuk memeriksa lagi</string>
     <string name="update_available">Pembaruan tersedia</string>
-    <string name="update_ready">Pembaruan siap</string>
     <string name="update_beacon">Perbarui beacon</string>
     <string name="update_not_installed">Pembaruan tidak terpasang</string>
     <string name="update_tap">Ketuk untuk mencari versi baru</string>
@@ -427,6 +426,10 @@
     <string name="page_apps">Pembaruan &amp; aplikasi</string>
     <string name="get_apps">Dapatkan aplikasi</string>
     <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="updates_for">Pembaruan: %1$s</string>
+    <plurals name="app_updates">
+        <item quantity="other">%1$d pembaruan aplikasi</item>
+    </plurals>
     <string name="whats_new">Yang baru</string>
     <string name="sounds">Suara</string>
     <string name="hidden_apps">Aplikasi tersembunyi</string>
