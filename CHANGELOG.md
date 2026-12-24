@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Logos with a box in them
+
+**Dec 24** · The 90 in 90 Day Fiancé no longer turns into a white square in Continue watching
+
+- When only one part of a white logo is a solid block, just that part is shaded; Breaking Bad and WALL-E read properly too
+
 ## One sound at a time
 
 **Dec 23** · Android's own clicks no longer play on top of beacon's sounds
