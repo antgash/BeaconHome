@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Logos with a box in them", "Dec 24", "The 90 in 90 Day Fianc\u00e9 no longer turns into a white square in Continue watching", null,
+                    Icon.EYE, "When only one part of a white logo is a solid block, just that part is shaded; Breaking Bad and WALL-E read properly too"),
             new Entry("One sound at a time", "Dec 23", "Android's own clicks no longer play on top of beacon's sounds", null,
                     Icon.SPEAKER, "With beacon's sounds on, the TV's navigation clicks stay quiet while you're in beacon",
                     Icon.CHECK, "Turn beacon's sounds off and the TV's clicks come back; other apps are never affected"),
