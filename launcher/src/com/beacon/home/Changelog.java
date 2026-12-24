@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("One sound at a time", "Dec 23", "Android's own clicks no longer play on top of beacon's sounds", null,
+                    Icon.SPEAKER, "With beacon's sounds on, the TV's navigation clicks stay quiet while you're in beacon",
+                    Icon.CHECK, "Turn beacon's sounds off and the TV's clicks come back; other apps are never affected"),
             new Entry("Updates for every app", "Dec 23", "beacon now tells you when its apps have updates too", null,
                     Icon.DOWNLOAD, "\"Update ready\" slides out for Live TV, LumiTube, Prism and Nuvio Beacon + IPTV as well as beacon itself",
                     Icon.CHECK, "A small blue dot in the menu leads to the update: Updates & apps, Get apps, then the app",
