@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## One sound at a time
+
+**Dec 23** · Android's own clicks no longer play on top of beacon's sounds
+
+- With beacon's sounds on, the TV's navigation clicks stay quiet while you're in beacon
+- Turn beacon's sounds off and the TV's clicks come back; other apps are never affected
+
 ## Updates for every app
 
 **Dec 23** · beacon now tells you when its apps have updates too
