@@ -8,6 +8,7 @@ import android.media.AudioManager;
 import android.media.SoundPool;
 import android.os.SystemClock;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 
@@ -94,6 +95,26 @@ final class Sfx {
     }
 
     private static long hushFrom, hushUntil, lastKeyDown;
+    /** Whether the current press has made its sound; see {@link #pressed}. */
+    private static boolean sounded;
+
+    /**
+     * A new key press (or a repeat of a held arrow) in any window with {@link #watch}. Each press makes one sound
+     * of its own: OK's pop, say, keeps a row's own pop and the ticks of a page rebuilding under it quiet. Only the
+     * chime of a menu opening, and the like, may follow it.
+     */
+    static void pressed(KeyEvent e) {
+        if (e.getAction() != KeyEvent.ACTION_DOWN) return;
+        lastKeyDown = SystemClock.elapsedRealtime();
+        int k = e.getKeyCode();
+        boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
+        if (e.getRepeatCount() == 0 || !ok) sounded = false;
+    }
+
+    /** The same for a mouse or touch press. */
+    static void pressed(MotionEvent e) {
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) sounded = false;
+    }
 
     /**
      * Silences the focus tick for a moment while beacon moves the selection itself (a row redrawn with new
@@ -112,7 +133,6 @@ final class Sfx {
     /** Call at the top of dispatchKeyEvent: OK plays the select pop, Back plays the falling tone. */
     static void key(Activity a, KeyEvent e) {
         int k = e.getKeyCode();
-        if (e.getAction() == KeyEvent.ACTION_DOWN) lastKeyDown = SystemClock.elapsedRealtime();
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0
                 && (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER)) {
             View f = a.getCurrentFocus();
@@ -148,14 +168,14 @@ final class Sfx {
 
     // ---- playing
 
-    /** Selection moved; rate-limited so a held D-pad key does not turn into a buzz. */
+    /** Selection moved: silent if this press already made a sound, and rate-limited so a held D-pad key does not turn into a buzz. */
     static void move(float pitch) {
         long now = SystemClock.elapsedRealtime();
-        if (now - lastMove < 45) return;
+        if (sounded || now - lastMove < 45) return;
         lastMove = now;
         play(S.MOVE, 0.55f, pitch);
     }
-    static void select() { play(S.SELECT, 0.7f, 1f); }
+    static void select() { if (!sounded) play(S.SELECT, 0.7f, 1f); }
     static void open() { play(S.OPEN, 0.6f, 1f); }
     static void back() { play(S.BACK, 0.6f, 1f); }
     static void on() { play(S.ON, 0.65f, 1f); }
@@ -168,6 +188,7 @@ final class Sfx {
 
     private static void play(S s, float volume, float rate) {
         if (!enabled) return;
+        sounded = true;
         SoundPool p = pool;
         if (p == null) return;
         Integer id;
