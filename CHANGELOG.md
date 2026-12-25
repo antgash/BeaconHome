@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## The show's own wallpaper
+
+**Dec 25** · Key & Peele no longer fills Home with a blurry episode picture
+
+- Shows whose name is written differently elsewhere now get their proper wallpaper, matched by the show itself instead of its name
+
 ## Logos with a box in them
 
 **Dec 24** · The 90 in 90 Day Fiancé no longer turns into a white square in Continue watching
