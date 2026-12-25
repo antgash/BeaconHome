@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## One sound per press
+
+**Dec 25** · The menu no longer plays several sounds for one button press
+
+- Opening a menu page, or opening and closing the notes in What's new, makes a single sound
+- The same goes for the setup steps and pop-ups
+
 ## The show's own wallpaper
 
 **Dec 25** · Key & Peele no longer fills Home with a blurry episode picture
