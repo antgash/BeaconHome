@@ -2,6 +2,7 @@ package com.beacon.home;
 
 import android.graphics.Rect;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -20,14 +21,17 @@ import java.lang.reflect.Proxy;
 final class SystemClicks {
     private SystemClicks() {}
 
-    /** Stands in front of the window's screen or dialog, to see each key before and after it. */
+    /** Stands in front of the window's screen or dialog, to see each key before and after it (and tell Sfx of it). */
     static void quiet(Window w) {
         final Window.Callback inner = w.getCallback();
         if (inner == null) return;
         w.setCallback((Window.Callback) Proxy.newProxyInstance(SystemClicks.class.getClassLoader(),
                 new Class<?>[] { Window.Callback.class }, (proxy, method, args) -> {
                     try {
-                        if (!"dispatchKeyEvent".equals(method.getName()) || !Sfx.isEnabled()) return method.invoke(inner, args);
+                        boolean key = "dispatchKeyEvent".equals(method.getName());
+                        if (key) Sfx.pressed((KeyEvent) args[0]);
+                        else if ("dispatchTouchEvent".equals(method.getName())) Sfx.pressed((MotionEvent) args[0]);
+                        if (!key || !Sfx.isEnabled()) return method.invoke(inner, args);
                         return dispatch(w.getDecorView(), inner, (KeyEvent) args[0]);
                     } catch (InvocationTargetException e) {
                         throw e.getCause();

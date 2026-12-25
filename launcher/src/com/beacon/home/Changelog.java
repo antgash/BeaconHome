@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("One sound per press", "Dec 25", "The menu no longer plays several sounds for one button press", null,
+                    Icon.SPEAKER, "Opening a menu page, or opening and closing the notes in What's new, makes a single sound",
+                    Icon.CHECK, "The same goes for the setup steps and pop-ups"),
             new Entry("The show's own wallpaper", "Dec 25", "Key & Peele no longer fills Home with a blurry episode picture", null,
                     Icon.EYE, "Shows whose name is written differently elsewhere now get their proper wallpaper, matched by the show itself instead of its name"),
             new Entry("Logos with a box in them", "Dec 24", "The 90 in 90 Day Fianc\u00e9 no longer turns into a white square in Continue watching", null,
