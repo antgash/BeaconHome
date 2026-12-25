@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("The show's own wallpaper", "Dec 25", "Key & Peele no longer fills Home with a blurry episode picture", null,
+                    Icon.EYE, "Shows whose name is written differently elsewhere now get their proper wallpaper, matched by the show itself instead of its name"),
             new Entry("Logos with a box in them", "Dec 24", "The 90 in 90 Day Fianc\u00e9 no longer turns into a white square in Continue watching", null,
                     Icon.EYE, "When only one part of a white logo is a solid block, just that part is shaded; Breaking Bad and WALL-E read properly too"),
             new Entry("One sound at a time", "Dec 23", "Android's own clicks no longer play on top of beacon's sounds", null,

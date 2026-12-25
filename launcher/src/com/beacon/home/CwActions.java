@@ -27,6 +27,12 @@ final class CwActions {
         }
     }
 
+    /** Nuvio's id for the item's title ("tt1981558", "tmdb:43082"; for an episode, the show's), or null. */
+    static String contentId(Nuvio.Item it) {
+        Intent i = intentOf(it);
+        return i == null ? null : i.getStringExtra("contentId");
+    }
+
     /** Only Nuvio Beacon understands these requests (official Nuvio has no such provider). */
     static boolean available(Nuvio.Item it) {
         return it != null && U.beaconBuild(it.pkg) && intentOf(it) != null;

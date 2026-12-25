@@ -247,41 +247,76 @@ final class Streaming {
         return out;
     }
 
-    /** The series' own landscape wallpaper from the public Cinemeta catalogue ("" when there is no exact match). */
     /**
-     * A series' backdrop, found by name on Cinemeta. The show's full-size TMDB backdrop is preferred (Cinemeta's
-     * picture is Metahub's medium size, soft at 1920 px); Img.sized asks TMDB for a smaller one in Reduced memory
-     * mode. Falls back to Cinemeta's picture when TMDB has none or can't be reached.
+     * A series' own landscape backdrop, "" when there is none. Nuvio's id for the show finds it directly, whatever
+     * the show is called; without a usable id it's found by name on Cinemeta. The full-size TMDB backdrop is
+     * preferred (Cinemeta's picture is Metahub's medium size, soft at 1920 px); Img.sized asks TMDB for a smaller
+     * one in Reduced memory mode. Throws when nothing was found but a lookup couldn't be made, so it's tried again.
      */
-    static String seriesWallpaper(Context c, String title) throws Exception {
-        String url = "https://v3-cinemeta.strem.io/catalog/series/top/search="
-                + java.net.URLEncoder.encode(title, "UTF-8").replace("+", "%20") + ".json";
-        JSONArray m = new JSONObject(Http.get(url)).optJSONArray("metas");
-        if (m == null) return "";
-        for (int i = 0; i < m.length(); i++) {
+    static String seriesWallpaper(Context c, String title, String id) throws Exception {
+        Exception[] failed = new Exception[1];
+        String imdb = id != null && id.startsWith("tt") ? id.split(":")[0] : null;
+        if (id != null && id.startsWith("tmdb:")) {
+            JSONObject o = lookup(tmdbUrl(c, "tv/" + Uri.encode(id.substring(5).split(":")[0]) + "?"), failed);
+            String bd = backdrop(o);
+            if (bd != null) return bd;
+        }
+        if (imdb != null) {
+            String bd = tmdbSeriesBackdrop(c, imdb, failed);
+            if (bd != null) return bd;
+            JSONObject r = lookup("https://v3-cinemeta.strem.io/meta/series/" + imdb + ".json", failed);
+            JSONObject m = r == null ? null : r.optJSONObject("meta");
+            String bg = m == null ? "" : m.optString("background", "");
+            if (!TextUtils.isEmpty(bg)) return bg;
+        }
+        JSONObject r = lookup("https://v3-cinemeta.strem.io/catalog/series/top/search=" + Uri.encode(title) + ".json", failed);
+        JSONArray m = r == null ? null : r.optJSONArray("metas");
+        for (int i = 0; m != null && i < m.length(); i++) {
             JSONObject o = m.optJSONObject(i);
-            if (o == null || !title.equalsIgnoreCase(o.optString("name"))) continue;
-            String imdb = o.optString("imdb_id", o.optString("id", ""));
-            String tmdb = tmdbSeriesBackdrop(c, imdb);
-            if (!TextUtils.isEmpty(tmdb)) return tmdb;
+            if (o == null || !sameName(title, o.optString("name"))) continue;
+            String bd = tmdbSeriesBackdrop(c, o.optString("imdb_id", o.optString("id", "")), failed);
+            if (bd != null) return bd;
             String bg = o.optString("background", "");
             if (!TextUtils.isEmpty(bg)) return bg;
         }
+        if (failed[0] != null) throw failed[0];
         return "";
     }
 
+    /** The same title, give or take punctuation, capitals and "&" for "and" ("Key & Peele" is "Key and Peele" on IMDb). */
+    private static boolean sameName(String a, String b) {
+        if (a.equalsIgnoreCase(b)) return true;
+        Set<String> x = words(a), y = words(b);
+        x.remove("and");
+        y.remove("and");
+        return !x.isEmpty() && x.equals(y);
+    }
+
     /** The show's TMDB backdrop at full size, looked up by IMDb id; null if there's none or no answer. */
-    private static String tmdbSeriesBackdrop(Context c, String imdb) {
+    private static String tmdbSeriesBackdrop(Context c, String imdb, Exception[] failed) {
+        if (imdb == null || !imdb.startsWith("tt")) return null;
+        JSONObject r = lookup(tmdbUrl(c, "find/" + imdb + "?external_source=imdb_id&"), failed);
+        JSONArray tv = r == null ? null : r.optJSONArray("tv_results");
+        return backdrop(tv == null ? null : tv.optJSONObject(0));
+    }
+
+    private static String tmdbUrl(Context c, String path) {
         String k = tmdbKey(c);
-        if (TextUtils.isEmpty(k) || imdb == null || !imdb.startsWith("tt")) return null;
+        return TextUtils.isEmpty(k) ? null : "https://api.themoviedb.org/3/" + path + "api_key=" + k;
+    }
+
+    private static String backdrop(JSONObject o) {
+        String bd = o == null || o.isNull("backdrop_path") ? "" : o.optString("backdrop_path", "");
+        return bd.isEmpty() ? null : "https://image.tmdb.org/t/p/original" + bd;
+    }
+
+    /** The answer at url, or null. "Not found" is an answer; anything else that goes wrong is noted in failed. */
+    private static JSONObject lookup(String url, Exception[] failed) {
+        if (url == null) return null;
         try {
-            JSONObject r = new JSONObject(Http.get("https://api.themoviedb.org/3/find/" + imdb
-                    + "?api_key=" + k + "&external_source=imdb_id"));
-            JSONArray tv = r.optJSONArray("tv_results");
-            JSONObject o = tv == null ? null : tv.optJSONObject(0);
-            String bd = o == null ? null : o.optString("backdrop_path", null);
-            return bd == null || "null".equals(bd) || bd.isEmpty() ? null : "https://image.tmdb.org/t/p/original" + bd;
-        } catch (Throwable t) {
+            return new JSONObject(Http.get(url));
+        } catch (Exception e) {
+            if (!"HTTP 404".equals(e.getMessage())) failed[0] = e;
             return null;
         }
     }
