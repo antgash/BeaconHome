@@ -9,7 +9,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 **Dec 26** · Left and Right now change the screensaver's picture
 
 - Press Right for the next picture or Left to go back to the ones before; the slideshow carries on from there
-- The line at the bottom of the screensaver now says what each button does
+- A short line at the bottom of the screensaver shows what each button does
 
 ## One sound per press
 
