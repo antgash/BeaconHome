@@ -115,6 +115,7 @@ To give the streaming service pages more titles, add a free TMDB v3 API key as a
 ![Screensaver](screenshots/14-screensaver.png)
 *The screensaver drifts across artwork from your Continue watching, Nuvio's rows and your streaming services. Press **OK / Select** on any title to open its details page in Nuvio, where you can play it.*
 
+- **Change the picture:** press **Right** for the next one, or **Left** to go back to the ones before. **Back** exits.
 - **Preview or in-app idle mode:** open the beacon menu (top-left pill) → *Features → Screensaver → Start screensaver*. *Screensaver starts after* sets how long Home sits idle before it begins on its own.
 - **As the Android TV screensaver:** Settings → Device Preferences → Screen saver → choose **beacon**. If your device doesn't list it, run:
   `adb shell settings put secure screensaver_components com.beacon.home/com.beacon.home.BeaconDream`

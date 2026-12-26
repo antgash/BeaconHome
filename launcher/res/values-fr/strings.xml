@@ -232,9 +232,9 @@
     <string name="src_validated">Liste validée</string>
     <string name="src_working">✓ Fonctionnelles</string>
     <string name="ss_after">L’économiseur démarre après</string>
-    <string name="ss_hint">Appuyez sur OK pour ouvrir dans Nuvio, Retour pour quitter</string>
+    <string name="ss_hint">Gauche ou Droite pour changer d’image, OK pour ouvrir dans Nuvio, Retour pour quitter</string>
     <string name="ss_start">Lancer l’économiseur d’écran</string>
-    <string name="ss_start_sub">Aperçu maintenant · appuyez sur une touche pour quitter</string>
+    <string name="ss_start_sub">Aperçu maintenant · appuyez sur Retour pour quitter</string>
     <string name="ss_system">Utiliser comme économiseur d’écran Android TV</string>
     <string name="ss_system_sub">Ouvre le choix d’économiseur d’écran du système</string>
     <string name="streaming_on_nuvio">En streaming sur Nuvio</string>

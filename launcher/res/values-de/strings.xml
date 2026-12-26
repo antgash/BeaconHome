@@ -232,9 +232,9 @@
     <string name="src_validated">Bestätigte Liste</string>
     <string name="src_working">✓ Funktionieren</string>
     <string name="ss_after">Bildschirmschoner startet nach</string>
-    <string name="ss_hint">OK öffnet in Nuvio, Zurück beendet</string>
+    <string name="ss_hint">Links oder Rechts wechselt das Bild, OK öffnet in Nuvio, Zurück beendet</string>
     <string name="ss_start">Bildschirmschoner starten</string>
-    <string name="ss_start_sub">Jetzt ansehen · beliebige Taste zum Beenden</string>
+    <string name="ss_start_sub">Jetzt ansehen · Zurück zum Beenden</string>
     <string name="ss_system">Als Android-TV-Bildschirmschoner verwenden</string>
     <string name="ss_system_sub">Öffnet die Bildschirmschoner-Auswahl des Systems</string>
     <string name="streaming_on_nuvio">Streaming in Nuvio</string>

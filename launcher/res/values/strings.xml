@@ -240,9 +240,9 @@
     <string name="src_validated">Validated list</string>
     <string name="src_working">✓ Working</string>
     <string name="ss_after">Screensaver starts after</string>
-    <string name="ss_hint">Press OK to load content in Nuvio, Back to exit</string>
+    <string name="ss_hint">Press Left or Right to change the picture, OK to load content in Nuvio, Back to exit</string>
     <string name="ss_start">Start screensaver</string>
-    <string name="ss_start_sub">Preview it now · press any key to leave</string>
+    <string name="ss_start_sub">Preview it now · press Back to leave</string>
     <string name="ss_system">Use as Android TV screensaver</string>
     <string name="ss_system_sub">Opens the system screensaver picker</string>
     <string name="streaming_on_nuvio">Streaming on Nuvio</string>

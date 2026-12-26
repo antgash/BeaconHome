@@ -13,7 +13,7 @@ public class BeaconDream extends DreamService {
 
     @Override public void onAttachedToWindow() {
         super.onAttachedToWindow();
-        setInteractive(true); // keys reach us: Select opens the title, any other key wakes
+        setInteractive(true); // keys reach us: Select opens the title, Left/Right change it, any other key wakes
         setFullscreen(true);
         setScreenBright(true);
         DisplayMetrics dm = getResources().getDisplayMetrics();
@@ -30,6 +30,7 @@ public class BeaconDream extends DreamService {
         int k = e.getKeyCode();
         if (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(e);
         if (view != null && view.musicKey(e)) return true; // music on screen: OK opens its controls
+        if (view != null && view.stepKey(e)) return true; // Left/Right: the picture before or the next one
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             boolean select = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
             if (select && view != null) view.openCurrent();

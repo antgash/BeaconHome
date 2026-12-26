@@ -240,9 +240,9 @@
     <string name="src_validated">Lista validada</string>
     <string name="src_working">✓ Funcionan</string>
     <string name="ss_after">El salvapantallas empieza tras</string>
-    <string name="ss_hint">Pulsa OK para abrirlo en Nuvio y Atrás para salir</string>
+    <string name="ss_hint">Pulsa Izquierda o Derecha para cambiar la imagen, OK para abrirlo en Nuvio y Atrás para salir</string>
     <string name="ss_start">Iniciar salvapantallas</string>
-    <string name="ss_start_sub">Vista previa ahora · pulsa cualquier tecla para salir</string>
+    <string name="ss_start_sub">Vista previa ahora · pulsa Atrás para salir</string>
     <string name="ss_system">Usar como salvapantallas de Android TV</string>
     <string name="ss_system_sub">Abre el selector de salvapantallas del sistema</string>
     <string name="streaming_on_nuvio">En streaming en Nuvio</string>

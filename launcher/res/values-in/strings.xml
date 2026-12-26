@@ -232,9 +232,9 @@
     <string name="src_validated">Daftar tervalidasi</string>
     <string name="src_working">✓ Berfungsi</string>
     <string name="ss_after">Screensaver mulai setelah</string>
-    <string name="ss_hint">Tekan OK untuk membuka di Nuvio, Kembali untuk keluar</string>
+    <string name="ss_hint">Tekan Kiri atau Kanan untuk mengganti gambar, OK untuk membuka di Nuvio, Kembali untuk keluar</string>
     <string name="ss_start">Mulai screensaver</string>
-    <string name="ss_start_sub">Pratinjau sekarang · tekan tombol apa saja untuk keluar</string>
+    <string name="ss_start_sub">Pratinjau sekarang · tekan Kembali untuk keluar</string>
     <string name="ss_system">Pakai sebagai screensaver Android TV</string>
     <string name="ss_system_sub">Membuka pemilih screensaver sistem</string>
     <string name="streaming_on_nuvio">Streaming di Nuvio</string>
