@@ -232,7 +232,11 @@
     <string name="src_validated">Danh sách đã xác thực</string>
     <string name="src_working">✓ Đang hoạt động</string>
     <string name="ss_after">Bảo vệ màn hình bật sau</string>
-    <string name="ss_hint">Nhấn Trái hoặc Phải để đổi hình, OK để mở trong Nuvio, Quay lại để thoát</string>
+    <string name="ss_key_browse">Duyệt</string>
+    <string name="ss_key_ok">OK</string>
+    <string name="ss_key_details">Chi tiết</string>
+    <string name="ss_key_back">Quay lại</string>
+    <string name="ss_key_exit">Thoát</string>
     <string name="ss_start">Bật trình bảo vệ màn hình</string>
     <string name="ss_start_sub">Xem trước ngay · nhấn Quay lại để thoát</string>
     <string name="ss_system">Dùng làm trình bảo vệ màn hình Android TV</string>

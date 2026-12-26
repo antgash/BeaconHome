@@ -232,7 +232,11 @@
     <string name="src_validated">Lista zweryfikowana</string>
     <string name="src_working">✓ Działające</string>
     <string name="ss_after">Wygaszacz włącza się po</string>
-    <string name="ss_hint">Lewo lub Prawo zmienia obraz, OK otwiera w Nuvio, Wstecz zamyka</string>
+    <string name="ss_key_browse">Przeglądaj</string>
+    <string name="ss_key_ok">OK</string>
+    <string name="ss_key_details">Szczegóły</string>
+    <string name="ss_key_back">Wstecz</string>
+    <string name="ss_key_exit">Wyjdź</string>
     <string name="ss_start">Włącz wygaszacz ekranu</string>
     <string name="ss_start_sub">Podgląd teraz · naciśnij Wstecz, aby wyjść</string>
     <string name="ss_system">Użyj jako wygaszacza Android TV</string>

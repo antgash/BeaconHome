@@ -30,7 +30,8 @@ final class AmbientView extends FrameLayout {
     private final TextView clock, temp, label, title, line;
     private final Icon wIcon;
     private final ImageView logo;
-    private TextView hint;
+    private TextView hint;      // the bottom line while music shows
+    private LinearLayout keys;  // and while pictures do: what each button does
 
     // ---------------------------------------------------------------- now playing
     // While music plays in the background, the screensaver shows it instead of the title stills: the cover
@@ -195,7 +196,8 @@ final class AmbientView extends FrameLayout {
         music.setVisibility(on ? View.VISIBLE : View.GONE);
         if (on) wall.pause(); else if (running) wall.resume();
         text.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
-        if (hint != null) hint.setText(L.s(getContext(), on ? R.string.ss_np_hint : R.string.ss_hint));
+        hint.setVisibility(on ? View.VISIBLE : View.GONE);
+        keys.setVisibility(on ? View.GONE : View.VISIBLE);
     }
     private final LinearLayout text;
     private final List<Nuvio.Item> items = new ArrayList<>();
@@ -283,12 +285,41 @@ final class AmbientView extends FrameLayout {
         addView(text, bl);
         text.setAlpha(0f);
 
-        // small hint along the bottom edge
-        hint = V.text(c, L.s(c, R.string.ss_hint), 11, 400, U.alpha(V.TEXT, 0.6f));
-        hint.setLetterSpacing(0.04f);
-        LayoutParams hl = new LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        hl.bottomMargin = V.dp(16);
-        addView(hint, hl);
+        // small line along the bottom edge
+        hint = V.text(c, L.s(c, R.string.ss_np_hint), HINT_SP, 400, U.alpha(V.TEXT, 0.72f));
+        hint.setVisibility(View.GONE);
+        addView(hint, bottomLine());
+        keys = new LinearLayout(c);
+        keys.setGravity(Gravity.CENTER_VERTICAL);
+        for (int t : new int[] {Icon.LEFT, Icon.RIGHT}) {
+            Icon a = new Icon(c, t);
+            a.setColor(V.TEXT);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(V.dp(13), V.dp(13));
+            p.rightMargin = V.dp(4);
+            keys.addView(a, p);
+        }
+        keyText(R.string.ss_key_browse, false, 2);
+        keyText(R.string.ss_key_ok, true, 22);
+        keyText(R.string.ss_key_details, false, 6);
+        keyText(R.string.ss_key_back, true, 22);
+        keyText(R.string.ss_key_exit, false, 6);
+        addView(keys, bottomLine());
+    }
+
+    private static final float HINT_SP = 12.5f;
+
+    private static LayoutParams bottomLine() {
+        LayoutParams p = new LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        p.bottomMargin = V.dp(16);
+        return p;
+    }
+
+    /** One word of the bottom line: a button's name (bold white) or what it does. */
+    private void keyText(int res, boolean button, int gap) {
+        TextView t = V.text(getContext(), L.s(getContext(), res), HINT_SP, button ? 700 : 400, button ? V.TEXT : U.alpha(V.TEXT, 0.72f));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        p.leftMargin = V.dp(gap);
+        keys.addView(t, p);
     }
 
     /** The title on screen right now (what Select opens), or null before the first one appears. */
