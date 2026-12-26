@@ -232,7 +232,11 @@
     <string name="src_validated">Elenco convalidato</string>
     <string name="src_working">✓ Funzionanti</string>
     <string name="ss_after">Il salvaschermo parte dopo</string>
-    <string name="ss_hint">Premi Sinistra o Destra per cambiare immagine, OK per aprire in Nuvio, Indietro per uscire</string>
+    <string name="ss_key_browse">Sfoglia</string>
+    <string name="ss_key_ok">OK</string>
+    <string name="ss_key_details">Dettagli</string>
+    <string name="ss_key_back">Indietro</string>
+    <string name="ss_key_exit">Esci</string>
     <string name="ss_start">Avvia salvaschermo</string>
     <string name="ss_start_sub">Anteprima ora · premi Indietro per uscire</string>
     <string name="ss_system">Usa come salvaschermo di Android TV</string>
