@@ -762,6 +762,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (e.getAction() == KeyEvent.ACTION_DOWN) { lastKeyAt = android.os.SystemClock.elapsedRealtime(); cwLead = false; }
         if (ambient) {
             if (ambientView != null && ambientView.musicKey(e)) return true; // music on screen: OK opens its controls
+            if (ambientView != null && ambientView.stepKey(e)) return true; // Left/Right: the picture before or the next one
             if (e.getAction() == KeyEvent.ACTION_DOWN) {
                 int k = e.getKeyCode();
                 if (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(e);

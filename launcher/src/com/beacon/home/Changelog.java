@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Browse the screensaver", "Dec 26", "Left and Right now change the screensaver's picture", null,
+                    Icon.EYE, "Press Right for the next picture or Left to go back to the ones before; the slideshow carries on from there",
+                    Icon.CHECK, "The line at the bottom of the screensaver now says what each button does"),
             new Entry("One sound per press", "Dec 25", "The menu no longer plays several sounds for one button press", null,
                     Icon.SPEAKER, "Opening a menu page, or opening and closing the notes in What's new, makes a single sound",
                     Icon.CHECK, "The same goes for the setup steps and pop-ups"),

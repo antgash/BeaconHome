@@ -70,11 +70,12 @@ final class HeroWall extends FrameLayout {
         final long fd = fadeMs > 0 ? fadeMs : (front < 0 ? 500 : 700);
         n.animate().alpha(1f).setDuration(fd).start();
         if (drift[next] != null) drift[next].cancel();
-        flip++;
+        final int turn = ++flip;
         final int old = front;
         if (old >= 0) {
             // Start exactly where the old picture is, so the cross-fade never jumps or re-zooms.
             ImageView o0 = iv[old];
+            if (fadeMs > 0) { o0.animate().cancel(); o0.setAlpha(1f); } // screensaver, still fading in: nothing shows through
             n.setScaleX(o0.getScaleX());
             n.setScaleY(o0.getScaleY());
             n.setTranslationX(o0.getTranslationX());
@@ -94,7 +95,7 @@ final class HeroWall extends FrameLayout {
         if (old >= 0) {
             final ImageView o = iv[old];
             postDelayed(() -> {
-                if (front != old) {
+                if (turn == flip) { // not when another picture came since: that one tidies up, once it has faded in
                     o.setAlpha(0f);
                     o.setImageDrawable(null); // let the old picture's memory go
                     blurs[old] = null;

@@ -232,9 +232,9 @@
     <string name="src_validated">Doğrulanmış liste</string>
     <string name="src_working">✓ Çalışanlar</string>
     <string name="ss_after">Ekran koruyucu şu süre sonra başlar</string>
-    <string name="ss_hint">Nuvio’da açmak için OK, çıkmak için Geri</string>
+    <string name="ss_hint">Görseli değiştirmek için Sol veya Sağ, Nuvio’da açmak için OK, çıkmak için Geri</string>
     <string name="ss_start">Ekran koruyucuyu başlat</string>
-    <string name="ss_start_sub">Şimdi önizle · çıkmak için herhangi bir tuşa basın</string>
+    <string name="ss_start_sub">Şimdi önizle · çıkmak için Geri’ye basın</string>
     <string name="ss_system">Android TV ekran koruyucusu olarak kullan</string>
     <string name="ss_system_sub">Sistemin ekran koruyucu seçicisini açar</string>
     <string name="streaming_on_nuvio">Nuvio’da yayında</string>

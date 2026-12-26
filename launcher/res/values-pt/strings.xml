@@ -232,9 +232,9 @@
     <string name="src_validated">Lista validada</string>
     <string name="src_working">✓ Funcionando</string>
     <string name="ss_after">O protetor de tela começa após</string>
-    <string name="ss_hint">Pressione OK para abrir no Nuvio e Voltar para sair</string>
+    <string name="ss_hint">Pressione Esquerda ou Direita para mudar a imagem, OK para abrir no Nuvio e Voltar para sair</string>
     <string name="ss_start">Iniciar protetor de tela</string>
-    <string name="ss_start_sub">Ver agora · pressione qualquer tecla para sair</string>
+    <string name="ss_start_sub">Ver agora · pressione Voltar para sair</string>
     <string name="ss_system">Usar como protetor de tela do Android TV</string>
     <string name="ss_system_sub">Abre o seletor de protetor de tela do sistema</string>
     <string name="streaming_on_nuvio">Streaming no Nuvio</string>

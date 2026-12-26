@@ -14,7 +14,8 @@ import java.util.List;
  * beacon's screensaver as a screen of its own, for Google TV (onn, Chromecast), whose Settings only offer
  * Google's Ambient mode and hide every other screensaver. The beacon Home button helper opens this just before
  * Ambient mode would start (and straight over it, if Ambient mode got there first). It shows the same ambient
- * screen as BeaconDream; any key closes it and goes back to whatever was on screen, Select opens the title.
+ * screen as BeaconDream; Left/Right change the picture, Select opens the title, any other key
+ * closes it and goes back to whatever was on screen.
  *
  * While it shows, it keeps the screen on, so Ambient mode doesn't come back over it. After the TV's own "turn
  * off the display" time it lets go: the TV then goes to sleep as usual.
@@ -84,6 +85,11 @@ public class AmbientActivity extends Activity {
         int k = e.getKeyCode();
         if (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(e);
         if (view != null && view.musicKey(e)) return true; // music on screen: OK opens its controls
+        if (view != null && view.stepKey(e)) { // Left/Right: the picture before or the next one
+            U.MAIN.removeCallbacks(letGo);       // someone's there: count the sleep time from now
+            U.MAIN.postDelayed(letGo, keepOnMs(this));
+            return true;
+        }
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             boolean select = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
             if (select && view != null) view.openCurrent();

@@ -210,7 +210,7 @@ final class AmbientView extends FrameLayout {
         setBackgroundColor(0xFF000000);
         wall = new HeroWall(c);
         wall.setDriftMs(17000);
-        wall.setFadeMs(2500);
+        wall.setFadeMs(FADE_MS);
         addView(wall, new LayoutParams(U.MATCH, U.MATCH));
 
         View left = new View(c);
@@ -359,34 +359,82 @@ final class AmbientView extends FrameLayout {
         }
     };
 
-    private final Runnable next = new Runnable() {
-        @Override public void run() {
-            if (!running || items.isEmpty()) return;
-            if (musicShowing()) { U.MAIN.postDelayed(this, 10000); return; } // the music is on screen: no stills meanwhile
-            if (idx >= items.size()) { Collections.shuffle(items); idx = 0; }
-            final Nuvio.Item it = items.get(idx++);
-            final int tk = ++token;
-            Img.load(getContext(), Img.sized(it.art(), "w1280"), 1280, bm -> {
-                if (!running || tk != token) return;
-                if (bm == null) { U.MAIN.postDelayed(next, 1500); return; }
-                // the colour of the text above the title follows the picture, as on the home screen
-                final boolean tint = V.artTint(getContext());
-                U.IO.execute(() -> {
-                    final Integer c = tint ? ArtColor.extract(bm) : null;
-                    U.MAIN.post(() -> {
-                        if (!running || tk != token) return;
-                        wall.show(bm);
-                        setText(it, tk, c == null ? V.accent() : ArtColor.asAccent(c));
-                        U.MAIN.postDelayed(next, 14000);
-                    });
-                });
-            });
-        }
+    private static final long STAY_MS = 14000, FADE_MS = 2500, KEY_FADE_MS = 450;
+    private static final int HISTORY = 60;
+
+    // the titles shown so far, oldest first, and where in them we are; Left walks back through them
+    private final List<Nuvio.Item> shown = new ArrayList<>();
+    private int at = -1;
+
+    private final Runnable next = () -> {
+        if (!running || items.isEmpty()) return;
+        if (musicShowing()) { nextIn(10000); return; } // the music is on screen: no stills meanwhile
+        step(true, false);
     };
 
-    private void setText(final Nuvio.Item it, final int tk, final int accent) {
+    private void nextIn(long ms) {
+        U.MAIN.removeCallbacks(next);
+        U.MAIN.postDelayed(next, ms);
+    }
+
+    /**
+     * Left goes back to the picture before, Right on to the next one. Returns false for keys the screensaver
+     * should handle as usual, and while the music is on screen (there are no pictures to change then).
+     */
+    boolean stepKey(android.view.KeyEvent e) {
+        int k = e.getKeyCode();
+        boolean right = k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT;
+        if (!right && k != android.view.KeyEvent.KEYCODE_DPAD_LEFT || musicShowing()) return false;
+        if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && running && !items.isEmpty()) step(right, true);
+        return true;
+    }
+
+    /** Shows the next picture, or the one before; byKey = asked for with the remote, so it changes quickly. */
+    private void step(final boolean forward, final boolean byKey) {
+        if (!forward) {
+            if (at <= 0) { if (current != null) nextIn(STAY_MS); return; } // already at the first one
+            at--;
+        } else if (at < shown.size() - 1) at++;
+        else {
+            if (idx >= items.size()) { Collections.shuffle(items); idx = 0; }
+            shown.add(items.get(idx++));
+            if (shown.size() > HISTORY) shown.remove(0);
+            at = shown.size() - 1;
+        }
+        final Nuvio.Item it = shown.get(at);
+        final int tk = ++token;
+        U.MAIN.removeCallbacks(next);
+        Img.load(getContext(), Img.sized(it.art(), "w1280"), 1280, bm -> {
+            if (!running || tk != token) return;
+            if (bm == null) {
+                // no picture: forget it and carry on the same way
+                shown.remove(at);
+                if (forward) { at--; nextIn(byKey ? 100 : 1500); }
+                else if (at > 0) step(false, byKey);
+                else nextIn(STAY_MS); // nothing further back: stay on the one on screen
+                return;
+            }
+            // the colour of the text above the title follows the picture, as on the home screen
+            final boolean tint = V.artTint(getContext());
+            U.IO.execute(() -> {
+                final Integer c = tint ? ArtColor.extract(bm) : null;
+                U.MAIN.post(() -> {
+                    if (!running || tk != token) return;
+                    wall.setFadeMs(byKey ? KEY_FADE_MS : FADE_MS);
+                    wall.show(bm);
+                    setText(it, tk, c == null ? V.accent() : ArtColor.asAccent(c), byKey);
+                    nextIn(STAY_MS);
+                    // have the one after ready, so Right doesn't wait for a download
+                    Nuvio.Item after = at < shown.size() - 1 ? shown.get(at + 1) : idx < items.size() ? items.get(idx) : null;
+                    if (after != null) Img.load(getContext(), Img.sized(after.art(), "w1280"), 1280, b -> {});
+                });
+            });
+        });
+    }
+
+    private void setText(final Nuvio.Item it, final int tk, final int accent, boolean quick) {
         text.animate().cancel();
-        text.animate().alpha(0f).setDuration(tk == 1 ? 0 : 600).withEndAction(() -> {
+        text.animate().alpha(0f).setDuration(current == null ? 0 : quick ? 150 : 600).withEndAction(() -> {
             if (tk != token) return;
             current = it;
             currentRes = null;
@@ -414,7 +462,7 @@ final class AmbientView extends FrameLayout {
                     if (found != null) U.MAIN.post(() -> { it.logo = found; if (tk == token && current == it) showLogo(found, tk); });
                 });
             }
-            text.animate().alpha(1f).setDuration(1200).start();
+            text.animate().alpha(1f).setDuration(quick ? 350 : 1200).start();
         }).start();
     }
 

@@ -240,9 +240,9 @@
     <string name="src_validated">Проверенный список</string>
     <string name="src_working">✓ Работают</string>
     <string name="ss_after">Заставка включается через</string>
-    <string name="ss_hint">Нажмите OK, чтобы открыть в Nuvio, или «Назад» для выхода</string>
+    <string name="ss_hint">Влево или вправо — сменить картинку, OK — открыть в Nuvio, Назад — выход</string>
     <string name="ss_start">Запустить заставку</string>
-    <string name="ss_start_sub">Предпросмотр · нажмите любую кнопку для выхода</string>
+    <string name="ss_start_sub">Предпросмотр · нажмите «Назад» для выхода</string>
     <string name="ss_system">Сделать заставкой Android TV</string>
     <string name="ss_system_sub">Открывает выбор заставки в системе</string>
     <string name="streaming_on_nuvio">Смотрите в Nuvio</string>

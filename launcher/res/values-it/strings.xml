@@ -232,9 +232,9 @@
     <string name="src_validated">Elenco convalidato</string>
     <string name="src_working">✓ Funzionanti</string>
     <string name="ss_after">Il salvaschermo parte dopo</string>
-    <string name="ss_hint">Premi OK per aprire in Nuvio, Indietro per uscire</string>
+    <string name="ss_hint">Premi Sinistra o Destra per cambiare immagine, OK per aprire in Nuvio, Indietro per uscire</string>
     <string name="ss_start">Avvia salvaschermo</string>
-    <string name="ss_start_sub">Anteprima ora · premi un tasto qualsiasi per uscire</string>
+    <string name="ss_start_sub">Anteprima ora · premi Indietro per uscire</string>
     <string name="ss_system">Usa come salvaschermo di Android TV</string>
     <string name="ss_system_sub">Apre la scelta del salvaschermo di sistema</string>
     <string name="streaming_on_nuvio">In streaming su Nuvio</string>

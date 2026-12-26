@@ -232,9 +232,9 @@
     <string name="src_validated">पुष्ट सूची</string>
     <string name="src_working">✓ चालू</string>
     <string name="ss_after">स्क्रीन सेवर इतनी देर बाद शुरू होगा</string>
-    <string name="ss_hint">Nuvio में खोलने के लिए OK, बाहर निकलने के लिए वापस दबाएँ</string>
+    <string name="ss_hint">तस्वीर बदलने के लिए बाएँ या दाएँ, Nuvio में खोलने के लिए OK, बाहर निकलने के लिए वापस दबाएँ</string>
     <string name="ss_start">स्क्रीन सेवर शुरू करें</string>
-    <string name="ss_start_sub">अभी झलक देखें · निकलने के लिए कोई भी बटन दबाएँ</string>
+    <string name="ss_start_sub">अभी झलक देखें · निकलने के लिए वापस दबाएँ</string>
     <string name="ss_system">Android TV स्क्रीन सेवर के रूप में इस्तेमाल करें</string>
     <string name="ss_system_sub">सिस्टम का स्क्रीन सेवर चुनने वाला पेज खोलता है</string>
     <string name="streaming_on_nuvio">Nuvio पर स्ट्रीमिंग</string>
