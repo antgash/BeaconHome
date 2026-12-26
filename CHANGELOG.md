@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Browse the screensaver
+
+**Dec 26** · Left and Right now change the screensaver's picture
+
+- Press Right for the next picture or Left to go back to the ones before; the slideshow carries on from there
+- The line at the bottom of the screensaver now says what each button does
+
 ## One sound per press
 
 **Dec 25** · The menu no longer plays several sounds for one button press
