@@ -95,6 +95,24 @@ final class Apps {
         return out;
     }
 
+    /** Just the apps pinned to Home, which is far quicker than reading them all. Empty before anything was ever pinned. */
+    static List<App> loadPinned(Context c) {
+        SharedPreferences prefs = U.prefs(c);
+        if (prefs.getString("pins", null) == null) return new ArrayList<>();
+        PackageManager pm = c.getPackageManager();
+        Map<String, App> map = new LinkedHashMap<>();
+        boolean shortcuts = false;
+        for (String pkg : pins(c, Collections.<App>emptyList())) {
+            if (Shortcuts.isKey(pkg)) { shortcuts = true; continue; }
+            // the same order as load(): an app's TV screen first, then its phone one
+            for (String cat : new String[] {Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER})
+                for (ResolveInfo ri : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(cat).setPackage(pkg), 0))
+                    add(c, pm, prefs, map, ri);
+        }
+        if (shortcuts) Shortcuts.addTo(c, pm, map);
+        return new ArrayList<>(map.values());
+    }
+
     private static void add(Context c, PackageManager pm, SharedPreferences prefs, Map<String, App> map, ResolveInfo ri) {
         if (ri.activityInfo == null) return;
         String pkg = ri.activityInfo.packageName;

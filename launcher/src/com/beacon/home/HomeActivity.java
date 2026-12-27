@@ -260,7 +260,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Setup.keepOldDock(this);   // before the dock is built: updates keep the Pills dock, new installs get Circles
         build();
         watchPackages();
-        loadApps();
+        firstRows();
         observeNuvio();
         watchWake();
         Img.trim(this);
@@ -6759,10 +6759,56 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // ================================================================== data
 
     private void loadApps() {
-        U.IO.execute(() -> {
+        U.APPS.execute(() -> {
             final List<Apps.App> list = Apps.load(getApplicationContext());
-            U.MAIN.post(() -> { apps = list; fillRows(); });
+            U.MAIN.post(() -> { apps = list; appsLoaded = true; fillRows(); });
         });
+    }
+
+    private boolean appsLoaded;   // the whole app list has been read, not just the dock's apps
+
+    /**
+     * A fresh start (after a reboot, or Android closed beacon while a film played): reading every installed app takes a
+     * second or two, so nothing waits for it. The streaming row doesn't need the list and is drawn at once, the dock
+     * follows as soon as its own few apps are read, and the full list comes last, changing nothing you can see.
+     */
+    private void firstRows() {
+        loadNuvio(true);   // ahead of the streaming tiles' pictures, so Continue watching never waits for them
+        fillServices();
+        stopAtEdges(svcRow);
+        U.APPS.execute(() -> {
+            final List<Apps.App> dock = Apps.loadPinned(getApplicationContext());
+            if (!dock.isEmpty()) U.MAIN.post(() -> { if (!appsLoaded) showFirstApps(dock); });
+            final List<Apps.App> all = Apps.load(getApplicationContext());
+            U.MAIN.post(() -> { if (!appsLoaded) { appsLoaded = true; showFirstApps(all); } });
+        });
+    }
+
+    /** Puts the apps read so far on the dock, leaving the other rows and the selection alone. */
+    private void showFirstApps(List<Apps.App> list) {
+        if (isDestroyed() || appsRow == null) return;
+        List<String> before = pkgsOf(pinned());
+        apps = list;
+        if (appsRow.getChildCount() == 0 || !before.equals(pkgsOf(pinned()))) {
+            View f = getCurrentFocus();
+            Object tag = f != null && f.getParent() == appsRow ? f.getTag() : null;
+            fillApps();
+            stopAtEdges(appsRow);
+            for (int i = 0; tag != null && i < appsRow.getChildCount(); i++)
+                if (tag.equals(appsRow.getChildAt(i).getTag())) appsRow.getChildAt(i).requestFocus();
+        }
+        LinearLayout first = cwRow.getChildCount() > 0 ? cwRow : svcRow.getChildCount() > 0 ? svcRow : appsRow;
+        if (first.getChildCount() > 0) defaultFocusId = first.getChildAt(0).getId();
+        // Continue watching takes the selection when it arrives; until everything is read, don't put it elsewhere first.
+        if (firstFocusDone || !appsLoaded && first != cwRow) return;
+        firstFocusDone = true;
+        if (lastKeyAt == 0) focusDefault();   // not if you've already moved somewhere yourself
+    }
+
+    private static List<String> pkgsOf(List<Apps.App> list) {
+        List<String> out = new ArrayList<>();
+        for (Apps.App a : list) out.add(a.pkg);
+        return out;
     }
 
     /**
@@ -7066,7 +7112,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             coldStart = false;
         }
         if (wall != null) wall.resume();
-        loadNuvio(true);
+        if (System.currentTimeMillis() - nuvioAt > 1000) loadNuvio(true);   // a fresh start has only just asked
     }
 
     // ================================================================== ambient

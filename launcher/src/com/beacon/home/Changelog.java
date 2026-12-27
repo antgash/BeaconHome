@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Home is ready sooner", "Dec 27", "The streaming row and dock no longer come up late after a film", null,
+                    Icon.APPS, "When Android closes beacon to make room for a film, Home now draws the streaming row straight away and the dock right after, instead of waiting until every installed app has been read"),
             new Entry("A fuller screensaver", "Dec 27", "Titles from your streaming services now show in the screensaver by default", null,
                     Icon.EYE, "There's something to look at from the start, even before Nuvio is set up",
                     Icon.CHECK, "If you've already switched them on or off, your choice stays. Change it in Menu > Screensaver > Screensaver shows"),
