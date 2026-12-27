@@ -26,6 +26,8 @@ final class U {
 
     static final Handler MAIN = new Handler(Looper.getMainLooper());
     static final ExecutorService IO = Executors.newFixedThreadPool(3);
+    /** Reads the installed apps for Home, one read at a time, so the dock never queues behind downloads in IO. */
+    static final ExecutorService APPS = Executors.newSingleThreadExecutor();
 
     static final Typeface THIN = Typeface.create("sans-serif-thin", Typeface.NORMAL);
     static final Typeface LIGHT = Typeface.create("sans-serif-light", Typeface.NORMAL);
