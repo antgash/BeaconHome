@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Home is ready sooner
+
+**Dec 27** · The streaming row and dock no longer come up late after a film
+
+- When Android closes beacon to make room for a film, Home now draws the streaming row straight away and the dock right after, instead of waiting until every installed app has been read
+
 ## A fuller screensaver
 
 **Dec 27** · Titles from your streaming services now show in the screensaver by default
