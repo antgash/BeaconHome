@@ -710,4 +710,10 @@
     <string name="ss_src_none">Na razie nie ma z czego wybierać. Otwórz raz Nuvio Beacon i spróbuj ponownie.</string>
     <string name="ss_src_amb">Katalogi trybu Ambient Nuvio</string>
     <string name="ss_src_music">Odtwarzana muzyka</string>
+    <string name="tube_acct">Konto LumiTube</string>
+    <string name="tube_acct_for">Konto LumiTube dla: %1$s</string>
+    <string name="tube_acct_guest">Gość</string>
+    <string name="tube_acct_none">Nie zmieniaj</string>
+    <string name="tube_acct_sign_in">Najpierw zaloguj się na konto w LumiTube</string>
+    <string name="tube_acct_update">Najpierw zaktualizuj LumiTube, a potem spróbuj ponownie</string>
 </resources>

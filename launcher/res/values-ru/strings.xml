@@ -719,4 +719,10 @@
     <string name="ss_src_none">Пока не из чего выбрать. Откройте Nuvio Beacon и попробуйте снова.</string>
     <string name="ss_src_amb">Каталоги фонового режима Nuvio</string>
     <string name="ss_src_music">Играющая музыка</string>
+    <string name="tube_acct">Аккаунт LumiTube</string>
+    <string name="tube_acct_for">Аккаунт LumiTube для %1$s</string>
+    <string name="tube_acct_guest">Гость</string>
+    <string name="tube_acct_none">Не менять</string>
+    <string name="tube_acct_sign_in">Сначала войдите в аккаунт в LumiTube</string>
+    <string name="tube_acct_update">Сначала обновите LumiTube и попробуйте ещё раз</string>
 </resources>

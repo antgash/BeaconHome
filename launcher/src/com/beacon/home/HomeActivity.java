@@ -1726,6 +1726,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     profileRetries = 0;
                     NuvioProfiles.save(this, list);
                     showProfile(list);
+                    followTubeAccount(NuvioProfiles.active(list));
                     return;
                 }
                 showProfile(last);   // null when there's nothing to fall back on: a plain person shows while Nuvio is installed
@@ -1850,6 +1851,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (ch.contains("pins")) loadApps();
     }
 
+    /** Switches LumiTube to the account tied to the active profile. Only for an answer from Nuvio itself, never a remembered one. */
+    private void followTubeAccount(NuvioProfiles.Profile p) {
+        if (p == null) return;
+        // Just after a switch from beacon, Nuvio can still report the old profile for a moment.
+        if (switchingTo >= 0 && p.id != switchingTo && android.os.SystemClock.elapsedRealtime() < switchingUntil) return;
+        TubeAccounts.follow(this, p.id);
+    }
+
     /** "Follow Nuvio": the accent of the active profile's Nuvio theme (the colour Nuvio highlights with). */
     private void rememberProfileColour(final NuvioProfiles.Profile p) {
         setProfileAccent(p.id, p.accentInt());
@@ -1972,6 +1981,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     switchingTo = p.id;
                     switchingUntil = android.os.SystemClock.elapsedRealtime() + 5000;
                     useProfileSettings(p.id);
+                    TubeAccounts.follow(this, p.id);
                     syncCollectionProfile();
                     loadCollections();
                     paintProfileButton(p);
@@ -2906,6 +2916,69 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             sh.show();
         });
         return self[0];
+    }
+
+    /** The LumiTube account tied to a profile, as shown in the menu. */
+    private String tubeAccountLabel(int profile) {
+        String key = TubeAccounts.key(this, profile);
+        return key.isEmpty() ? t(R.string.tube_acct_none) : TubeAccounts.GUEST.equals(key) ? t(R.string.tube_acct_guest) : TubeAccounts.name(this, profile);
+    }
+
+    /** LumiTube account: shows the active profile's; select lists the profiles, then LumiTube's accounts for one. */
+    private LinearLayout tubeAccountRow() {
+        return valueRow(Icon.PERSON, t(R.string.tube_acct), () -> {
+            NuvioProfiles.Profile p = NuvioProfiles.active(profiles);
+            return tubeLoading ? "\u2026" : p == null ? "" : tubeAccountLabel(p.id);
+        }, this::pickTubeAccount);
+    }
+
+    private boolean tubeLoading;
+
+    private void pickTubeAccount() {
+        if (tubeLoading) return;
+        tubeLoading = true;
+        new Thread(() -> {   // LumiTube may have to start first, so not on the shared loaders
+            final List<TubeAccounts.Account> accounts = TubeAccounts.load(getApplicationContext());
+            U.MAIN.post(() -> {
+                tubeLoading = false;
+                refreshMenuValues();
+                if (isDestroyed() || !menuOpen) return;
+                if (accounts == null) Toast.makeText(this, t(R.string.tube_acct_update), Toast.LENGTH_LONG).show();
+                else if (accounts.isEmpty()) Toast.makeText(this, t(R.string.tube_acct_sign_in), Toast.LENGTH_LONG).show();
+                else pickTubeProfile(accounts);
+            });
+        }, "tube-accounts").start();
+    }
+
+    private void pickTubeProfile(List<TubeAccounts.Account> accounts) {
+        List<NuvioProfiles.Profile> list = profiles;
+        if (list == null) return;
+        if (list.size() == 1) { pickTubeAccountFor(list.get(0), accounts); return; }
+        ActionSheet sh = new ActionSheet(this, t(R.string.tube_acct));
+        for (final NuvioProfiles.Profile p : list)
+            sh.add(p.name + " \u00b7 " + tubeAccountLabel(p.id), Icon.PERSON, () -> pickTubeAccountFor(p, accounts));
+        sh.show();
+    }
+
+    private void pickTubeAccountFor(NuvioProfiles.Profile p, List<TubeAccounts.Account> accounts) {
+        String cur = TubeAccounts.key(this, p.id);
+        ActionSheet sh = new ActionSheet(this, t(R.string.tube_acct_for, p.name));
+        for (final TubeAccounts.Account a : accounts) {
+            boolean twin = false;   // two accounts with the same name: tell them apart
+            for (TubeAccounts.Account o : accounts) twin |= o != a && TextUtils.equals(o.name, a.name);
+            String label = twin && !TextUtils.isEmpty(a.sub) ? a.name + " (" + a.sub + ")" : a.name;
+            sh.add((a.key.equals(cur) ? "\u2713 " : "") + label, Icon.PERSON, () -> setTubeAccount(p, accounts, a.key, a.name));
+        }
+        sh.add((TubeAccounts.GUEST.equals(cur) ? "\u2713 " : "") + t(R.string.tube_acct_guest), Icon.PERSON, () -> setTubeAccount(p, accounts, TubeAccounts.GUEST, ""));
+        sh.add((cur.isEmpty() ? "\u2713 " : "") + t(R.string.tube_acct_none), Icon.CLOSE, () -> setTubeAccount(p, accounts, "", ""));
+        sh.show();
+    }
+
+    /** Saves the choice, then goes back to the list of profiles for the next one. */
+    private void setTubeAccount(NuvioProfiles.Profile p, List<TubeAccounts.Account> accounts, String key, String name) {
+        TubeAccounts.set(this, p.id, key, name);
+        refreshMenuValues();
+        if (profiles != null && profiles.size() > 1) pickTubeProfile(accounts);
     }
 
     private void pickNuvio() {
@@ -3861,6 +3934,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             if (ProfilePrefs.get(this).hasProfile() && !TextUtils.isEmpty(cwOwner))
                 menuPanel.addView(profileSettingsRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            if (NuvioProfiles.active(profiles) != null && TubeAccounts.installed(this))
+                menuPanel.addView(tubeAccountRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             // Nuvio Beacon shows beacon's Slate badges on streams when a profile has no badge link of its own
             menuPanel.addView(toggleButton(Icon.NUVIO, t(R.string.beacon_badges), t(R.string.beacon_badges_sub), NuvioProfiles.P_BADGES, true),
                     lp(U.MATCH, V.dp(48), 0, 0, 0, 14));

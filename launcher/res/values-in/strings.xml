@@ -686,4 +686,10 @@
     <string name="ss_src_none">Belum ada yang bisa dipilih. Buka Nuvio Beacon sekali lalu coba lagi.</string>
     <string name="ss_src_amb">Katalog Mode Ambient Nuvio</string>
     <string name="ss_src_music">Musik yang diputar</string>
+    <string name="tube_acct">Akun LumiTube</string>
+    <string name="tube_acct_for">Akun LumiTube untuk %1$s</string>
+    <string name="tube_acct_guest">Tamu</string>
+    <string name="tube_acct_none">Jangan ubah</string>
+    <string name="tube_acct_sign_in">Masuk ke akun di LumiTube dulu</string>
+    <string name="tube_acct_update">Perbarui LumiTube dulu, lalu coba lagi</string>
 </resources>
