@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("A fuller screensaver", "Dec 27", "Titles from your streaming services now show in the screensaver by default", null,
+                    Icon.EYE, "There's something to look at from the start, even before Nuvio is set up",
+                    Icon.CHECK, "If you've already switched them on or off, your choice stays. Change it in Menu > Screensaver > Screensaver shows"),
             new Entry("Browse the screensaver", "Dec 26", "Left and Right now change the screensaver's picture", null,
                     Icon.EYE, "Press Right for the next picture or Left to go back to the ones before; the slideshow carries on from there",
                     Icon.CHECK, "A short line at the bottom of the screensaver shows what each button does"),
