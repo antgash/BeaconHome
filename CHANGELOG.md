@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## A fuller screensaver
+
+**Dec 27** · Titles from your streaming services now show in the screensaver by default
+
+- There's something to look at from the start, even before Nuvio is set up
+- If you've already switched them on or off, your choice stays. Change it in Menu > Screensaver > Screensaver shows
+
 ## Browse the screensaver
 
 **Dec 26** · Left and Right now change the screensaver's picture
