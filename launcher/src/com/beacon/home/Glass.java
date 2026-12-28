@@ -24,7 +24,7 @@ import java.util.List;
  * blurred while drawing: each backdrop is shrunk to a tiny picture and blurred once, off the main thread, and every
  * surface paints the piece of it that sits behind itself, under its own fill. To the GPU that's one small picture per
  * pill. With no backdrop up, surfaces look as they do without blur.
- * Used by the HeroWall that has it switched on (Home's); surfaces in dialogs and other screens never blur.
+ * Used by the HeroWall that has it switched on (Home's). Of what's in dialogs over Home only menu panels blur; other screens never do.
  */
 final class Glass {
     /** The blurred copy covers the whole screen at this size; 10 screen pixels to one on a 1080p TV. */
@@ -170,6 +170,22 @@ final class Glass {
         return Math.max(0f, Math.min(1f, (l - 120f) / 70f));
     }
 
+    /** The average colour behind part of Home (fractions of the screen), or 0 when c isn't Home or there's no backdrop. */
+    static int average(android.content.Context c, float l, float t, float r, float b) {
+        Glass g = current;
+        if (g == null || g.shown == null || g.wall.getContext() != c) return 0;
+        int x0 = Math.round(l * BW), y0 = Math.round(t * BH), w = Math.round(r * BW) - x0, h = Math.round(b * BH) - y0;
+        int[] px = new int[w * h];
+        g.shown.getPixels(px, 0, w, x0, y0, w, h);
+        long sr = 0, sg = 0, sb = 0;
+        for (int p : px) {   // still fading in: over black
+            int a = p >>> 24;
+            sr += ((p >> 16) & 255) * a / 255; sg += ((p >> 8) & 255) * a / 255; sb += (p & 255) * a / 255;
+        }
+        int n = px.length;
+        return Color.rgb((int) (sr / n), (int) (sg / n), (int) (sb / n));
+    }
+
     private static float luma(Bitmap b, int x0, int x1) {
         float sum = 0;
         int n = 0;
@@ -232,32 +248,48 @@ final class Glass {
         private boolean listed;
         private Glass in;
 
-        Backing(Drawable owner) { this.owner = owner; }
+        private final boolean popups;
+        private final int[] win = new int[2], wallWin = new int[2];
+
+        Backing(Drawable owner) { this(owner, false); }
+
+        /** popups: also blurs from a dialog's window over Home, not just inside Home's own. */
+        Backing(Drawable owner, boolean popups) { this.owner = owner; this.popups = popups; }
 
         private View host() {
             Object c = owner.getCallback();
             return c instanceof View ? (View) c : null;
         }
 
-        void draw(Canvas c, RectF r, float radius) {
+        /** False: there was no backdrop to draw. */
+        boolean draw(Canvas c, RectF r, float radius) {
             Glass g = current;
             View v = host();
-            if (g == null || v == null || v.getRootView() != g.wall.getRootView()) return;
+            if (g == null || v == null) return false;
+            boolean inside = v.getRootView() == g.wall.getRootView();
+            if (!inside && !(popups && v.getContext() == g.wall.getContext())) return false;
             if (!listed || in != g) { g.backings.add(this); listed = true; in = g; }
             locate(v, g.at);
             x = g.at[0]; y = g.at[1]; scale = g.at[2];
-            if (g.shown == null || scale <= 0) return;
+            if (g.shown == null || scale <= 0) return false;
             if (of != g.shown) {
                 of = g.shown;
                 shader = new BitmapShader(of, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
             }
             locate(g.wall, g.wallAt);
             place.setScale(g.wall.getWidth() / (float) BW, g.wall.getHeight() / (float) BH);
-            place.postTranslate(g.wallAt[0] - x, g.wallAt[1] - y);
+            float dx = 0, dy = 0;
+            if (!inside) {   // positions are in each window, so add where the windows are
+                v.getRootView().getLocationOnScreen(win);
+                g.wall.getRootView().getLocationOnScreen(wallWin);
+                dx = wallWin[0] - win[0]; dy = wallWin[1] - win[1];
+            }
+            place.postTranslate(g.wallAt[0] + dx - x, g.wallAt[1] + dy - y);
             place.postScale(1f / scale, 1f / scale);
             shader.setLocalMatrix(place);
             p.setShader(shader);
             c.drawRoundRect(r, radius, radius, p);
+            return true;
         }
     }
 
@@ -273,6 +305,38 @@ final class Glass {
             r.set(getBounds());
             back.draw(c, r, Math.min(radius, Math.min(r.width(), r.height()) / 2f));
             super.draw(c);
+            Edge.draw(c, getBounds(), radius);
+        }
+    }
+
+    /**
+     * A menu panel over Home: the blurred backdrop under the surface's fill, as bright as on Home although the rest of
+     * it is dimmed behind the menu. Nothing else shows through. With no backdrop it's solid.
+     */
+    static final class Panel extends GradientDrawable {
+        private final Backing back = new Backing(this, true);
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+        private final float radius, dim;
+        private final int fill;
+
+        Panel(float radius, int solid, int fill, float dim) {
+            this.radius = radius;
+            this.fill = fill;
+            this.dim = dim;
+            setColor(solid | 0xFF000000);   // opaque, so the view keeps its shadow
+            setCornerRadius(radius);
+        }
+
+        @Override public void draw(Canvas c) {
+            super.draw(c);   // also what's under a backdrop that is still fading in
+            r.set(getBounds());
+            float k = Math.min(radius, Math.min(r.width(), r.height()) / 2f);
+            if (back.draw(c, r, k)) {
+                p.setColor(fill);
+                c.drawRoundRect(r, k, k, p);
+                if (dim > 0f) { p.setColor(Math.round(255 * dim) << 24); c.drawRoundRect(r, k, k, p); }
+            }
             Edge.draw(c, getBounds(), radius);
         }
     }

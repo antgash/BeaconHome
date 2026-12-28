@@ -45,12 +45,13 @@ final class ActionSheet {
         Window w = d.getWindow();
         if (w != null) w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 
+        V.matchPopup(act);
         LinearLayout col = new LinearLayout(act);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
-        col.setBackground(V.raised(V.MENU_PANEL, 18));
+        col.setBackground(V.panel(18));
 
-        TextView t = V.text(act, title, 10, 500, U.alpha(V.TEXT, 0.65f));
+        TextView t = V.text(act, title, 10, 500, U.alpha(V.TEXT, 0.8f));
         V.ellipsize(t);
         t.setPadding(V.dp(8), V.dp(4), 0, V.dp(6));
         col.addView(t, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
@@ -66,7 +67,7 @@ final class ActionSheet {
             row.setPadding(V.dp(11), 0, V.dp(11), 0);
             row.setFocusable(true);
             row.setFocusableInTouchMode(true);
-            row.setBackground(V.shape(0, 25, 0));
+            row.setBackground(V.raised(V.MENU_ROW, 17));
             Icon ic = new Icon(act, icons.get(i));
             ic.setColor(V.TEXT);
             row.addView(ic, new LinearLayout.LayoutParams(V.dp(12), V.dp(12)));
@@ -75,7 +76,7 @@ final class ActionSheet {
             lp.leftMargin = V.dp(8);
             row.addView(lt, lp);
             row.setOnFocusChangeListener((v, has) -> {
-                row.setBackground(V.shape(has ? V.TEXT : 0, 25, 0));
+                row.setBackground(has ? V.shape(V.TEXT, 17, 0) : V.raised(V.MENU_ROW, 17));
                 V.tint(row, has ? V.INK : V.TEXT);
             });
             row.setOnClickListener(v -> { Sfx.select(); d.dismiss(); run.run(); });

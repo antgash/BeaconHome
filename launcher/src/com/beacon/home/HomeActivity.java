@@ -1455,7 +1455,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         row.setPadding(V.dp(12), 0, V.dp(12), 0);
         row.setFocusable(true);
         row.setFocusableInTouchMode(true);
-        row.setBackground(V.shape(0, 25, 0));
+        row.setBackground(V.raised(V.MENU_ROW, 18));
         final TextView name = V.text(this, label, 12, 600, V.TEXT);
         V.ellipsize(name);
         row.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
@@ -1785,7 +1785,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         LinearLayout col = U.col(this);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
-        TextView title = V.text(this, t(U.beaconBuild(list.get(0).pkg) ? R.string.profiles_nb : R.string.profiles_nuvio), 10, 500, U.alpha(V.TEXT, 0.65f));
+        TextView title = V.text(this, t(U.beaconBuild(list.get(0).pkg) ? R.string.profiles_nb : R.string.profiles_nuvio), 10, 500, U.alpha(V.TEXT, 0.8f));
         title.setPadding(V.dp(8), V.dp(4), 0, V.dp(6));
         col.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
@@ -1796,7 +1796,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             row.setPadding(V.dp(6), 0, V.dp(12), 0);
             row.setFocusable(true);
             row.setFocusableInTouchMode(true);
-            row.setBackground(V.shape(0, 25, 0));
+            row.setBackground(V.raised(V.MENU_ROW, 20));
 
             ProfileFace face = new ProfileFace(this, 28);
             face.paint(p);
@@ -1893,7 +1893,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private boolean checkUnseen;
 
     /** Something is open over Home: the beacon menu or the control center. */
-    private boolean overlayUp() { return menuOpen || cc.isOpen(); }
+    boolean overlayUp() { return menuOpen || cc.isOpen(); }
 
     int pillWidth() { return menuPill == null ? V.dp(125) : menuPill.getWidth(); }
 
@@ -2041,7 +2041,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         LinearLayout col = U.col(this);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
-        TextView title = V.text(this, t(R.string.inputs), 10, 500, U.alpha(V.TEXT, 0.65f));
+        TextView title = V.text(this, t(R.string.inputs), 10, 500, U.alpha(V.TEXT, 0.8f));
         title.setPadding(V.dp(8), V.dp(4), 0, V.dp(6));
         col.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
@@ -2061,10 +2061,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             row.setPadding(V.dp(6), 0, V.dp(12), 0);
             row.setFocusable(true);
             row.setFocusableInTouchMode(true);
-            row.setBackground(V.shape(0, 25, 0));
+            row.setBackground(V.raised(V.MENU_ROW, 20));
 
             final FrameLayout face = new FrameLayout(this);
-            face.setBackground(V.shape(V.GLASS_STRONG, 14, 0));
+            face.setBackground(V.shape(0x22FFFFFF, 14, 0));
             V.circle(face);
             int type = in.info.getType();
             final Icon glyph = new Icon(this, type == TvInputInfo.TYPE_HDMI ? Icon.HDMI : in.app ? Icon.PLAY : type == TvInputInfo.TYPE_TUNER ? Icon.ANTENNA : Icon.INPUT);
@@ -2108,7 +2108,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         LinearLayout col = U.col(this);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
-        TextView title = V.text(this, t(R.string.cc_power), 10, 500, U.alpha(V.TEXT, 0.65f));
+        TextView title = V.text(this, t(R.string.cc_power), 10, 500, U.alpha(V.TEXT, 0.8f));
         title.setPadding(V.dp(8), V.dp(4), 0, V.dp(6));
         col.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
@@ -2123,7 +2123,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             row.setPadding(V.dp(14), 0, V.dp(12), 0);
             row.setFocusable(true);
             row.setFocusableInTouchMode(true);
-            row.setBackground(V.shape(0, 20, 0));
+            row.setBackground(V.raised(V.MENU_ROW, 20));
             Icon glyph = new Icon(this, icons[i]);
             glyph.setColor(V.TEXT);
             row.addView(glyph, new LinearLayout.LayoutParams(V.dp(16), V.dp(16)));
@@ -2180,16 +2180,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void showMenu(boolean instant) {
         if (menuOpen || ambient) return;
         menuOpen = true;
+        V.matchMenu(this);
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         sv.setFillViewport(false);
         menuPanel = U.col(this);
         menuPanel.setPadding(V.dp(16), V.dp(16), V.dp(16), V.dp(16));
         sv.addView(menuPanel, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
-        // The whole panel uses the chosen surface, solid: smoke is near-black and slate a lifted
-        // grey-blue card, both with a soft shadow; all three have the soft raised edge.
-        sv.setBackground(V.raised(V.MENU_PANEL, 26));
-        if (V.surface != 0) sv.setElevation(V.dpf(10));
+        // The whole panel is the chosen surface, like Home's pills; its rows are solid in the same colour.
+        sv.setBackground(V.panel(26));
+        sv.setElevation(V.dpf(10));
         sv.setClipToOutline(true);
         int top = ControlCenter.top();   // it takes the control center's place
         FrameLayout.LayoutParams lp = U.flp(V.dp(330), U.WRAP, Gravity.TOP | Gravity.START);
@@ -3632,7 +3632,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         String title = "beacon";
         for (int i = 0; i < titles.length; i += 2) if (titles[i].equals(page)) title = titles[i + 1];
         menuPanel.addView(V.text(this, title, 24, 800, V.TEXT));
-        menuPanel.addView(V.dim(V.caps(this, page == null ? t(R.string.homescreen_settings) : "beacon", 9, V.TEXT), 0.55f), lp(U.WRAP, U.WRAP, 0, 2, 0, 14));
+        menuPanel.addView(V.dim(V.caps(this, page == null ? t(R.string.homescreen_settings) : "beacon", 9, V.TEXT), 0.75f), lp(U.WRAP, U.WRAP, 0, 2, 0, 14));
 
         if (page == null) {
             // Six pages, one subject each; the line under each says what it's set to now
@@ -3643,7 +3643,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             addHubRow("system", Icon.GEAR, t(R.string.page_system), systemSub(), 8);
             addHubRow("updates", Icon.DOWNLOAD, t(R.string.page_apps), updatesSub().toString(), 14);
             menuFirst = menuKeyed.get("look");
-            menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  ·  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 0));
+            menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  ·  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.7f), lp(U.WRAP, U.WRAP, 4, 0, 0, 0));
             return;
         }
 
@@ -3857,7 +3857,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private TextView menuLabel(String t) {
-        TextView v = V.dim(V.caps(this, t, 8, V.TEXT), 0.55f);
+        TextView v = V.dim(V.caps(this, t, 8, V.TEXT), 0.75f);
         v.setLetterSpacing(0.12f);
         v.setPadding(0, 0, 0, V.dp(6));
         return v;
@@ -4307,12 +4307,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             prefs.edit().putString("theme_mode", THEME_MODES[i]).apply();
             setThemeOpen(i == 2, true);
         }, false);
-        // A solid panel-coloured cover sits under the option so nothing of the circles shows through it.
+        // The option is solid, so the circles only show above it.
         final FrameLayout wrap = new FrameLayout(this);
         themeWrap = wrap;
-        View cover = new View(this);
-        cover.setBackgroundColor(V.MENU_PANEL);
-        wrap.addView(cover, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         wrap.addView(themeOption, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         FrameLayout.LayoutParams op = new FrameLayout.LayoutParams(U.MATCH, V.dp(48));
         box.addView(wrap, op); // added last, so it covers the lower half of the circles
@@ -6167,7 +6164,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setSingleLine(true);
         t.setGravity(Gravity.CENTER);
         t.setPadding(V.dp(14), V.dp(8), V.dp(14), V.dp(8));
-        t.setBackground(V.raised(V.MENU_PANEL, 14));
+        t.setBackground(V.panel(14));
         t.setElevation(V.dpf(6));
         t.setAlpha(0f);
         rearrangeHint = t;
