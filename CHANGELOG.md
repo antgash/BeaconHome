@@ -4,13 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
-## Shared or Unique profiles
+## Shared or Personal profiles
 
 **Dec 27** · Profile settings is now a simple choice for each profile
 
 - Shared: the profile looks the same as your other Shared profiles, and a change made in one shows in all of them
-- Unique: its appearance, language, sounds, dock and Home rows are its own, and changes in other profiles don't touch it
-- Switch back to Shared any time; Unique brings the profile's own settings back. Change it in Menu > Profiles > Profile settings
+- Personal: its appearance, language, sounds, dock and Home rows are its own, and changes in other profiles don't touch it
+- Switch back to Shared any time; Personal brings the profile's own settings back. Change it in Menu > Profiles > Profile settings
 
 ## A tidier menu
 
