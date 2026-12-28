@@ -3,12 +3,15 @@ package com.beacon.home;
 import android.graphics.Bitmap;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
+import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.util.LruCache;
 
@@ -17,6 +20,7 @@ import android.util.LruCache;
  * thin dark one along the bottom and a soft shadow underneath. Icon tiles inside a surface stay flat.
  * Each corner size is painted once into a small picture, which is then stretched around every surface of that size,
  * so drawing it costs a few small pictures and no blur. The shadow falls outside the surface and never shows through it.
+ * The apps on the dock have a stronger one of their own (Tile), so they stand out from the dock they sit on.
  */
 final class Edge {
     private Edge() {}
@@ -32,11 +36,14 @@ final class Edge {
     private static final RectF dst = new RectF();
 
     /** Draws the edge around a surface with these bounds. UI thread only. */
-    static void draw(Canvas c, Rect b, float radius) {
+    static void draw(Canvas c, Rect b, float radius) { draw(c, b, radius, false); }
+
+    private static void draw(Canvas c, Rect b, float radius, boolean tile) {
         if (b.width() < 4 || b.height() < 4) return;
         int r = (int) Math.min(radius, Math.min(b.width(), b.height()) / 2f);
-        Bitmap m = cache.get(r);
-        if (m == null) cache.put(r, m = paint(r));
+        int key = tile ? -r : r;
+        Bitmap m = cache.get(key);
+        if (m == null) cache.put(key, m = paint(r, tile));
         int room = V.dp(ROOM), n = (m.getWidth() - 1) / 2; // a corner is n wide; one pixel between them stretches
         int inX = Math.min(n - room, b.width() / 2), inY = Math.min(n - room, b.height() / 2);
         for (int row = 0; row < 3; row++) {
@@ -56,23 +63,26 @@ final class Edge {
     }
 
     /** The edge of the smallest surface with this corner radius (px). */
-    private static Bitmap paint(int r) {
+    private static Bitmap paint(int r, boolean tile) {
         int room = V.dp(ROOM), n = room + Math.max(r, V.dp(3)), size = 2 * n + 1;
         RectF body = new RectF(room, room, size - room, size - room);
         Paint cut = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(out);
-        RectF low = new RectF(body);
-        low.offset(0, V.dpf(2));
-        c.drawRoundRect(low, r, r, blurred(0x52000000, 2.5f));
+        if (tile) {
+            shadow(c, body, r, 2.5f, blurred(0x80000000, 2.25f));
+            shadow(c, body, r, 1f, blurred(0x73000000, 0.5f));
+        } else {
+            shadow(c, body, r, 2f, blurred(0x52000000, 2.5f));
+        }
         cut.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
         c.drawRoundRect(body, r, r, cut);
 
         Bitmap in = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas ic = new Canvas(in);
-        ic.drawPath(around(body, r, size, V.dpf(0.75f)), blurred(0x3DFFFFFF, 0.25f));
-        ic.drawPath(around(body, r, size, -V.dpf(1)), blurred(0x3D000000, 0.5f));
+        ic.drawPath(around(body, r, size, V.dpf(tile ? 1f : 0.75f)), tile ? blurred(0x66FFFFFF, 0.375f) : blurred(0x3DFFFFFF, 0.25f));
+        ic.drawPath(around(body, r, size, -V.dpf(tile ? 1.5f : 1f)), tile ? blurred(0x80000000, 0.75f) : blurred(0x3D000000, 0.5f));
         cut.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
         Bitmap mask = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         new Canvas(mask).drawRoundRect(body, r, r, new Paint(Paint.ANTI_ALIAS_FLAG));
@@ -81,6 +91,12 @@ final class Edge {
         in.recycle();
         mask.recycle();
         return out;
+    }
+
+    private static void shadow(Canvas c, RectF body, float r, float downDp, Paint p) {
+        RectF low = new RectF(body);
+        low.offset(0, V.dpf(downDp));
+        c.drawRoundRect(low, r, r, p);
     }
 
     /** Everything outside the surface once it has moved by dy: what's left of it inside the surface is a crescent. */
@@ -100,6 +116,31 @@ final class Edge {
         float radius = (V.dpf(sigmaDp) - 0.5f) / 0.57735f; // Android's blur radius for this softness
         if (radius > 0.1f) p.setMaskFilter(new BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL));
         return p;
+    }
+
+    /**
+     * The raised edge of an app on the dock, as the foreground of the view that holds its picture. That view must not clip
+     * itself, or the shadow around it is lost: round the picture inside it instead.
+     */
+    static final class Tile extends Drawable {
+        private final float radius;
+        private final int inset;
+        private final Rect at = new Rect();
+
+        /** The picture's corner radius, and how far inside the view it sits. */
+        Tile(float radiusDp, float insetDp) {
+            radius = V.dpf(radiusDp);
+            inset = V.dp(insetDp);
+        }
+
+        @Override public void draw(Canvas c) {
+            at.set(getBounds());
+            at.inset(inset, inset);
+            Edge.draw(c, at, radius, true);
+        }
+        @Override public void setAlpha(int alpha) {}
+        @Override public void setColorFilter(ColorFilter cf) {}
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
     /** A solid surface with the raised edge. */

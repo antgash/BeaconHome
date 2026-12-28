@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Raised apps on the dock", "Dec 28", "Each app on the dock stands out from it", null,
+                    Icon.APPS, "A line of light along the top, a darker one along the bottom and a small shadow around every app, on Pills, Circles and Cards"),
             new Entry("Soft edges", "Dec 28", "Pills, docks and menus look gently raised", null,
                     Icon.ORBIT, "A thin line of light along the top and a soft shadow underneath, on Frosted glass, Smoke and Slate alike"),
             new Entry("Skip songs from the screensaver", "Dec 28", "Left and Right open the music controls, ready to skip", null,
