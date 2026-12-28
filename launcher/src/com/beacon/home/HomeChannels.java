@@ -7,6 +7,9 @@ import android.media.tv.TvContract;
 import android.text.TextUtils;
 import android.util.Log;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -43,9 +46,9 @@ final class HomeChannels {
 
     static boolean isChannel(String src) { return src != null && src.startsWith(PREFIX); }
 
-    /** Every home-screen row that has something in it, grouped by app. Not beacon's own; Nuvio's are fine. */
-    static List<Channel> list(Context c) {
-        Map<Long, Channel> byId = new LinkedHashMap<>();
+    /** The Home screen rows apps have made, empty ones too; [only]: just the one saved as that. In the order they were made. */
+    private static List<Channel> channels(Context c, String only) {
+        List<Channel> out = new ArrayList<>();
         Map<String, String> labels = new HashMap<>();
         PackageManager pm = c.getPackageManager();
         try (Cursor cur = c.getContentResolver().query(TvContract.Channels.CONTENT_URI,
@@ -61,6 +64,7 @@ final class HomeChannels {
                 ch.name = cur.getString(2);
                 ch.link = cur.getString(4);
                 if (TextUtils.isEmpty(ch.pkg) || ch.pkg.equals(c.getPackageName())) continue;
+                if (only != null && !only.startsWith(PREFIX + ch.pkg + "/")) continue;
                 if (!labels.containsKey(ch.pkg)) {
                     String l;
                     try { l = pm.getApplicationLabel(pm.getApplicationInfo(ch.pkg, 0)).toString(); }
@@ -70,12 +74,21 @@ final class HomeChannels {
                 ch.app = labels.get(ch.pkg);
                 if (ch.app == null) continue;
                 if (TextUtils.isEmpty(ch.name)) ch.name = ch.app;
-                byId.put(ch.id, ch);
+                if (only == null || ch.src().equals(only)) out.add(ch);
             }
         } catch (Throwable t) {
             Log.w(TAG, "channels", t);
-            return new ArrayList<>();
+            out.clear();
         }
+        java.util.Collections.sort(out, (a, b) -> Long.compare(a.id, b.id));
+        return out;
+    }
+
+    /** Every home-screen row that has something in it, grouped by app. Not beacon's own; Nuvio's are fine. */
+    static List<Channel> list(Context c) {
+        Map<Long, Channel> byId = new LinkedHashMap<>();
+        for (Channel ch : channels(c, null)) byId.put(ch.id, ch);
+        if (byId.isEmpty()) return new ArrayList<>();
         try (Cursor cur = c.getContentResolver().query(TvContract.PreviewPrograms.CONTENT_URI,
                 new String[] {TvContract.PreviewPrograms.COLUMN_CHANNEL_ID}, null, null, null)) {
             if (cur != null) while (cur.moveToNext()) {
@@ -99,6 +112,10 @@ final class HomeChannels {
         final List<Nuvio.Item> items = new ArrayList<>();
         /** Titles past the limit: how many, and the first one's picture for the "See all" tile. */
         int more;
+        /** LumiTube: whose account the titles are for (TubeAccounts.rowOwner), 0 when it doesn't say. */
+        int owner;
+        /** Read back from storage instead of from the app. */
+        boolean saved;
         final List<String> moreArt = new ArrayList<>();
         String sig() {
             StringBuilder sb = new StringBuilder(channel == null ? "-" : channel.src());
@@ -106,6 +123,71 @@ final class HomeChannels {
             for (String a : moreArt) sb.append('|').append(a);
             for (Nuvio.Item it : items) sb.append('|').append(it.key()).append('#').append(it.cardArt());
             return sb.toString();
+        }
+    }
+
+    // --- the last row of each LumiTube account, kept as a small file so a profile change shows it straight away
+
+    private static java.io.File file(Context c, String src, int owner) {
+        return new java.io.File(c.getFilesDir(), "row_" + Integer.toHexString(src.hashCode()) + "_" + Integer.toHexString(owner) + ".json");
+    }
+
+    private static String savedSig;   // on U.ROWS only
+
+    /** Keeps this row for its account. Off the main thread. */
+    static void save(Context c, String src, Row r) {
+        if (r.owner == 0 || r.channel == null || r.items.isEmpty() || r.saved) return;
+        String now = r.owner + "@" + src + "@" + r.sig();
+        if (now.equals(savedSig)) return;   // written already
+        try {
+            JSONArray items = new JSONArray();
+            for (Nuvio.Item it : r.items) items.put(new JSONObject().put("title", it.title).put("episode", it.episode)
+                    .put("poster", it.poster).put("thumb", it.thumb).put("intent", it.intentUri).put("aspect", it.posterAspect)
+                    .put("duration", it.durationMs).put("position", it.positionMs));
+            String out = new JSONObject().put("more", r.more).put("moreArt", r.moreArt.isEmpty() ? null : r.moreArt.get(0)).put("items", items).toString();
+            java.io.File f = file(c, src, r.owner), tmp = new java.io.File(f.getPath() + ".part");
+            try (java.io.OutputStream os = new java.io.FileOutputStream(tmp)) { os.write(out.getBytes("UTF-8")); }
+            if (tmp.renameTo(f)) savedSig = now; else tmp.delete();
+        } catch (Throwable t) {
+            Log.w(TAG, "save row", t);
+        }
+    }
+
+    /** The row last seen for an account, or null. [ch]: the app's row as it is now. Off the main thread. */
+    static Row saved(Context c, String src, int owner, Channel ch, int max) {
+        java.io.File f = file(c, src, owner);
+        if (ch == null || !f.exists()) return null;
+        try (java.io.InputStream in = new java.io.FileInputStream(f)) {
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
+            JSONObject o = new JSONObject(b.toString("UTF-8"));
+            Row r = new Row();
+            r.channel = ch;
+            r.owner = owner;
+            r.saved = true;
+            r.more = o.optInt("more");
+            if (o.has("moreArt")) r.moreArt.add(o.getString("moreArt"));
+            JSONArray items = o.getJSONArray("items");
+            for (int i = 0; i < items.length() && i < max; i++) {
+                JSONObject j = items.getJSONObject(i);
+                Nuvio.Item it = new Nuvio.Item();
+                it.pkg = ch.pkg;
+                it.channel = ch.name;
+                it.title = j.getString("title");
+                it.episode = j.has("episode") ? j.getString("episode") : null;
+                it.poster = j.has("poster") ? j.getString("poster") : null;
+                it.thumb = j.has("thumb") ? j.getString("thumb") : null;
+                it.intentUri = j.has("intent") ? j.getString("intent") : null;
+                it.posterAspect = (float) j.optDouble("aspect");
+                it.durationMs = j.optLong("duration");
+                it.positionMs = j.optLong("position");
+                r.items.add(it);
+            }
+            return r.items.isEmpty() ? null : r;
+        } catch (Throwable t) {
+            Log.w(TAG, "saved row", t);
+            return null;
         }
     }
 
@@ -125,13 +207,21 @@ final class HomeChannels {
 
     /** The chosen row's titles, in the app's order, at most [max]. Runs on a background thread. */
     static Row load(Context c, String src, int max) {
+        // Only this row's titles are read: counting every app's titles first made Home wait for nothing.
+        if (isChannel(src)) for (Channel ch : channels(c, src)) {
+            Row r = load(c, ch, max);
+            if (r.channel != null) return r;
+        }
+        return new Row();
+    }
+
+    private static Row load(Context c, Channel ch, int max) {
         Row r = new Row();
-        if (!isChannel(src)) return r;
-        for (Channel ch : list(c)) if (ch.src().equals(src)) { r.channel = ch; break; }
-        if (r.channel == null) return r;
+        r.channel = ch;
         try (Cursor cur = c.getContentResolver().query(TvContract.buildPreviewProgramsUriForChannel(r.channel.id),
                 null, null, null, null)) {
-            if (cur != null) {
+            if (cur == null || cur.getCount() == 0) r.channel = null;   // nothing in it: the same as gone
+            else {
                 List<Nuvio.Item> all = new ArrayList<>();
                 List<Long> weights = new ArrayList<>();
                 while (cur.moveToNext()) {
@@ -147,6 +237,7 @@ final class HomeChannels {
                 for (int i = 0; i < idx.length; i++) idx[i] = i;
                 java.util.Arrays.sort(idx, (a, b) -> Long.compare(weights.get(b), weights.get(a)));
                 for (Integer i : idx) {
+                    if (r.items.isEmpty()) r.owner = (int) all.get(i).flag;
                     if (r.items.size() < max) { r.items.add(all.get(i)); continue; }
                     r.more++;
                     if (r.moreArt.isEmpty()) r.moreArt.add(all.get(i).cardArt());

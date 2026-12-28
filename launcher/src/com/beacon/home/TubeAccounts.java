@@ -69,6 +69,23 @@ final class TubeAccounts {
     /** The account key tied to a profile: "" = none (LumiTube is left alone), {@link #GUEST}, or an account. */
     static String key(Context c, int profile) { return U.prefs(c).getString(P_KEY + profile, ""); }
 
+    /**
+     * The number LumiTube puts on its Home screen titles for the account tied to a profile (BeaconAccountKey there),
+     * or 0 when none is tied.
+     */
+    static int rowOwner(Context c, int profile) {
+        String key = key(c, profile);
+        if (key.isEmpty()) return 0;
+        int h = key.hashCode();
+        return h == 0 ? 1 : h;
+    }
+
+    /** LumiTube has already been changed to this profile's account, so there's nothing to wait for. */
+    static boolean done(Context c, int profile) { return (profile + ":" + key(c, profile)).equals(U.prefs(c).getString(P_DONE, null)); }
+
+    /** Whether this streaming row choice is one of LumiTube's rows. */
+    static boolean isRow(String src) { return src != null && src.startsWith(HomeChannels.PREFIX + NuvioBeaconInstaller.SMARTTUBE.pkg + "/"); }
+
     /** The tied account's name as it was when picked ("" for none and guest). */
     static String name(Context c, int profile) { return U.prefs(c).getString(P_NAME + profile, ""); }
 

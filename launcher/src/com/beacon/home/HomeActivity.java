@@ -132,11 +132,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * Nuvio rewrites its home-screen rows in the TV provider when you switch profile. Watching that
      * provider lets Continue Watching follow the change at once, with no need to reopen Nuvio first.
      */
-    private final Runnable nuvioReload = () -> { loadNuvio(true); loadChannelRow(); };
+    private final Runnable nuvioReload = () -> loadNuvio(true);
+    private final Runnable chReload = this::loadChannelRow;
     private final android.database.ContentObserver nuvioObserver = new android.database.ContentObserver(U.MAIN) {
         @Override public void onChange(boolean selfChange) {
             nuvioAt = 0; // stale: reload now if Home is showing, otherwise as soon as it comes back
             if (!started) return;
+            // Another app's row in the streaming row: soon after its last change, since only a real change redraws it
+            U.MAIN.removeCallbacks(chReload);
+            U.MAIN.postDelayed(chReload, 300);
             U.MAIN.removeCallbacks(nuvioReload);
             // Nuvio writes the rows in a burst; wait for it to finish. Just after a profile switch it rewrites them
             // in several bursts over a few seconds, so wait longer then and redraw once instead of every time.
@@ -675,6 +679,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.MAIN.removeCallbacks(profileReload);
         U.MAIN.removeCallbacks(profileRetry);
         U.MAIN.removeCallbacks(nuvioReload);
+        U.MAIN.removeCallbacks(chReload);
         prefs.unregisterOnSharedPreferenceChangeListener(this);
         try { unregisterReceiver(wakeRx); } catch (Throwable ignored) {}
         try { unregisterReceiver(pkgRx); } catch (Throwable ignored) {}
@@ -1855,11 +1860,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** Switches LumiTube to the account tied to the active profile. Only for an answer from Nuvio itself, never a remembered one. */
+    /** LumiTube is changing to this profile's account: its row is shown as last seen until the new videos are in. */
+    private void followTube(int profile) {
+        boolean done = TubeAccounts.done(this, profile);
+        TubeAccounts.follow(this, profile);
+        int want = TubeAccounts.rowOwner(this, profile);
+        if (want == chWant) return;
+        chWant = want;
+        chBefore = done ? want : chProvider;   // done: LumiTube changed earlier on, so what it shows is right
+        if (TubeAccounts.isRow(prefs.getString(NuvioCollections.P_SRC, ""))) loadChannelRow();
+    }
+
     private void followTubeAccount(NuvioProfiles.Profile p) {
         if (p == null) return;
         // Just after a switch from beacon, Nuvio can still report the old profile for a moment.
         if (switchingTo >= 0 && p.id != switchingTo && android.os.SystemClock.elapsedRealtime() < switchingUntil) return;
-        TubeAccounts.follow(this, p.id);
+        followTube(p.id);
     }
 
     /** "Follow Nuvio": the accent of the active profile's Nuvio theme (the colour Nuvio highlights with). */
@@ -1985,7 +2001,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     switchingTo = p.id;
                     switchingUntil = android.os.SystemClock.elapsedRealtime() + 5000;
                     useProfileSettings(p.id);
-                    TubeAccounts.follow(this, p.id);
+                    followTube(p.id);
                     syncCollectionProfile();
                     loadCollections();
                     paintProfileButton(p);
@@ -2951,7 +2967,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (list == null) return;
         if (list.size() == 1) { pickTubeAccountFor(list.get(0), accounts); return; }
         ActionSheet sh = new ActionSheet(this, t(R.string.tube_acct));
-        for (final NuvioProfiles.Profile p : list)
+        List<NuvioProfiles.Profile> order = new ArrayList<>(list);   // the profile in use first
+        java.util.Collections.sort(order, (x, y) -> Boolean.compare(y.id == activeProfileId, x.id == activeProfileId));
+        for (final NuvioProfiles.Profile p : order)
             sh.add(p.name + " \u00b7 " + tubeAccountLabel(p.id), Icon.PERSON, () -> pickTubeAccountFor(p, accounts));
         sh.show();
     }
@@ -2972,6 +2990,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void setTubeAccount(NuvioProfiles.Profile p, String key, String name) {
         TubeAccounts.set(this, p.id, key, name);
+        if (p.id == activeProfileId) followTube(p.id);
         refreshMenuValues();
     }
 
@@ -5968,18 +5987,49 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private HomeChannels.Row chRow;   // last read, for chRowSrc
     private String chRowSrc, chSig = "";
 
+    // LumiTube's row belongs to an account (TubeAccounts.rowOwner). After a profile change it takes LumiTube a few seconds
+    // to fetch the other account's videos; until then that account's last row, kept on storage, is shown. Main thread only.
+    private int chWant;       // the account the row should be for, 0 = any
+    private int chProvider;   // the account LumiTube's row was for when last read, 0 = not known
+    private int chBefore;     // the account it was for before the profile changed: ignored while waiting for chWant
+
     /** Reads the chosen row from the TV provider and redraws the streaming row if anything in it changed. */
-    private void loadChannelRow() {
+    private void loadChannelRow() { loadChannelRow(false); }
+
+    /** [sure]: an empty row is believed; otherwise it's read once more, in case the app is just rewriting it. */
+    private void loadChannelRow(final boolean sure) {
         if (!chMode()) return;
         final String src = prefs.getString(NuvioCollections.P_SRC, "");
         final int max = U.lowMem(this) ? HomeChannels.MAX_LOW_MEM : HomeChannels.MAX;
         final Context ac = getApplicationContext();
-        U.IO.execute(() -> {
-            final HomeChannels.Row r = HomeChannels.load(ac, src, max);
+        final int want = TubeAccounts.isRow(src) ? chWant : 0, before = chBefore;
+        U.ROWS.execute(() -> {
+            final HomeChannels.Row now = HomeChannels.load(ac, src, max);
+            if (TubeAccounts.isRow(src)) HomeChannels.save(ac, src, now);
+            // Still the previous profile's videos (or not known whose were there before): this profile's last ones instead
+            HomeChannels.Row last = want != 0 && now.owner != 0 && now.owner != want && (before == 0 || now.owner == before)
+                    ? HomeChannels.saved(ac, src, want, now.channel, max) : null;
+            final HomeChannels.Row r = last != null ? last : now;
             final String sig = src + "@" + r.sig();
             U.MAIN.post(() -> {
                 if (isFinishing() || !src.equals(prefs.getString(NuvioCollections.P_SRC, ""))) return;
+                if (TubeAccounts.isRow(src)) {
+                    if (want != chWant) return;   // the profile changed meanwhile: read again for that one
+                    if (now.owner != 0) chProvider = now.owner;
+                    if (chWant != 0 && chBefore == 0) chBefore = chProvider;
+                    if (chProvider == chWant) chBefore = chWant;   // it's there: from now on whatever LumiTube shows is right
+                    // Don't swap the videos under someone already choosing one
+                    if (!r.saved && chRow != null && chRow.saved && r.owner == chRow.owner && svcRow != null && svcRow.hasFocus()) {
+                        U.MAIN.removeCallbacks(chReload);
+                        U.MAIN.postDelayed(chReload, 3000);
+                        return;
+                    }
+                }
                 if (sig.equals(chSig) && src.equals(chRowSrc)) return; // nothing new
+                if (!sure && r.channel == null && chRow != null && chRow.channel != null && src.equals(chRowSrc)) {
+                    U.MAIN.postDelayed(() -> { if (!isDestroyed()) loadChannelRow(true); }, 1500);
+                    return;
+                }
                 chSig = sig;
                 chRow = r;
                 chRowSrc = src;
@@ -6002,6 +6052,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (row != null && row.channel != null) {
             for (Nuvio.Item it : row.items) addChannelTile(row.channel, it, tw, th);
             if (row.more > 0) addMoreTile(row, tw, th);
+            // The tiles use small copies, so the big pictures behind a focused title are fetched once the tiles are in
+            if (!lowMem && prefs.getBoolean(P_SVC_ART, true)) {
+                List<String> arts = new ArrayList<>();
+                for (Nuvio.Item it : row.items) if (!TextUtils.equals(it.art(), Img.tileUri(it.cardArt(), tw))) arts.add(it.art());
+                Img.prefetch(this, arts);
+            }
         }
     }
 
@@ -6022,7 +6078,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.addView(name, U.flp(U.MATCH, U.WRAP, Gravity.CENTER, 4, 0, 4, 0));
         final ImageView cover = V.image(this, ImageView.ScaleType.CENTER_CROP);
         t.addView(cover, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        Img.load(this, it.cardArt(), w, b -> { if (b != null) { cover.setImageBitmap(b); name.setVisibility(View.GONE); } });
+        Img.loadTile(this, it.cardArt(), w, b -> { if (b != null) { cover.setImageBitmap(b); name.setVisibility(View.GONE); } });
         final View ring = new View(this);
         ring.setBackground(new V.Glow(11, 0f, 1));
         ring.setAlpha(0f);
@@ -6061,7 +6117,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final ImageView pic = V.image(this, ImageView.ScaleType.CENTER_CROP);
         t.addView(pic, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         final String art = row.moreArt.isEmpty() ? null : row.moreArt.get(0);
-        if (art != null) Img.load(this, art, tw, b -> { if (b != null) pic.setImageBitmap(b); });
+        if (art != null) Img.loadTile(this, art, tw, b -> { if (b != null) pic.setImageBitmap(b); });
         View shade = new View(this);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[] {0x730A0A10, 0xD90A0A10}));
         t.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
