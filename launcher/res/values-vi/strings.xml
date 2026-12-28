@@ -691,5 +691,9 @@
     <string name="cc_power">Nguồn</string>
     <string name="cc_sleep">Ngủ</string>
     <string name="cc_power_off">Tắt máy</string>
+    <string name="pw_need">beacon chỉ làm được việc này qua gỡ lỗi mạng, và thiết bị này chưa cho phép. Hãy bật trong Cài đặt, Tùy chọn thiết bị, Tùy chọn cho nhà phát triển, rồi thử lại và chọn Luôn cho phép.</string>
+    <string name="pw_refused">Đã yêu cầu thiết bị nhưng thiết bị không thực hiện.</string>
+    <string name="pw_dev">Tùy chọn cho nhà phát triển</string>
+    <string name="pw_about">Khởi động lại trong Cài đặt</string>
     <string name="cc_power_hold">Giữ nút nguồn trên điều khiển để khởi động lại hoặc tắt máy</string>
 </resources>

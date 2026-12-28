@@ -702,5 +702,9 @@
     <string name="cc_power">Alimentation</string>
     <string name="cc_sleep">Mettre en veille</string>
     <string name="cc_power_off">Éteindre</string>
+    <string name="pw_need">beacon ne peut le faire que par le débogage réseau, et cet appareil ne l’autorise pas. Activez-le dans Paramètres, Préférences de l’appareil, Options pour les développeurs, puis réessayez et choisissez Toujours autoriser.</string>
+    <string name="pw_refused">L’appareil a reçu la demande, mais ne l’a pas exécutée.</string>
+    <string name="pw_dev">Options pour les développeurs</string>
+    <string name="pw_about">Redémarrer dans Paramètres</string>
     <string name="cc_power_hold">Maintenez le bouton marche/arrêt de la télécommande pour redémarrer ou éteindre</string>
 </resources>
