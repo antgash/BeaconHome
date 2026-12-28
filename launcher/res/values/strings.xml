@@ -708,5 +708,7 @@
     <string name="cc_settings">Settings</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Power</string>
+    <string name="cc_sleep">Sleep</string>
+    <string name="cc_power_off">Power off</string>
     <string name="cc_power_hold">Hold the remote\'s power button for restart and power off</string>
 </resources>

@@ -689,5 +689,7 @@
     <string name="cc_settings">Cài đặt</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Nguồn</string>
+    <string name="cc_sleep">Ngủ</string>
+    <string name="cc_power_off">Tắt máy</string>
     <string name="cc_power_hold">Giữ nút nguồn trên điều khiển để khởi động lại hoặc tắt máy</string>
 </resources>

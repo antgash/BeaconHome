@@ -700,5 +700,7 @@
     <string name="cc_settings">Impostazioni</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Alimentazione</string>
+    <string name="cc_sleep">Sospendi</string>
+    <string name="cc_power_off">Spegni</string>
     <string name="cc_power_hold">Tieni premuto il tasto di accensione del telecomando per riavviare o spegnere</string>
 </resources>

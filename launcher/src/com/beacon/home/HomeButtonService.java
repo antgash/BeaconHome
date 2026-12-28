@@ -21,6 +21,12 @@ public class HomeButtonService extends AccessibilityService {
         try { return s != null && s.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG); } catch (Throwable t) { return false; }
     }
 
+    /** Puts the device to sleep (Android 9 and up). */
+    static boolean sleep() {
+        HomeButtonService s = live;
+        try { return s != null && android.os.Build.VERSION.SDK_INT >= 28 && s.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN); } catch (Throwable t) { return false; }
+    }
+
     @Override public boolean onUnbind(Intent i) { live = null; return super.onUnbind(i); }
 
     @Override public void onDestroy() { live = null; super.onDestroy(); }

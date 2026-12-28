@@ -709,5 +709,7 @@
     <string name="cc_settings">Ajustes</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Encendido</string>
+    <string name="cc_sleep">Suspender</string>
+    <string name="cc_power_off">Apagar</string>
     <string name="cc_power_hold">Mantén pulsado el botón de encendido del mando para reiniciar o apagar</string>
 </resources>

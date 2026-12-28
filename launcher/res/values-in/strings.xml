@@ -689,5 +689,7 @@
     <string name="cc_settings">Setelan</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Daya</string>
+    <string name="cc_sleep">Tidur</string>
+    <string name="cc_power_off">Matikan</string>
     <string name="cc_power_hold">Tahan tombol daya di remote untuk memulai ulang atau mematikan</string>
 </resources>

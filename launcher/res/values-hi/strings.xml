@@ -697,5 +697,7 @@
     <string name="cc_settings">सेटिंग</string>
     <string name="cc_bluetooth">ब्लूटूथ</string>
     <string name="cc_power">पावर</string>
+    <string name="cc_sleep">स्लीप</string>
+    <string name="cc_power_off">बंद करें</string>
     <string name="cc_power_hold">रीस्टार्ट या बंद करने के लिए रिमोट का पावर बटन दबाए रखें</string>
 </resources>

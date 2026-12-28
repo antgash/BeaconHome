@@ -700,5 +700,7 @@
     <string name="cc_settings">Paramètres</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Alimentation</string>
+    <string name="cc_sleep">Mettre en veille</string>
+    <string name="cc_power_off">Éteindre</string>
     <string name="cc_power_hold">Maintenez le bouton marche/arrêt de la télécommande pour redémarrer ou éteindre</string>
 </resources>

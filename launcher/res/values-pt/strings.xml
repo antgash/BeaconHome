@@ -698,5 +698,7 @@
     <string name="cc_settings">Configurações</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Energia</string>
+    <string name="cc_sleep">Suspender</string>
+    <string name="cc_power_off">Desligar</string>
     <string name="cc_power_hold">Segure o botão liga/desliga do controle para reiniciar ou desligar</string>
 </resources>

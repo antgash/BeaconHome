@@ -16,7 +16,7 @@ final class Icon extends View {
             G_ACTION = 35, G_COMEDY = 36, G_DRAMA = 37, G_SCIFI = 38, G_HORROR = 39, G_THRILLER = 40, G_CRIME = 41,
             G_ANIMATION = 42, G_DOCUMENTARY = 43, G_FAMILY = 44, G_ROMANCE = 45, G_MYSTERY = 46,
             GLOBE = 47, COMPASS = 48, PERSON = 49, INPUT = 50, ANTENNA = 51,
-            PULSE = 52, POWER = 53, CLOSE = 54, BLUETOOTH = 55;
+            PULSE = 52, POWER = 53, CLOSE = 54, BLUETOOTH = 55, RESTART = 56;
 
     private int type;
     private int level = 4;
@@ -386,6 +386,13 @@ final class Icon extends View {
                 r.set(5, 5.5f, 19, 19.5f);
                 c.drawArc(r, -60, 300, false, p);
                 c.drawLine(12, 3.5f, 12, 11, p);
+                break;
+            case RESTART:  // a round arrow
+                r.set(4.4f, 4.9f, 19.6f, 20.1f);
+                c.drawArc(r, 30, 300, false, p);
+                path.reset();
+                path.moveTo(18.8f, 4.2f); path.lineTo(18.8f, 8.7f); path.lineTo(14.3f, 8.7f);
+                c.drawPath(path, p);
                 break;
             case ANTENNA:  // antenna / cable tuner input
                 r.set(4, 10, 20, 20);

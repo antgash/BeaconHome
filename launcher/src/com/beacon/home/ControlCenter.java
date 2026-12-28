@@ -15,7 +15,6 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -23,7 +22,7 @@ import java.util.Map;
 /**
  * The control center: the panel the beacon pill opens into on OK. The active profile, network and ad blocker, the
  * beacon menu right under the profile, the device check-up and Android's settings, then TV inputs, Bluetooth,
- * screensaver and power. Profiles, the ad blocker and TV inputs open their lists in the panel's place; Back returns.
+ * screensaver and power. Profiles, the ad blocker, TV inputs and power open their lists in the panel's place; Back returns.
  */
 final class ControlCenter {
     static final String PROFILE = "profile", NET = "net", ADS = "ads", MENU = "menu", CHECK = "check", SETTINGS = "settings",
@@ -242,7 +241,7 @@ final class ControlCenter {
             case INPUTS: h.showInputMenu(); break;
             case BLUETOOTH: openBluetooth(); break;
             case SCREENSAVER: close(); U.MAIN.postDelayed(h::enterAmbient, CLOSE_MS + 60); break;
-            case POWER: power(); break;
+            case POWER: h.showPowerMenu(); break;
         }
     }
 
@@ -257,17 +256,6 @@ final class ControlCenter {
             if (Apps.start(h, i)) return;
         }
         h.openProjectorSettings();
-    }
-
-    /** Android's power menu, through beacon's accessibility service or network debugging, whichever is on. */
-    private void power() {
-        if (HomeButtonService.powerMenu()) return;
-        final Context app = h.getApplicationContext();
-        U.IO.execute(() -> {
-            boolean ok = false;
-            try { ok = AdbLocal.authorized(app) && AdbLocal.exec(app, "input keyevent --longpress KEYCODE_POWER") != null; } catch (Throwable ignored) {}
-            if (!ok) U.MAIN.post(() -> Toast.makeText(h, t(R.string.cc_power_hold), Toast.LENGTH_LONG).show());
-        });
     }
 
     // ------------------------------------------------------------------ the round buttons' names

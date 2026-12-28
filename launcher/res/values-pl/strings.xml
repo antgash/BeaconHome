@@ -713,5 +713,7 @@
     <string name="cc_settings">Ustawienia</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Zasilanie</string>
+    <string name="cc_sleep">Uśpij</string>
+    <string name="cc_power_off">Wyłącz</string>
     <string name="cc_power_hold">Przytrzymaj przycisk zasilania na pilocie, aby uruchomić ponownie lub wyłączyć</string>
 </resources>
