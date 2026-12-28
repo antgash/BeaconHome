@@ -698,5 +698,11 @@
     <string name="cc_settings">Configurações</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Energia</string>
+    <string name="cc_sleep">Suspender</string>
+    <string name="cc_power_off">Desligar</string>
+    <string name="pw_need">O beacon só consegue fazer isso pela depuração de rede, e este dispositivo não está permitindo. Ative em Configurações, Preferências do dispositivo, Opções do desenvolvedor, tente de novo e escolha Sempre permitir.</string>
+    <string name="pw_refused">O dispositivo recebeu o pedido, mas não o executou.</string>
+    <string name="pw_dev">Opções do desenvolvedor</string>
+    <string name="pw_about">Reiniciar nas Configurações</string>
     <string name="cc_power_hold">Segure o botão liga/desliga do controle para reiniciar ou desligar</string>
 </resources>

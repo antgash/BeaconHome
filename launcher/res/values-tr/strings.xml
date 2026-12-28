@@ -697,5 +697,11 @@
     <string name="cc_settings">Ayarlar</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Güç</string>
+    <string name="cc_sleep">Uyku</string>
+    <string name="cc_power_off">Kapat</string>
+    <string name="pw_need">beacon bunu yalnızca ağ hata ayıklamasıyla yapabilir ve bu cihaz izin vermiyor. Ayarlar, Cihaz Tercihleri, Geliştirici seçenekleri bölümünden açın, sonra tekrar deneyip Her zaman izin ver\'i seçin.</string>
+    <string name="pw_refused">Cihazdan istendi ama yapmadı.</string>
+    <string name="pw_dev">Geliştirici seçenekleri</string>
+    <string name="pw_about">Ayarlar\'dan yeniden başlat</string>
     <string name="cc_power_hold">Yeniden başlatmak veya kapatmak için kumandadaki güç düğmesini basılı tutun</string>
 </resources>

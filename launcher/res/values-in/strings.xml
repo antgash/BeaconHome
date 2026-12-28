@@ -689,5 +689,11 @@
     <string name="cc_settings">Setelan</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Daya</string>
+    <string name="cc_sleep">Tidur</string>
+    <string name="cc_power_off">Matikan</string>
+    <string name="pw_need">beacon hanya bisa melakukan ini lewat debug jaringan, dan perangkat ini tidak mengizinkannya. Aktifkan di Setelan, Preferensi Perangkat, Opsi developer, lalu coba lagi dan pilih Selalu izinkan.</string>
+    <string name="pw_refused">Perangkat sudah diminta, tetapi tidak melakukannya.</string>
+    <string name="pw_dev">Opsi developer</string>
+    <string name="pw_about">Mulai ulang di Setelan</string>
     <string name="cc_power_hold">Tahan tombol daya di remote untuk memulai ulang atau mematikan</string>
 </resources>

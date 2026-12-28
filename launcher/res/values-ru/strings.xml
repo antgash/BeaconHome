@@ -722,5 +722,11 @@
     <string name="cc_settings">Настройки</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Питание</string>
+    <string name="cc_sleep">Спящий режим</string>
+    <string name="cc_power_off">Выключить</string>
+    <string name="pw_need">beacon может сделать это только через отладку по сети, а устройство её не разрешает. Включите её в разделе Настройки, Настройки устройства, Для разработчиков, затем повторите и выберите «Всегда разрешать».</string>
+    <string name="pw_refused">Устройство получило запрос, но не выполнило его.</string>
+    <string name="pw_dev">Для разработчиков</string>
+    <string name="pw_about">Перезапустить в Настройках</string>
     <string name="cc_power_hold">Удерживайте кнопку питания на пульте, чтобы перезагрузить или выключить</string>
 </resources>

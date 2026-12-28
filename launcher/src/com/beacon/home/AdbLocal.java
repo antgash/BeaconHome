@@ -35,7 +35,10 @@ final class AdbLocal {
     private static final byte[] SHA1_PREFIX = {0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e, 0x03, 0x02, 0x1a, 0x05, 0x00, 0x04, 0x14};
 
     /** Result of the last attempt, for the UI. */
-    static volatile String state = "idle"; // idle, waiting (approval on screen), ok, off (port closed), denied
+    static volatile String state = "idle"; // idle, waiting (approval on screen), ok (let in, even if the command was then cut off), off (port closed), denied
+
+    /** What the last command said, also when it was cut off, and then what cut it off. */
+    static volatile String heard = "";
 
     /**
      * True when network debugging is on and has already allowed beacon ("Always allow"), checked without ever
@@ -71,8 +74,16 @@ final class AdbLocal {
         }
     }
 
-    static synchronized String exec(Context c, String cmd) {
+    static String exec(Context c, String cmd) { return open(c, "shell:" + cmd); }
+
+    /** The debugging port's own restart, the one "adb reboot" on a computer uses. */
+    static void reboot(Context c) { open(c, "reboot:"); }
+
+    private static synchronized String open(Context c, String service) {
         Socket s = new Socket();
+        boolean let = false;
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        heard = "";
         try {
             s.connect(new InetSocketAddress("127.0.0.1", 5555), 1500);
             s.setSoTimeout(10000);
@@ -81,8 +92,18 @@ final class AdbLocal {
             KeyPair kp = keys(c);
             send(out, CNXN, 0x01000001, 256 * 1024, "host::\0".getBytes(StandardCharsets.US_ASCII));
             boolean sentSig = false, sentKey = false;
+            long giveUp = 0;
             while (true) {
-                Msg m = read(in);
+                Msg m;
+                try {
+                    m = read(in);
+                } catch (java.net.SocketTimeoutException e) {
+                    // Android can accept the key without telling this connection, so look for that with a new one
+                    if (!sentKey || System.nanoTime() > giveUp) throw e;
+                    if (!authorized(c)) continue;
+                    s.close();
+                    return open(c, service);
+                }
                 if (m.cmd == CNXN) break;
                 if (m.cmd != AUTH || m.arg0 != 1) continue;
                 if (!sentSig) {
@@ -96,15 +117,18 @@ final class AdbLocal {
                     state = "waiting";
                     send(out, AUTH, 3, 0, (pubKey((RSAPublicKey) kp.getPublic()) + " horizon@home\0").getBytes(StandardCharsets.US_ASCII));
                     sentKey = true;
-                    s.setSoTimeout(60000); // waiting for "Always allow" on screen
+                    s.setSoTimeout(2000); // waiting for "Always allow" on screen
+                    giveUp = System.nanoTime() + 60_000_000_000L;
                 } else {
+                    if (authorized(c)) { s.close(); return open(c, service); }
                     state = "denied";
                     return null;
                 }
             }
+            let = true;
+            state = "ok";
             s.setSoTimeout(15000);
-            send(out, OPEN, 1, 0, ("shell:" + cmd + "\0").getBytes(StandardCharsets.UTF_8));
-            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            send(out, OPEN, 1, 0, (service + "\0").getBytes(StandardCharsets.UTF_8));
             int remote = 0;
             while (true) {
                 Msg m = read(in);
@@ -116,16 +140,13 @@ final class AdbLocal {
                 }
                 if (m.cmd == CLSE) { send(out, CLSE, 1, remote, new byte[0]); break; }
             }
-            state = "ok";
-            return buf.toString("UTF-8");
+            return heard = buf.toString("UTF-8");
         } catch (java.net.ConnectException e) {
             state = "off";
             return null;
-        } catch (java.net.SocketTimeoutException e) {
-            if (!"waiting".equals(state)) state = "off";
-            return null;
         } catch (Throwable t) {
-            if (!"waiting".equals(state)) state = "off";
+            if (!let && !"waiting".equals(state)) state = "off";
+            heard = buf + "\n" + t;
             return null;
         } finally {
             try { s.close(); } catch (Throwable ignored) {}

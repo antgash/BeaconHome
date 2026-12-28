@@ -700,5 +700,11 @@
     <string name="cc_settings">Impostazioni</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Alimentazione</string>
+    <string name="cc_sleep">Sospendi</string>
+    <string name="cc_power_off">Spegni</string>
+    <string name="pw_need">beacon può farlo solo tramite il debug di rete, e questo dispositivo non lo consente. Attivalo in Impostazioni, Preferenze dispositivo, Opzioni sviluppatore, poi riprova e scegli Consenti sempre.</string>
+    <string name="pw_refused">Il dispositivo ha ricevuto la richiesta, ma non l’ha eseguita.</string>
+    <string name="pw_dev">Opzioni sviluppatore</string>
+    <string name="pw_about">Riavvia in Impostazioni</string>
     <string name="cc_power_hold">Tieni premuto il tasto di accensione del telecomando per riavviare o spegnere</string>
 </resources>

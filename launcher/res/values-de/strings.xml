@@ -697,5 +697,11 @@
     <string name="cc_settings">Einstellungen</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Ein/Aus</string>
+    <string name="cc_sleep">Ruhezustand</string>
+    <string name="cc_power_off">Ausschalten</string>
+    <string name="pw_need">beacon kann das nur über Netzwerk-Debugging, und dieses Gerät lässt es nicht zu. Schalte es unter Einstellungen, Geräteeinstellungen, Entwickleroptionen ein, versuche es erneut und wähle „Immer zulassen“.</string>
+    <string name="pw_refused">Das Gerät hat die Anfrage erhalten, aber nicht ausgeführt.</string>
+    <string name="pw_dev">Entwickleroptionen</string>
+    <string name="pw_about">In Einstellungen neu starten</string>
     <string name="cc_power_hold">Halte die Ein/Aus-Taste der Fernbedienung gedrückt, um neu zu starten oder auszuschalten</string>
 </resources>

@@ -713,5 +713,11 @@
     <string name="cc_settings">Ustawienia</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Zasilanie</string>
+    <string name="cc_sleep">Uśpij</string>
+    <string name="cc_power_off">Wyłącz</string>
+    <string name="pw_need">beacon może to zrobić tylko przez debugowanie sieciowe, a to urządzenie na nie nie pozwala. Włącz je w Ustawienia, Ustawienia urządzenia, Opcje programisty, spróbuj ponownie i wybierz Zawsze zezwalaj.</string>
+    <string name="pw_refused">Urządzenie dostało polecenie, ale go nie wykonało.</string>
+    <string name="pw_dev">Opcje programisty</string>
+    <string name="pw_about">Uruchom ponownie w Ustawieniach</string>
     <string name="cc_power_hold">Przytrzymaj przycisk zasilania na pilocie, aby uruchomić ponownie lub wyłączyć</string>
 </resources>

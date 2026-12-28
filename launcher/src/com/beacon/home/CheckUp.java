@@ -342,13 +342,13 @@ final class CheckUp {
             keys.add(ALERT_MEMORY);
             rows.add(fixRow(ALERT_MEMORY, Icon.ORBIT, t(R.string.chk_bg), t(R.string.chk_bg_sub), t(R.string.chk_close), this::closeApps));
             if (r.uptime > 7 * DAY) {
-                boolean menu = HomeButtonService.canPowerMenu();
+                boolean menu = HomeButtonService.canPowerMenu() || Boolean.TRUE.equals(adbOk);
                 keys.add(ALERT_UPTIME);
                 rows.add(fixRow(ALERT_UPTIME, Icon.POWER, t(R.string.chk_restart),
                         t(menu ? R.string.chk_restart_sub : R.string.chk_restart_sub_hold, since(h, r.uptime)),
                         menu ? t(R.string.chk_restart_btn) : null, menu ? (Runnable) () -> {
                             d.dismiss();
-                            U.MAIN.postDelayed(HomeButtonService::powerMenu, 250);
+                            U.MAIN.postDelayed(h::showPowerMenu, 250);
                         } : null));
             }
             keys.add("space");

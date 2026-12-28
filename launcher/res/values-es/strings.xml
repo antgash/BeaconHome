@@ -709,5 +709,11 @@
     <string name="cc_settings">Ajustes</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="cc_power">Encendido</string>
+    <string name="cc_sleep">Suspender</string>
+    <string name="cc_power_off">Apagar</string>
+    <string name="pw_need">beacon solo puede hacerlo mediante la depuración de red y este dispositivo no lo permite. Actívala en Ajustes, Preferencias del dispositivo, Opciones para desarrolladores, vuelve a intentarlo y elige Permitir siempre.</string>
+    <string name="pw_refused">Se pidió al dispositivo, pero no lo hizo.</string>
+    <string name="pw_dev">Opciones para desarrolladores</string>
+    <string name="pw_about">Reiniciar en Ajustes</string>
     <string name="cc_power_hold">Mantén pulsado el botón de encendido del mando para reiniciar o apagar</string>
 </resources>

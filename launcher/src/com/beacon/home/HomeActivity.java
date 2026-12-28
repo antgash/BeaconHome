@@ -2100,6 +2100,56 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (f != null) f.post(f::requestFocus);
     }
 
+    /** Sleep, restart and power off, in the control center's place. Sleep comes first: it's the one used most. */
+    void showPowerMenu() {
+        final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
+        android.view.Window w = d.getWindow();
+        if (w != null) w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+
+        LinearLayout col = U.col(this);
+        col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
+        TextView title = V.text(this, t(R.string.cc_power), 10, 500, U.alpha(V.TEXT, 0.65f));
+        title.setPadding(V.dp(8), V.dp(4), 0, V.dp(6));
+        col.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+
+        View focus = null;
+        int[] what = {Power.SLEEP, Power.RESTART, Power.OFF};
+        int[] icons = {Icon.MOON, Icon.RESTART, Icon.POWER};
+        int[] names = {R.string.cc_sleep, R.string.chk_restart_btn, R.string.cc_power_off};
+        for (int i = 0; i < what.length; i++) {
+            final int action = what[i];
+            final LinearLayout row = U.row(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(V.dp(14), 0, V.dp(12), 0);
+            row.setFocusable(true);
+            row.setFocusableInTouchMode(true);
+            row.setBackground(V.shape(0, 20, 0));
+            Icon glyph = new Icon(this, icons[i]);
+            glyph.setColor(V.TEXT);
+            row.addView(glyph, new LinearLayout.LayoutParams(V.dp(16), V.dp(16)));
+            row.addView(V.text(this, t(names[i]), 12.5f, 600, V.TEXT), lp(U.WRAP, U.WRAP, 12, 0, 0, 0));
+            row.setOnFocusChangeListener((v, has) -> V.styleRow(row, has, 20));
+            row.setOnClickListener(v -> {
+                Sfx.select();
+                d.dismiss();
+                cc.close();   // so waking up lands on Home, not on this list
+                Power.run(this, action);
+            });
+            LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.MATCH, V.dp(40));
+            rp.topMargin = V.dp(4);
+            col.addView(row, rp);
+            if (focus == null) focus = row;
+        }
+        d.setContentView(col, new ViewGroup.LayoutParams(ControlCenter.listWidth(), U.WRAP));
+        cc.host(d, col);
+        Popups.track(d);
+        d.show();
+        Sfx.watch(d.getWindow());
+        Sfx.open();
+        final View f = focus;
+        f.post(f::requestFocus);
+    }
+
     /** Hands the input to the TV's own Live TV app: physical inputs by their passthrough channel, tuners at their first channel. */
     private void switchInput(TvInputInfo info) {
         if (info.isPassthroughInput()) {
