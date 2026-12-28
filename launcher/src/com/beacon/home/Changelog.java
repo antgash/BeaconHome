@@ -32,10 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
-            new Entry("Shared or Unique profiles", "Dec 27", "Profile settings is now a simple choice for each profile", null,
+            new Entry("Shared or Personal profiles", "Dec 27", "Profile settings is now a simple choice for each profile", null,
                     Icon.PERSON, "Shared: the profile looks the same as your other Shared profiles, and a change made in one shows in all of them",
-                    Icon.SLIDERS, "Unique: its appearance, language, sounds, dock and Home rows are its own, and changes in other profiles don't touch it",
-                    Icon.CHECK, "Switch back to Shared any time; Unique brings the profile's own settings back. Change it in Menu > Profiles > Profile settings"),
+                    Icon.SLIDERS, "Personal: its appearance, language, sounds, dock and Home rows are its own, and changes in other profiles don't touch it",
+                    Icon.CHECK, "Switch back to Shared any time; Personal brings the profile's own settings back. Change it in Menu > Profiles > Profile settings"),
             new Entry("A tidier menu", "Dec 27", "Nuvio is now Profiles, and System is shorter", null,
                     Icon.PERSON, "Profiles holds what follows each person: Profile settings, LumiTube account and Badges",
                     Icon.NUVIO, "Nuvio app moved to System, under Home screen",

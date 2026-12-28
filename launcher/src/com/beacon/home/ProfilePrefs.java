@@ -19,14 +19,14 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * active Nuvio profile. Device settings (screensaver, Reduced memory mode, weather, updates, which Nuvio app)
  * stay the same for everyone.
  *
- * Each profile is either Shared or Unique (Menu > Profiles > Profile settings):
+ * Each profile is either Shared or Personal (Menu > Profiles > Profile settings):
  *  - Shared (the default): it reads and changes the shared values, together with every other Shared profile.
- *  - Unique: it has a full set of its own. Its changes stay its own, and changes made elsewhere never reach it.
- * The first time a profile goes Unique it starts from the shared values, so nothing looks different. Back on Shared,
- * its own set is put aside rather than deleted, and Unique brings it back.
+ *  - Personal: it has a full set of its own. Its changes stay its own, and changes made elsewhere never reach it.
+ * The first time a profile goes Personal it starts from the shared values, so nothing looks different. Back on Shared,
+ * its own set is put aside rather than deleted, and Personal brings it back.
  *
  * Before this, each setting was shared or a profile's own separately. A profile that had any of its own becomes
- * Unique, with the rest filled in from the shared values ({@link #upgrade}), so it looks the same.
+ * Personal, with the rest filled in from the shared values ({@link #upgrade}), so it looks the same.
  *
  * Everything still goes through {@link U#prefs}, so the rest of beacon reads and writes settings as before.
  */
@@ -37,7 +37,7 @@ final class ProfilePrefs implements SharedPreferences {
             "edge", "svc_off", NuvioCollections.P_SRC, NuvioCollections.P_SRC_TITLE, "svc_order", "svc_hidden", HomeActivity.P_SVC_ART, "live_pos", "live_hidden", "pins", Sfx.P_ON, Sfx.P_VOL)));
 
     private static final String P_ACTIVE = "settings_profile";   // id of the profile whose settings are in use ("" = none known)
-    private static final String UNIQUE = "unique";               // in a profile's own file: uses its own values (true) or the shared ones
+    private static final String UNIQUE = "unique";               // in a profile's own file: Personal (true) or Shared; the choice was called Unique at first
 
     private static ProfilePrefs inst;
 
@@ -103,7 +103,7 @@ final class ProfilePrefs implements SharedPreferences {
         return diff(before, personal());
     }
 
-    /** The profile's own values if it is Unique, else null. */
+    /** The profile's own values if it is Personal, else null. */
     private SharedPreferences own(String id) {
         if (id.isEmpty()) return null;
         SharedPreferences f = file(id);
@@ -111,7 +111,7 @@ final class ProfilePrefs implements SharedPreferences {
         return f.getBoolean(UNIQUE, false) ? f : null;
     }
 
-    /** Once per profile: one that had some settings of its own from before Shared / Unique becomes Unique, looking the same. */
+    /** Once per profile: one that had some settings of its own from before Shared / Personal becomes Personal, looking the same. */
     private void upgrade(SharedPreferences f) {
         if (!hasOwn(f)) return;
         Editor e = f.edit().putBoolean(UNIQUE, true);
@@ -152,7 +152,7 @@ final class ProfilePrefs implements SharedPreferences {
         return at(key).getAll().get(key);
     }
 
-    /** Where a setting is read from and written to: the profile's own values when it is Unique, else the shared ones. */
+    /** Where a setting is read from and written to: the profile's own values when it is Personal, else the shared ones. */
     private SharedPreferences at(String key) {
         SharedPreferences m = mine;
         return m != null && key != null && PERSONAL.contains(key) ? m : base;

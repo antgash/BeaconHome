@@ -2889,7 +2889,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return self[0];
     }
 
-    /** Profile settings: Select switches this Nuvio profile between Shared and Unique settings (see ProfilePrefs). */
+    /** Profile settings: Select switches this Nuvio profile between Shared and Personal settings (see ProfilePrefs). */
     private LinearLayout profileSettingsRow() {
         final ProfilePrefs pp = ProfilePrefs.get(this);
         final LinearLayout row = menuButton(Icon.SLIDERS, t(R.string.prof_settings), t(R.string.prof_shared_sub), () -> {});
@@ -2897,8 +2897,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final TextView state = V.text(this, "", 10, 800, V.TEXT);
         trail(row, state, U.WRAP, U.WRAP);
         final Runnable paint = () -> {
-            sub.setText(t(pp.unique() ? R.string.prof_unique_sub : R.string.prof_shared_sub));
-            state.setText(t(pp.unique() ? R.string.prof_unique : R.string.prof_shared));
+            sub.setText(t(pp.unique() ? R.string.prof_personal_sub : R.string.prof_shared_sub));
+            state.setText(t(pp.unique() ? R.string.prof_personal : R.string.prof_shared));
         };
         paint.run();
         row.setOnClickListener(v -> {
@@ -3708,7 +3708,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private String profilesSub() {
         ProfilePrefs pp = ProfilePrefs.get(this);
         if (!pp.hasProfile() || TextUtils.isEmpty(cwOwner)) return t(R.string.beacon_badges);
-        return cwOwner.trim() + " \u00b7 " + t(pp.unique() ? R.string.prof_unique : R.string.prof_shared);
+        return cwOwner.trim() + " \u00b7 " + t(pp.unique() ? R.string.prof_personal : R.string.prof_shared);
     }
 
     private String systemSub() {

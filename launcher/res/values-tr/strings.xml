@@ -330,9 +330,9 @@
     </plurals>
     <string name="prof_settings">Profil ayarları</string>
     <string name="prof_shared">Ortak</string>
-    <string name="prof_unique">Özel</string>
+    <string name="prof_personal">Kişisel</string>
     <string name="prof_shared_sub">Ortak görünüm ve içerik</string>
-    <string name="prof_unique_sub">Kendi görünümü ve içeriği</string>
+    <string name="prof_personal_sub">Kendi görünümü ve içeriği</string>
     <string name="ad_block">Reklam engelleme</string>
     <string name="ad_blocker_btn">Reklam engelleyici</string>
     <string name="ad_block_adguard">AdGuard DNS (hesap gerekmez)</string>
