@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Menus match your surface
+
+**Dec 28** · The control center and menus are now the same surface as Home
+
+- Frosted glass and Smoke menus are see-through with the wallpaper blurred behind them, like the pills on Home; Slate stays solid
+- Buttons stay solid, in a matching color; on Frosted glass they pick it up from the wallpaper
+
 ## Raised apps on the dock
 
 **Dec 28** · Each app on the dock stands out from it
