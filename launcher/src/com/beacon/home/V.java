@@ -38,9 +38,14 @@ final class V {
     /** Home row pills (Continue watching, Pill dock): in Frosted glass and Smoke a little more than the stronger surface
      *  (17% white, 57% smoke) so they stay readable over bright art; Slate is solid everywhere. */
     static int ROW = 0x2BFFFFFF;
-    /** Menu rows sit one step lighter than the panel; the panel itself is built from MENU_PANEL. */
+    /** Buttons and rows on a menu panel: always solid, in the surface's colour (Frosted glass: see matchMenu). */
     static int MENU_ROW = 0x14FFFFFF;
+    /** A menu panel where there's no backdrop to blur (other screens, or no picture yet); see panel(). */
     static int MENU_PANEL = 0xFA2A2C31;
+    /** Frosted glass: the solid button colour taken from the picture behind the open menu (0: none). */
+    private static int rowMatch;
+    /** Black over a see-through panel, so its text reads over a bright picture (0 to 1). */
+    private static float panelDim;
 
     /** Themes: id, name, background, accent. "ember" is the Mars-orange house theme. */
     static final String[][] THEMES = {
@@ -76,8 +81,8 @@ final class V {
     static void loadTheme(Context c) {
         glowFocus = U.prefs(c).getBoolean("focus_glow", true);
         surface = U.prefs(c).getInt("surface", 0);
-        if (surface == 1) { GLASS = 0x8129303D; GLASS_STRONG = 0x8B313847; MENU_ROW = 0xFF24242A; }          // smoke
-        else if (surface == 2) { GLASS = GLASS_STRONG = MENU_ROW = 0xFF3C4455; }      // slate: solid, the same colour as its menu rows
+        if (surface == 1) { GLASS = 0x8129303D; GLASS_STRONG = 0x8B313847; MENU_ROW = 0xFF313947; }          // smoke
+        else if (surface == 2) { GLASS = GLASS_STRONG = 0xFF3C4455; MENU_ROW = 0xFF4A546A; }      // slate: solid, menu rows one step lighter
         else { GLASS = 0x14FFFFFF; GLASS_STRONG = 0x1FFFFFFF; }
         ROW = surface == 1 ? 0x92313947 : surface == 2 ? GLASS : 0x2BFFFFFF;
         String id = U.prefs(c).getString("theme", "ember");
@@ -86,11 +91,10 @@ final class V {
             int n = U.prefs(c).getInt("last_nuvio_accent", 0);
             if (n != 0) themeAccent = n | 0xFF000000; // exactly the colour Nuvio highlights with
         }
-        // Panels (the beacon menu and the long-press sheets) follow the surface too.
-        if (surface == 0) MENU_ROW = U.mix(BG, 0xFFFFFFFF, 0.17f); // solid, one step lighter than the panel
-        // Menus are fully solid (nothing shows through), in the chosen surface's colours.
-        if (surface == 1) MENU_PANEL = 0xFF17171C;
-        else if (surface == 2) MENU_PANEL = 0xFF2E3544;
+        // Menu panels are the surface itself (see panel()); these are their solid stand-ins.
+        if (surface == 0) MENU_ROW = rowMatch != 0 ? rowMatch : U.mix(BG, 0xFFFFFFFF, 0.17f);
+        if (surface == 1) MENU_PANEL = 0xFF23272F;
+        else if (surface == 2) MENU_PANEL = GLASS;
         else MENU_PANEL = U.mix(BG, 0xFFFFFFFF, 0.10f);
         Ui.accent = accent(); // the shared UI helpers (bars, outlines, cards) start from the same colour
     }
@@ -158,7 +162,36 @@ final class V {
         return g;
     }
 
-    /** A solid surface with the soft raised edge: menu panels and their rows. Icon tiles inside them use shape() and stay flat. */
+    /** A menu panel: the same surface as Home's pills, blurring Home's backdrop behind it, also from a pop-up over Home. */
+    static GradientDrawable panel(float radiusDp) {
+        return surface == 2 ? raised(MENU_PANEL, radiusDp) : new Glass.Panel(dpf(radiusDp), MENU_PANEL, ROW, panelDim);
+    }
+
+    /** Call before building the control center or the beacon menu: fits their colours to the picture on their side of Home. */
+    static void matchMenu(Context c) { match(c, 0.04f, 0.03f, 0.38f, 0.74f, true); }
+
+    /** Same for a pop-up in the middle of the screen. Over an open menu the buttons keep the menu's colour. */
+    static void matchPopup(Context c) {
+        match(c, 0.33f, 0.2f, 0.67f, 0.8f, !(c instanceof HomeActivity && ((HomeActivity) c).overlayUp()));
+    }
+
+    private static void match(Context c, float l, float t, float r, float b, boolean rows) {
+        panelDim = 0f;
+        int row = 0;
+        int avg = surface == 0 ? Glass.average(c, l, t, r, b) : 0;
+        if (avg != 0) {
+            int g = U.mix(avg, 0xFFFFFFFF, Color.alpha(ROW) / 255f); // the glass as it looks there
+            float lum = 0.299f * Color.red(g) + 0.587f * Color.green(g) + 0.114f * Color.blue(g);
+            // a step lighter than the glass; over a bright picture darker instead, so white text reads
+            row = lum > 85f ? U.mix(g, 0xFF000000, 1f - Math.min(0.7f, 75f / lum)) : U.mix(g, 0xFFFFFFFF, 0.12f);
+            if (lum > 110f) panelDim = 1f - 110f / lum;
+        }
+        if (!rows) return;
+        rowMatch = row;
+        if (surface == 0) MENU_ROW = row != 0 ? row : U.mix(BG, 0xFFFFFFFF, 0.17f);
+    }
+
+    /** A solid surface with the soft raised edge: the buttons and rows on menu panels. Icon tiles inside them use shape() and stay flat. */
     static GradientDrawable raised(int fill, float radiusDp) {
         return new Edge.Raised(fill, dpf(radiusDp));
     }
@@ -223,9 +256,9 @@ final class V {
         if (extra != null) extra.run();
     }
 
-    /** Focus for a row in a list that shows no surface of its own until it's selected; same look as the menu's rows. */
+    /** A row in a pop-up list: solid like the menu's rows, with the same focus look. */
     static void styleRow(ViewGroup p, boolean focused, float radiusDp) {
-        p.setBackground(!focused ? shape(0, radiusDp, 0) : glowFocus ? glowShape(radiusDp, MENU_ROW) : shape(TEXT, radiusDp, 0));
+        p.setBackground(!focused ? raised(MENU_ROW, radiusDp) : glowFocus ? glowShape(radiusDp, MENU_ROW) : shape(TEXT, radiusDp, 0));
         tint(p, focused && !glowFocus ? INK : TEXT);
         if (focused && glowFocus) tintIcons(p, accent());
         if (glowFocus) glow(p, focused);

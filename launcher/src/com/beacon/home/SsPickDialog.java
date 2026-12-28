@@ -46,11 +46,12 @@ final class SsPickDialog {
         Dialog d = new Dialog(act, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
         Window w = d.getWindow();
         if (w != null) w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        V.matchPopup(act);
         LinearLayout col = new LinearLayout(act);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
-        col.setBackground(V.raised(V.MENU_PANEL, 18));
-        TextView t = V.text(act, title, 10, 500, U.alpha(V.TEXT, 0.65f));
+        col.setBackground(V.panel(18));
+        TextView t = V.text(act, title, 10, 500, U.alpha(V.TEXT, 0.8f));
         V.ellipsize(t);
         t.setPadding(V.dp(8), V.dp(4), 0, V.dp(6));
         col.addView(t, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
@@ -117,10 +118,10 @@ final class SsPickDialog {
         f.setGravity(Gravity.CENTER);
         f.setFocusable(true);
         f.setFocusableInTouchMode(true);
-        f.setBackground(V.shape(0x1AFFFFFF, 14, 0));
+        f.setBackground(V.raised(V.MENU_ROW, 14));
         f.addView(state, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
         f.setOnFocusChangeListener((v, has) -> {
-            f.setBackground(V.shape(has ? V.TEXT : 0x1AFFFFFF, 14, 0));
+            f.setBackground(has ? V.shape(V.TEXT, 14, 0) : V.raised(V.MENU_ROW, 14));
             V.tint(f, has ? V.INK : V.TEXT);
         });
         f.setOnClickListener(v -> { Sfx.select(); flip.run(); paint.run(); });

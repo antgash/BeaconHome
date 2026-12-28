@@ -37,15 +37,16 @@ final class CwAppsDialog {
         d = new Dialog(act, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
         Window w = d.getWindow();
         if (w != null) w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        V.matchPopup(act);
         LinearLayout col = new LinearLayout(act);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
-        col.setBackground(V.raised(V.MENU_PANEL, 18));
-        TextView t = V.text(act, L.s(act, R.string.cws_page), 10, 500, U.alpha(V.TEXT, 0.65f));
+        col.setBackground(V.panel(18));
+        TextView t = V.text(act, L.s(act, R.string.cws_page), 10, 500, U.alpha(V.TEXT, 0.8f));
         V.ellipsize(t);
         t.setPadding(V.dp(8), V.dp(4), 0, V.dp(2));
         col.addView(t, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
-        TextView hint = V.text(act, L.s(act, R.string.cws_order_hint), 8.5f, 400, U.alpha(V.TEXT, 0.5f));
+        TextView hint = V.text(act, L.s(act, R.string.cws_order_hint), 8.5f, 400, U.alpha(V.TEXT, 0.7f));
         hint.setPadding(V.dp(8), 0, V.dp(8), V.dp(6));
         col.addView(hint, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         list = new LinearLayout(act);
@@ -145,17 +146,17 @@ final class CwAppsDialog {
         return a;
     }
 
-    /** A capsule field: glass at rest, solid white with dark content when focused. */
+    /** A capsule field: solid like the menu's rows at rest, solid white with dark content when focused. */
     private View field(View content, int w) {
         final LinearLayout f = new LinearLayout(act);
         f.setGravity(Gravity.CENTER);
         f.setFocusable(true);
         f.setFocusableInTouchMode(true);
-        f.setBackground(V.shape(0x1AFFFFFF, 14, 0));
+        f.setBackground(V.raised(V.MENU_ROW, 14));
         boolean icon = content instanceof Icon;
         f.addView(content, icon ? new LinearLayout.LayoutParams(V.dp(11), V.dp(11)) : new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
         f.setOnFocusChangeListener((v, has) -> {
-            f.setBackground(V.shape(has ? V.TEXT : 0x1AFFFFFF, 14, 0));
+            f.setBackground(has ? V.shape(V.TEXT, 14, 0) : V.raised(V.MENU_ROW, 14));
             V.tint(f, has ? V.INK : V.TEXT);
         });
         return f;

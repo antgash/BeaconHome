@@ -225,10 +225,11 @@ final class CheckUp {
             }
             FrameLayout root = new FrameLayout(h);
             root.setBackgroundColor(0xB3000000);
+            V.matchPopup(h);
             ScrollView sv = new ScrollView(h);
             sv.setVerticalScrollBarEnabled(false);
-            sv.setBackground(V.raised(V.MENU_PANEL, 20));
-            if (V.surface != 0) sv.setElevation(V.dpf(10));
+            sv.setBackground(V.panel(20));
+            sv.setElevation(V.dpf(10));
             sv.setClipToOutline(true);
             body = U.col(h);
             body.setPadding(V.dp(28), V.dp(24), V.dp(28), V.dp(20));
