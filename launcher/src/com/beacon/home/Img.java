@@ -119,6 +119,45 @@ final class Img {
         });
     }
 
+    private static final java.util.regex.Pattern YT_THUMB = java.util.regex.Pattern.compile(
+            "^(https?://(?:i\\d*\\.ytimg\\.com|img\\.youtube\\.com)/vi/[^/?]+/)(?:hqdefault|sddefault|hq720|maxresdefault)(\\.jpg|_live\\.jpg)(?:\\?.*)?$");
+
+    /**
+     * YouTube's 320 x 180 copy of a video's picture, about a tenth of the download of the big one, when a tile no
+     * wider than that shows it. Any other picture is returned as it is.
+     */
+    static String tileUri(String uri, int reqW) {
+        if (uri == null || reqW > 320) return uri;
+        java.util.regex.Matcher m = YT_THUMB.matcher(uri);
+        return m.matches() ? m.group(1) + "mqdefault" + m.group(2) : uri;
+    }
+
+    /** A picture on one of another app's tiles: the small copy when there is one, else the picture itself. */
+    static void loadTile(Context c, String uri, int reqW, Cb cb) {
+        if (TextUtils.isEmpty(uri)) { cb.done(null); return; }
+        final String small = tileUri(uri, reqW);
+        Bitmap hit = cached(small, reqW);
+        if (hit == null) hit = cached(uri, reqW);
+        if (hit != null) { cb.done(hit); return; }
+        final Context app = c.getApplicationContext();
+        U.TILES.execute(() -> {
+            Bitmap s = loadSync(app, small, reqW);
+            final Bitmap b = s != null || small.equals(uri) ? s : loadSync(app, uri, reqW);
+            U.MAIN.post(() -> cb.done(b));
+        });
+    }
+
+    /** Downloads pictures to the disk cache only, one after the other, so they show at once when they're needed. */
+    static void prefetch(Context c, java.util.List<String> uris) {
+        final Context app = c.getApplicationContext();
+        U.TILES.execute(() -> {
+            for (String u : uris) {
+                if (TextUtils.isEmpty(u)) continue;
+                try { ready(app, u); } catch (Throwable t) { Log.d(TAG, "prefetch " + u); }
+            }
+        });
+    }
+
     static Bitmap loadSync(Context c, String uri, int reqW) {
         if (TextUtils.isEmpty(uri)) return null;
         String key = uri + "@" + reqW;

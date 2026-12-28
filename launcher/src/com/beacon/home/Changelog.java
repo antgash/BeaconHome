@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Quicker YouTube row", "Dec 27", "A LumiTube row on Home fills in sooner", null,
+                    Icon.PLAY, "New videos show up sooner, also after you switch profile, and their pictures load several at a time",
+                    Icon.PERSON, "The LumiTube account list starts with the profile in use"),
             new Entry("A tidier menu", "Dec 27", "Nuvio is now Profiles, and System is shorter", null,
                     Icon.PERSON, "Profiles holds what follows each person: Profile settings, LumiTube account and Badges",
                     Icon.NUVIO, "Nuvio app moved to System, under Home screen",

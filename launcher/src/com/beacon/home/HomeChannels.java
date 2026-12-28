@@ -43,9 +43,9 @@ final class HomeChannels {
 
     static boolean isChannel(String src) { return src != null && src.startsWith(PREFIX); }
 
-    /** Every home-screen row that has something in it, grouped by app. Not beacon's own; Nuvio's are fine. */
-    static List<Channel> list(Context c) {
-        Map<Long, Channel> byId = new LinkedHashMap<>();
+    /** The Home screen rows apps have made, empty ones too; [only]: just the one saved as that. In the order they were made. */
+    private static List<Channel> channels(Context c, String only) {
+        List<Channel> out = new ArrayList<>();
         Map<String, String> labels = new HashMap<>();
         PackageManager pm = c.getPackageManager();
         try (Cursor cur = c.getContentResolver().query(TvContract.Channels.CONTENT_URI,
@@ -61,6 +61,7 @@ final class HomeChannels {
                 ch.name = cur.getString(2);
                 ch.link = cur.getString(4);
                 if (TextUtils.isEmpty(ch.pkg) || ch.pkg.equals(c.getPackageName())) continue;
+                if (only != null && !only.startsWith(PREFIX + ch.pkg + "/")) continue;
                 if (!labels.containsKey(ch.pkg)) {
                     String l;
                     try { l = pm.getApplicationLabel(pm.getApplicationInfo(ch.pkg, 0)).toString(); }
@@ -70,12 +71,21 @@ final class HomeChannels {
                 ch.app = labels.get(ch.pkg);
                 if (ch.app == null) continue;
                 if (TextUtils.isEmpty(ch.name)) ch.name = ch.app;
-                byId.put(ch.id, ch);
+                if (only == null || ch.src().equals(only)) out.add(ch);
             }
         } catch (Throwable t) {
             Log.w(TAG, "channels", t);
-            return new ArrayList<>();
+            out.clear();
         }
+        java.util.Collections.sort(out, (a, b) -> Long.compare(a.id, b.id));
+        return out;
+    }
+
+    /** Every home-screen row that has something in it, grouped by app. Not beacon's own; Nuvio's are fine. */
+    static List<Channel> list(Context c) {
+        Map<Long, Channel> byId = new LinkedHashMap<>();
+        for (Channel ch : channels(c, null)) byId.put(ch.id, ch);
+        if (byId.isEmpty()) return new ArrayList<>();
         try (Cursor cur = c.getContentResolver().query(TvContract.PreviewPrograms.CONTENT_URI,
                 new String[] {TvContract.PreviewPrograms.COLUMN_CHANNEL_ID}, null, null, null)) {
             if (cur != null) while (cur.moveToNext()) {
@@ -125,13 +135,21 @@ final class HomeChannels {
 
     /** The chosen row's titles, in the app's order, at most [max]. Runs on a background thread. */
     static Row load(Context c, String src, int max) {
+        // Only this row's titles are read: counting every app's titles first made Home wait for nothing.
+        if (isChannel(src)) for (Channel ch : channels(c, src)) {
+            Row r = load(c, ch, max);
+            if (r.channel != null) return r;
+        }
+        return new Row();
+    }
+
+    private static Row load(Context c, Channel ch, int max) {
         Row r = new Row();
-        if (!isChannel(src)) return r;
-        for (Channel ch : list(c)) if (ch.src().equals(src)) { r.channel = ch; break; }
-        if (r.channel == null) return r;
+        r.channel = ch;
         try (Cursor cur = c.getContentResolver().query(TvContract.buildPreviewProgramsUriForChannel(r.channel.id),
                 null, null, null, null)) {
-            if (cur != null) {
+            if (cur == null || cur.getCount() == 0) r.channel = null;   // nothing in it: the same as gone
+            else {
                 List<Nuvio.Item> all = new ArrayList<>();
                 List<Long> weights = new ArrayList<>();
                 while (cur.moveToNext()) {
