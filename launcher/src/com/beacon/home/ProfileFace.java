@@ -46,6 +46,9 @@ final class ProfileFace extends FrameLayout {
         picture(img, p, size > 40 ? 160 : 96);
     }
 
+    /** The row or pill it sits in changed colour: only the plain person follows, a profile keeps its own colours. */
+    void tint(int color) { if (person.getVisibility() == VISIBLE) person.setColor(U.alpha(color, 0.85f)); }
+
     static void picture(final ImageView iv, NuvioProfiles.Profile p, int px) {
         final String uri = p.avatar;
         iv.setTag(uri);

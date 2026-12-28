@@ -120,6 +120,7 @@ final class ControlCenter {
             w.setAttributes(a);
         }
         content.setBackground(V.shape(V.MENU_PANEL, RADIUS, V.MENU_PANEL_LINE));
+        if (content instanceof ViewGroup) ((ViewGroup) content).setClipToPadding(false);   // room for the selected row's glow
         final View p = panel;
         if (p == null) return;
         content.setMinimumHeight(p.getHeight());
@@ -323,7 +324,7 @@ final class ControlCenter {
                 addView(icon, new LayoutParams(V.dp(17), V.dp(17)));
                 LinearLayout col = U.col(h);
                 title = V.text(h, name, 10.5f, 700, V.TEXT);
-                sub = V.text(h, "", 8.5f, 500, V.TEXT);
+                sub = V.dim(V.text(h, "", 8.5f, 500, V.TEXT), 0.7f);
                 V.ellipsize(title);
                 V.ellipsize(sub);
                 col.addView(title);
@@ -347,7 +348,7 @@ final class ControlCenter {
             setPadding(V.dp(8), 0, V.dp(8), 0);
             addView(face, new LayoutParams(V.dp(56), V.dp(56)));
             title = V.text(h, "", 13, 800, V.TEXT);
-            sub = V.text(h, "", 8.5f, 500, V.TEXT);
+            sub = V.dim(V.text(h, "", 8.5f, 500, V.TEXT), 0.7f);
             V.ellipsize(title);
             V.ellipsize(sub);
             addView(title, h.lp(U.WRAP, U.WRAP, 0, 7, 0, 0));
@@ -376,13 +377,12 @@ final class ControlCenter {
         }
 
         void paint(boolean on) {
-            setBackground(V.shape(on ? V.TEXT : V.MENU_ROW, radius, 0));
-            int ink = on ? V.INK : V.TEXT;
-            if (icon != null) icon.setColor(warn ? (on ? 0xFF9A5200 : 0xFFFFB454) : ink);
-            if (title != null) title.setTextColor(ink);
-            if (sub != null) sub.setTextColor(warn ? (on ? 0xFF9A5200 : 0xFFFFB454)
-                    : subColour != 0 ? (on ? 0xFF0E7096 : subColour) : U.alpha(ink, 0.7f));
-            if (getChildCount() == 3 && getChildAt(2) instanceof Icon) ((Icon) getChildAt(2)).setColor(ink);
+            // same focus look as the menu: accent glow, or the solid fill when "Focus style" is set to Fill
+            V.stylePill(this, on, radius, null, V.MENU_ROW);
+            boolean filled = on && !V.glowFocus;
+            int orange = filled ? 0xFF9A5200 : 0xFFFFB454;
+            if (warn && icon != null) icon.setColor(orange);
+            if (sub != null && (warn || subColour != 0)) sub.setTextColor(warn ? orange : filled ? 0xFF0E7096 : subColour);
         }
     }
 }

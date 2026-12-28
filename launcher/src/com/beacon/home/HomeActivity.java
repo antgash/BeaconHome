@@ -1111,14 +1111,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         catch (Throwable t) { return pkg; }
     }
 
-    /** Hold OK on Now playing: previous, play/pause, next, open the app that's playing, start the screensaver, close. */
+    /** Hold OK on Now playing: next (used most, so first), play/pause, previous, open the app that's playing, start the screensaver, close. */
     private void showNpMenu() {
         final NowPlaying.Track tr = np == null ? null : np.track();
         if (tr == null) return;
         new ActionSheet(this, tr.title)
-                .add(t(R.string.np_previous), Icon.PREV, () -> np.previous())
-                .add(t(tr.playing ? R.string.np_pause : R.string.np_play), Icon.PLAY, () -> np.toggle())
                 .add(t(R.string.np_next), Icon.NEXT, () -> np.next())
+                .add(t(tr.playing ? R.string.np_pause : R.string.np_play), Icon.PLAY, () -> np.toggle())
+                .add(t(R.string.np_previous), Icon.PREV, () -> np.previous())
                 .add(t(R.string.np_open, appName(tr.pkg)), Icon.APPS, () -> {
                     Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(tr.pkg);
                     if (i == null) i = getPackageManager().getLaunchIntentForPackage(tr.pkg);
@@ -1461,11 +1461,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         row.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
         mark.setColor(V.TEXT);
         row.addView(mark, lp(V.dp(13), V.dp(13), 8, 0, 0, 0));
-        row.setOnFocusChangeListener((v, has) -> {
-            row.setBackground(V.shape(has ? V.TEXT : 0, 25, 0));
-            name.setTextColor(has ? V.INK : V.TEXT);
-            mark.setColor(has ? V.INK : V.TEXT);
-        });
+        row.setOnFocusChangeListener((v, has) -> V.styleRow(row, has, 18));
         if (run != null) row.setOnClickListener(v -> { Sfx.select(); run.run(); });
         return row;
     }
@@ -1811,7 +1807,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             row.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
             ((LinearLayout.LayoutParams) name.getLayoutParams()).leftMargin = V.dp(10);
             if (p.pin) {
-                TextView pin = V.text(this, t(R.string.pin), 9.5f, 700, U.alpha(V.TEXT, 0.6f));
+                TextView pin = V.dim(V.text(this, t(R.string.pin), 9.5f, 700, V.TEXT), 0.6f);
                 row.addView(pin, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
             }
             final Icon check = new Icon(this, Icon.CHECK);
@@ -1819,11 +1815,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             check.setVisibility(p.active ? View.VISIBLE : View.INVISIBLE);
             row.addView(check, lp(V.dp(13), V.dp(13), 8, 0, 0, 0));
 
-            row.setOnFocusChangeListener((v, has) -> {
-                row.setBackground(V.shape(has ? V.TEXT : 0, 25, 0));
-                name.setTextColor(has ? V.INK : V.TEXT);
-                check.setColor(has ? V.INK : V.TEXT);
-            });
+            row.setOnFocusChangeListener((v, has) -> V.styleRow(row, has, 20));
             row.setOnClickListener(v -> {
                 Sfx.select();
                 d.dismiss();
@@ -2084,14 +2076,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             V.ellipsize(name);
             row.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
             ((LinearLayout.LayoutParams) name.getLayoutParams()).leftMargin = V.dp(10);
-            final TextView kind = in.kind == null ? null : V.text(this, in.kind, 9.5f, 700, U.alpha(V.TEXT, 0.6f));
+            final TextView kind = in.kind == null ? null : V.dim(V.text(this, in.kind, 9.5f, 700, V.TEXT), 0.6f);
             if (kind != null) row.addView(kind, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
 
-            row.setOnFocusChangeListener((v, has) -> {
-                row.setBackground(V.shape(has ? V.TEXT : 0, 25, 0));
-                name.setTextColor(has ? V.INK : V.TEXT);
-                if (kind != null) kind.setTextColor(has ? U.alpha(V.INK, 0.6f) : U.alpha(V.TEXT, 0.6f));
-            });
+            row.setOnFocusChangeListener((v, has) -> V.styleRow(row, has, 20));
             row.setOnClickListener(v -> {
                 Sfx.select();
                 d.dismiss();
