@@ -72,7 +72,7 @@ beacon updates itself from this repo's Releases:
 - **Theme colours:** follow the active Nuvio profile's accent, take the colour from the artwork on screen, or choose your own.
 - Frosted glass, Smoke or Slate surfaces, Glow or Fill focus, a small, medium or large screen margin, navigation sounds, and the clock with the weather beside it (°F or °C). Frosted glass and Smoke blur the artwork behind them, and Slate is solid.
 - **12 languages:** English, Spanish, French, German, Italian, Portuguese, Polish, Russian, Turkish, Hindi, Indonesian and Vietnamese. beacon follows the TV's language, or pick one in *System → Language*.
-- **Settings follow the profile:** each Nuvio profile can have its own look.
+- **Settings follow the profile:** each Nuvio profile is either *Shared* (same appearance and content as your other profiles) or *Unique* (its own). Choose in the menu → *Profiles → Profile settings*.
 - **Reduced memory mode** in *System* keeps beacon light on smaller devices.
 
 **Live TV guide**
