@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Skip songs from the screensaver", "Dec 28", "Left and Right open the music controls, ready to skip", null,
+                    Icon.PLAY, "While music shows in the screensaver, Right opens the controls on Next and Left opens them on Previous; press OK to skip",
+                    Icon.CHECK, "OK still opens them on pause"),
             new Entry("Control center", "Dec 28", "One pill at the top left for your profile, quick controls and the beacon menu", null,
                     Icon.PERSON, "Press OK on the beacon pill: switch profile, ad blocker, network, check-up, TV inputs, Bluetooth, screensaver and power are all in one panel",
                     Icon.SLIDERS, "The beacon menu is right under your profile in the panel; Back returns to the panel",
