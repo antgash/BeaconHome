@@ -9,7 +9,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 **Dec 28** · The control center and menus are now the same surface as Home
 
 - Frosted glass and Smoke menus are see-through with the wallpaper blurred behind them, like the pills on Home; Slate stays solid
-- Buttons stay solid, in a matching color; on Frosted glass they pick it up from the wallpaper
+- On Frosted glass and Smoke the buttons are the same glass as the menu, set apart by their raised edge and shadow
 
 ## Raised apps on the dock
 
