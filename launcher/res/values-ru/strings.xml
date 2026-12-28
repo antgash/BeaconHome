@@ -448,7 +448,7 @@
     <string name="input_composite">Композитный</string>
     <string name="input_app">Приложение каналов</string>
     <string name="page_rows">Строки главного экрана</string>
-    <string name="page_nuvio">Nuvio</string>
+    <string name="page_profiles">Профили</string>
     <string name="page_apps">Обновления и приложения</string>
     <string name="get_apps">Скачать приложения</string>
     <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
@@ -634,7 +634,6 @@
     <string name="tb_network">Сеть</string>
     <string name="tb_title">Эта кнопка открывает</string>
     <string name="tb_also">Также в Меню &gt; Система &gt; Кнопка верхней панели</string>
-    <string name="tb_row">Кнопка верхней панели</string>
     <string name="tb_checkup_sub">Хранилище, память, очистка</string>
     <string name="tb_inputs_sub">HDMI и приложения с каналами</string>
     <string name="tb_network_sub">Настройки Wi-Fi и сети Android</string>

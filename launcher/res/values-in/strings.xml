@@ -427,7 +427,7 @@
     <string name="input_composite">Komposit</string>
     <string name="input_app">Aplikasi saluran</string>
     <string name="page_rows">Baris beranda</string>
-    <string name="page_nuvio">Nuvio</string>
+    <string name="page_profiles">Profil</string>
     <string name="page_apps">Pembaruan &amp; aplikasi</string>
     <string name="get_apps">Dapatkan aplikasi</string>
     <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
@@ -610,7 +610,6 @@
     <string name="tb_network">Jaringan</string>
     <string name="tb_title">Tombol ini membuka</string>
     <string name="tb_also">Juga di Menu &gt; Sistem &gt; Tombol bilah atas</string>
-    <string name="tb_row">Tombol bilah atas</string>
     <string name="tb_checkup_sub">Penyimpanan, memori, pembersihan</string>
     <string name="tb_inputs_sub">HDMI dan aplikasi saluran</string>
     <string name="tb_network_sub">Setelan Wi-Fi dan jaringan Android</string>

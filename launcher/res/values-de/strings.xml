@@ -431,7 +431,7 @@
     <string name="input_composite">Composite</string>
     <string name="input_app">Sender-App</string>
     <string name="page_rows">Startbildschirm-Reihen</string>
-    <string name="page_nuvio">Nuvio</string>
+    <string name="page_profiles">Profile</string>
     <string name="page_apps">Updates &amp; Apps</string>
     <string name="get_apps">Apps holen</string>
     <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
@@ -615,7 +615,6 @@
     <string name="tb_network">Netzwerk</string>
     <string name="tb_title">Diese Taste öffnet</string>
     <string name="tb_also">Auch unter Menü &gt; System &gt; Taste oben</string>
-    <string name="tb_row">Taste oben</string>
     <string name="tb_checkup_sub">Speicher, Arbeitsspeicher, Aufräumen</string>
     <string name="tb_inputs_sub">HDMI und Kanal-Apps</string>
     <string name="tb_network_sub">WLAN- und Netzwerkeinstellungen von Android</string>

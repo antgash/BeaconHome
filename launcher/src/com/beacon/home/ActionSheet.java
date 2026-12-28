@@ -103,6 +103,7 @@ final class ActionSheet {
             if (ev.getAction() == KeyEvent.ACTION_UP) armed[0] = true;
             return true;
         });
+        Popups.track(d);
         d.show();
         Sfx.watch(d.getWindow());
         Sfx.open();

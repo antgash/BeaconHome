@@ -85,6 +85,7 @@ final class SsPickDialog {
         dimItems();
         d.setContentView(col, new android.view.ViewGroup.LayoutParams(V.dp(300), U.WRAP));
         d.setOnDismissListener(x -> { if (changed != null) changed.run(); });
+        Popups.track(d);
         d.show();
         master.post(master::requestFocus);
         Sfx.watch(d.getWindow());

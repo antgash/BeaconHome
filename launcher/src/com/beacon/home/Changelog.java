@@ -32,8 +32,13 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("A tidier menu", "Dec 27", "Nuvio is now Profiles, and System is shorter", null,
+                    Icon.PERSON, "Profiles holds what follows each person: Profile settings, LumiTube account and Badges",
+                    Icon.NUVIO, "Nuvio app moved to System, under Home screen",
+                    Icon.PULSE, "Top bar button and Device check-up left System; hold OK on the button at the top right to choose what it opens",
+                    Icon.COMPASS, "Pressing Home now closes pop-up lists too"),
             new Entry("LumiTube follows your profile", "Dec 27", "Each Nuvio profile can have its own LumiTube account", null,
-                    Icon.PERSON, "Pick an account for each profile in Menu > Nuvio > LumiTube account; switching profile then switches LumiTube too",
+                    Icon.PERSON, "Pick an account for each profile in Menu > Profiles > LumiTube account; switching profile then switches LumiTube too",
                     Icon.CHECK, "A video that's playing isn't interrupted: the account changes once it stops",
                     Icon.GEAR, "Needs the newest LumiTube, with the accounts signed in on this TV"),
             new Entry("Home is ready sooner", "Dec 27", "The streaming row and dock no longer come up late after a film", null,

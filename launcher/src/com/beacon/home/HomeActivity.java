@@ -744,6 +744,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // `started` is false while another app covers Home, so true here = Home pressed on Home.
         endRearrange(false);
         boolean alreadyHome = started;
+        Popups.closeAll();           // any pop-up list first
         if (menuOpen) closeMenu();   // Home closes the beacon menu, wherever in it you are
         CheckUp.close();             // and the device check-up
         if (ambient) exitAmbient(true);
@@ -1325,7 +1326,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         adStatsBtn = V.iconButton(this, adIcon, t(R.string.ad_block));
         adStatsBtn.setOnClickListener(v -> showAdStats());
         right.addView(adStatsBtn, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        // The choosable button: Device check-up, TV inputs or Network (hold OK, or Menu > System > Top bar button)
+        // The choosable button: Device check-up, TV inputs or Network (hold OK to change it)
         right.addView(buildTopButton(), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         View gear = roundButton(Icon.GEAR, t(R.string.projector_settings), v -> openProjectorSettings());
         right.addView(gear, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
@@ -1370,6 +1371,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final View focus = fillAdPanel(d, col);
 
         d.setContentView(col, new ViewGroup.LayoutParams(V.dp(300), U.WRAP));
+        Popups.track(d);
         d.show();
         Sfx.watch(d.getWindow());
         Sfx.open();
@@ -1961,6 +1963,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (focus == null || p.active) focus = row;
         }
         d.setContentView(col, new ViewGroup.LayoutParams(V.dp(240), U.WRAP));
+        Popups.track(d);
         d.show();
         Sfx.watch(d.getWindow());
         Sfx.open();
@@ -2221,22 +2224,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (m.equals(cur)) focus = row;
         }
         d.setContentView(col, new ViewGroup.LayoutParams(V.dp(290), U.WRAP));
+        Popups.track(d);
         d.show();
         Sfx.watch(d.getWindow());
         Sfx.open();
         final View f = focus;
         if (f != null) f.post(f::requestFocus);
-    }
-
-    /** Menu > System > Top bar button: the same three choices, stepped with Left/Right. */
-    private View topButtonRow() {
-        String[] labels = new String[TB_ALL.length];
-        for (int i = 0; i < TB_ALL.length; i++) labels[i] = topLabel(TB_ALL[i]);
-        return cycleRow(Icon.PULSE, t(R.string.tb_row), labels, () -> {
-            String m = topMode();
-            for (int i = 0; i < TB_ALL.length; i++) if (TB_ALL[i].equals(m)) return i;
-            return 0;
-        }, i -> setTopMode(TB_ALL[i]), false);
     }
 
     // ------------------------------------------------------------------ TV inputs
@@ -2371,6 +2364,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (focus == null) focus = row;
         }
         d.setContentView(col, new ViewGroup.LayoutParams(V.dp(240), U.WRAP));
+        Popups.track(d);
         d.show();
         Sfx.watch(d.getWindow());
         Sfx.open();
@@ -2461,7 +2455,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private ScrollView menuScroll;
     private int menuMaxH;
-    private String menuPage; // null = the hub; otherwise "look", "rows", "ss", "nuvio", "system", "updates" or "news" (What's new)
+    private String menuPage; // null = the hub; otherwise "look", "rows", "ss", "nuvio" (Profiles), "system", "updates" or "news" (What's new)
     private View menuFirst;
     /** Rows that can be selected again by name: the hub's page rows (so Back lands on the page you left) and a few others. */
     private final java.util.Map<String, View> menuKeyed = new java.util.HashMap<>();
@@ -2901,7 +2895,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private LinearLayout profileSettingsRow() {
         final ProfilePrefs pp = ProfilePrefs.get(this);
         final LinearLayout[] self = new LinearLayout[1];
-        self[0] = valueRow(Icon.NUVIO, t(R.string.prof_settings), () -> t(pp.ownCount() > 0 ? R.string.prof_own : R.string.prof_shared), () -> {
+        self[0] = valueRow(Icon.SLIDERS, t(R.string.prof_settings), () -> t(pp.ownCount() > 0 ? R.string.prof_own : R.string.prof_shared), () -> {
             final String who = cwOwner == null ? "" : cwOwner.trim();
             if (pp.ownCount() == 0) { Toast.makeText(this, t(R.string.prof_is_shared, who), Toast.LENGTH_SHORT).show(); return; }
             ActionSheet sh = new ActionSheet(this, t(R.string.prof_settings));
@@ -2967,18 +2961,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             boolean twin = false;   // two accounts with the same name: tell them apart
             for (TubeAccounts.Account o : accounts) twin |= o != a && TextUtils.equals(o.name, a.name);
             String label = twin && !TextUtils.isEmpty(a.sub) ? a.name + " (" + a.sub + ")" : a.name;
-            sh.add((a.key.equals(cur) ? "\u2713 " : "") + label, Icon.PERSON, () -> setTubeAccount(p, accounts, a.key, a.name));
+            sh.add((a.key.equals(cur) ? "\u2713 " : "") + label, Icon.PERSON, () -> setTubeAccount(p, a.key, a.name));
         }
-        sh.add((TubeAccounts.GUEST.equals(cur) ? "\u2713 " : "") + t(R.string.tube_acct_guest), Icon.PERSON, () -> setTubeAccount(p, accounts, TubeAccounts.GUEST, ""));
-        sh.add((cur.isEmpty() ? "\u2713 " : "") + t(R.string.tube_acct_none), Icon.CLOSE, () -> setTubeAccount(p, accounts, "", ""));
+        sh.add((TubeAccounts.GUEST.equals(cur) ? "\u2713 " : "") + t(R.string.tube_acct_guest), Icon.PERSON, () -> setTubeAccount(p, TubeAccounts.GUEST, ""));
+        sh.add((cur.isEmpty() ? "\u2713 " : "") + t(R.string.tube_acct_none), Icon.CLOSE, () -> setTubeAccount(p, "", ""));
         sh.show();
     }
 
-    /** Saves the choice, then goes back to the list of profiles for the next one. */
-    private void setTubeAccount(NuvioProfiles.Profile p, List<TubeAccounts.Account> accounts, String key, String name) {
+    private void setTubeAccount(NuvioProfiles.Profile p, String key, String name) {
         TubeAccounts.set(this, p.id, key, name);
         refreshMenuValues();
-        if (profiles != null && profiles.size() > 1) pickTubeProfile(accounts);
     }
 
     private void pickNuvio() {
@@ -3710,11 +3702,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 + capWord(styleNames()[Math.max(0, Math.min(2, prefs.getInt("app_style", Setup.DOCK_DEFAULT)))]);
     }
 
-    private String nuvioSub() {
+    /** Hub line for Profiles: whose profile is active and whether its settings are shared (Badges when there is none). */
+    private String profilesSub() {
         ProfilePrefs pp = ProfilePrefs.get(this);
-        String s = nuvioLabel();
-        if (pp.hasProfile() && !TextUtils.isEmpty(cwOwner)) s += " \u00b7 " + t(pp.ownCount() > 0 ? R.string.prof_own : R.string.prof_shared);
-        return s;
+        if (!pp.hasProfile() || TextUtils.isEmpty(cwOwner)) return t(R.string.beacon_badges);
+        return cwOwner.trim() + " \u00b7 " + t(pp.ownCount() > 0 ? R.string.prof_own : R.string.prof_shared);
     }
 
     private String systemSub() {
@@ -3876,7 +3868,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         changelogClosers.clear();
         menuKeyed.clear();
         sectionToggles.clear();
-        String[] titles = {"look", t(R.string.page_look), "rows", t(R.string.page_rows), "ss", t(R.string.page_screensaver), "nuvio", t(R.string.page_nuvio),
+        String[] titles = {"look", t(R.string.page_look), "rows", t(R.string.page_rows), "ss", t(R.string.page_screensaver), "nuvio", t(R.string.page_profiles),
                 "system", t(R.string.page_system), "updates", t(R.string.page_apps), "news", t(R.string.whats_new)};
         String title = "beacon";
         for (int i = 0; i < titles.length; i += 2) if (titles[i].equals(page)) title = titles[i + 1];
@@ -3888,7 +3880,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             addHubRow("look", Icon.SLIDERS, t(R.string.page_look), lookSub(), 8);
             addHubRow("rows", Icon.GRID4, t(R.string.page_rows), rowsSub(), 8);
             addHubRow("ss", Icon.MOON, t(R.string.page_screensaver), ssSub(), 8);
-            addHubRow("nuvio", Icon.NUVIO, t(R.string.page_nuvio), nuvioSub(), 8);
+            addHubRow("nuvio", Icon.PERSON, t(R.string.page_profiles), profilesSub(), 8);
             addHubRow("system", Icon.GEAR, t(R.string.page_system), systemSub(), 8);
             addHubRow("updates", Icon.DOWNLOAD, t(R.string.page_apps), updatesSub().toString(), 14);
             menuFirst = menuKeyed.get("look");
@@ -3929,9 +3921,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             addScreensaverRows(ss);
             menuPanel.addView(ss, lp(U.MATCH, U.WRAP, 0, 0, 0, 14));
             menuFirst = ss.getChildAt(0);
-        } else if ("nuvio".equals(page)) {
-            menuFirst = valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio);
-            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        } else if ("nuvio".equals(page)) {   // shown as Profiles
+            int at = menuPanel.getChildCount();
             if (ProfilePrefs.get(this).hasProfile() && !TextUtils.isEmpty(cwOwner))
                 menuPanel.addView(profileSettingsRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             if (NuvioProfiles.active(profiles) != null && TubeAccounts.installed(this))
@@ -3939,9 +3930,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // Nuvio Beacon shows beacon's Slate badges on streams when a profile has no badge link of its own
             menuPanel.addView(toggleButton(Icon.NUVIO, t(R.string.beacon_badges), t(R.string.beacon_badges_sub), NuvioProfiles.P_BADGES, true),
                     lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            menuFirst = menuPanel.getChildAt(at);
         } else if ("system".equals(page)) {
             menuFirst = valueRow(Icon.COMPASS, t(R.string.home_screen), () -> beaconIsHome() || HomeButtonService.helperOn(this) ? "beacon" : "Google TV", this::switchHomeScreen);
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(languageRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(section("sounds", Icon.SPEAKER, t(R.string.sounds),
                     () -> t(Sfx.isEnabled() ? R.string.nav_sounds_on : R.string.nav_sounds_off), into -> {
@@ -3950,11 +3943,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 volumeRow.setAlpha(Sfx.isEnabled() ? 1f : 0.45f);
                 into.addView(volumeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
             }), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
-            menuPanel.addView(topButtonRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(menuButton(Icon.PULSE, t(R.string.chk_title), t(R.string.tb_checkup_sub), () -> {
-                closeMenu();
-                U.MAIN.postDelayed(this::openCheckUp, 250);
-            }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(nowPlayingRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             View hidden = valueRow(Icon.APPS, t(R.string.hidden_apps), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
