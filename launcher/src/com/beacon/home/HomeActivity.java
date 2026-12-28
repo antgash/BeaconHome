@@ -1850,6 +1850,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (ch.contains("cw_style") || ch.contains("cw_rings") || ch.contains("cw_titles") || ch.contains(CwSources.P_ONLY) || ch.contains(CwSources.P_LIST)) { cwSig = ""; fillContinue(); }
         if (ch.contains("svc_order") || ch.contains("svc_hidden") || ch.contains("live_pos") || ch.contains("live_hidden")) refreshServices(null);
         else if (ch.contains(NuvioCollections.P_SRC)) refillServicesKeepingFocus();
+        if (ch.contains(P_CW_ANIM)) syncCwTitles();
         if (ch.contains("pins")) loadApps();
     }
 
@@ -2888,28 +2889,29 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return self[0];
     }
 
-    /**
-     * Profile settings: "Shared" while this Nuvio profile follows the shared settings, "Some its own" once it has
-     * changed something another profile had already set. Select offers to drop its own and follow the shared ones.
-     */
+    /** Profile settings: Select switches this Nuvio profile between Shared and Unique settings (see ProfilePrefs). */
     private LinearLayout profileSettingsRow() {
         final ProfilePrefs pp = ProfilePrefs.get(this);
-        final LinearLayout[] self = new LinearLayout[1];
-        self[0] = valueRow(Icon.SLIDERS, t(R.string.prof_settings), () -> t(pp.ownCount() > 0 ? R.string.prof_own : R.string.prof_shared), () -> {
-            final String who = cwOwner == null ? "" : cwOwner.trim();
-            if (pp.ownCount() == 0) { Toast.makeText(this, t(R.string.prof_is_shared, who), Toast.LENGTH_SHORT).show(); return; }
-            ActionSheet sh = new ActionSheet(this, t(R.string.prof_settings));
-            sh.add(t(R.string.prof_use_shared), Icon.CHECK, () -> {
-                java.util.Set<String> ch = pp.useShared();
-                Toast.makeText(this, t(R.string.prof_now_shared, who), Toast.LENGTH_SHORT).show();
-                if (menuPanel != null) menuRestoreIdx = menuPanel.indexOfChild(self[0]);
-                reopenMenu = true;
-                applySettingChanges(ch);
-                if (reopenMenu && menuOpen) { reopenMenu = false; buildMenuPage(menuPage); }
-            });
-            sh.show();
+        final LinearLayout row = menuButton(Icon.SLIDERS, t(R.string.prof_settings), t(R.string.prof_shared_sub), () -> {});
+        final TextView sub = (TextView) ((LinearLayout) row.getChildAt(1)).getChildAt(1);
+        final TextView state = V.text(this, "", 10, 800, V.TEXT);
+        trail(row, state, U.WRAP, U.WRAP);
+        final Runnable paint = () -> {
+            sub.setText(t(pp.unique() ? R.string.prof_unique_sub : R.string.prof_shared_sub));
+            state.setText(t(pp.unique() ? R.string.prof_unique : R.string.prof_shared));
+        };
+        paint.run();
+        row.setOnClickListener(v -> {
+            java.util.Set<String> ch = pp.setUnique(!pp.unique());
+            paint.run();
+            if (ch.isEmpty()) return;   // looks the same either way
+            if (menuPanel != null) menuRestoreIdx = menuPanel.indexOfChild(row);
+            reopenMenu = true;
+            applySettingChanges(ch);
+            if (ch.contains(NuvioCollections.P_SRC)) { loadCollections(); loadChannelRow(); }
+            if (reopenMenu && menuOpen) { reopenMenu = false; buildMenuPage(menuPage); fitMenu(); }   // Home wasn't rebuilt: just redraw the page
         });
-        return self[0];
+        return row;
     }
 
     /** The LumiTube account tied to a profile, as shown in the menu. */
@@ -3706,7 +3708,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private String profilesSub() {
         ProfilePrefs pp = ProfilePrefs.get(this);
         if (!pp.hasProfile() || TextUtils.isEmpty(cwOwner)) return t(R.string.beacon_badges);
-        return cwOwner.trim() + " \u00b7 " + t(pp.ownCount() > 0 ? R.string.prof_own : R.string.prof_shared);
+        return cwOwner.trim() + " \u00b7 " + t(pp.unique() ? R.string.prof_unique : R.string.prof_shared);
     }
 
     private String systemSub() {
