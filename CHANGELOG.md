@@ -15,7 +15,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 
 **Dec 28** · One pill at the top left for your profile, quick controls and the beacon menu
 
-- Press OK on the beacon pill: switch profile, ad blocker, network, check-up, TV inputs, Bluetooth, screensaver and power are all in one panel
+- Press OK on the beacon pill: switch profile, ad blocker, network, check-up, TV inputs, Bluetooth, screensaver and power (sleep, restart, power off) are all in one panel
 - The beacon menu is right under your profile in the panel; Back returns to the panel
 - Now playing moved to the top right, in a filled pill that reads over any wallpaper; hold OK on it and Next comes first
 - Bright wallpapers get a soft shade along the top, so the clock stays easy to read
