@@ -273,6 +273,7 @@ final class Glass {
             r.set(getBounds());
             back.draw(c, r, Math.min(radius, Math.min(r.width(), r.height()) / 2f));
             super.draw(c);
+            Edge.draw(c, getBounds(), radius);
         }
     }
 }

@@ -739,9 +739,9 @@ final class Setup {
             final boolean installed = state != 0;   // installed or installing: nothing to tick
             final LinearLayout p = V.pill(h, star ? 64 : 48, 14, 14, V.ROW);
             final float r = star ? 18 : 16;
-            final int line = star ? U.alpha(V.accent(), 0.55f) : V.LINE;
-            p.setBackground(V.shape(V.ROW, r, line));
-            p.setOnFocusChangeListener((v, has) -> { V.stylePill(p, has, r, null, V.ROW); if (!has) p.setBackground(V.shape(V.ROW, r, line)); });
+            final Runnable rest = () -> p.setBackground(star ? V.shape(V.ROW, r, U.alpha(V.accent(), 0.55f)) : V.glass(V.ROW, r));
+            rest.run();
+            p.setOnFocusChangeListener((v, has) -> { V.stylePill(p, has, r, null, V.ROW); if (!has) rest.run(); });
             LinearLayout tx = U.col(h);
             LinearLayout top = new LinearLayout(h);
             top.setGravity(Gravity.CENTER_VERTICAL);

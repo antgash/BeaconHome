@@ -227,7 +227,7 @@ final class CheckUp {
             root.setBackgroundColor(0xB3000000);
             ScrollView sv = new ScrollView(h);
             sv.setVerticalScrollBarEnabled(false);
-            sv.setBackground(V.shape(V.MENU_PANEL, 20, V.MENU_PANEL_LINE));
+            sv.setBackground(V.raised(V.MENU_PANEL, 20));
             if (V.surface != 0) sv.setElevation(V.dpf(10));
             sv.setClipToOutline(true);
             body = U.col(h);
@@ -409,7 +409,7 @@ final class CheckUp {
                     r.setPadding(V.dp(14), 0, V.dp(14), 0);
                     r.setFocusable(true);
                     r.setFocusableInTouchMode(true);
-                    r.setBackground(V.shape(V.MENU_ROW, 15, V.LINE));
+                    r.setBackground(V.raised(V.MENU_ROW, 15));
                     TextView name = V.text(h, a.self ? "beacon" : a.label, 11.5f, a.self ? 800 : 600, V.TEXT);
                     V.ellipsize(name);
                     r.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
@@ -513,7 +513,7 @@ final class CheckUp {
             row.setPadding(V.dp(10), 0, V.dp(7), 0);
             row.setFocusable(true);
             row.setFocusableInTouchMode(true);
-            row.setBackground(V.shape(V.MENU_ROW, 22, V.LINE));
+            row.setBackground(V.raised(V.MENU_ROW, 22));
             FrameLayout tile = new FrameLayout(h);
             tile.setBackground(V.shape(0x1FFFFFFF, 14, 0));
             tile.addView(new Icon(h, icon), new FrameLayout.LayoutParams(V.dp(14), V.dp(14), Gravity.CENTER));
