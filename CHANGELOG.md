@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Raised apps on the dock
+
+**Dec 28** · Each app on the dock stands out from it
+
+- A line of light along the top, a darker one along the bottom and a small shadow around every app, on Pills, Circles and Cards
+
 ## Soft edges
 
 **Dec 28** · Pills, docks and menus look gently raised
