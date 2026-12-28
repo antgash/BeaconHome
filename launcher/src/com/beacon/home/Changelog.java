@@ -32,6 +32,11 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Control center", "Dec 28", "One pill at the top left for your profile, quick controls and the beacon menu", null,
+                    Icon.PERSON, "Press OK on the beacon pill: switch profile, ad blocker, network, check-up, TV inputs, Bluetooth, screensaver and power are all in one panel",
+                    Icon.SLIDERS, "The beacon menu is right under your profile in the panel; Back returns to the panel",
+                    Icon.PLAY, "Now playing moved to the top right, in a filled pill that reads over any wallpaper; hold OK on it and Next comes first",
+                    Icon.SUN, "Bright wallpapers get a soft shade along the top, so the clock stays easy to read"),
             new Entry("Quicker YouTube row", "Dec 27", "A LumiTube row on Home fills in sooner", null,
                     Icon.PLAY, "Switching profile shows that profile's last videos straight away, then the new ones as soon as LumiTube has them",
                     Icon.INPUT, "Pictures are smaller downloads and load several at a time",

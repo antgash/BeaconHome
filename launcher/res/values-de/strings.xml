@@ -138,7 +138,6 @@
     <string name="mem_waiting">Jetzt auf dem Bildschirm: „Netzwerk-Debugging zulassen?“ Hake Immer zulassen an und wähle Zulassen. beacon nutzt das nur, um den Speicher zu lesen und Hintergrund-Apps zu schließen.</string>
     <string name="memory">Speicher</string>
     <string name="menu_category">☰  Kategorie</string>
-    <string name="menu_customise">Startbildschirm anpassen</string>
     <string name="menu_language">文  Sprache</string>
     <string name="movie">Film</string>
     <string name="movies">Filme</string>
@@ -612,13 +611,6 @@
     <string name="chk_alert_files">Übrige Installationsdateien</string>
     <string name="chk_alert_uptime">Lange nicht neu gestartet</string>
     <string name="tb_network">Netzwerk</string>
-    <string name="tb_title">Diese Taste öffnet</string>
-    <string name="tb_also">Auch unter Menü &gt; System &gt; Taste oben</string>
-    <string name="tb_checkup_sub">Speicher, Arbeitsspeicher, Aufräumen</string>
-    <string name="tb_inputs_sub">HDMI und Kanal-Apps</string>
-    <string name="tb_network_sub">WLAN- und Netzwerkeinstellungen von Android</string>
-    <string name="tb_default">Standard auf diesem Gerät</string>
-    <string name="tb_hold">OK gedrückt halten, um diese Taste zu ändern</string>
     <plurals name="chk_todo">
         <item quantity="one">%1$d Sache zu erledigen</item>
         <item quantity="other">%1$d Sachen zu erledigen</item>
@@ -698,4 +690,12 @@
     <string name="tube_acct_none">Nicht ändern</string>
     <string name="tube_acct_sign_in">Melde dich zuerst in LumiTube mit einem Konto an</string>
     <string name="tube_acct_update">Aktualisiere zuerst LumiTube und versuche es dann erneut</string>
+    <string name="cc_title">Kontrollzentrum</string>
+    <string name="cc_switch">Profil wechseln</string>
+    <string name="cc_menu">beacon-Menü</string>
+    <string name="cc_checkup">Check-up</string>
+    <string name="cc_settings">Einstellungen</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="cc_power">Ein/Aus</string>
+    <string name="cc_power_hold">Halte die Ein/Aus-Taste der Fernbedienung gedrückt, um neu zu starten oder auszuschalten</string>
 </resources>

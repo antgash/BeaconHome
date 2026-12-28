@@ -138,7 +138,6 @@
     <string name="mem_waiting">Di layar sekarang: “Izinkan debug jaringan?” Centang Selalu izinkan lalu pilih Izinkan. beacon hanya memakainya untuk membaca memori dan menutup aplikasi latar belakang.</string>
     <string name="memory">Memori</string>
     <string name="menu_category">☰  Kategori</string>
-    <string name="menu_customise">Sesuaikan Beranda</string>
     <string name="menu_language">文  Bahasa</string>
     <string name="movie">Film</string>
     <string name="movies">Film</string>
@@ -607,13 +606,6 @@
     <string name="chk_alert_files">Sisa file instalasi</string>
     <string name="chk_alert_uptime">Sudah lama menyala</string>
     <string name="tb_network">Jaringan</string>
-    <string name="tb_title">Tombol ini membuka</string>
-    <string name="tb_also">Juga di Menu &gt; Sistem &gt; Tombol bilah atas</string>
-    <string name="tb_checkup_sub">Penyimpanan, memori, pembersihan</string>
-    <string name="tb_inputs_sub">HDMI dan aplikasi saluran</string>
-    <string name="tb_network_sub">Setelan Wi-Fi dan jaringan Android</string>
-    <string name="tb_default">bawaan di perangkat ini</string>
-    <string name="tb_hold">Tahan OK untuk mengubah tombol ini</string>
     <plurals name="chk_todo">
         <item quantity="other">%1$d hal perlu dirapikan</item>
     </plurals>
@@ -690,4 +682,12 @@
     <string name="tube_acct_none">Jangan ubah</string>
     <string name="tube_acct_sign_in">Masuk ke akun di LumiTube dulu</string>
     <string name="tube_acct_update">Perbarui LumiTube dulu, lalu coba lagi</string>
+    <string name="cc_title">Pusat kontrol</string>
+    <string name="cc_switch">Ganti profil</string>
+    <string name="cc_menu">Menu beacon</string>
+    <string name="cc_checkup">Pemeriksaan</string>
+    <string name="cc_settings">Setelan</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="cc_power">Daya</string>
+    <string name="cc_power_hold">Tahan tombol daya di remote untuk memulai ulang atau mematikan</string>
 </resources>

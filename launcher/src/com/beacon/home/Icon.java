@@ -16,7 +16,7 @@ final class Icon extends View {
             G_ACTION = 35, G_COMEDY = 36, G_DRAMA = 37, G_SCIFI = 38, G_HORROR = 39, G_THRILLER = 40, G_CRIME = 41,
             G_ANIMATION = 42, G_DOCUMENTARY = 43, G_FAMILY = 44, G_ROMANCE = 45, G_MYSTERY = 46,
             GLOBE = 47, COMPASS = 48, PERSON = 49, INPUT = 50, ANTENNA = 51,
-            PULSE = 52, POWER = 53, CLOSE = 54;
+            PULSE = 52, POWER = 53, CLOSE = 54, BLUETOOTH = 55;
 
     private int type;
     private int level = 4;
@@ -346,6 +346,11 @@ final class Icon extends View {
             case CLOSE:
                 c.drawLine(6.5f, 6.5f, 17.5f, 17.5f, p);
                 c.drawLine(17.5f, 6.5f, 6.5f, 17.5f, p);
+                break;
+            case BLUETOOTH:
+                path.reset();
+                path.moveTo(7, 7.5f); path.lineTo(17, 16.5f); path.lineTo(12, 21); path.lineTo(12, 3); path.lineTo(17, 7.5f); path.lineTo(7, 16.5f);
+                c.drawPath(path, p);
                 break;
             case PLUS:
                 c.drawLine(12, 5, 12, 19, p);

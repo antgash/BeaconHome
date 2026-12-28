@@ -62,7 +62,7 @@ import java.util.Locale;
  * what's next, and three pill rows hold Continue watching, Nuvio's streaming services and your apps.
  */
 public class HomeActivity extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
-    private static float EDGE = 64;
+    static float EDGE = 64;
     /**
      * Backdrop width: 1920 px in full colour (sharp on 1080p and 4K TVs), or 1280 px in 16-bit colour in Reduced
      * memory mode (about a quarter of the memory per picture).
@@ -73,7 +73,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     static String wallSize(Context c) { return U.lowMem(c) ? "w1280" : "original"; }
 
     private SharedPreferences prefs;
-    private FrameLayout root, ui;
+    FrameLayout root, ui;
     private String mode;
     private ScenePlayer player;
     private HeroWall wall;
@@ -90,7 +90,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     };
     private Icon weatherIcon;
-    private View inputBtn;
 
     // hero
     private LinearLayout hero;
@@ -179,7 +178,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final Runnable cwPoll = new Runnable() {
         @Override public void run() {
             if (!started) return;
-            if (!ambient && !menuOpen && System.currentTimeMillis() - nuvioAt > 15000) loadNuvio(true);
+            if (!ambient && !overlayUp() && System.currentTimeMillis() - nuvioAt > 15000) loadNuvio(true);
             U.MAIN.postDelayed(this, cwPollMs());
         }
     };
@@ -288,7 +287,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         @Override public void run() {
             if (isFinishing() || isDestroyed() || !started || WhatsNew.showing || !WhatsNew.pending(HomeActivity.this)) return;
             // Not over the wizard, the menu or the screensaver: try again a little later
-            if (Setup.showing || menuOpen || ambient) { U.MAIN.postDelayed(this, 3000); return; }
+            if (Setup.showing || overlayUp() || ambient) { U.MAIN.postDelayed(this, 3000); return; }
             WhatsNew.show(HomeActivity.this);
         }
     };
@@ -354,24 +353,28 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** True while a newer beacon build, or a newer version of an app beacon installed, is waiting. */
-    private boolean anyUpdate() { return Updater.pending(this) || !AppUpdates.names(this).isEmpty(); }
+    boolean anyUpdate() { return Updater.pending(this) || !AppUpdates.names(this).isEmpty(); }
 
     /**
-     * While any update waits, the menu pill's mark glows in colour and "Update ready" slides out now and then; back to
-     * the plain mark once everything is installed. The open menu's dots follow along.
+     * While any update waits, the pill carries a dot and "Update ready" slides out of it now and then, until everything
+     * is installed. The open menu's dots and the control center follow along.
      */
     private void refreshUpdates() {
-        if (menuMarkBox == null) return;
+        if (menuPill == null) return;
         boolean on = anyUpdate();
-        boolean glowing = menuMarkBox.getChildAt(0) instanceof Setup.PulseMark;
         if (on) startUpdNotice(); else stopUpdNotice();
-        if (on != glowing) {
-            menuMarkBox.removeAllViews();
-            if (on) menuMarkBox.addView(new Setup.PulseMark(this, true), new FrameLayout.LayoutParams(V.dp(24), V.dp(24), Gravity.CENTER));
-            else menuMarkBox.addView(menuMark, new FrameLayout.LayoutParams(V.dp(14), V.dp(14), Gravity.CENTER));
-            if (menuPill != null) menuPill.setContentDescription(t(on ? R.string.update_available : R.string.menu_customise));
-        }
+        menuPill.setContentDescription(t(on ? R.string.update_available : R.string.cc_title));
+        paintPillDot();
         if (menuOpen) for (Runnable r : menuDots) r.run();
+        cc.refresh();
+    }
+
+    /** The dot on the pill: orange for a check-up alert you haven't looked at yet, blue while an update waits. */
+    private void paintPillDot() {
+        if (pillDot == null) return;
+        boolean upd = anyUpdate();
+        pillDot.setVisibility(checkUnseen || upd ? View.VISIBLE : View.GONE);
+        pillDot.setBackground(V.shape(checkUnseen ? 0xFFFFB454 : UpdateDot.COLOUR, 5, 0xFF1B1D26));
     }
 
     /**
@@ -389,7 +392,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // ------------------------------------------------------------------ "Update ready" notice
 
-    private View updLabBox, updLabRow, updCap;
+    private View updLabBox, updLabRow;
     private Animator updAnim;
     private boolean updLooping;
     private static final long UPD_EVERY = 9000, UPD_HOLD = 4000;
@@ -398,7 +401,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final Runnable updCycle = new Runnable() {
         @Override public void run() {
             if (!updLooping) return;
-            if (started && !menuOpen && !ambient && !Setup.showing && !WhatsNew.showing) playUpdNotice();
+            if (started && !overlayUp() && !ambient && !Setup.showing && !WhatsNew.showing) playUpdNotice();
             U.MAIN.postDelayed(this, UPD_EVERY);
         }
     };
@@ -415,7 +418,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hideUpdNotice();
     }
 
-    /** Puts both forms away at once (menu opening, leaving Home, update installed). */
+    /** Puts it away at once (menu opening, leaving Home, update installed). */
     private void hideUpdNotice() {
         if (updAnim != null) updAnim.cancel();
         updAnim = null;
@@ -423,20 +426,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             updLabBox.getLayoutParams().width = 0;
             updLabBox.requestLayout();
         }
-        if (updCap != null) {
-            updCap.animate().cancel();
-            updCap.setAlpha(0f);
-            updCap.setVisibility(View.INVISIBLE);
-        }
     }
 
     private void playUpdNotice() {
         if (updAnim != null && updAnim.isRunning()) return;
-        boolean music = npBox != null && npBox.getVisibility() == View.VISIBLE;
-        if (music) playUpdCaption(); else playUpdLabel();
+        playUpdLabel();
     }
 
-    /** No music: the pill opens sideways to say it, holds, closes. */
+    /** The pill opens sideways to say it, holds, closes. */
     private void playUpdLabel() {
         updLabRow.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
@@ -454,45 +451,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         close.addUpdateListener(w);
         AnimatorSet set = new AnimatorSet();
         set.playSequentially(open, close);
-        updAnim = set;
-        set.start();
-    }
-
-    /** Music playing: slides down out from behind the pill, centred under it, holds, slides back in. */
-    private void playUpdCaption() {
-        final View cap = updCap;
-        View left = (View) menuPill.getParent();
-        cap.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-                View.MeasureSpec.makeMeasureSpec(V.dp(26), View.MeasureSpec.EXACTLY));
-        int cw = cap.getMeasuredWidth(), ch = V.dp(26);
-        float pillTop = left.getTop() + menuPill.getTop();
-        cap.setPivotX(cw / 2f);
-        cap.setPivotY(0f);
-        cap.setTranslationX(menuPill.getLeft() + (menuPill.getWidth() - cw) / 2f);
-        float hidden = pillTop + (menuPill.getHeight() - ch) / 2f, shown = pillTop + menuPill.getHeight() + V.dp(6);
-        cap.setTranslationY(hidden);
-        cap.setScaleX(0.7f);
-        cap.setScaleY(0.7f);
-        cap.setAlpha(0f);
-        cap.setVisibility(View.VISIBLE);
-        ObjectAnimator in = ObjectAnimator.ofPropertyValuesHolder(cap,
-                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, hidden, shown),
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 0.7f, 1f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.7f, 1f),
-                PropertyValuesHolder.ofFloat(View.ALPHA, 0f, 1f)).setDuration(440);
-        in.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
-        ObjectAnimator out = ObjectAnimator.ofPropertyValuesHolder(cap,
-                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, shown, hidden),
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 0.7f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 0.7f),
-                PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 1f, 0f)).setDuration(380);
-        out.setInterpolator(new android.view.animation.AccelerateInterpolator(1.4f));
-        out.setStartDelay(UPD_HOLD);
-        AnimatorSet set = new AnimatorSet();
-        set.playSequentially(in, out);
-        set.addListener(new AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(Animator a) { cap.setVisibility(View.INVISIBLE); }
-        });
         updAnim = set;
         set.start();
     }
@@ -565,7 +523,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /**
-     * The glowing menu pill: opens Updates & apps on Update beacon, ready to install with one more press, or on Get apps
+     * The beacon menu while an update waits: opens Updates & apps on Update beacon, ready to install with one more press, or on Get apps
      * when only apps have updates.
      */
     private void openMenuToUpdate() {
@@ -577,7 +535,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     @Override protected void onStop() {
         super.onStop();
         started = false;
-        if (menuOpen) closeMenu();   // leaving Home (a film, another app) closes the menu too
+        if (menuOpen) closeMenu();   // leaving Home (a film, another app) closes the menu and the control center too
+        if (cc.isOpen()) { cc.leave(); uncoverHome(); }
         if (np != null) np.stop();
         hideUpdNotice();
         if (player != null) player.stop();
@@ -751,6 +710,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         boolean alreadyHome = started;
         Popups.closeAll();           // any pop-up list first
         if (menuOpen) closeMenu();   // Home closes the beacon menu, wherever in it you are
+        if (cc.isOpen()) cc.close(); // the control center
         CheckUp.close();             // and the device check-up
         if (ambient) exitAmbient(true);
         if (alreadyHome) focusFirstApp(); else focusDefault();
@@ -758,7 +718,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override public void onBackPressed() {
         if (ambient) { exitAmbient(true); return; }
-        if (menuOpen) { if (menuPage != null) menuBack(); else closeMenu(); return; }
+        if (menuOpen) { if (menuPage != null) menuBack(); else menuToPanel(); return; }
+        if (cc.isOpen()) { cc.close(); return; }
         View f = getCurrentFocus();
         if (f != null && f.getId() != defaultFocusId) focusDefault(); else enterAmbient();
     }
@@ -783,9 +744,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (swallowUp && e.getAction() == KeyEvent.ACTION_UP) { swallowUp = false; return true; }
         Sfx.key(this, e);
         if (rearrangeView != null && handleRearrangeKey(e)) return true;
-        if (!menuOpen && e.getAction() == KeyEvent.ACTION_DOWN && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP || e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN)
+        if (!overlayUp() && e.getAction() == KeyEvent.ACTION_DOWN && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP || e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN)
                 && moveBetweenRows(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1)) return true;
-        if (!menuOpen && e.getAction() == KeyEvent.ACTION_DOWN && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT || e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT)
+        if (!overlayUp() && e.getAction() == KeyEvent.ACTION_DOWN && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT || e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT)
                 && atRowEnd(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : View.FOCUS_LEFT)) return true;
         if (wall != null && e.getAction() == KeyEvent.ACTION_DOWN) {
             wall.pause();
@@ -915,7 +876,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void build() {
         mode = U.mode(this);
         EDGE = V.edge(this);
-        wallArt = null; memPanel = null; topHint = null; scrim = null; menuPanel = null; menuHost = null; menuOpen = false;
+        cc.forget(); wallArt = null; memPanel = null; scrim = null; menuPanel = null; menuHost = null; menuOpen = false;
         root.removeAllViews();
         root.setBackgroundColor(V.BG);
         player = null;
@@ -928,7 +889,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             wall = new HeroWall(this);
             wall.setDriftMs(24000);
             wall.setStill(lowMem);
-            wall.enableGlass();
+            View topShade = new View(this);
+            wall.enableGlass(topShade);
+            brightTop = topShade;
             root.addView(wall, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         } else {
             player = new ScenePlayer(this);
@@ -945,6 +908,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         shade = new Shade(this);
         root.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         shade.set(V.BG, null);
+        if (brightTop != null && wall != null) {
+            // clear over most pictures; fades in over a bright one so the clock stays readable
+            brightTop.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0x80000000, 0x5E000000, 0}));
+            brightTop.setAlpha(0f);
+            brightTop.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+            root.addView(brightTop, U.flp(U.MATCH, V.dp(150), Gravity.TOP));
+        }
 
         ui = new FrameLayout(this);
         root.addView(ui, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
@@ -1055,20 +1025,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             npSub.setText(!TextUtils.isEmpty(t.artist) ? t.artist : appName(t.pkg));
         }
         npBox.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (menuPill != null) menuPill.setNextFocusRightId(show ? npBox.getId() : menuPill.getId());
         npBox.setContentDescription(t == null ? null : t.title + (t.artist != null ? ", " + t.artist : ""));
         if (!show) hideNpTip();
     }
 
-    /** Beside the menu pill: the cover, then the dots with the song and artist under them. OK plays or pauses. */
+    /** Top right: the dots with the song and artist under them, then the cover on the edge, in a filled pill. OK plays or pauses. */
     private View buildNowPlaying() {
-        final LinearLayout box = U.row(this);
-        box.setFocusable(true);
-        box.setFocusableInTouchMode(true);
-        box.setPadding(0, 0, V.dp(13), 0);
+        // the pill keeps the song readable whatever the wallpaper (white text on a white picture)
+        final LinearLayout box = V.pill(this, 46, 17, 0);
+        box.setId(View.generateViewId());
         box.setVisibility(View.GONE);
         npCover = new NowPlayingViews.Cover(this);
-        box.addView(npCover, new LinearLayout.LayoutParams(V.dp(46), V.dp(46)));
         LinearLayout col = U.col(this);
+        col.setGravity(Gravity.END);
         npDots = new NowPlayingViews.Dots(this);
         col.addView(npDots, new LinearLayout.LayoutParams(U.MATCH, V.dp(NowPlayingViews.Dots.HEIGHT_DP)));
         npTop = V.text(this, "", 10.5f, 700, V.TEXT);
@@ -1076,21 +1046,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         npTop.setMaxWidth(V.dp(180));
         heroShadow(npTop);
         col.addView(npTop, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
-        npSub = V.dim(V.text(this, "", 8, 500, V.TEXT), 0.62f);
+        npSub = V.dim(V.text(this, "", 8, 500, V.TEXT), 0.75f);
         V.ellipsize(npSub);
         npSub.setMaxWidth(V.dp(180));
         heroShadow(npSub);
         col.addView(npSub, lp(U.WRAP, U.WRAP, 0, 0, 0, 0)); // WRAP: a MATCH_PARENT line wouldn't count towards the width
-        box.addView(col, lp(U.WRAP, U.WRAP, 9, 0, 0, 0));
-        // selected: a glass pill with the accent outline round it all, and pause (or play) on the cover
+        box.addView(col, lp(U.WRAP, U.WRAP, 0, 0, 9, 0));
+        box.addView(npCover, new LinearLayout.LayoutParams(V.dp(46), V.dp(46)));
+        // selected: like the beacon pill, and pause (or play) on the cover
+        final View.OnFocusChangeListener style = box.getOnFocusChangeListener();
         box.setOnFocusChangeListener((v, has) -> {
-            if (has) {
-                android.graphics.drawable.GradientDrawable g = V.shape(U.alpha(0xFF282B38, 0.92f), 23, 0);
-                g.setStroke(V.dp(2), V.accent());
-                box.setBackground(g);
-                U.MAIN.postDelayed(showNpTipIfFocused, 300);
-            } else {
-                box.setBackground(null);
+            style.onFocusChange(v, has);
+            edgeRing(box, has, 23);
+            if (has) U.MAIN.postDelayed(showNpTipIfFocused, 300);
+            else {
                 U.MAIN.removeCallbacks(showNpTipIfFocused);
                 hideNpTip();
             }
@@ -1103,13 +1072,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return box;
     }
 
+    /** The focus ring again on top, where a picture sits flush with the pill's end and would cover it. */
+    private static void edgeRing(View pill, boolean on, float radius) {
+        pill.setForeground(on && V.glowFocus ? new V.Glow(radius, 0f, 1) : null);
+    }
+
     private final Runnable showNpTipIfFocused = () -> { if (npBox != null && npBox.hasFocus()) showNpTip(); };
 
     /** Under the focused song: what OK and holding OK do. */
     private void showNpTip() {
         hideNpTip();
         NowPlaying.Track tr = np == null ? null : np.track();
-        if (npBox == null || ui == null || menuOpen || tr == null) return;
+        if (npBox == null || ui == null || overlayUp() || tr == null) return;
         LinearLayout box = U.col(this);
         box.setPadding(V.dp(10), V.dp(6), V.dp(10), V.dp(7));
         box.setBackground(V.shape(U.alpha(0xFF1E212A, 0.92f), 9, 0));
@@ -1120,7 +1094,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
         lp.topMargin = r[1] - u[1] + npBox.getHeight() + V.dp(8);
         box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        lp.leftMargin = Math.max(V.dp(8), Math.min(r[0] - u[0], ui.getWidth() - box.getMeasuredWidth() - V.dp(8))); // stays on screen
+        lp.leftMargin = Math.max(V.dp(8), r[0] - u[0] + npBox.getWidth() - box.getMeasuredWidth());
         box.setAlpha(0f);
         ui.addView(box, lp);
         box.animate().alpha(1f).setDuration(150).start();
@@ -1137,14 +1111,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         catch (Throwable t) { return pkg; }
     }
 
-    /** Hold OK on Now playing: previous, play/pause, next, open the app that's playing, start the screensaver, close. */
+    /** Hold OK on Now playing: next (used most, so first), play/pause, previous, open the app that's playing, start the screensaver, close. */
     private void showNpMenu() {
         final NowPlaying.Track tr = np == null ? null : np.track();
         if (tr == null) return;
         new ActionSheet(this, tr.title)
-                .add(t(R.string.np_previous), Icon.PREV, () -> np.previous())
-                .add(t(tr.playing ? R.string.np_pause : R.string.np_play), Icon.PLAY, () -> np.toggle())
                 .add(t(R.string.np_next), Icon.NEXT, () -> np.next())
+                .add(t(tr.playing ? R.string.np_pause : R.string.np_play), Icon.PLAY, () -> np.toggle())
+                .add(t(R.string.np_previous), Icon.PREV, () -> np.previous())
                 .add(t(R.string.np_open, appName(tr.pkg)), Icon.APPS, () -> {
                     Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(tr.pkg);
                     if (i == null) i = getPackageManager().getLaunchIntentForPackage(tr.pkg);
@@ -1215,23 +1189,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         bar.setClipChildren(false);
         ui.addView(bar, U.flp(U.MATCH, V.dp(34), Gravity.TOP, 0, 0, 0, 0));
         topBar = bar;
-        ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(26 + (EDGE - 48) / 2);
+        ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(barTop());
         bar.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
 
-        // Left: beacon menu pill (customise Home). While an update waits (beacon or an app it installed), its mark turns into the
-        // colour compass with glowing rings, and Select goes straight to the update (Back: the whole menu).
-        LinearLayout menu = V.pill(this, 34, 12, 12);
+        // Left: the beacon pill, with the active Nuvio profile's picture. OK opens the control center out of it.
+        final LinearLayout menu = V.pill(this, 34, 0, 12);
         menu.setClipChildren(false);
         FrameLayout markBox = new FrameLayout(this);
         markBox.setClipChildren(false);
         menuMark = new Icon(this, Icon.BEACON);
         markBox.addView(menuMark, new FrameLayout.LayoutParams(V.dp(14), V.dp(14), Gravity.CENTER));
-        menu.addView(markBox, new LinearLayout.LayoutParams(V.dp(18), V.dp(18)));
-        menuMarkBox = markBox;
+        pillFace = new ProfileFace(this, 34);
+        markBox.addView(pillFace, new FrameLayout.LayoutParams(V.dp(34), V.dp(34)));
+        pillDot = new View(this);
+        pillDot.setVisibility(View.GONE);
+        markBox.addView(pillDot, U.flp(V.dp(8), V.dp(8), Gravity.TOP | Gravity.END));
+        menu.addView(markBox, new LinearLayout.LayoutParams(V.dp(34), V.dp(34)));
         TextView mt = V.text(this, "beacon", 15, 800, V.TEXT);
         mt.setLetterSpacing(-0.02f);
-        menu.addView(mt, lp(U.WRAP, U.WRAP, 5, 0, 6, 0));
-        // "Update ready", tucked away at zero width; slides out of the pill while an update waits (no music playing)
+        menu.addView(mt, lp(U.WRAP, U.WRAP, 7, 0, 8, 0));
+        // "Update ready", tucked away at zero width; slides out of the pill while an update waits
         FrameLayout labBox = new FrameLayout(this) {
             // the label keeps its full width while the box opens round it, so it slides into view rather than squashing
             @Override protected void measureChildWithMargins(View ch, int ws, int wu, int hs, int hu) {
@@ -1254,31 +1231,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
         menu.addView(chev, new LinearLayout.LayoutParams(V.dp(11), V.dp(11)));
         V.tint(menu, V.TEXT);
-        menu.setContentDescription(t(R.string.menu_customise));
-        menu.setOnClickListener(v -> {
-            if (menuOpen) closeMenu();
-            else if (anyUpdate()) openMenuToUpdate();
-            else showMenu();
-        });
+        menu.setOnClickListener(v -> cc.show(null, false));
+        final View.OnFocusChangeListener pillStyle = menu.getOnFocusChangeListener();
+        menu.setOnFocusChangeListener((v, has) -> { pillStyle.onFocusChange(v, has); edgeRing(menu, has, 17); });
         menuPill = menu;
         menu.setId(View.generateViewId());
+        paintPillAtStart();
         LinearLayout left = U.row(this);
         left.setClipChildren(false);
         left.addView(menu, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
-        final View npView = buildNowPlaying();
-        left.addView(npView, lp(U.WRAP, V.dp(46), 20, 0, 0, 0));
-        // While music plays (Now playing beside the pill), "Update ready" slides down out from behind the pill instead
-        LinearLayout cap = U.row(this);
-        android.graphics.drawable.GradientDrawable cg = V.shape(U.alpha(0xFF1E212C, 0.94f), 13, 0);
-        cg.setStroke(V.dp(1), 0x997FE3FF);
-        cap.setBackground(cg);
-        cap.setPadding(V.dp(12), 0, V.dp(12), 0);
-        cap.addView(new GradText(this, t(R.string.update_ready), 11.5f), new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
-        cap.setAlpha(0f);
-        cap.setVisibility(View.INVISIBLE);
-        cap.setElevation(0f);
-        bar.addView(cap, U.flp(U.WRAP, V.dp(26), Gravity.START | Gravity.TOP));
-        updCap = cap;
         bar.addView(left, U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
 
         // Centre: clock + weather
@@ -1295,85 +1256,51 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroShadow(weatherText);
         mid.addView(weatherText);
         bar.addView(mid, U.flp(U.WRAP, U.WRAP, Gravity.CENTER));
-        // Now playing sits centred in the space between the menu pill and the clock (at least 20dp from the pill)
-        View.OnLayoutChangeListener centreNp = (v, l, t, r, b, ol, ot, or, ob) -> {
-            if (npView.getVisibility() != View.VISIBLE || mid.getWidth() == 0) return;
-            int gap = mid.getLeft() - (left.getLeft() + menu.getRight());
-            // a long song name shortens (ends in "...") rather than run into the clock: the text may take what's
-            // left of the gap after 20dp each side, the cover and the padding, and never more than 180dp
-            View textCol = (View) npTop.getParent();
-            int other = npView.getWidth() - textCol.getWidth();
-            int textCap = Math.max(V.dp(60), Math.min(V.dp(180), gap - V.dp(40) - other));
-            if (npTop.getMaxWidth() != textCap) {
-                npTop.setMaxWidth(textCap);
-                npSub.setMaxWidth(textCap);
-                npView.post(npView::requestLayout);
-                return; // centred on the next pass, at the new width
-            }
-            int want = Math.max(V.dp(20), (gap - npView.getWidth()) / 2);
-            LinearLayout.LayoutParams nl = (LinearLayout.LayoutParams) npView.getLayoutParams();
-            if (nl.leftMargin != want) { nl.leftMargin = want; npView.post(npView::requestLayout); }
+        // Right: Now playing, while there is something playing
+        final View npView = buildNowPlaying();
+        bar.addView(npView, U.flp(U.WRAP, V.dp(46), Gravity.END | Gravity.CENTER_VERTICAL));
+        // a long song name shortens (ends in "...") rather than run into the clock: 20dp stay free, and never more than 180dp
+        View.OnLayoutChangeListener fitNp = (v, l, t, r, b, ol, ot, or, ob) -> {
+            if (npView.getVisibility() != View.VISIBLE || mid.getWidth() == 0 || npView.getWidth() == 0) return;
+            int other = npView.getWidth() - ((View) npTop.getParent()).getWidth();
+            int textCap = Math.max(V.dp(60), Math.min(V.dp(180), npView.getRight() - mid.getRight() - V.dp(20) - other));
+            if (npTop.getMaxWidth() == textCap) return;
+            npTop.setMaxWidth(textCap);
+            npSub.setMaxWidth(textCap);
+            npView.post(npView::requestLayout);
         };
-        npView.addOnLayoutChangeListener(centreNp);
-        mid.addOnLayoutChangeListener(centreNp);
+        npView.addOnLayoutChangeListener(fitNp);
+        mid.addOnLayoutChangeListener(fitNp);
+        // Left and Right stay on the bar
+        menu.setNextFocusLeftId(menu.getId());
+        menu.setNextFocusRightId(menu.getId());
+        npView.setNextFocusLeftId(menu.getId());
+        npView.setNextFocusRightId(npView.getId());
 
         if (np != null) showTrack(np.track()); // Home rebuilt: keep showing the song
         refreshUpdates();
 
-        // Right: profile, ad blocking, TV inputs, settings
-        LinearLayout right = U.row(this);
-        right.setClipChildren(false);
-        // The active Nuvio profile's picture; Select lists the profiles to switch to. Shown whenever a Nuvio app that
-        // offers its profiles to launchers is installed (Nuvio Beacon does; official Nuvio doesn't yet).
-        right.addView(buildProfileButton(), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        // Ad blocking: turn it on or off and see what's been blocked. Crossed out while it's off.
-        adIcon = new Icon(this, AdBlock.OFF.equals(AdBlock.mode(this)) ? Icon.SHIELD_OFF : Icon.SHIELD);
-        adStatsBtn = V.iconButton(this, adIcon, t(R.string.ad_block));
-        adStatsBtn.setOnClickListener(v -> showAdStats());
-        right.addView(adStatsBtn, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        // The choosable button: Device check-up, TV inputs or Network (hold OK to change it)
-        right.addView(buildTopButton(), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        View gear = roundButton(Icon.GEAR, t(R.string.projector_settings), v -> openProjectorSettings());
-        right.addView(gear, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        bar.addView(right, U.flp(U.WRAP, U.WRAP, Gravity.END | Gravity.CENTER_VERTICAL));
-        // Like the rows below: Right on the last button and Left on the menu pill stay put instead of jumping off the bar.
-        gear.setId(View.generateViewId());
-        gear.setNextFocusRightId(gear.getId());
-        menu.setNextFocusLeftId(menu.getId());
     }
 
+    /** Top of the top bar, in dp: a little lower with a wider screen edge margin. */
+    static float barTop() { return 26 + (EDGE - 48) / 2; }
 
     // ------------------------------------------------------------------ ad blocking stats
 
-    private View adStatsBtn;
-    private Icon adIcon;
-
-    private void refreshAdStatsButton() {
-        if (adIcon != null) adIcon.setType(AdBlock.OFF.equals(AdBlock.mode(this)) ? Icon.SHIELD_OFF : Icon.SHIELD);
-    }
+    private void refreshAdStatsButton() { cc.refresh(); }
 
     /**
-     * The panel under the shield button: the current ad blocking, an "Ad Blocker" button that slides the
+     * The control center's ad blocking list: the current ad blocking, an "Ad Blocker" button that slides the
      * four choices out (and back in once one is picked), and, with NextDNS + API key, what it blocked.
      */
-    private void showAdStats() {
+    void showAdStats() {
         final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
         android.view.Window w = d.getWindow();
-        if (w != null) {
-            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            w.setGravity(Gravity.TOP | Gravity.END);
-            android.view.WindowManager.LayoutParams a = w.getAttributes();
-            int[] at = new int[2];
-            adStatsBtn.getLocationOnScreen(at);
-            int screenW = getResources().getDisplayMetrics().widthPixels;
-            a.x = Math.max(0, screenW - (at[0] + adStatsBtn.getWidth()) - V.dp(8));
-            a.y = at[1] + adStatsBtn.getHeight() + V.dp(8);
-            w.setAttributes(a);
-        }
+        if (w != null) w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         final LinearLayout col = U.col(this);
         col.setPadding(V.dp(16), V.dp(14), V.dp(16), V.dp(12));
-        col.setBackground(V.shape(V.MENU_PANEL, 18, V.MENU_PANEL_LINE));
         final View focus = fillAdPanel(d, col);
+        cc.host(d, col);
 
         d.setContentView(col, new ViewGroup.LayoutParams(V.dp(300), U.WRAP));
         Popups.track(d);
@@ -1534,11 +1461,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         row.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
         mark.setColor(V.TEXT);
         row.addView(mark, lp(V.dp(13), V.dp(13), 8, 0, 0, 0));
-        row.setOnFocusChangeListener((v, has) -> {
-            row.setBackground(V.shape(has ? V.TEXT : 0, 25, 0));
-            name.setTextColor(has ? V.INK : V.TEXT);
-            mark.setColor(has ? V.INK : V.TEXT);
-        });
+        row.setOnFocusChangeListener((v, has) -> V.styleRow(row, has, 18));
         if (run != null) row.setOnClickListener(v -> { Sfx.select(); run.run(); });
         return row;
     }
@@ -1626,10 +1549,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // ------------------------------------------------------------------ Nuvio profile button
 
-    private FrameLayout profileBtn;
-    private ImageView profileImg;
-    private TextView profileInitial;
-    private Icon profileGlyph;
+    /** On the pill: the profile's picture, or beacon's mark when no Nuvio app offers profiles; and the alert dot. */
+    private ProfileFace pillFace;
+    private View pillDot;
     /** A Nuvio app that offers profiles is installed (the button shows even before it answers). */
     private String profileSource;
     private List<NuvioProfiles.Profile> profiles;
@@ -1645,57 +1567,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     };
 
-    private View buildProfileButton() {
-        final FrameLayout b = new FrameLayout(this);
-        b.setFocusable(true);
-        b.setFocusableInTouchMode(true);
-        b.setClipChildren(false);
-        b.setPadding(V.dp(2), V.dp(2), V.dp(2), V.dp(2));
-        b.setContentDescription(t(R.string.nuvio_profile));
-
-        FrameLayout face = new FrameLayout(this);
-        face.setBackground(V.shape(0xFF1E88E5, 15, 0));
-        V.circle(face);
-        profileInitial = V.text(this, "", 14, 800, V.TEXT);
-        profileInitial.setGravity(Gravity.CENTER);
-        face.addView(profileInitial, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        profileImg = V.image(this, ImageView.ScaleType.CENTER_CROP);
-        face.addView(profileImg, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        profileGlyph = new Icon(this, Icon.PERSON);
-        profileGlyph.setVisibility(View.GONE);
-        face.addView(profileGlyph, U.flp(V.dp(17), V.dp(17), Gravity.CENTER));
-        b.addView(face, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-
-        b.setBackground(V.shape(0, 15, 0));
-        b.setOnFocusChangeListener((v, has) -> {
-            b.setBackground(has ? ring() : V.shape(0, 15, 0));
-            b.animate().scaleX(has ? 1.1f : 1f).scaleY(has ? 1.1f : 1f).setDuration(150).start();
-        });
-        b.setOnClickListener(v -> showProfileMenu());
-        b.setVisibility(View.GONE);
-        profileBtn = b;
+    /** What the pill shows before Nuvio answers. */
+    private void paintPillAtStart() {
+        final ProfileFace face = pillFace;
         if (profiles != null) {
             // Home was rebuilt (language, layout, theme...): the profile is already known, so paint it now.
             paintProfileButton(NuvioProfiles.active(profiles));
-            return b;
+            return;
         }
-        // The last known profile at once (before Nuvio answers); refreshed when it does. With nothing remembered
-        // yet (first boot, or Nuvio still starting), a plain person shows until Nuvio answers.
+        // The last known profile at once; refreshed when Nuvio answers. With nothing remembered yet (first boot, or
+        // Nuvio still starting), a plain person shows until it does.
         final List<NuvioProfiles.Profile> last = NuvioProfiles.cached(this);
-        if (last != null) U.MAIN.post(() -> { if (profileBtn == b && profiles == null) showProfile(last); });
-        else {
-            if (profileSource == null) profileSource = NuvioProfiles.installedSource(this);
-            paintProfileButton(null);
-        }
-        return b;
-    }
-
-    private static GradientDrawable ring() {
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        g.setColor(0);
-        g.setStroke(V.dp(2), V.TEXT);
-        return g;
+        if (profileSource == null) profileSource = NuvioProfiles.installedSource(this);
+        paintProfileButton(last == null ? null : NuvioProfiles.active(last));
+        if (last != null) U.MAIN.post(() -> { if (pillFace == face && profiles == null) showProfile(last); });
     }
 
     private void observeProfiles() {
@@ -1776,7 +1661,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void showProfile(List<NuvioProfiles.Profile> list) {
-        if (profileBtn == null) return;
+        if (pillFace == null) return;
         profiles = list;
         final NuvioProfiles.Profile p = NuvioProfiles.active(list);
         // Just after a switch from beacon, Nuvio can still report the old profile for a moment: don't flip settings back.
@@ -1793,30 +1678,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void paintProfileButton(NuvioProfiles.Profile p) {
-        if (profileBtn == null) return;
-        if (p == null) {
-            if (profileSource == null) {   // no Nuvio app that offers profiles is installed
-                if (profileBtn.hasFocus() && menuPill != null) menuPill.requestFocus();
-                profileBtn.setVisibility(View.GONE);
-                return;
-            }
-            // Nuvio hasn't said whose profile is active yet: keep the button in place with a plain person.
-            profileBtn.setContentDescription(t(R.string.nuvio_profile));
-            ((View) profileImg.getParent()).setBackground(V.shape(U.alpha(V.TEXT, 0.16f), 15, 0));
-            profileInitial.setText("");
-            profileImg.setTag(null);
-            profileImg.setImageDrawable(null);
-            profileGlyph.setColor(U.alpha(V.TEXT, 0.85f));
-            profileGlyph.setVisibility(View.VISIBLE);
-            profileBtn.setVisibility(View.VISIBLE);
-            return;
-        }
-        profileGlyph.setVisibility(View.GONE);
-        profileBtn.setContentDescription(t(R.string.nuvio_profile_named, p.name));
-        ((View) profileImg.getParent()).setBackground(V.shape(p.colorInt(), 15, 0));
-        profileInitial.setText(p.initial());
-        setAvatar(profileImg, p, 96);
-        profileBtn.setVisibility(View.VISIBLE);
+        if (pillFace == null) return;
+        boolean who = p != null || profileSource != null;   // false: no Nuvio app that offers profiles is installed
+        pillFace.setVisibility(who ? View.VISIBLE : View.GONE);
+        menuMark.setVisibility(who ? View.GONE : View.VISIBLE);
+        pillFace.paint(p);
+        cc.refresh();
+    }
+
+    // what the control center shows of the profile
+    boolean hasProfileButton() { return pillFace != null && pillFace.getVisibility() == View.VISIBLE; }
+
+    View profileFace(float size) { return new ProfileFace(this, size); }
+
+    void paintFace(View face) { ((ProfileFace) face).paint(NuvioProfiles.active(profiles)); }
+
+    String profileName() {
+        NuvioProfiles.Profile p = NuvioProfiles.active(profiles);
+        return p == null ? t(R.string.nuvio_profile) : p.name;
     }
 
     private int activeProfileId = -1;
@@ -1890,18 +1769,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if ("nuvio".equals(V.themeMode(this))) applyThemeMode();
     }
 
-    private void setAvatar(final ImageView iv, NuvioProfiles.Profile p, int px) {
-        final String uri = p.avatar;
-        iv.setTag(uri);
-        if (TextUtils.isEmpty(uri)) { iv.setImageDrawable(null); return; }
-        Bitmap hit = Img.cached(uri, px);
-        if (hit != null) { iv.setImageBitmap(hit); return; }
-        iv.setImageDrawable(null);
-        Img.load(this, uri, px, bmp -> { if (uri.equals(iv.getTag())) iv.setImageBitmap(bmp); });
-    }
-
     /** A small sheet listing Nuvio's profiles; picking one makes it active in Nuvio too. */
-    private void showProfileMenu() {
+    void showProfileMenu() {
         final List<NuvioProfiles.Profile> list = profiles;
         if (list == null || list.isEmpty()) {
             // Nuvio hasn't answered yet: open its own profile screen (that starts it, and beacon fills in once it answers).
@@ -1912,21 +1781,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
         android.view.Window w = d.getWindow();
-        if (w != null) {
-            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            w.setGravity(Gravity.TOP | Gravity.END);
-            android.view.WindowManager.LayoutParams a = w.getAttributes();
-            int[] at = new int[2];
-            profileBtn.getLocationOnScreen(at);
-            int screenW = getResources().getDisplayMetrics().widthPixels;
-            a.x = Math.max(0, screenW - (at[0] + profileBtn.getWidth()) - V.dp(8));
-            a.y = at[1] + profileBtn.getHeight() + V.dp(8);
-            w.setAttributes(a);
-        }
+        if (w != null) w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
 
         LinearLayout col = U.col(this);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
-        col.setBackground(V.shape(V.MENU_PANEL, 18, V.MENU_PANEL_LINE));
         TextView title = V.text(this, t(U.beaconBuild(list.get(0).pkg) ? R.string.profiles_nb : R.string.profiles_nuvio), 10, 500, U.alpha(V.TEXT, 0.65f));
         title.setPadding(V.dp(8), V.dp(4), 0, V.dp(6));
         col.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
@@ -1940,15 +1798,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             row.setFocusableInTouchMode(true);
             row.setBackground(V.shape(0, 25, 0));
 
-            FrameLayout face = new FrameLayout(this);
-            face.setBackground(V.shape(p.colorInt(), 14, 0));
-            V.circle(face);
-            TextView ini = V.text(this, p.initial(), 12, 800, V.TEXT);
-            ini.setGravity(Gravity.CENTER);
-            face.addView(ini, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-            ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
-            face.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-            setAvatar(iv, p, 96);
+            ProfileFace face = new ProfileFace(this, 28);
+            face.paint(p);
             row.addView(face, new LinearLayout.LayoutParams(V.dp(28), V.dp(28)));
 
             final TextView name = V.text(this, p.name, 12.5f, 600, V.TEXT);
@@ -1956,7 +1807,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             row.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
             ((LinearLayout.LayoutParams) name.getLayoutParams()).leftMargin = V.dp(10);
             if (p.pin) {
-                TextView pin = V.text(this, t(R.string.pin), 9.5f, 700, U.alpha(V.TEXT, 0.6f));
+                TextView pin = V.dim(V.text(this, t(R.string.pin), 9.5f, 700, V.TEXT), 0.6f);
                 row.addView(pin, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
             }
             final Icon check = new Icon(this, Icon.CHECK);
@@ -1964,22 +1815,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             check.setVisibility(p.active ? View.VISIBLE : View.INVISIBLE);
             row.addView(check, lp(V.dp(13), V.dp(13), 8, 0, 0, 0));
 
-            row.setOnFocusChangeListener((v, has) -> {
-                row.setBackground(V.shape(has ? V.TEXT : 0, 25, 0));
-                name.setTextColor(has ? V.INK : V.TEXT);
-                check.setColor(has ? V.INK : V.TEXT);
-            });
+            row.setOnFocusChangeListener((v, has) -> V.styleRow(row, has, 20));
             row.setOnClickListener(v -> {
                 Sfx.select();
                 d.dismiss();
-                if (!p.active) switchProfile(p);
+                if (p.active) return;
+                cc.close();   // so the change on Home is in plain sight
+                switchProfile(p);
             });
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.MATCH, V.dp(40));
             rp.topMargin = V.dp(4);
             col.addView(row, rp);
             if (focus == null || p.active) focus = row;
         }
-        d.setContentView(col, new ViewGroup.LayoutParams(V.dp(240), U.WRAP));
+        d.setContentView(col, new ViewGroup.LayoutParams(ControlCenter.listWidth(), U.WRAP));
+        cc.host(d, col);
         Popups.track(d);
         d.show();
         Sfx.watch(d.getWindow());
@@ -2036,85 +1886,75 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
 
-    // ------------------------------------------------------------------ top bar button (check-up / TV inputs / network)
+    // ------------------------------------------------------------------ control center
 
-    static final String P_TOP_BTN = "top_btn";   // per device: "checkup", "inputs", "network"; unset = picked for the device
-    static final String TB_CHECKUP = "checkup", TB_INPUTS = "inputs", TB_NETWORK = "network";
-    private static final String[] TB_ALL = {TB_CHECKUP, TB_INPUTS, TB_NETWORK};
-
-    private Icon topIcon;
-    private View topDot, topHint;
-    private Boolean realInputs;
+    private final ControlCenter cc = new ControlCenter(this);
     private CheckUp.Report checkReport;
+    private boolean checkUnseen;
 
-    /** What the button does when nobody has picked: TV inputs on TVs with HDMI/antenna inputs, the check-up elsewhere (Shield). */
-    private String topDefault() {
-        if (realInputs == null) {
-            boolean any = false;
-            for (TvIn in : tvInputs()) if (!in.app) { any = true; break; }
-            realInputs = any;
+    /** Something is open over Home: the beacon menu or the control center. */
+    private boolean overlayUp() { return menuOpen || cc.isOpen(); }
+
+    int pillWidth() { return menuPill == null ? V.dp(125) : menuPill.getWidth(); }
+
+    /** Dims Home behind a panel and keeps the selection in it. instant: something was open already, so no fade. */
+    void coverHome(View panel, boolean instant) {
+        hideUpdNotice();
+        if (scrim == null) {
+            scrim = new View(this);
+            scrim.setAlpha(0f);
+            scrim.setBackgroundColor(0x8C000000);
+            ui.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         }
-        return realInputs ? TB_INPUTS : TB_CHECKUP;
+        for (int i = 0; i < ui.getChildCount(); i++) {
+            View c = ui.getChildAt(i);
+            if (c != panel && c != scrim && c instanceof ViewGroup) ((ViewGroup) c).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        }
+        scrim.bringToFront();
+        panel.bringToFront();
+        scrim.animate().cancel();
+        if (instant) scrim.setAlpha(1f); else scrim.animate().alpha(1f).setDuration(200).start();
     }
 
-    String topMode() {
-        String m = prefs.getString(P_TOP_BTN, null);
-        for (String k : TB_ALL) if (k.equals(m)) return m;
-        return topDefault();
+    /** Back to Home, on the pill. */
+    void uncoverHome() {
+        for (int i = 0; i < ui.getChildCount(); i++) {
+            View c = ui.getChildAt(i);
+            if (c instanceof ViewGroup) ((ViewGroup) c).setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        }
+        if (scrim != null) scrim.animate().alpha(0f).setDuration(160).start();
+        if (menuPill != null) menuPill.requestFocus();
     }
 
-    private String topLabel(String m) {
-        return TB_INPUTS.equals(m) ? t(R.string.inputs) : TB_NETWORK.equals(m) ? t(R.string.tb_network) : t(R.string.chk_title);
+    /** The control center's beacon menu button: straight to the update while one waits. */
+    void openMenuFromPanel() {
+        cc.leave();
+        if (anyUpdate()) openMenuToUpdate(); else showMenu();
     }
 
-    private int topGlyph(String m) {
-        return TB_INPUTS.equals(m) ? Icon.INPUT : TB_NETWORK.equals(m) ? Icon.WIFI : Icon.PULSE;
+    /** Back on the menu's first page: the control center again, on the button that opened the menu. */
+    private void menuToPanel() {
+        final View host = endMenu();
+        cc.show(ControlCenter.MENU, true);
+        if (host == null) return;
+        host.bringToFront();
+        host.animate().alpha(0f).setDuration(160).withEndAction(() -> ui.removeView(host)).start();
     }
 
-    private View buildTopButton() {
-        String m = topMode();
-        topIcon = new Icon(this, topGlyph(m));
-        inputBtn = V.iconButton(this, topIcon, topLabel(m));
-        FrameLayout b = (FrameLayout) inputBtn;
-        b.setClipChildren(false);
-        // An alert you haven't looked at yet (storage almost full...): a small dot, gone once the check-up has been opened
-        topDot = new View(this);
-        topDot.setBackground(V.shape(0xFFFFB454, 5, 0xFF1B1D26));
-        topDot.setVisibility(View.GONE);
-        FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(V.dp(9), V.dp(9), Gravity.TOP | Gravity.END);
-        dp.topMargin = -V.dp(1);
-        dp.rightMargin = -V.dp(1);
-        b.addView(topDot, dp);
-        inputBtn.setOnClickListener(v -> topButtonPressed());
-        inputBtn.setLongClickable(true);
-        inputBtn.setOnLongClickListener(v -> { Sfx.select(); hideTopHint(); showTopPicker(); return true; });
-        final View.OnFocusChangeListener style = inputBtn.getOnFocusChangeListener();
-        inputBtn.setOnFocusChangeListener((v, has) -> {
-            if (style != null) style.onFocusChange(v, has);
-            if (has) U.MAIN.postDelayed(showHintIfFocused, 350); else { U.MAIN.removeCallbacks(showHintIfFocused); hideTopHint(); }
-        });
-        return inputBtn;
+    /** What the check-up last found, or null when all is well. */
+    String checkAlert() {
+        return checkReport == null || checkReport.alerts.isEmpty() ? null : CheckUp.alertLabel(this, checkReport.alerts.iterator().next());
     }
 
-    private final Runnable showHintIfFocused = () -> { if (inputBtn != null && inputBtn.hasFocus()) showTopHint(); };
-
-    private void topButtonPressed() {
-        hideTopHint();
-        String m = topMode();
-        if (TB_INPUTS.equals(m)) showInputMenu();
-        else if (TB_NETWORK.equals(m)) openNetworkSettings();
-        else openCheckUp();
-    }
-
-    private void openNetworkSettings() {
+    void openNetworkSettings() {
         for (String a : new String[] {android.provider.Settings.ACTION_WIFI_SETTINGS, android.provider.Settings.ACTION_WIRELESS_SETTINGS, android.provider.Settings.ACTION_SETTINGS}) {
             try { startActivity(new Intent(a)); return; } catch (Throwable ignored) {}
         }
     }
 
     void openCheckUp() {
-        hideTopHint();
-        if (topDot != null) topDot.setVisibility(View.GONE);
+        checkUnseen = false;
+        paintPillDot();
         String ad = AdBlock.OFF.equals(AdBlock.mode(this)) ? null : adBlockLabel();
         CheckUp.show(this, ad, this::refreshCheckDot);
     }
@@ -2127,126 +1967,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final boolean dot = CheckUp.unseen(app, r);
             U.MAIN.post(() -> {
                 checkReport = r;
-                if (topDot != null) topDot.setVisibility(dot && TB_CHECKUP.equals(topMode()) ? View.VISIBLE : View.GONE);
+                checkUnseen = dot;
+                paintPillDot();
+                cc.refresh();
             });
         });
-    }
-
-    private void setTopMode(String m) {
-        prefs.edit().putString(P_TOP_BTN, m).apply();
-        if (topIcon != null) topIcon.setType(topGlyph(m));
-        if (inputBtn != null) inputBtn.setContentDescription(topLabel(m));
-        refreshCheckDot();
-    }
-
-    /** Under the focused button: what it opens, an unseen alert, and that holding OK changes it. */
-    private void showTopHint() {
-        hideTopHint();
-        if (inputBtn == null || ui == null || menuOpen) return;
-        String m = topMode();
-        LinearLayout box = U.col(this);
-        box.setGravity(Gravity.END);
-        box.setPadding(V.dp(10), V.dp(6), V.dp(10), V.dp(7));
-        box.setBackground(V.shape(U.alpha(0xFF1E212A, 0.92f), 9, 0));
-        box.addView(V.text(this, topLabel(m), 11, 700, V.TEXT));
-        String alert = TB_CHECKUP.equals(m) && checkReport != null && topDot != null && topDot.getVisibility() == View.VISIBLE
-                ? CheckUp.unseenLabel(this, checkReport) : null;
-        if (alert != null) box.addView(V.text(this, alert, 9, 700, 0xFFFFB454));
-        box.addView(V.dim(V.text(this, t(R.string.tb_hold), 8.5f, 500, V.TEXT), 0.65f));
-        int[] b = new int[2], u = new int[2];
-        inputBtn.getLocationInWindow(b);
-        ui.getLocationInWindow(u);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END);
-        lp.topMargin = b[1] - u[1] + inputBtn.getHeight() + V.dp(8);
-        lp.rightMargin = Math.max(V.dp(8), ui.getWidth() - (b[0] - u[0] + inputBtn.getWidth()) - V.dp(2));
-        box.setAlpha(0f);
-        ui.addView(box, lp);
-        box.animate().alpha(1f).setDuration(150).start();
-        topHint = box;
-    }
-
-    private void hideTopHint() {
-        if (topHint != null && ui != null) ui.removeView(topHint);
-        topHint = null;
-    }
-
-    /** Hold OK on the button: pick what it opens. The same choice is in Menu > System. */
-    private void showTopPicker() {
-        final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
-        android.view.Window w = d.getWindow();
-        if (w != null) {
-            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            w.setGravity(Gravity.TOP | Gravity.END);
-            android.view.WindowManager.LayoutParams a = w.getAttributes();
-            int[] at = new int[2];
-            inputBtn.getLocationOnScreen(at);
-            int screenW = getResources().getDisplayMetrics().widthPixels;
-            a.x = Math.max(0, screenW - (at[0] + inputBtn.getWidth()) - V.dp(8));
-            a.y = at[1] + inputBtn.getHeight() + V.dp(8);
-            w.setAttributes(a);
-        }
-        LinearLayout col = U.col(this);
-        col.setPadding(V.dp(9), V.dp(11), V.dp(9), V.dp(9));
-        col.setBackground(V.shape(V.MENU_PANEL, 18, V.MENU_PANEL_LINE));
-        TextView title = V.text(this, t(R.string.tb_title), 12.5f, 800, V.TEXT);
-        title.setPadding(V.dp(8), 0, 0, 0);
-        col.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
-        TextView also = V.dim(V.text(this, t(R.string.tb_also), 9, 500, V.TEXT), 0.62f);
-        also.setPadding(V.dp(8), V.dp(1), 0, V.dp(6));
-        col.addView(also, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
-        final String cur = topMode(), def = topDefault();
-        View focus = null;
-        for (final String m : TB_ALL) {
-            final LinearLayout row = U.row(this);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(V.dp(6), 0, V.dp(12), 0);
-            row.setFocusable(true);
-            row.setFocusableInTouchMode(true);
-            row.setBackground(V.shape(0, 21, 0));
-            final FrameLayout face = new FrameLayout(this);
-            face.setBackground(V.shape(V.GLASS_STRONG, 14, 0));
-            V.circle(face);
-            final Icon glyph = new Icon(this, topGlyph(m));
-            glyph.setColor(V.TEXT);
-            face.addView(glyph, U.flp(V.dp(15), V.dp(15), Gravity.CENTER));
-            row.addView(face, new LinearLayout.LayoutParams(V.dp(28), V.dp(28)));
-            LinearLayout tx = U.col(this);
-            final TextView name = V.text(this, topLabel(m), 12, 700, V.TEXT);
-            int subId = TB_INPUTS.equals(m) ? R.string.tb_inputs_sub : TB_NETWORK.equals(m) ? R.string.tb_network_sub : R.string.tb_checkup_sub;
-            String sub = t(subId) + (m.equals(def) ? "  ·  " + t(R.string.tb_default) : "");
-            final TextView subv = V.text(this, sub, 9, 500, U.alpha(V.TEXT, 0.62f));
-            tx.addView(name);
-            tx.addView(subv);
-            row.addView(tx, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
-            ((LinearLayout.LayoutParams) tx.getLayoutParams()).leftMargin = V.dp(10);
-            final Icon tick = m.equals(cur) ? new Icon(this, Icon.CHECK) : null;
-            if (tick != null) {
-                tick.setColor(V.accent());
-                row.addView(tick, lp(V.dp(14), V.dp(14), 8, 0, 0, 0));
-            }
-            row.setOnFocusChangeListener((v, has) -> {
-                row.setBackground(V.shape(has ? V.TEXT : 0, 21, 0));
-                name.setTextColor(has ? V.INK : V.TEXT);
-                subv.setTextColor(has ? U.alpha(V.INK, 0.62f) : U.alpha(V.TEXT, 0.62f));
-                if (tick != null) tick.setColor(has ? V.INK : V.accent());
-            });
-            row.setOnClickListener(v -> {
-                Sfx.select();
-                d.dismiss();
-                setTopMode(m);
-            });
-            LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.MATCH, V.dp(42));
-            rp.topMargin = V.dp(4);
-            col.addView(row, rp);
-            if (m.equals(cur)) focus = row;
-        }
-        d.setContentView(col, new ViewGroup.LayoutParams(V.dp(290), U.WRAP));
-        Popups.track(d);
-        d.show();
-        Sfx.watch(d.getWindow());
-        Sfx.open();
-        final View f = focus;
-        if (f != null) f.post(f::requestFocus);
     }
 
     // ------------------------------------------------------------------ TV inputs
@@ -2308,25 +2033,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** The panel under the inputs button, laid out like the profile list: Select on an input switches to it. */
-    private void showInputMenu() {
+    void showInputMenu() {
         final List<TvIn> list = tvInputs();
         final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
         android.view.Window w = d.getWindow();
-        if (w != null) {
-            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            w.setGravity(Gravity.TOP | Gravity.END);
-            android.view.WindowManager.LayoutParams a = w.getAttributes();
-            int[] at = new int[2];
-            inputBtn.getLocationOnScreen(at);
-            int screenW = getResources().getDisplayMetrics().widthPixels;
-            a.x = Math.max(0, screenW - (at[0] + inputBtn.getWidth()) - V.dp(8));
-            a.y = at[1] + inputBtn.getHeight() + V.dp(8);
-            w.setAttributes(a);
-        }
+        if (w != null) w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
 
         LinearLayout col = U.col(this);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
-        col.setBackground(V.shape(V.MENU_PANEL, 18, V.MENU_PANEL_LINE));
         TextView title = V.text(this, t(R.string.inputs), 10, 500, U.alpha(V.TEXT, 0.65f));
         title.setPadding(V.dp(8), V.dp(4), 0, V.dp(6));
         col.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
@@ -2362,14 +2076,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             V.ellipsize(name);
             row.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
             ((LinearLayout.LayoutParams) name.getLayoutParams()).leftMargin = V.dp(10);
-            final TextView kind = in.kind == null ? null : V.text(this, in.kind, 9.5f, 700, U.alpha(V.TEXT, 0.6f));
+            final TextView kind = in.kind == null ? null : V.dim(V.text(this, in.kind, 9.5f, 700, V.TEXT), 0.6f);
             if (kind != null) row.addView(kind, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
 
-            row.setOnFocusChangeListener((v, has) -> {
-                row.setBackground(V.shape(has ? V.TEXT : 0, 25, 0));
-                name.setTextColor(has ? V.INK : V.TEXT);
-                if (kind != null) kind.setTextColor(has ? U.alpha(V.INK, 0.6f) : U.alpha(V.TEXT, 0.6f));
-            });
+            row.setOnFocusChangeListener((v, has) -> V.styleRow(row, has, 20));
             row.setOnClickListener(v -> {
                 Sfx.select();
                 d.dismiss();
@@ -2380,7 +2090,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             col.addView(row, rp);
             if (focus == null) focus = row;
         }
-        d.setContentView(col, new ViewGroup.LayoutParams(V.dp(240), U.WRAP));
+        d.setContentView(col, new ViewGroup.LayoutParams(ControlCenter.listWidth(), U.WRAP));
+        cc.host(d, col);
         Popups.track(d);
         d.show();
         Sfx.watch(d.getWindow());
@@ -2411,7 +2122,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private LinearLayout menuPanel;
     private View menuPill;
     private Icon menuMark;
-    private FrameLayout menuMarkBox;
     private boolean menuOpen, reopenMenu;
 
     private void showMenu() { showMenu(false); }
@@ -2420,13 +2130,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void showMenu(boolean instant) {
         if (menuOpen || ambient) return;
         menuOpen = true;
-        hideUpdNotice();
-        if (scrim == null) {
-            scrim = new View(this);
-            scrim.setAlpha(0f);
-            ui.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        }
-        scrim.setBackgroundColor(0x8C000000);
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         sv.setFillViewport(false);
@@ -2435,38 +2138,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         sv.addView(menuPanel, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
         // The whole panel uses the chosen surface, solid: frosted glass keeps its light edge, smoke is near-black
         // and slate a lifted grey-blue card, both with a soft shadow and no edge.
-        sv.setBackground(V.shape(V.MENU_PANEL, 20, V.MENU_PANEL_LINE));
+        sv.setBackground(V.shape(V.MENU_PANEL, 26, V.MENU_PANEL_LINE));
         if (V.surface != 0) sv.setElevation(V.dpf(10));
         sv.setClipToOutline(true);
-        int top = V.dp(26 + (EDGE - 48) / 2 + 34 + 8);
+        int top = ControlCenter.top();   // it takes the control center's place
         FrameLayout.LayoutParams lp = U.flp(V.dp(330), U.WRAP, Gravity.TOP | Gravity.START);
         lp.topMargin = top;
-        lp.leftMargin = V.dp(EDGE);
+        lp.leftMargin = ControlCenter.left();
         int maxH = getResources().getDisplayMetrics().heightPixels - top - V.dp(24);
         ui.addView(sv, lp);
         menuHost = sv;
-        sv.setAlpha(0f);
 
         menuScroll = sv;
         menuMaxH = maxH;
         buildMenuPage(menuPage);
 
-        // nothing behind the menu may take focus
-        for (int i = 0; i < ui.getChildCount(); i++) {
-            View c = ui.getChildAt(i);
-            if (c != sv && c != scrim && c instanceof ViewGroup) ((ViewGroup) c).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        }
-        scrim.bringToFront();
-        sv.bringToFront();
-        scrim.animate().cancel();
-        if (instant) {
-            scrim.setAlpha(1f);
-            sv.setAlpha(1f);
-        } else {
-            scrim.animate().alpha(1f).setDuration(200).start();
-            sv.setTranslationY(-V.dpf(12));
-            sv.animate().alpha(1f).translationY(0).setDuration(200).withLayer().start();
-        }
+        coverHome(sv, true);
+        if (!instant) Morph.run(sv, new android.graphics.Rect(0, 0, ControlCenter.listWidth(), V.dp(322)), ControlCenter.RADIUS, 26, true, 220, null);
         sv.post(this::fitMenu);
     }
 
@@ -3905,8 +3593,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             addHubRow("system", Icon.GEAR, t(R.string.page_system), systemSub(), 8);
             addHubRow("updates", Icon.DOWNLOAD, t(R.string.page_apps), updatesSub().toString(), 14);
             menuFirst = menuKeyed.get("look");
-            menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  ·  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
-            menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back_to_close), null, this::closeMenu), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
+            menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  ·  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 0));
             return;
         }
 
@@ -4033,6 +3720,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void closeMenu() {
         if (!menuOpen) return;
+        final View host = endMenu();
+        uncoverHome();
+        if (host != null) host.animate().alpha(0f).translationY(-V.dpf(8)).setDuration(160).withEndAction(() -> ui.removeView(host)).start();
+    }
+
+    /** Forgets the open menu and hands back its view, for the caller to fade out. */
+    private View endMenu() {
         menuOpen = false;
         menuPage = null;          // the next opening always starts on the hub, like the first time
         menuRestoreIdx = -1;
@@ -4044,13 +3738,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final View host = menuHost;
         menuHost = null;
         menuPanel = null;
-        for (int i = 0; i < ui.getChildCount(); i++) {
-            View c = ui.getChildAt(i);
-            if (c instanceof ViewGroup) ((ViewGroup) c).setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-        }
-        if (scrim != null) scrim.animate().alpha(0f).setDuration(160).start();
-        if (host != null) host.animate().alpha(0f).translationY(-V.dpf(8)).setDuration(160).withEndAction(() -> ui.removeView(host)).start();
-        if (menuPill != null) menuPill.requestFocus();
+        return host;
     }
 
     void editWeatherCity() {
@@ -4642,7 +4330,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
 
-    private View scrim, topBar;
+    private View scrim, topBar, brightTop;
 
     // ------------------------------------------------------------------ memory panel
 
@@ -4655,8 +4343,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             memPanel.setPadding(V.dp(16), V.dp(16), V.dp(16), V.dp(16));
             memPanel.setBackground(V.shape(U.alpha(U.mix(V.BG, 0xFFFFFFFF, 0.16f), 0.98f), 20, 0x40FFFFFF));
             FrameLayout.LayoutParams lp = U.flp(V.dp(330), U.WRAP, Gravity.TOP | Gravity.END);
-            lp.topMargin = V.dp(26 + (EDGE - 48) / 2 + 34 + 8);
-            lp.rightMargin = V.dp(EDGE + 3 * 39);
+            lp.topMargin = V.dp(barTop() + 34 + 14);
+            lp.rightMargin = V.dp(EDGE);
             if (scrim == null) {
                 scrim = new View(this);
                 scrim.setBackgroundColor(0x8C000000);
@@ -4786,7 +4474,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return b;
     }
 
-    private LinearLayout.LayoutParams lp(int w, int h, float l, float t, float r, float b) {
+    LinearLayout.LayoutParams lp(int w, int h, float l, float t, float r, float b) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h);
         p.setMargins(V.dp(l), V.dp(t), V.dp(r), V.dp(b));
         return p;
@@ -6961,7 +6649,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** After a switch the row starts again from its first item, wherever it was scrolled to. */
     /** After a profile switch, put the selection on the first Continue watching item. */
     private void selectFirstCw() {
-        if (menuOpen || ambient || !started || cwRow == null || cwRow.getChildCount() == 0) return;
+        if (overlayUp() || ambient || !started || cwRow == null || cwRow.getChildCount() == 0) return;
         View first = cwRow.getChildAt(0);
         if (first == null || !first.isFocusable()) return;
         first.requestFocus();
@@ -7008,7 +6696,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         View f = getCurrentFocus();
         boolean onCw = force || f != null && f.getParent() == cwRow;
         boolean idle = android.os.SystemClock.elapsedRealtime() - lastKeyAt > CW_BUSY_MS;
-        boolean free = !menuOpen && !ambient && rearrangeView == null && hasWindowFocus();
+        boolean free = !overlayUp() && !ambient && rearrangeView == null && hasWindowFocus();
         // Already in the row (a pop-up over it included), or a profile switch: the selection moves to the first item.
         if (onCw || free && (f == null || idle && !backFromApp)) cwRow.post(this::selectFirstCw);
     }
@@ -7241,7 +6929,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private AmbientView ambientView;
     private String wallArt;
 
-    private void enterAmbient() {
+    void enterAmbient() {
         if (ambient) return;
         ambient = true;
         stopGif();
@@ -7348,7 +7036,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!Apps.start(this, new Intent(action))) Apps.start(this, new Intent(Settings.ACTION_SETTINGS));
     }
 
-    private void openProjectorSettings() {
+    void openProjectorSettings() {
         Intent i = new Intent(Intent.ACTION_MAIN);
         i.setComponent(new ComponentName("com.android.tv.settings", "com.android.tv.settings.MainSettings"));
         if (!Apps.start(this, i)) openSetting(Settings.ACTION_SETTINGS);

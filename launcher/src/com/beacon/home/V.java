@@ -221,6 +221,14 @@ final class V {
         if (extra != null) extra.run();
     }
 
+    /** Focus for a row in a list that shows no surface of its own until it's selected; same look as the menu's rows. */
+    static void styleRow(ViewGroup p, boolean focused, float radiusDp) {
+        p.setBackground(!focused ? shape(0, radiusDp, 0) : glowFocus ? glowShape(radiusDp, MENU_ROW) : shape(TEXT, radiusDp, 0));
+        tint(p, focused && !glowFocus ? INK : TEXT);
+        if (focused && glowFocus) tintIcons(p, accent());
+        if (glowFocus) glow(p, focused);
+    }
+
     /** Focused look: the glass stays, with a ring in the theme colour and a soft glow drawn around it. */
     static android.graphics.drawable.Drawable glowShape(float radiusDp) {
         return glowShape(radiusDp, GLASS);
@@ -350,6 +358,7 @@ final class V {
 
     /** Recolour only the drawn icons (not text) inside a view. */
     static void tintIcons(View v, int color) {
+        if (v instanceof ProfileFace) return;
         if (v instanceof Icon) ((Icon) v).setColor(color);
         else if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
@@ -359,7 +368,9 @@ final class V {
 
     /** Recolour text and icons inside a pill (dim lines keep their dimness). */
     static void tint(View v, int color) {
-        if (v instanceof TextView) {
+        if (v instanceof ProfileFace) {
+            ((ProfileFace) v).tint(color);
+        } else if (v instanceof TextView) {
             TextView t = (TextView) v;
             Object dim = t.getTag(R_DIM);
             t.setTextColor(dim != null ? U.alpha(color, (Float) dim) : color);

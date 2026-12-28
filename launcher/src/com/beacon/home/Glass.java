@@ -39,6 +39,7 @@ final class Glass {
     private final Paint shadePaint = new Paint();
     private final Matrix m = new Matrix();
     private Bitmap shade;            // Home's dark fades, at this size
+    private Bitmap topShade;         // extra dark behind the top bar's pills over a bright picture
     private Bitmap shown, spare;     // swapped on every update, so a picture being drawn is never written to
     private final List<Backing> backings = new ArrayList<>();
     private final float[] at = new float[3], wallAt = new float[3];
@@ -120,9 +121,16 @@ final class Glass {
         canvas.drawBitmap(blurred, m, paint);
     }
 
-    void end() {
+    /** top: how strongly Home shades the top for a bright picture (0 to 1). */
+    void end(float top) {
         if (shade == null) shade = bakeShade();
+        shadePaint.setAlpha(255);
         canvas.drawBitmap(shade, 0, 0, shadePaint);
+        if (top > 0f) {
+            if (topShade == null) topShade = bakeTop();
+            shadePaint.setAlpha(Math.round(255 * top));
+            canvas.drawBitmap(topShade, 0, 0, shadePaint);
+        }
         Bitmap next = spare;
         spare = shown;
         shown = next;
@@ -144,6 +152,32 @@ final class Glass {
         for (int y = 0; y < BH; y++) for (int x = 0; x < BW; x++)
             px[y * BW + x] = Math.round(255 * Shade.heroAlpha(x + 0.5f, y + 0.5f, BW, BH)) << 24;
         return Bitmap.createBitmap(px, BW, BH, Bitmap.Config.ARGB_8888);
+    }
+
+    /** Stronger than the shade Home itself gets, so white text on a see-through pill reads over a white picture. */
+    private static Bitmap bakeTop() {
+        int[] px = new int[BW * BH];
+        for (int y = 0; y < BH; y++) {
+            int a = Math.round(255 * 0.72f * Math.max(0f, Math.min(1f, (32 - y) / 16f)));
+            for (int x = 0; x < BW; x++) px[y * BW + x] = a << 24;
+        }
+        return Bitmap.createBitmap(px, BW, BH, Bitmap.Config.ARGB_8888);
+    }
+
+    /** 0 for a picture that's dark behind the clock and the top right corner, up to 1 where either is near white. */
+    static float topBrightness(Bitmap blurred) {
+        float l = Math.max(luma(blurred, 80, 112), luma(blurred, 146, 184));
+        return Math.max(0f, Math.min(1f, (l - 120f) / 70f));
+    }
+
+    private static float luma(Bitmap b, int x0, int x1) {
+        float sum = 0;
+        int n = 0;
+        for (int y = 3; y < 15; y += 2) for (int x = x0; x < x1; x += 2, n++) {
+            int c = b.getPixel(x, y);
+            sum += 0.299f * Color.red(c) + 0.587f * Color.green(c) + 0.114f * Color.blue(c);
+        }
+        return sum / n;
     }
 
     /** Separable box blur on opaque ARGB pixels, in place. */

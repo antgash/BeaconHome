@@ -138,7 +138,6 @@
     <string name="mem_waiting">Teraz na ekranie: „Zezwolić na debugowanie sieciowe?”. Zaznacz Zawsze zezwalaj i wybierz Zezwól. beacon używa tego tylko do odczytu pamięci i zamykania aplikacji w tle.</string>
     <string name="memory">Pamięć</string>
     <string name="menu_category">☰  Kategoria</string>
-    <string name="menu_customise">Dostosuj ekran główny</string>
     <string name="menu_language">文  Język</string>
     <string name="movie">Film</string>
     <string name="movies">Filmy</string>
@@ -622,13 +621,6 @@
     <string name="chk_alert_files">Pozostałe pliki instalacyjne</string>
     <string name="chk_alert_uptime">Włączone od dawna</string>
     <string name="tb_network">Sieć</string>
-    <string name="tb_title">Ten przycisk otwiera</string>
-    <string name="tb_also">Także w Menu &gt; System &gt; Przycisk górnego paska</string>
-    <string name="tb_checkup_sub">Pamięć, RAM, porządki</string>
-    <string name="tb_inputs_sub">HDMI i aplikacje z kanałami</string>
-    <string name="tb_network_sub">Ustawienia Wi-Fi i sieci Androida</string>
-    <string name="tb_default">domyślnie na tym urządzeniu</string>
-    <string name="tb_hold">Przytrzymaj OK, aby zmienić ten przycisk</string>
     <plurals name="chk_todo">
         <item quantity="one">%1$d rzecz do zrobienia</item>
         <item quantity="few">%1$d rzeczy do zrobienia</item>
@@ -714,4 +706,12 @@
     <string name="tube_acct_none">Nie zmieniaj</string>
     <string name="tube_acct_sign_in">Najpierw zaloguj się na konto w LumiTube</string>
     <string name="tube_acct_update">Najpierw zaktualizuj LumiTube, a potem spróbuj ponownie</string>
+    <string name="cc_title">Centrum sterowania</string>
+    <string name="cc_switch">Zmień profil</string>
+    <string name="cc_menu">Menu beacon</string>
+    <string name="cc_checkup">Przegląd</string>
+    <string name="cc_settings">Ustawienia</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="cc_power">Zasilanie</string>
+    <string name="cc_power_hold">Przytrzymaj przycisk zasilania na pilocie, aby uruchomić ponownie lub wyłączyć</string>
 </resources>

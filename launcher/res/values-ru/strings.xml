@@ -144,7 +144,6 @@
     <string name="mem_waiting">Сейчас на экране: «Разрешить отладку по сети?». Отметьте «Всегда разрешать» и выберите «Разрешить». beacon использует это только чтобы видеть память и закрывать фоновые приложения.</string>
     <string name="memory">Память</string>
     <string name="menu_category">☰  Категория</string>
-    <string name="menu_customise">Настроить главный экран</string>
     <string name="menu_language">文  Язык</string>
     <string name="movie">Фильм</string>
     <string name="movies">Фильмы</string>
@@ -631,13 +630,6 @@
     <string name="chk_alert_files">Оставшиеся установочные файлы</string>
     <string name="chk_alert_uptime">Давно не перезапускалось</string>
     <string name="tb_network">Сеть</string>
-    <string name="tb_title">Эта кнопка открывает</string>
-    <string name="tb_also">Также в Меню &gt; Система &gt; Кнопка верхней панели</string>
-    <string name="tb_checkup_sub">Хранилище, память, очистка</string>
-    <string name="tb_inputs_sub">HDMI и приложения с каналами</string>
-    <string name="tb_network_sub">Настройки Wi-Fi и сети Android</string>
-    <string name="tb_default">по умолчанию на этом устройстве</string>
-    <string name="tb_hold">Удерживайте OK, чтобы изменить кнопку</string>
     <plurals name="chk_todo">
         <item quantity="one">%1$d пункт стоит поправить</item>
         <item quantity="few">%1$d пункта стоит поправить</item>
@@ -723,4 +715,12 @@
     <string name="tube_acct_none">Не менять</string>
     <string name="tube_acct_sign_in">Сначала войдите в аккаунт в LumiTube</string>
     <string name="tube_acct_update">Сначала обновите LumiTube и попробуйте ещё раз</string>
+    <string name="cc_title">Центр управления</string>
+    <string name="cc_switch">Сменить профиль</string>
+    <string name="cc_menu">Меню beacon</string>
+    <string name="cc_checkup">Проверка</string>
+    <string name="cc_settings">Настройки</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="cc_power">Питание</string>
+    <string name="cc_power_hold">Удерживайте кнопку питания на пульте, чтобы перезагрузить или выключить</string>
 </resources>

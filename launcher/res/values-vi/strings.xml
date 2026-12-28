@@ -138,7 +138,6 @@
     <string name="mem_waiting">Trên màn hình lúc này: “Cho phép gỡ lỗi mạng?” Hãy đánh dấu Luôn cho phép và chọn Cho phép. beacon chỉ dùng nó để đọc bộ nhớ và đóng ứng dụng chạy nền.</string>
     <string name="memory">Bộ nhớ</string>
     <string name="menu_category">☰  Danh mục</string>
-    <string name="menu_customise">Tùy chỉnh Màn hình chính</string>
     <string name="menu_language">文  Ngôn ngữ</string>
     <string name="movie">Phim</string>
     <string name="movies">Phim</string>
@@ -607,13 +606,6 @@
     <string name="chk_alert_files">Tệp cài đặt còn sót</string>
     <string name="chk_alert_uptime">Đã bật rất lâu</string>
     <string name="tb_network">Mạng</string>
-    <string name="tb_title">Nút này mở</string>
-    <string name="tb_also">Cũng có trong Menu &gt; Hệ thống &gt; Nút thanh trên cùng</string>
-    <string name="tb_checkup_sub">Bộ nhớ, RAM, dọn dẹp</string>
-    <string name="tb_inputs_sub">HDMI và ứng dụng kênh</string>
-    <string name="tb_network_sub">Cài đặt Wi-Fi và mạng của Android</string>
-    <string name="tb_default">mặc định trên thiết bị này</string>
-    <string name="tb_hold">Giữ OK để đổi nút này</string>
     <plurals name="chk_todo">
         <item quantity="other">%1$d việc cần dọn dẹp</item>
     </plurals>
@@ -690,4 +682,12 @@
     <string name="tube_acct_none">Không đổi</string>
     <string name="tube_acct_sign_in">Hãy đăng nhập một tài khoản trong LumiTube trước</string>
     <string name="tube_acct_update">Hãy cập nhật LumiTube trước rồi thử lại</string>
+    <string name="cc_title">Trung tâm điều khiển</string>
+    <string name="cc_switch">Đổi hồ sơ</string>
+    <string name="cc_menu">Menu beacon</string>
+    <string name="cc_checkup">Kiểm tra</string>
+    <string name="cc_settings">Cài đặt</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="cc_power">Nguồn</string>
+    <string name="cc_power_hold">Giữ nút nguồn trên điều khiển để khởi động lại hoặc tắt máy</string>
 </resources>

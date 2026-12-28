@@ -144,7 +144,6 @@
     <string name="mem_waiting">On screen now: “Allow network debugging?” — tick Always allow and choose Allow. beacon only uses it to read memory and close background apps.</string>
     <string name="memory">Memory</string>
     <string name="menu_category">☰  Category</string>
-    <string name="menu_customise">Customise Home</string>
     <string name="menu_language">文  Language</string>
     <string name="movie">Movie</string>
     <string name="movies">Movies</string>
@@ -623,13 +622,6 @@
     <string name="chk_alert_files">Leftover install files</string>
     <string name="chk_alert_uptime">On for a long time</string>
     <string name="tb_network">Network</string>
-    <string name="tb_title">This button opens</string>
-    <string name="tb_also">Also in Menu &gt; System &gt; Top bar button</string>
-    <string name="tb_checkup_sub">Storage, memory, clean-up</string>
-    <string name="tb_inputs_sub">HDMI and channel apps</string>
-    <string name="tb_network_sub">Android Wi-Fi and network settings</string>
-    <string name="tb_default">default on this device</string>
-    <string name="tb_hold">Hold OK to change this button</string>
     <plurals name="chk_todo">
         <item quantity="one">%1$d thing to tidy up</item>
         <item quantity="other">%1$d things to tidy up</item>
@@ -709,4 +701,12 @@
     <string name="tube_acct_none">Don’t change</string>
     <string name="tube_acct_sign_in">Sign in to an account in LumiTube first</string>
     <string name="tube_acct_update">Update LumiTube first, then try again</string>
+    <string name="cc_title">Control center</string>
+    <string name="cc_switch">Switch profile</string>
+    <string name="cc_menu">beacon menu</string>
+    <string name="cc_checkup">Check-up</string>
+    <string name="cc_settings">Settings</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="cc_power">Power</string>
+    <string name="cc_power_hold">Hold the remote\'s power button for restart and power off</string>
 </resources>
