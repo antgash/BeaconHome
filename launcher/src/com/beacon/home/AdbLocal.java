@@ -71,7 +71,12 @@ final class AdbLocal {
         }
     }
 
-    static synchronized String exec(Context c, String cmd) {
+    static String exec(Context c, String cmd) { return open(c, "shell:" + cmd); }
+
+    /** The debugging port's own restart, the one "adb reboot" on a computer uses. */
+    static void reboot(Context c) { open(c, "reboot:"); }
+
+    private static synchronized String open(Context c, String service) {
         Socket s = new Socket();
         try {
             s.connect(new InetSocketAddress("127.0.0.1", 5555), 1500);
@@ -103,7 +108,7 @@ final class AdbLocal {
                 }
             }
             s.setSoTimeout(15000);
-            send(out, OPEN, 1, 0, ("shell:" + cmd + "\0").getBytes(StandardCharsets.UTF_8));
+            send(out, OPEN, 1, 0, (service + "\0").getBytes(StandardCharsets.UTF_8));
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
             int remote = 0;
             while (true) {

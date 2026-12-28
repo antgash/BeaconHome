@@ -18,7 +18,27 @@ final class Power {
     /** A device that took the request is long gone by then. */
     private static final long GONE_MS = 8000;
 
+    private static final String LOG = "/data/local/tmp/beacon_power.txt", END = "beacon-end";
+
     private Power() {}
+
+    /** Every way a debugging connection may restart or switch off a device, gentlest first, each saying how it went. */
+    private static String script(int what) {
+        boolean restart = what == RESTART;
+        String[] ways = restart
+                ? new String[] {"svc power reboot", "reboot", "setprop sys.powerctl reboot", "am start -a android.intent.action.REBOOT"}
+                : new String[] {"svc power shutdown", "reboot -p", "setprop sys.powerctl shutdown", "am start -a com.android.internal.intent.action.REQUEST_SHUTDOWN"};
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < ways.length; i++) {
+            // the first one closes apps properly, which can take a while
+            s.append("timeout ").append(i == 0 ? 12 : 5).append(' ').append(ways[i]).append("; echo \"").append(ways[i]).append(": $?\"; sleep 1; ");
+        }
+        return s + "logcat -d -t 1500 | grep -iE \"ShutdownThread|powerctl|SecurityException|REBOOT permission\" | cut -c 32-190 | tail -n 4; echo " + END;
+    }
+
+    private static boolean rest(long ms) {
+        try { Thread.sleep(ms); return true; } catch (InterruptedException e) { return false; }
+    }
 
     static void run(final HomeActivity h, final int what) {
         final Context app = h.getApplicationContext();
@@ -33,11 +53,18 @@ final class Power {
                 return;
             }
             if (what == SLEEP) { AdbLocal.exec(app, "input keyevent KEYCODE_SLEEP"); return; }
-            // the polite way first, then the one that doesn't ask Android's power manager
-            final String out = AdbLocal.exec(app, what == RESTART ? "svc power reboot 2>&1; sleep 4; reboot 2>&1" : "svc power shutdown 2>&1; sleep 4; reboot -p 2>&1");
-            try { Thread.sleep(GONE_MS); } catch (InterruptedException e) { return; }
-            String said = out == null ? "" : out.trim();
-            final String why = said.length() > 200 ? said.substring(0, 200) : said;
+            // Started on its own on the device, so it carries on if the connection to it is cut while things shut down
+            AdbLocal.exec(app, "setsid nohup sh -c '" + script(what) + "' > " + LOG + " 2>&1 < /dev/null &");
+            String said = "";
+            for (int i = 0; i < 16 && !said.contains(END); i++) {
+                if (!rest(3000)) return;
+                String now = AdbLocal.exec(app, "cat " + LOG);
+                if (now != null && !now.trim().isEmpty()) said = now;
+            }
+            if (what == RESTART) AdbLocal.reboot(app);
+            if (!rest(GONE_MS)) return;
+            said = said.replace(END, "").replace("\r", "").trim();
+            final String why = said.length() > 900 ? said.substring(said.length() - 900) : said;
             U.MAIN.post(() -> explain(h, what, L.s(h, R.string.pw_refused) + (TextUtils.isEmpty(why) ? "" : "\n\n" + why), false));
         });
     }
