@@ -56,7 +56,7 @@ final class ControlCenter {
     void show(String focus, boolean instant) {
         if (open) return;
         open = true;
-        V.matchMenu(h);
+        V.matchMenu();
         build();
         FrameLayout.LayoutParams lp = U.flp(V.dp(WIDTH), U.WRAP, Gravity.TOP | Gravity.START);
         lp.leftMargin = left();
@@ -266,7 +266,7 @@ final class ControlCenter {
         if (panel == null) return;
         TextView c = V.text(h, under.name, 11, 600, V.TEXT);
         c.setPadding(V.dp(11), V.dp(4), V.dp(11), V.dp(5));
-        c.setBackground(V.raised(V.MENU_ROW, 11));
+        c.setBackground(V.panel(11));   // it sits below the panel, so it needs its own glass
         c.setElevation(V.dpf(11));
         c.measure(0, 0);
         FrameLayout.LayoutParams lp = U.flp(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);

@@ -143,7 +143,7 @@ final class Edge {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
-    /** A solid surface with the raised edge. */
+    /** A solid surface with the raised edge, or the edge alone (fill 0). */
     static final class Raised extends GradientDrawable {
         private final float radius;
 

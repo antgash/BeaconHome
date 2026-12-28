@@ -225,7 +225,7 @@ final class CheckUp {
             }
             FrameLayout root = new FrameLayout(h);
             root.setBackgroundColor(0xB3000000);
-            V.matchPopup(h);
+            V.matchPopup();
             ScrollView sv = new ScrollView(h);
             sv.setVerticalScrollBarEnabled(false);
             sv.setBackground(V.panel(20));

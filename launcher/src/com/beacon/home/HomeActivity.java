@@ -883,7 +883,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         wall = null;
         heroKey = null;
         ambient = false;
-        V.artAccent = null;
+        if (!V.artTint(this)) V.artAccent = null;   // else the colour stays until the artwork gives a new one
 
         if (artMode()) {
             wall = new HeroWall(this);
@@ -2180,14 +2180,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void showMenu(boolean instant) {
         if (menuOpen || ambient) return;
         menuOpen = true;
-        V.matchMenu(this);
+        V.matchMenu();
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         sv.setFillViewport(false);
         menuPanel = U.col(this);
         menuPanel.setPadding(V.dp(16), V.dp(16), V.dp(16), V.dp(16));
         sv.addView(menuPanel, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
-        // The whole panel is the chosen surface, like Home's pills; its rows are solid in the same colour.
+        // The whole panel is the chosen surface, like Home's pills; for its rows see V.MENU_ROW.
         sv.setBackground(V.panel(26));
         sv.setElevation(V.dpf(10));
         sv.setClipToOutline(true);
@@ -4291,10 +4291,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * (peeking over its top edge) and slide out when Choose is picked, with the selection moving up to the chosen colour.
      */
     private View buildThemeColors() {
-        final FrameLayout box = new FrameLayout(this);
+        final LinearLayout dots = themeRow();
+        final android.graphics.Path row = new android.graphics.Path();
+        final FrameLayout box = new FrameLayout(this) {
+            // The option may be see-through, so the circles are cut off where it starts instead of showing behind it.
+            @Override protected boolean drawChild(android.graphics.Canvas c, View child, long time) {
+                if (child != dots || themeWrap == null) return super.drawChild(c, child, time);
+                row.rewind();
+                row.addRoundRect(themeWrap.getLeft(), themeWrap.getTop(), themeWrap.getRight(), themeWrap.getBottom(),
+                        V.dpf(14), V.dpf(14), android.graphics.Path.Direction.CW);
+                c.save();
+                c.clipOutPath(row);
+                boolean more = super.drawChild(c, child, time);
+                c.restore();
+                return more;
+            }
+        };
         box.setClipChildren(false);
         box.setClipToPadding(false);
-        final LinearLayout dots = themeRow();
         themeDotRow = dots;
         FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(U.WRAP, V.dp(24));
         dp.leftMargin = V.dp(16);
@@ -4307,12 +4321,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             prefs.edit().putString("theme_mode", THEME_MODES[i]).apply();
             setThemeOpen(i == 2, true);
         }, false);
-        // The option is solid, so the circles only show above it.
         final FrameLayout wrap = new FrameLayout(this);
         themeWrap = wrap;
+        wrap.addOnLayoutChangeListener((v, a, b, c, d, e, f, g, h) -> box.invalidate());
         wrap.addView(themeOption, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         FrameLayout.LayoutParams op = new FrameLayout.LayoutParams(U.MATCH, V.dp(48));
-        box.addView(wrap, op); // added last, so it covers the lower half of the circles
+        box.addView(wrap, op); // hides the lower half of the circles (see drawChild)
         themeOpen = "choose".equals(V.themeMode(this));
         op.topMargin = V.dp(themeOpen ? OPEN_DP : PEEK_DP);
         setDotsFocusable(themeOpen);

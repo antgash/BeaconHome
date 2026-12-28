@@ -37,7 +37,7 @@ final class CwAppsDialog {
         d = new Dialog(act, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
         Window w = d.getWindow();
         if (w != null) w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        V.matchPopup(act);
+        V.matchPopup();
         LinearLayout col = new LinearLayout(act);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
@@ -146,7 +146,7 @@ final class CwAppsDialog {
         return a;
     }
 
-    /** A capsule field: solid like the menu's rows at rest, solid white with dark content when focused. */
+    /** A capsule field: like the menu's rows at rest, solid white with dark content when focused. */
     private View field(View content, int w) {
         final LinearLayout f = new LinearLayout(act);
         f.setGravity(Gravity.CENTER);

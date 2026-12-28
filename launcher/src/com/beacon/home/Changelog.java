@@ -34,7 +34,7 @@ final class Changelog {
     static final Entry[] ENTRIES = {
             new Entry("Menus match your surface", "Dec 28", "The control center and menus are now the same surface as Home", null,
                     Icon.ORBIT, "Frosted glass and Smoke menus are see-through with the wallpaper blurred behind them, like the pills on Home; Slate stays solid",
-                    Icon.CHECK, "Buttons stay solid, in a matching color; on Frosted glass they pick it up from the wallpaper"),
+                    Icon.CHECK, "On Frosted glass and Smoke the buttons are the same glass as the menu, set apart by their raised edge and shadow"),
             new Entry("Raised apps on the dock", "Dec 28", "Each app on the dock stands out from it", null,
                     Icon.APPS, "A line of light along the top, a darker one along the bottom and a small shadow around every app, on Pills, Circles and Cards"),
             new Entry("Soft edges", "Dec 28", "Pills, docks and menus look gently raised", null,
