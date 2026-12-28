@@ -1193,7 +1193,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         bar.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
 
         // Left: the beacon pill, with the active Nuvio profile's picture. OK opens the control center out of it.
-        final LinearLayout menu = V.pill(this, 34, 0, 12);
+        final LinearLayout menu = V.pill(this, 34, 0, 12, V.ROW); // same surface as the Continue watching pills
         menu.setClipChildren(false);
         FrameLayout markBox = new FrameLayout(this);
         markBox.setClipChildren(false);
