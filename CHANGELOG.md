@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Soft edges
+
+**Dec 28** · Pills, docks and menus look gently raised
+
+- A thin line of light along the top and a soft shadow underneath, on Frosted glass, Smoke and Slate alike
+
 ## Skip songs from the screensaver
 
 **Dec 28** · Left and Right open the music controls, ready to skip
