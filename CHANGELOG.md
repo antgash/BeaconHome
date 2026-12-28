@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Skip songs from the screensaver
+
+**Dec 28** · Left and Right open the music controls, ready to skip
+
+- While music shows in the screensaver, Right opens the controls on Next and Left opens them on Previous; press OK to skip
+- OK still opens them on pause
+
 ## Control center
 
 **Dec 28** · One pill at the top left for your profile, quick controls and the beacon menu
