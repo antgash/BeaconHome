@@ -1205,6 +1205,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         pillDot.setVisibility(View.GONE);
         markBox.addView(pillDot, U.flp(V.dp(8), V.dp(8), Gravity.TOP | Gravity.END));
         menu.addView(markBox, new LinearLayout.LayoutParams(V.dp(34), V.dp(34)));
+        // sets the picture apart from the name, so "beacon" doesn't read as the profile's
+        pillLine = new View(this);
+        pillLine.setBackgroundColor(U.alpha(V.TEXT, 0.45f));
+        menu.addView(pillLine, lp(V.dp(1), V.dp(18), 10, 0, 3, 0));
         TextView mt = V.text(this, "beacon", 15, 800, V.TEXT);
         mt.setLetterSpacing(-0.02f);
         menu.addView(mt, lp(U.WRAP, U.WRAP, 7, 0, 8, 0));
@@ -1233,7 +1237,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         V.tint(menu, V.TEXT);
         menu.setOnClickListener(v -> cc.show(null, false));
         final View.OnFocusChangeListener pillStyle = menu.getOnFocusChangeListener();
-        menu.setOnFocusChangeListener((v, has) -> { pillStyle.onFocusChange(v, has); edgeRing(menu, has, 17); });
+        menu.setOnFocusChangeListener((v, has) -> {
+            pillStyle.onFocusChange(v, has);
+            pillLine.setBackgroundColor(U.alpha(has && !V.glowFocus ? V.INK : V.TEXT, 0.45f));
+            edgeRing(menu, has, 17);
+        });
         menuPill = menu;
         menu.setId(View.generateViewId());
         paintPillAtStart();
@@ -1682,6 +1690,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         boolean who = p != null || profileSource != null;   // false: no Nuvio app that offers profiles is installed
         pillFace.setVisibility(who ? View.VISIBLE : View.GONE);
         menuMark.setVisibility(who ? View.GONE : View.VISIBLE);
+        pillLine.setVisibility(who ? View.VISIBLE : View.GONE);
         pillFace.paint(p);
         cc.refresh();
     }
@@ -2171,6 +2180,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private LinearLayout menuPanel;
     private View menuPill;
+    /** The thin line between the profile picture and "beacon"; only there with a picture. */
+    private View pillLine;
     private Icon menuMark;
     private boolean menuOpen, reopenMenu;
 
