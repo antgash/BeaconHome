@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## LumiTube follows your profile
+
+**Dec 27** · Each Nuvio profile can have its own LumiTube account
+
+- Pick an account for each profile in Menu > Nuvio > LumiTube account; switching profile then switches LumiTube too
+- A video that's playing isn't interrupted: the account changes once it stops
+- Needs the newest LumiTube, with the accounts signed in on this TV
+
 ## Home is ready sooner
 
 **Dec 27** · The streaming row and dock no longer come up late after a film
