@@ -2186,9 +2186,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menuPanel = U.col(this);
         menuPanel.setPadding(V.dp(16), V.dp(16), V.dp(16), V.dp(16));
         sv.addView(menuPanel, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
-        // The whole panel uses the chosen surface, solid: frosted glass keeps its light edge, smoke is near-black
-        // and slate a lifted grey-blue card, both with a soft shadow and no edge.
-        sv.setBackground(V.shape(V.MENU_PANEL, 26, V.MENU_PANEL_LINE));
+        // The whole panel uses the chosen surface, solid: smoke is near-black and slate a lifted
+        // grey-blue card, both with a soft shadow; all three have the soft raised edge.
+        sv.setBackground(V.raised(V.MENU_PANEL, 26));
         if (V.surface != 0) sv.setElevation(V.dpf(10));
         sv.setClipToOutline(true);
         int top = ControlCenter.top();   // it takes the control center's place
@@ -3205,7 +3205,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         final LinearLayout body = U.col(this);
         body.setPadding(V.dp(12), V.dp(10), V.dp(12), V.dp(10));
-        body.setBackground(V.shape(V.MENU_ROW, 14, 0));
+        body.setBackground(V.raised(V.MENU_ROW, 14));
         body.setFocusable(true);
         body.setFocusableInTouchMode(true);
         if (!TextUtils.isEmpty(e.image)) {
@@ -3228,7 +3228,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         body.setVisibility(View.GONE);
         // The opened notes take focus (a ring around them) so the menu scrolls to show them; Select closes them.
         body.setOnFocusChangeListener((v, has) -> body.setBackground(has
-                ? V.shape(V.MENU_ROW, 14, U.alpha(V.accent(), 0.9f)) : V.shape(V.MENU_ROW, 14, 0)));
+                ? V.shape(V.MENU_ROW, 14, U.alpha(V.accent(), 0.9f)) : V.raised(V.MENU_ROW, 14)));
         final Runnable close = () -> { body.setVisibility(View.GONE); chev.setRotation(0f); };
         changelogClosers.add(close);
         final Runnable toggle = () -> {
@@ -3870,7 +3870,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         row.setPadding(V.dp(9), 0, V.dp(12), 0);
         row.setFocusable(true);
         row.setFocusableInTouchMode(true);
-        row.setBackground(V.shape(V.MENU_ROW, 14, V.LINE));
+        row.setBackground(V.raised(V.MENU_ROW, 14));
         FrameLayout tile = new FrameLayout(this);
         tile.setBackground(V.shape(0x22FFFFFF, 9, 0));
         Icon ic = new Icon(this, icon);
@@ -4210,7 +4210,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             for (int i = 0; i < chips.length; i++) {
                 boolean on = i == sel[0];
                 if (!chips[i].hasFocus()) {
-                    chips[i].setBackground(on ? V.shape(U.alpha(V.accent(), 0.28f), 15, V.accent()) : V.shape(V.MENU_ROW, 15, V.LINE));
+                    chips[i].setBackground(on ? V.shape(U.alpha(V.accent(), 0.28f), 15, V.accent()) : V.raised(V.MENU_ROW, 15));
                     chips[i].setTextColor(V.TEXT);
                 }
             }
@@ -4960,7 +4960,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dockLabel.setSingleLine(true);
             dockLabel.setGravity(Gravity.CENTER);
             dockLabel.setPadding(V.dp(11), 0, V.dp(11), 0);
-            dockLabel.setBackground(V.glass(V.GLASS_STRONG, 10, V.LINE));
+            dockLabel.setBackground(V.glass(V.GLASS_STRONG, 10));
             dockLabel.setVisibility(View.INVISIBLE);
             // The label floats over the gap above the dock (block and box must not clip it).
             FrameLayout.LayoutParams dl = new FrameLayout.LayoutParams(U.WRAP, V.dp(18), Gravity.TOP | Gravity.START);
@@ -6071,7 +6071,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setFocusableInTouchMode(true);
         t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
         V.round(t, 12);
-        t.setBackground(V.glass(V.GLASS, 12, V.LINE));
+        t.setBackground(V.glass(V.GLASS, 12));
         Icon plus = new Icon(this, Icon.PLUS);
         plus.setColor(V.TEXT);
         t.addView(plus, new FrameLayout.LayoutParams(V.dp(22), V.dp(22), Gravity.CENTER));
@@ -6167,7 +6167,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setSingleLine(true);
         t.setGravity(Gravity.CENTER);
         t.setPadding(V.dp(14), V.dp(8), V.dp(14), V.dp(8));
-        t.setBackground(V.shape(V.MENU_PANEL, 14, V.MENU_PANEL_LINE));
+        t.setBackground(V.raised(V.MENU_PANEL, 14));
         t.setElevation(V.dpf(6));
         t.setAlpha(0f);
         rearrangeHint = t;
@@ -6459,11 +6459,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (appCards) {
             appsRow.setPadding(V.dp(CARD_PAD), V.dp(CARD_PAD), V.dp(CARD_PAD), V.dp(CARD_PAD));
-            appsRow.setBackground(V.glass(V.GLASS_STRONG, 15, V.LINE));
+            appsRow.setBackground(V.glass(V.GLASS_STRONG, 15));
         }
         if (appCircle) {
             appsRow.setPadding(V.dp(5), V.dp(5), V.dp(5), V.dp(5));
-            appsRow.setBackground(V.glass(V.GLASS_STRONG, 20, V.LINE));
+            appsRow.setBackground(V.glass(V.GLASS_STRONG, 20));
         }
         for (final Apps.App a : pins) {
             if (appCards) {
@@ -6803,7 +6803,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         sheet.setOrientation(LinearLayout.HORIZONTAL);
         sheet.setGravity(Gravity.CENTER_VERTICAL);
         sheet.setPadding(V.dp(14), 0, V.dp(18), 0);
-        sheet.setBackground(V.glass(V.GLASS, 25, V.LINE));
+        sheet.setBackground(V.glass(V.GLASS, 25));
         Icon ic = new Icon(this, Icon.BEACON);
         ic.setColor(V.accent());
         sheet.addView(ic, new LinearLayout.LayoutParams(V.dp(13), V.dp(13)));

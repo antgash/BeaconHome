@@ -118,7 +118,7 @@ final class ControlCenter {
             a.y = at[1];
             w.setAttributes(a);
         }
-        content.setBackground(V.shape(V.MENU_PANEL, RADIUS, V.MENU_PANEL_LINE));
+        content.setBackground(V.raised(V.MENU_PANEL, RADIUS));
         if (content instanceof ViewGroup) ((ViewGroup) content).setClipToPadding(false);   // room for the selected row's glow
         final View p = panel;
         if (p == null) return;
@@ -135,7 +135,7 @@ final class ControlCenter {
     private void build() {
         tiles.clear();
         panel = new FrameLayout(h);
-        panel.setBackground(V.shape(V.MENU_PANEL, RADIUS, V.MENU_PANEL_LINE));
+        panel.setBackground(V.raised(V.MENU_PANEL, RADIUS));
         panel.setClipToOutline(true);
         if (V.surface != 0) panel.setElevation(V.dpf(10));
         boolean who = h.hasProfileButton();
@@ -265,7 +265,7 @@ final class ControlCenter {
         if (panel == null) return;
         TextView c = V.text(h, under.name, 11, 600, V.TEXT);
         c.setPadding(V.dp(11), V.dp(4), V.dp(11), V.dp(5));
-        c.setBackground(V.shape(V.MENU_ROW, 11, 0));
+        c.setBackground(V.raised(V.MENU_ROW, 11));
         c.setElevation(V.dpf(11));
         c.measure(0, 0);
         FrameLayout.LayoutParams lp = U.flp(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);

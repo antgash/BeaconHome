@@ -30,19 +30,17 @@ final class V {
     static int BG = 0xFF15171C;
     static final int TEXT = 0xFFF4F5F7;
     static final int INK = 0xFF111318;
-    // Pill and button surfaces. "Frosted glass" is a light veil with a faint edge; "Smoke" is a
-    // see-through dark grey-blue and "Slate" a solid cool grey-blue, both with no edge. The see-through ones blur Home's backdrop. loadTheme() picks one from the "surface" setting.
+    // Pill and button surfaces. They all have the soft raised edge (Edge). "Frosted glass" is a light veil; "Smoke" is a
+    // see-through dark grey-blue and "Slate" a solid cool grey-blue. The see-through ones blur Home's backdrop. loadTheme() picks one from the "surface" setting.
     static int surface;   // 0 frosted glass, 1 smoke, 2 slate
     static int GLASS = 0x14FFFFFF;
     static int GLASS_STRONG = 0x1FFFFFFF;
-    static int LINE = 0x29FFFFFF;
     /** Home row pills (Continue watching, Pill dock): in Frosted glass and Smoke a little more than the stronger surface
      *  (17% white, 57% smoke) so they stay readable over bright art; Slate is solid everywhere. */
     static int ROW = 0x2BFFFFFF;
     /** Menu rows sit one step lighter than the panel; the panel itself is built from MENU_PANEL. */
     static int MENU_ROW = 0x14FFFFFF;
     static int MENU_PANEL = 0xFA2A2C31;
-    static int MENU_PANEL_LINE = 0x40FFFFFF;
 
     /** Themes: id, name, background, accent. "ember" is the Mars-orange house theme. */
     static final String[][] THEMES = {
@@ -78,9 +76,9 @@ final class V {
     static void loadTheme(Context c) {
         glowFocus = U.prefs(c).getBoolean("focus_glow", true);
         surface = U.prefs(c).getInt("surface", 0);
-        if (surface == 1) { GLASS = 0x8129303D; GLASS_STRONG = 0x8B313847; LINE = 0; MENU_ROW = 0xFF24242A; }          // smoke
-        else if (surface == 2) { GLASS = GLASS_STRONG = MENU_ROW = 0xFF3C4455; LINE = 0; }      // slate: solid, the same colour as its menu rows
-        else { GLASS = 0x14FFFFFF; GLASS_STRONG = 0x1FFFFFFF; LINE = 0x29FFFFFF; }
+        if (surface == 1) { GLASS = 0x8129303D; GLASS_STRONG = 0x8B313847; MENU_ROW = 0xFF24242A; }          // smoke
+        else if (surface == 2) { GLASS = GLASS_STRONG = MENU_ROW = 0xFF3C4455; }      // slate: solid, the same colour as its menu rows
+        else { GLASS = 0x14FFFFFF; GLASS_STRONG = 0x1FFFFFFF; }
         ROW = surface == 1 ? 0x92313947 : surface == 2 ? GLASS : 0x2BFFFFFF;
         String id = U.prefs(c).getString("theme", "ember");
         for (String[] t : THEMES) if (t[0].equals(id)) { BG = Color.parseColor(t[2]); themeAccent = Color.parseColor(t[3]); break; }
@@ -91,9 +89,9 @@ final class V {
         // Panels (the beacon menu and the long-press sheets) follow the surface too.
         if (surface == 0) MENU_ROW = U.mix(BG, 0xFFFFFFFF, 0.17f); // solid, one step lighter than the panel
         // Menus are fully solid (nothing shows through), in the chosen surface's colours.
-        if (surface == 1) { MENU_PANEL = 0xFF17171C; MENU_PANEL_LINE = 0; }
-        else if (surface == 2) { MENU_PANEL = 0xFF2E3544; MENU_PANEL_LINE = 0; }
-        else { MENU_PANEL = U.mix(BG, 0xFFFFFFFF, 0.10f); MENU_PANEL_LINE = 0x40FFFFFF; }
+        if (surface == 1) MENU_PANEL = 0xFF17171C;
+        else if (surface == 2) MENU_PANEL = 0xFF2E3544;
+        else MENU_PANEL = U.mix(BG, 0xFFFFFFFF, 0.10f);
         Ui.accent = accent(); // the shared UI helpers (bars, outlines, cards) start from the same colour
     }
 
@@ -152,13 +150,17 @@ final class V {
         return g;
     }
 
-    /** A surface-coloured shape (V.GLASS, GLASS_STRONG, ROW) that sits right on Home's backdrop: blurs what's behind it. */
-    static GradientDrawable glass(int fill, float radiusDp, int stroke) {
-        if (Color.alpha(fill) == 255) return shape(fill, radiusDp, stroke); // solid: nothing shows through
+    /** A surface (V.GLASS, GLASS_STRONG, ROW) with the soft raised edge. See-through ones on Home blur the backdrop behind them. */
+    static GradientDrawable glass(int fill, float radiusDp) {
+        if (Color.alpha(fill) == 255) return raised(fill, radiusDp); // solid: nothing shows through
         GradientDrawable g = new Glass.Surface(dpf(radiusDp));
         g.setColor(fill);
-        if (stroke != 0) g.setStroke(Math.max(1, dp(1)), stroke);
         return g;
+    }
+
+    /** A solid surface with the soft raised edge: menu panels and their rows. Icon tiles inside them use shape() and stay flat. */
+    static GradientDrawable raised(int fill, float radiusDp) {
+        return new Edge.Raised(fill, dpf(radiusDp));
     }
 
     static void round(View v, final float radiusDp) {
@@ -180,7 +182,7 @@ final class V {
 
     // ------------------------------------------------------------------ pills
 
-    /** A Veil pill: glass capsule with a hairline, solid white with dark text when focused. */
+    /** A Veil pill: glass capsule with the soft raised edge, solid white with dark text when focused. */
     static LinearLayout pill(Context c, float heightDp, float padStart, float padEnd) {
         return pill(c, heightDp, padStart, padEnd, GLASS);
     }
@@ -194,7 +196,7 @@ final class V {
         p.setFocusable(true);
         p.setFocusableInTouchMode(true);
         p.setDefaultFocusHighlightEnabled(false); // Android's own highlight is a square box behind the round pill
-        p.setBackground(glass(fill, heightDp / 2f, LINE));
+        p.setBackground(glass(fill, heightDp / 2f));
         p.setElevation(0.01f);
         p.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(heightDp)));
         final float r = heightDp / 2f;
@@ -208,10 +210,10 @@ final class V {
 
     static void stylePill(ViewGroup p, boolean focused, float radiusDp, Runnable extra, int fillColor) {
         if (!glowFocus) {
-            p.setBackground(focused ? shape(TEXT, radiusDp, 0) : glass(fillColor, radiusDp, LINE));
+            p.setBackground(focused ? shape(TEXT, radiusDp, 0) : glass(fillColor, radiusDp));
             tint(p, focused ? INK : TEXT);
         } else {
-            p.setBackground(focused ? glowShape(radiusDp, fillColor) : glass(fillColor, radiusDp, LINE));
+            p.setBackground(focused ? glowShape(radiusDp, fillColor) : glass(fillColor, radiusDp));
             tint(p, TEXT);
             if (focused) tintIcons(p, accent());
             glow(p, focused);
@@ -445,11 +447,11 @@ final class V {
         b.setFocusableInTouchMode(true);
         b.setContentDescription(label);
         b.setDefaultFocusHighlightEnabled(false);
-        b.setBackground(glass(GLASS_STRONG, 15, 0));
+        b.setBackground(glass(GLASS_STRONG, 15));
         b.addView(icon, U.flp(dp(17), dp(17), Gravity.CENTER)); // glyph fills more of the 30dp button
         icon.setColor(TEXT);
         b.setOnFocusChangeListener((v, has) -> {
-            b.setBackground(glass(has ? TEXT : GLASS_STRONG, 15, 0));
+            b.setBackground(has ? shape(TEXT, 15, 0) : glass(GLASS_STRONG, 15));
             icon.setColor(has ? INK : TEXT);
             b.animate().scaleX(has ? 1.1f : 1f).scaleY(has ? 1.1f : 1f).setDuration(150).start();
         });

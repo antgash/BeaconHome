@@ -40,7 +40,7 @@ final class CwAppsDialog {
         LinearLayout col = new LinearLayout(act);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));
-        col.setBackground(V.shape(V.MENU_PANEL, 18, V.MENU_PANEL_LINE));
+        col.setBackground(V.raised(V.MENU_PANEL, 18));
         TextView t = V.text(act, L.s(act, R.string.cws_page), 10, 500, U.alpha(V.TEXT, 0.65f));
         V.ellipsize(t);
         t.setPadding(V.dp(8), V.dp(4), 0, V.dp(2));
