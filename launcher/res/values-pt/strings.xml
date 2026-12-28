@@ -138,7 +138,6 @@
     <string name="mem_waiting">Agora na tela: “Permitir depuração de rede?”. Marque Sempre permitir e escolha Permitir. O beacon só usa isso para ler a memória e fechar apps em segundo plano.</string>
     <string name="memory">Memória</string>
     <string name="menu_category">☰  Categoria</string>
-    <string name="menu_customise">Personalizar o Início</string>
     <string name="menu_language">文  Idioma</string>
     <string name="movie">Filme</string>
     <string name="movies">Filmes</string>
@@ -613,13 +612,6 @@
     <string name="chk_alert_files">Arquivos de instalação que sobraram</string>
     <string name="chk_alert_uptime">Ligado há muito tempo</string>
     <string name="tb_network">Rede</string>
-    <string name="tb_title">Este botão abre</string>
-    <string name="tb_also">Também em Menu &gt; Sistema &gt; Botão da barra superior</string>
-    <string name="tb_checkup_sub">Armazenamento, memória, limpeza</string>
-    <string name="tb_inputs_sub">HDMI e apps de canais</string>
-    <string name="tb_network_sub">Configurações de Wi-Fi e rede do Android</string>
-    <string name="tb_default">padrão neste dispositivo</string>
-    <string name="tb_hold">Segure OK para mudar este botão</string>
     <plurals name="chk_todo">
         <item quantity="one">%1$d coisa para arrumar</item>
         <item quantity="other">%1$d coisas para arrumar</item>
@@ -699,4 +691,12 @@
     <string name="tube_acct_none">Não mudar</string>
     <string name="tube_acct_sign_in">Primeiro entre em uma conta no LumiTube</string>
     <string name="tube_acct_update">Primeiro atualize o LumiTube e tente de novo</string>
+    <string name="cc_title">Central de controle</string>
+    <string name="cc_switch">Trocar perfil</string>
+    <string name="cc_menu">Menu do beacon</string>
+    <string name="cc_checkup">Verificação</string>
+    <string name="cc_settings">Configurações</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="cc_power">Energia</string>
+    <string name="cc_power_hold">Segure o botão liga/desliga do controle para reiniciar ou desligar</string>
 </resources>

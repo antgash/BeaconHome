@@ -138,7 +138,6 @@
     <string name="mem_waiting">Ora sullo schermo: “Consentire il debug di rete?”. Spunta Consenti sempre e scegli Consenti. beacon lo usa solo per leggere la memoria e chiudere le app in background.</string>
     <string name="memory">Memoria</string>
     <string name="menu_category">☰  Categoria</string>
-    <string name="menu_customise">Personalizza la Home</string>
     <string name="menu_language">文  Lingua</string>
     <string name="movie">Film</string>
     <string name="movies">Film</string>
@@ -615,13 +614,6 @@
     <string name="chk_alert_files">File di installazione rimasti</string>
     <string name="chk_alert_uptime">Acceso da molto tempo</string>
     <string name="tb_network">Rete</string>
-    <string name="tb_title">Questo pulsante apre</string>
-    <string name="tb_also">Anche in Menu &gt; Sistema &gt; Pulsante della barra in alto</string>
-    <string name="tb_checkup_sub">Archiviazione, memoria, pulizia</string>
-    <string name="tb_inputs_sub">HDMI e app di canali</string>
-    <string name="tb_network_sub">Impostazioni Wi-Fi e di rete di Android</string>
-    <string name="tb_default">predefinito su questo dispositivo</string>
-    <string name="tb_hold">Tieni premuto OK per cambiare questo pulsante</string>
     <plurals name="chk_todo">
         <item quantity="one">%1$d cosa da sistemare</item>
         <item quantity="other">%1$d cose da sistemare</item>
@@ -701,4 +693,12 @@
     <string name="tube_acct_none">Non cambiare</string>
     <string name="tube_acct_sign_in">Prima accedi a un account in LumiTube</string>
     <string name="tube_acct_update">Prima aggiorna LumiTube, poi riprova</string>
+    <string name="cc_title">Centro di controllo</string>
+    <string name="cc_switch">Cambia profilo</string>
+    <string name="cc_menu">Menu di beacon</string>
+    <string name="cc_checkup">Controllo</string>
+    <string name="cc_settings">Impostazioni</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="cc_power">Alimentazione</string>
+    <string name="cc_power_hold">Tieni premuto il tasto di accensione del telecomando per riavviare o spegnere</string>
 </resources>

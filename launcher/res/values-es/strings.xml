@@ -144,7 +144,6 @@
     <string name="mem_waiting">Ahora en pantalla: «¿Permitir la depuración de red?». Marca Permitir siempre y elige Permitir. beacon solo lo usa para leer la memoria y cerrar apps en segundo plano.</string>
     <string name="memory">Memoria</string>
     <string name="menu_category">☰  Categoría</string>
-    <string name="menu_customise">Personalizar Inicio</string>
     <string name="menu_language">文  Idioma</string>
     <string name="movie">Película</string>
     <string name="movies">Películas</string>
@@ -624,13 +623,6 @@
     <string name="chk_alert_files">Archivos de instalación sobrantes</string>
     <string name="chk_alert_uptime">Encendido mucho tiempo</string>
     <string name="tb_network">Red</string>
-    <string name="tb_title">Este botón abre</string>
-    <string name="tb_also">También en Menú &gt; Sistema &gt; Botón de la barra superior</string>
-    <string name="tb_checkup_sub">Almacenamiento, memoria, limpieza</string>
-    <string name="tb_inputs_sub">HDMI y apps de canales</string>
-    <string name="tb_network_sub">Ajustes de Wi-Fi y red de Android</string>
-    <string name="tb_default">predeterminado en este dispositivo</string>
-    <string name="tb_hold">Mantén pulsado OK para cambiar este botón</string>
     <plurals name="chk_todo">
         <item quantity="one">%1$d cosa por arreglar</item>
         <item quantity="other">%1$d cosas por arreglar</item>
@@ -710,4 +702,12 @@
     <string name="tube_acct_none">No cambiar</string>
     <string name="tube_acct_sign_in">Primero inicia sesión con una cuenta en LumiTube</string>
     <string name="tube_acct_update">Primero actualiza LumiTube y vuelve a intentarlo</string>
+    <string name="cc_title">Centro de control</string>
+    <string name="cc_switch">Cambiar perfil</string>
+    <string name="cc_menu">Menú de beacon</string>
+    <string name="cc_checkup">Revisión</string>
+    <string name="cc_settings">Ajustes</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="cc_power">Encendido</string>
+    <string name="cc_power_hold">Mantén pulsado el botón de encendido del mando para reiniciar o apagar</string>
 </resources>

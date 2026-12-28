@@ -138,7 +138,6 @@
     <string name="mem_waiting">Şu an ekranda: “Ağ hata ayıklamaya izin verilsin mi?” Her zaman izin ver’i işaretleyip İzin ver’i seçin. beacon bunu yalnızca belleği okumak ve arka plan uygulamalarını kapatmak için kullanır.</string>
     <string name="memory">Bellek</string>
     <string name="menu_category">☰  Kategori</string>
-    <string name="menu_customise">Ana ekranı özelleştir</string>
     <string name="menu_language">文  Dil</string>
     <string name="movie">Film</string>
     <string name="movies">Filmler</string>
@@ -612,13 +611,6 @@
     <string name="chk_alert_files">Kalan kurulum dosyaları</string>
     <string name="chk_alert_uptime">Uzun süredir açık</string>
     <string name="tb_network">Ağ</string>
-    <string name="tb_title">Bu düğme şunu açar</string>
-    <string name="tb_also">Ayrıca Menü &gt; Sistem &gt; Üst çubuk düğmesi</string>
-    <string name="tb_checkup_sub">Depolama, bellek, temizlik</string>
-    <string name="tb_inputs_sub">HDMI ve kanal uygulamaları</string>
-    <string name="tb_network_sub">Android Wi-Fi ve ağ ayarları</string>
-    <string name="tb_default">bu cihazda varsayılan</string>
-    <string name="tb_hold">Bu düğmeyi değiştirmek için OK\'u basılı tutun</string>
     <plurals name="chk_todo">
         <item quantity="one">%1$d şey düzeltilebilir</item>
         <item quantity="other">%1$d şey düzeltilebilir</item>
@@ -698,4 +690,12 @@
     <string name="tube_acct_none">Değiştirme</string>
     <string name="tube_acct_sign_in">Önce LumiTube’da bir hesapta oturum açın</string>
     <string name="tube_acct_update">Önce LumiTube’u güncelleyin, sonra tekrar deneyin</string>
+    <string name="cc_title">Denetim merkezi</string>
+    <string name="cc_switch">Profil değiştir</string>
+    <string name="cc_menu">beacon menüsü</string>
+    <string name="cc_checkup">Kontrol</string>
+    <string name="cc_settings">Ayarlar</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="cc_power">Güç</string>
+    <string name="cc_power_hold">Yeniden başlatmak veya kapatmak için kumandadaki güç düğmesini basılı tutun</string>
 </resources>

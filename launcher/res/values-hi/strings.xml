@@ -138,7 +138,6 @@
     <string name="mem_waiting">अभी स्क्रीन पर: “नेटवर्क डीबगिंग की अनुमति दें?” — हमेशा अनुमति दें पर टिक करें और अनुमति दें चुनें। beacon इसका इस्तेमाल सिर्फ़ मेमोरी पढ़ने और बैकग्राउंड ऐप बंद करने के लिए करता है।</string>
     <string name="memory">मेमोरी</string>
     <string name="menu_category">☰  श्रेणी</string>
-    <string name="menu_customise">होम को अपने हिसाब से बनाएँ</string>
     <string name="menu_language">文  भाषा</string>
     <string name="movie">फ़िल्म</string>
     <string name="movies">फ़िल्में</string>
@@ -612,13 +611,6 @@
     <string name="chk_alert_files">बची हुई इंस्टॉल फ़ाइलें</string>
     <string name="chk_alert_uptime">बहुत समय से चालू</string>
     <string name="tb_network">नेटवर्क</string>
-    <string name="tb_title">यह बटन खोलता है</string>
-    <string name="tb_also">मेन्यू &gt; सिस्टम &gt; ऊपर की पट्टी का बटन में भी</string>
-    <string name="tb_checkup_sub">स्टोरेज, मेमोरी, सफ़ाई</string>
-    <string name="tb_inputs_sub">HDMI और चैनल ऐप</string>
-    <string name="tb_network_sub">Android की वाई-फ़ाई और नेटवर्क सेटिंग</string>
-    <string name="tb_default">इस डिवाइस पर डिफ़ॉल्ट</string>
-    <string name="tb_hold">यह बटन बदलने के लिए OK दबाए रखें</string>
     <plurals name="chk_todo">
         <item quantity="one">%1$d चीज़ ठीक करनी है</item>
         <item quantity="other">%1$d चीज़ें ठीक करनी हैं</item>
@@ -698,4 +690,12 @@
     <string name="tube_acct_none">न बदलें</string>
     <string name="tube_acct_sign_in">पहले LumiTube में किसी खाते से साइन इन करें</string>
     <string name="tube_acct_update">पहले LumiTube अपडेट करें, फिर दोबारा कोशिश करें</string>
+    <string name="cc_title">कंट्रोल सेंटर</string>
+    <string name="cc_switch">प्रोफ़ाइल बदलें</string>
+    <string name="cc_menu">beacon मेन्यू</string>
+    <string name="cc_checkup">जाँच</string>
+    <string name="cc_settings">सेटिंग</string>
+    <string name="cc_bluetooth">ब्लूटूथ</string>
+    <string name="cc_power">पावर</string>
+    <string name="cc_power_hold">रीस्टार्ट या बंद करने के लिए रिमोट का पावर बटन दबाए रखें</string>
 </resources>

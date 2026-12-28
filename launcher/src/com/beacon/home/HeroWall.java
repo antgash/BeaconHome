@@ -153,8 +153,18 @@ final class HeroWall extends FrameLayout {
     private final Bitmap[] blurs = new Bitmap[2];   // small blurred copy of the picture in each view
     private final int[] blurSeq = new int[2];
 
-    /** Home's wall: pills and buttons over it blur it (see Glass). Call before it's added to the screen. */
-    void enableGlass() { glass = new Glass(this); }
+    /** Home's wall: pills and buttons over it blur it (see Glass), and topShade follows its brightness. Call before it's added to the screen. */
+    void enableGlass(View topShade) { glass = new Glass(this); this.topShade = topShade; }
+
+    /** Home's extra shade along the top, as strong as the picture there is bright (0: a dark picture, not drawn). */
+    private View topShade;
+    private float topWant;
+
+    private void shadeTop(float want) {
+        if (topShade == null || Math.abs(want - topWant) < 0.01f) return;
+        topWant = want;
+        topShade.animate().alpha(want).setDuration(500).start();
+    }
 
     /** Blurs the picture just put in view i, on its own thread (the shared pool can be busy with downloads for seconds). */
     private void blurFor(final int i, final Bitmap b) {
@@ -163,9 +173,11 @@ final class HeroWall extends FrameLayout {
         final int sq = ++blurSeq[i];
         Thread t = new Thread(() -> {
             final Bitmap small = Glass.blur(b);
+            final float bright = small == null ? 0f : Glass.topBrightness(small);
             U.MAIN.post(() -> {
                 if (sq != blurSeq[i]) return;
                 blurs[i] = small;
+                shadeTop(bright);
                 if (small == null) { glass.clear(); return; }   // couldn't be made: no blur rather than the last picture's
                 removeCallbacks(glassTick);
                 glassTick.run();
@@ -182,9 +194,10 @@ final class HeroWall extends FrameLayout {
             glass.begin();
             if (blurs[old] != null && iv[old].getDrawable() != null) glass.layer(blurs[old], iv[old]);
             glass.layer(blurs[front], iv[front]);
-            glass.end();
+            float top = topShade == null ? 0f : topShade.getAlpha();
+            glass.end(top);
             removeCallbacks(this);
-            if (iv[front].getAlpha() < 1f) postDelayed(this, GLASS_FADE_MS);
+            if (iv[front].getAlpha() < 1f || topShade != null && Math.abs(top - topWant) > 0.01f) postDelayed(this, GLASS_FADE_MS);
             else if (!paused && !still) postDelayed(this, GLASS_DRIFT_MS);
         }
     };
