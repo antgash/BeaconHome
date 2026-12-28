@@ -6474,25 +6474,30 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 t.setFocusableInTouchMode(true);
                 LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(tw, th);
                 t.setLayoutParams(tp);
-                V.round(t, 10);
+                // The rounded picture is a view of its own, so the raised edge's shadow can fall outside it.
+                final FrameLayout art = new FrameLayout(this);
+                V.round(art, 10);
+                t.addView(art, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+                final Edge.Tile raised = new Edge.Tile(10, 0);
+                t.setForeground(raised);
                 if (a.banner != null) {
-                    t.setBackgroundColor(0xFF1A1C22);
+                    art.setBackgroundColor(0xFF1A1C22);
                     ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
                     iv.setImageDrawable(Apps.bannerFor(this, a, tw, th));
-                    t.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+                    art.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
                 } else {
-                    t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    art.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                             new int[] {U.mix(a.color, 0xFFFFFFFF, 0.1f), U.mix(a.color, 0xFF000000, 0.5f)}));
                     ImageView iv = V.image(this, ImageView.ScaleType.FIT_CENTER);
                     iv.setImageDrawable(a.icon);
                     int is = Math.round(th * 0.46f);
-                    t.addView(iv, U.flp(is, is, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, th * 0.10f / U.k, 0, 0));
+                    art.addView(iv, U.flp(is, is, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, th * 0.10f / U.k, 0, 0));
                     TextView tv = V.text(this, a.label, 9.5f, 600, V.TEXT);
                     tv.setGravity(Gravity.CENTER);
                     V.ellipsize(tv);
-                    t.addView(tv, U.flp(U.MATCH, U.WRAP, Gravity.BOTTOM, 4, 0, 4, 5));
+                    art.addView(tv, U.flp(U.MATCH, U.WRAP, Gravity.BOTTOM, 4, 0, 4, 5));
                 }
-                if (a.sourceIcon != null) t.addView(Shortcuts.badge(this, a.sourceIcon, 16), U.flp(V.dp(16), V.dp(16), Gravity.TOP | Gravity.START, 4, 4, 0, 0));
+                if (a.sourceIcon != null) art.addView(Shortcuts.badge(this, a.sourceIcon, 16), U.flp(V.dp(16), V.dp(16), Gravity.TOP | Gravity.START, 4, 4, 0, 0));
                 final View ring = new View(this);
                 ring.setBackground(new V.Glow(9, 0f, 1));
                 ring.setAlpha(0f);
@@ -6504,6 +6509,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                             .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
                     ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
                     V.tileGlow(t, has, 10, 1.08f);
+                    t.setForeground(has ? null : raised);   // the selected app has its ring and glow instead
                 });
                 t.setOnClickListener(v -> Apps.launch(this, a));
                 t.setOnLongClickListener(v -> { appMenu(a); return true; });
@@ -6526,10 +6532,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 ic.setBackground(V.shape(V.GLASS_STRONG, 19, 0));
                 V.circle(ic);
                 it.addView(ic, new FrameLayout.LayoutParams(V.dp(38), V.dp(38), Gravity.CENTER));
+                final Edge.Tile raised = new Edge.Tile(19, 2);
+                it.setForeground(raised);
                 it.setContentDescription(a.label);
                 it.setTag(a.pkg);
                 it.setOnFocusChangeListener((v, has) -> {
                     it.setBackground(has ? new V.Glow(21, 0.14f, 0) : null);
+                    it.setForeground(has ? null : raised);   // the selected app has its ring and glow instead
                     it.animate().scaleX(has ? 1.15f : 1f).scaleY(has ? 1.15f : 1f).setDuration(160).start();
                     if (has) placeDockLabel(it, a.label);
                     else it.post(() -> { if (!appsRow.hasFocus() && dockLabel != null) dockLabel.setVisibility(View.INVISIBLE); });
@@ -6550,7 +6559,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             ic.setImageDrawable(a.icon);
             ic.setBackground(V.shape(V.GLASS_STRONG, 15, 0));
             V.circle(ic);
-            p.addView(ic, new LinearLayout.LayoutParams(V.dp(30), V.dp(30)));
+            final FrameLayout seat = new FrameLayout(this);   // holds the raised edge, which the round picture would clip
+            seat.addView(ic, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            seat.setForeground(new Edge.Tile(15, 0));
+            p.setClipChildren(false);
+            p.addView(seat, new LinearLayout.LayoutParams(V.dp(30), V.dp(30)));
             p.addView(V.text(this, a.label, 11.5f, 600, V.TEXT), lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
             p.setContentDescription(a.label);
             p.setTag(a.pkg);
