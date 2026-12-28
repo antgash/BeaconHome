@@ -36,6 +36,19 @@ final class Power {
         return s + "logcat -d -t 1500 | grep -iE \"ShutdownThread|powerctl|SecurityException|REBOOT permission\" | cut -c 32-190 | tail -n 4; echo " + END;
     }
 
+    /**
+     * Runs the script on its own on the device, so it carries on if the connection is cut while things shut down, and
+     * stays connected until it is done: a connection that ends at once can take the script down before it has started.
+     */
+    private static String command(int what) {
+        return "trap \"\" HUP; rm -f " + LOG + "; setsid sh -c '" + script(what) + "' > " + LOG + " 2>&1 < /dev/null & "
+                + "i=0; while [ $i -lt 45 ] && ! grep -q " + END + " " + LOG + "; do sleep 1; echo; i=$((i+1)); done; cat " + LOG;
+    }
+
+    private static String version(Context c) {
+        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (Throwable t) { return "?"; }
+    }
+
     private static boolean rest(long ms) {
         try { Thread.sleep(ms); return true; } catch (InterruptedException e) { return false; }
     }
@@ -46,26 +59,28 @@ final class Power {
         U.IO.execute(() -> {
             // sleep also works through beacon's accessibility service, so it never needs to bring up Android's prompt
             if (what == SLEEP && !AdbLocal.authorized(app) && HomeButtonService.sleep()) return;
-            // asked separately, because a device that is going down never answers the command itself
-            if (AdbLocal.exec(app, "echo ok") == null) {
+            // One request, not a test first: "Allow" without "Always" lets beacon in for a single connection
+            if (AdbLocal.exec(app, what == SLEEP ? "input keyevent KEYCODE_SLEEP" : command(what)) == null && !"ok".equals(AdbLocal.state)) {
                 final boolean asked = "waiting".equals(AdbLocal.state) || "denied".equals(AdbLocal.state);
                 U.MAIN.post(() -> blocked(h, what, asked));
                 return;
             }
-            if (what == SLEEP) { AdbLocal.exec(app, "input keyevent KEYCODE_SLEEP"); return; }
-            // Started on its own on the device, so it carries on if the connection to it is cut while things shut down
-            AdbLocal.exec(app, "setsid nohup sh -c '" + script(what) + "' > " + LOG + " 2>&1 < /dev/null &");
-            String said = "";
-            for (int i = 0; i < 16 && !said.contains(END); i++) {
-                if (!rest(3000)) return;
-                String now = AdbLocal.exec(app, "cat " + LOG);
-                if (now != null && !now.trim().isEmpty()) said = now;
+            if (what == SLEEP) return;
+            String said = AdbLocal.heard;
+            if (!said.contains(END)) {
+                // cut off: the device is going down, or the rest is still being tried
+                if (!rest(30000)) return;
+                // never ask for approval again just to read the answer
+                String log = AdbLocal.authorized(app) ? AdbLocal.exec(app, "cat " + LOG) : null;
+                if (!TextUtils.isEmpty(log)) said += "\n" + log;
             }
-            if (what == RESTART) AdbLocal.reboot(app);
+            if (what == RESTART && AdbLocal.authorized(app)) AdbLocal.reboot(app);
             if (!rest(GONE_MS)) return;
-            said = said.replace(END, "").replace("\r", "").trim();
-            final String why = said.length() > 900 ? said.substring(said.length() - 900) : said;
-            U.MAIN.post(() -> explain(h, what, L.s(h, R.string.pw_refused) + (TextUtils.isEmpty(why) ? "" : "\n\n" + why), false));
+            said = said.replace(END, "").replaceAll("\\s*[\\r\\n]+\\s*", "\n").trim();
+            if (said.isEmpty()) said = "(no answer)";
+            if (said.length() > 900) said = said.substring(said.length() - 900);
+            final String why = said + "\n" + Build.MODEL + ", beacon " + version(app);
+            U.MAIN.post(() -> explain(h, what, L.s(h, R.string.pw_refused) + "\n\n" + why, false));
         });
     }
 

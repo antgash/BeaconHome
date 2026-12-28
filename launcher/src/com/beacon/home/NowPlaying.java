@@ -13,6 +13,7 @@ import android.os.SystemClock;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 
 /**
@@ -49,6 +50,15 @@ final class NowPlaying {
     // Shared by Home and the screensaver (each has its own NowPlaying): a song paused 4 minutes ago must not get
     // a fresh 5 minutes just because the screensaver started, or because Home came back.
     private static final HashMap<String, Long> pausedSeen = new HashMap<>();
+    /**
+     * Players that came back by themselves with their last song, paused (after a restart, for one), and when they say
+     * it paused: nobody played it, so it isn't shown until they play or are used again.
+     */
+    private static final HashMap<String, Long> restored = new HashMap<>();
+    private static final HashSet<String> known = new HashSet<>();
+    private static final long BOOT_MS = 5 * 60_000L;
+    /** When Home or the screensaver was last left, 0 when not yet. */
+    private static long leftAt;
     /** The song closed from the hold-OK menu ("pkg|title"): hidden until another song comes on. */
     private static String closed;
     private Track track;
@@ -68,7 +78,7 @@ final class NowPlaying {
         @Override public void onMetadataChanged(MediaMetadata metadata) { recompute(); }
         @Override public void onSessionDestroyed() { recompute(); }
     };
-    private final MediaSessionManager.OnActiveSessionsChangedListener sessions = list -> attach(list);
+    private final MediaSessionManager.OnActiveSessionsChangedListener sessions = list -> attach(list, false);
 
     /** Size the cover is kept at (small on Home, big in the screensaver). */
     private final int artPx;
@@ -105,7 +115,7 @@ final class NowPlaying {
         try {
             msm.addOnActiveSessionsChangedListener(sessions, component, U.MAIN);
             started = true;
-            attach(msm.getActiveSessions(component));
+            attach(msm.getActiveSessions(component), true);
         } catch (Throwable t) {
             publish(null);
         }
@@ -113,6 +123,7 @@ final class NowPlaying {
 
     void stop() {
         U.MAIN.removeCallbacks(recheck);
+        if (started) leftAt = SystemClock.elapsedRealtime();
         if (started) try { msm.removeOnActiveSessionsChangedListener(sessions); } catch (Throwable ignored) {}
         started = false;
         for (MediaController c : controllers) try { c.unregisterCallback(callback); } catch (Throwable ignored) {}
@@ -147,7 +158,7 @@ final class NowPlaying {
 
     void previous() { MediaController c = current(); if (c != null) c.getTransportControls().skipToPrevious(); }
 
-    private void attach(List<MediaController> list) {
+    private void attach(List<MediaController> list, boolean cameBack) {
         for (MediaController c : controllers) try { c.unregisterCallback(callback); } catch (Throwable ignored) {}
         controllers = new ArrayList<>();
         if (list != null) for (MediaController c : list) {
@@ -155,7 +166,29 @@ final class NowPlaying {
             controllers.add(c);
             c.registerCallback(callback, U.MAIN);
         }
+        sortRestored(cameBack);
         recompute();
+    }
+
+    /**
+     * Tells a song someone paused from one a player only put back. Coming back to Home, a paused song is one the person
+     * just had on, unless the device has only just started; a player that turns up paused while Home is open is not.
+     */
+    private void sortRestored(boolean cameBack) {
+        for (MediaController c : controllers) {
+            PlaybackState s = c.getPlaybackState();
+            if (s == null) continue;
+            String pkg = c.getPackageName();
+            if (s.getState() == PlaybackState.STATE_PLAYING) { known.add(pkg); restored.remove(pkg); continue; }
+            if ((s.getState() != PlaybackState.STATE_PAUSED && s.getState() != PlaybackState.STATE_BUFFERING) || known.contains(pkg)) continue;
+            long at = s.getLastPositionUpdateTime();
+            Long before = restored.get(pkg);
+            boolean used = leftAt > 0 && at > leftAt || SystemClock.elapsedRealtime() > BOOT_MS && (before == null || before != at);
+            if (cameBack && used) {
+                known.add(pkg);
+                restored.remove(pkg);
+            } else if (before == null || !cameBack) restored.put(pkg, at);
+        }
     }
 
     /** Whatever is playing; otherwise the most recent paused one that still has a song. */
@@ -166,13 +199,14 @@ final class NowPlaying {
         }
         for (MediaController c : controllers) {
             PlaybackState s = c.getPlaybackState();
-            if (s != null && c.getMetadata() != null && (s.getState() == PlaybackState.STATE_PAUSED || s.getState() == PlaybackState.STATE_BUFFERING)) return c;
+            if (s != null && c.getMetadata() != null && !restored.containsKey(c.getPackageName()) && (s.getState() == PlaybackState.STATE_PAUSED || s.getState() == PlaybackState.STATE_BUFFERING)) return c;
         }
         return null;
     }
 
     private void recompute() {
         U.MAIN.removeCallbacks(recheck);
+        sortRestored(false);
         MediaController c = current();
         MediaMetadata md = c == null ? null : c.getMetadata();
         if (c == null || md == null) { publish(null); return; }
