@@ -326,9 +326,9 @@
     </plurals>
     <string name="prof_settings">Setelan profil</string>
     <string name="prof_shared">Bersama</string>
-    <string name="prof_unique">Sendiri</string>
+    <string name="prof_personal">Pribadi</string>
     <string name="prof_shared_sub">Tampilan dan konten bersama</string>
-    <string name="prof_unique_sub">Tampilan dan konten sendiri</string>
+    <string name="prof_personal_sub">Tampilan dan konten sendiri</string>
     <string name="ad_block">Pemblokiran iklan</string>
     <string name="ad_blocker_btn">Pemblokir iklan</string>
     <string name="ad_block_adguard">AdGuard DNS (tanpa akun)</string>

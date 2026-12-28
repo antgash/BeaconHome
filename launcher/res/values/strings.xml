@@ -339,9 +339,9 @@
     </plurals>
     <string name="prof_settings">Profile settings</string>
     <string name="prof_shared">Shared</string>
-    <string name="prof_unique">Unique</string>
+    <string name="prof_personal">Personal</string>
     <string name="prof_shared_sub">Shares appearance and content</string>
-    <string name="prof_unique_sub">Its own appearance and content</string>
+    <string name="prof_personal_sub">Its own appearance and content</string>
     <string name="ad_block">Ad blocking</string>
     <string name="ad_blocker_btn">Ad Blocker</string>
     <string name="ad_block_adguard">AdGuard DNS (no account needed)</string>

@@ -330,9 +330,9 @@
     </plurals>
     <string name="prof_settings">Profileinstellungen</string>
     <string name="prof_shared">Gemeinsam</string>
-    <string name="prof_unique">Eigene</string>
+    <string name="prof_personal">Persönlich</string>
     <string name="prof_shared_sub">Darstellung und Inhalte gemeinsam</string>
-    <string name="prof_unique_sub">Eigene Darstellung und Inhalte</string>
+    <string name="prof_personal_sub">Eigene Darstellung und Inhalte</string>
     <string name="ad_block">Werbeblocker</string>
     <string name="ad_blocker_btn">Werbeblocker</string>
     <string name="ad_block_adguard">AdGuard DNS (kein Konto nötig)</string>

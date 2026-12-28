@@ -330,9 +330,9 @@
     </plurals>
     <string name="prof_settings">प्रोफ़ाइल सेटिंग</string>
     <string name="prof_shared">साझा</string>
-    <string name="prof_unique">अलग</string>
+    <string name="prof_personal">निजी</string>
     <string name="prof_shared_sub">रूप-रंग और सामग्री साझा</string>
-    <string name="prof_unique_sub">अपना रूप-रंग और सामग्री</string>
+    <string name="prof_personal_sub">अपना रूप-रंग और सामग्री</string>
     <string name="ad_block">विज्ञापन ब्लॉकिंग</string>
     <string name="ad_blocker_btn">ऐड ब्लॉकर</string>
     <string name="ad_block_adguard">AdGuard DNS (खाते की ज़रूरत नहीं)</string>
