@@ -686,4 +686,10 @@
     <string name="ss_src_none">Chưa có gì để chọn. Hãy mở Nuvio Beacon một lần rồi thử lại.</string>
     <string name="ss_src_amb">Danh mục Chế độ nền của Nuvio</string>
     <string name="ss_src_music">Nhạc đang phát</string>
+    <string name="tube_acct">Tài khoản LumiTube</string>
+    <string name="tube_acct_for">Tài khoản LumiTube cho %1$s</string>
+    <string name="tube_acct_guest">Khách</string>
+    <string name="tube_acct_none">Không đổi</string>
+    <string name="tube_acct_sign_in">Hãy đăng nhập một tài khoản trong LumiTube trước</string>
+    <string name="tube_acct_update">Hãy cập nhật LumiTube trước rồi thử lại</string>
 </resources>

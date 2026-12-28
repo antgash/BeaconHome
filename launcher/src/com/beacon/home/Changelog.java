@@ -32,6 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("LumiTube follows your profile", "Dec 27", "Each Nuvio profile can have its own LumiTube account", null,
+                    Icon.PERSON, "Pick an account for each profile in Menu > Nuvio > LumiTube account; switching profile then switches LumiTube too",
+                    Icon.CHECK, "A video that's playing isn't interrupted: the account changes once it stops",
+                    Icon.GEAR, "Needs the newest LumiTube, with the accounts signed in on this TV"),
             new Entry("Home is ready sooner", "Dec 27", "The streaming row and dock no longer come up late after a film", null,
                     Icon.APPS, "When Android closes beacon to make room for a film, Home now draws the streaming row straight away and the dock right after, instead of waiting until every installed app has been read"),
             new Entry("A fuller screensaver", "Dec 27", "Titles from your streaming services now show in the screensaver by default", null,

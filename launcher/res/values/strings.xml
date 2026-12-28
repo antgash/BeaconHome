@@ -705,4 +705,10 @@
     <string name="ss_src_none">Nothing to choose from yet. Open Nuvio Beacon once and try again.</string>
     <string name="ss_src_amb">Nuvio Ambient Mode catalogs</string>
     <string name="ss_src_music">Now playing music</string>
+    <string name="tube_acct">LumiTube account</string>
+    <string name="tube_acct_for">LumiTube account for %1$s</string>
+    <string name="tube_acct_guest">Guest</string>
+    <string name="tube_acct_none">Don’t change</string>
+    <string name="tube_acct_sign_in">Sign in to an account in LumiTube first</string>
+    <string name="tube_acct_update">Update LumiTube first, then try again</string>
 </resources>

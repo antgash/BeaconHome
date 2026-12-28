@@ -694,4 +694,10 @@
     <string name="ss_src_none">अभी चुनने को कुछ नहीं है। एक बार Nuvio Beacon खोलें और फिर कोशिश करें।</string>
     <string name="ss_src_amb">Nuvio एम्बिएंट मोड के कैटलॉग</string>
     <string name="ss_src_music">अभी चल रहा संगीत</string>
+    <string name="tube_acct">LumiTube खाता</string>
+    <string name="tube_acct_for">%1$s के लिए LumiTube खाता</string>
+    <string name="tube_acct_guest">मेहमान</string>
+    <string name="tube_acct_none">न बदलें</string>
+    <string name="tube_acct_sign_in">पहले LumiTube में किसी खाते से साइन इन करें</string>
+    <string name="tube_acct_update">पहले LumiTube अपडेट करें, फिर दोबारा कोशिश करें</string>
 </resources>

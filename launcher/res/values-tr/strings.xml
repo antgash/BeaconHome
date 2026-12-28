@@ -694,4 +694,10 @@
     <string name="ss_src_none">Henüz seçilecek bir şey yok. Nuvio Beacon’ı bir kez açıp tekrar deneyin.</string>
     <string name="ss_src_amb">Nuvio Ortam Modu katalogları</string>
     <string name="ss_src_music">Çalan müzik</string>
+    <string name="tube_acct">LumiTube hesabı</string>
+    <string name="tube_acct_for">%1$s için LumiTube hesabı</string>
+    <string name="tube_acct_guest">Misafir</string>
+    <string name="tube_acct_none">Değiştirme</string>
+    <string name="tube_acct_sign_in">Önce LumiTube’da bir hesapta oturum açın</string>
+    <string name="tube_acct_update">Önce LumiTube’u güncelleyin, sonra tekrar deneyin</string>
 </resources>

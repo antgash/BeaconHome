@@ -695,4 +695,10 @@
     <string name="ss_src_none">Ainda não há nada para escolher. Abra o Nuvio Beacon uma vez e tente de novo.</string>
     <string name="ss_src_amb">Catálogos do Modo Ambiente do Nuvio</string>
     <string name="ss_src_music">Música tocando agora</string>
+    <string name="tube_acct">Conta do LumiTube</string>
+    <string name="tube_acct_for">Conta do LumiTube para %1$s</string>
+    <string name="tube_acct_guest">Convidado</string>
+    <string name="tube_acct_none">Não mudar</string>
+    <string name="tube_acct_sign_in">Primeiro entre em uma conta no LumiTube</string>
+    <string name="tube_acct_update">Primeiro atualize o LumiTube e tente de novo</string>
 </resources>

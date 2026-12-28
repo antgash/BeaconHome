@@ -697,4 +697,10 @@
     <string name="ss_src_none">Rien à choisir pour l’instant. Ouvrez Nuvio Beacon une fois, puis réessayez.</string>
     <string name="ss_src_amb">Catalogues du mode Ambiance de Nuvio</string>
     <string name="ss_src_music">Musique en cours</string>
+    <string name="tube_acct">Compte LumiTube</string>
+    <string name="tube_acct_for">Compte LumiTube pour %1$s</string>
+    <string name="tube_acct_guest">Invité</string>
+    <string name="tube_acct_none">Ne pas changer</string>
+    <string name="tube_acct_sign_in">Connectez-vous d’abord à un compte dans LumiTube</string>
+    <string name="tube_acct_update">Mettez d’abord LumiTube à jour, puis réessayez</string>
 </resources>
