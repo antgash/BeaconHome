@@ -19,14 +19,14 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * active Nuvio profile. Device settings (screensaver, Reduced memory mode, weather, updates, which Nuvio app)
  * stay the same for everyone.
  *
- * Each personal setting has a shared value plus, per profile, an optional value of its own:
- *  - A profile that has never changed a setting uses the shared value.
- *  - The first profile to change a setting changes the shared value, so every profile that hasn't changed it
- *    follows along (one person with several profiles only sets things up once). It "owns" that setting from then on.
- *  - When another profile then changes the same setting, it gets its own value, which it keeps from then on.
- *  - "Use shared settings" drops a profile's own values, so it follows the shared ones again.
- * Each setting is tracked on its own: a profile can have its own language and still follow the shared theme.
- * Settings from before this existed become the shared values, with no owner yet.
+ * Each profile is either Shared or Personal (Menu > Profiles > Profile settings):
+ *  - Shared (the default): it reads and changes the shared values, together with every other Shared profile.
+ *  - Personal: it has a full set of its own. Its changes stay its own, and changes made elsewhere never reach it.
+ * The first time a profile goes Personal it starts from the shared values, so nothing looks different. Back on Shared,
+ * its own set is put aside rather than deleted, and Personal brings it back.
+ *
+ * Before this, each setting was shared or a profile's own separately. A profile that had any of its own becomes
+ * Personal, with the rest filled in from the shared values ({@link #upgrade}), so it looks the same.
  *
  * Everything still goes through {@link U#prefs}, so the rest of beacon reads and writes settings as before.
  */
@@ -37,7 +37,7 @@ final class ProfilePrefs implements SharedPreferences {
             "edge", "svc_off", NuvioCollections.P_SRC, NuvioCollections.P_SRC_TITLE, "svc_order", "svc_hidden", HomeActivity.P_SVC_ART, "live_pos", "live_hidden", "pins", Sfx.P_ON, Sfx.P_VOL)));
 
     private static final String P_ACTIVE = "settings_profile";   // id of the profile whose settings are in use ("" = none known)
-    private static final String OWNERS = "home_owners";          // setting -> id of the profile that set the shared value
+    private static final String UNIQUE = "unique";               // in a profile's own file: Personal (true) or Shared; the choice was called Unique at first
 
     private static ProfilePrefs inst;
 
@@ -47,17 +47,16 @@ final class ProfilePrefs implements SharedPreferences {
     }
 
     private final Context app;
-    private final SharedPreferences base, owners;
+    private final SharedPreferences base;
     private volatile String profile;
-    private volatile SharedPreferences mine;   // this profile's own values (null: no profile known)
+    private volatile SharedPreferences mine;   // the active profile's own values (null: it is Shared, or no profile is known)
     private final List<OnSharedPreferenceChangeListener> listeners = new CopyOnWriteArrayList<>();
 
     private ProfilePrefs(Context app) {
         this.app = app;
         base = app.getSharedPreferences("home", Context.MODE_PRIVATE);
-        owners = app.getSharedPreferences(OWNERS, Context.MODE_PRIVATE);
         profile = base.getString(P_ACTIVE, "");
-        mine = profile.isEmpty() ? null : file(profile);
+        mine = own(profile);
     }
 
     private SharedPreferences file(String id) {
@@ -75,29 +74,66 @@ final class ProfilePrefs implements SharedPreferences {
         if (id.equals(profile)) return Collections.emptySet();
         Map<String, Object> before = personal();
         profile = id;
-        mine = id.isEmpty() ? null : file(id);
+        mine = own(id);
         base.edit().putString(P_ACTIVE, id).apply();
         return diff(before, personal());
     }
 
-    /** How many settings the active profile has of its own. */
-    int ownCount() {
-        SharedPreferences m = mine;
-        if (m == null) return 0;
-        int n = 0;
-        for (String k : m.getAll().keySet()) if (PERSONAL.contains(k)) n++;
-        return n;
+    boolean hasProfile() { return !profile.isEmpty(); }
+
+    /** True when the active profile uses its own settings, false when it uses the shared ones. */
+    boolean unique() { return mine != null; }
+
+    /** Switches the active profile between its own settings and the shared ones. Returns what changed. */
+    synchronized Set<String> setUnique(boolean on) {
+        if (profile.isEmpty() || on == unique()) return Collections.emptySet();
+        Map<String, Object> before = personal();
+        SharedPreferences f = file(profile);
+        if (on) {
+            Editor e = f.edit().putBoolean(UNIQUE, true);
+            if (!hasOwn(f)) fill(f, e);   // the first time: start from the shared values
+            e.apply();
+            mine = f;
+        } else {
+            Editor e = f.edit();
+            if (sameAsShared(f)) e.clear();   // nothing of its own to keep: next time starts from the shared values again
+            e.putBoolean(UNIQUE, false).apply();
+            mine = null;
+        }
+        return diff(before, personal());
     }
 
-    boolean hasProfile() { return mine != null; }
+    /** The profile's own values if it is Personal, else null. */
+    private SharedPreferences own(String id) {
+        if (id.isEmpty()) return null;
+        SharedPreferences f = file(id);
+        if (!f.contains(UNIQUE)) upgrade(f);
+        return f.getBoolean(UNIQUE, false) ? f : null;
+    }
 
-    /** Drops the active profile's own values, so it follows the shared ones again. Returns what changed. */
-    synchronized Set<String> useShared() {
-        SharedPreferences m = mine;
-        if (m == null) return Collections.emptySet();
-        Map<String, Object> before = personal();
-        m.edit().clear().apply();
-        return diff(before, personal());
+    /** Once per profile: one that had some settings of its own from before Shared / Personal becomes Personal, looking the same. */
+    private void upgrade(SharedPreferences f) {
+        if (!hasOwn(f)) return;
+        Editor e = f.edit().putBoolean(UNIQUE, true);
+        fill(f, e);
+        e.apply();
+    }
+
+    private static boolean hasOwn(SharedPreferences f) {
+        for (String k : f.getAll().keySet()) if (PERSONAL.contains(k)) return true;
+        return false;
+    }
+
+    private boolean sameAsShared(SharedPreferences f) {
+        Map<String, ?> a = f.getAll(), b = base.getAll();
+        for (String k : PERSONAL) if (!Objects.equals(a.get(k), b.get(k))) return false;
+        return true;
+    }
+
+    /** Copies the shared value of every personal setting the profile has no value for. */
+    private void fill(SharedPreferences f, Editor e) {
+        Map<String, ?> shared = base.getAll();
+        for (String k : PERSONAL) if (!f.contains(k) && shared.get(k) != null) put(e, k, shared.get(k));
     }
 
     private Map<String, Object> personal() {
@@ -113,35 +149,23 @@ final class ProfilePrefs implements SharedPreferences {
     }
 
     private Object value(String key) {
-        return from(key).getAll().get(key);
+        return at(key).getAll().get(key);
     }
 
-    /** Where a setting is read from: the profile's own value when it has one, else the shared one. */
-    private SharedPreferences from(String key) {
+    /** Where a setting is read from and written to: the profile's own values when it is Personal, else the shared ones. */
+    private SharedPreferences at(String key) {
         SharedPreferences m = mine;
-        return m != null && key != null && PERSONAL.contains(key) && m.contains(key) ? m : base;
+        return m != null && key != null && PERSONAL.contains(key) ? m : base;
     }
 
-    /** Where a change goes (see the class comment). Records the owner when it lands on the shared value. */
-    private SharedPreferences to(String key, SharedPreferences.Editor ownerEdit) {
-        SharedPreferences m = mine;
-        String me = profile;
-        if (m == null || !PERSONAL.contains(key)) return base;
-        if (m.contains(key)) return m;
-        String owner = owners.getString(key, "");
-        if (owner.isEmpty() || owner.equals(me) || !stillAround(owner)) {
-            ownerEdit.putString(key, me);
-            return base;
-        }
-        return m;
-    }
-
-    /** False when the owner profile was deleted in Nuvio, so the shared value isn't stuck with nobody to change it. */
-    private boolean stillAround(String id) {
-        List<NuvioProfiles.Profile> list = NuvioProfiles.cached(app);
-        if (list == null) return true;
-        for (NuvioProfiles.Profile p : list) if (id.equals(String.valueOf(p.id))) return true;
-        return false;
+    @SuppressWarnings("unchecked")
+    private static void put(Editor e, String k, Object v) {
+        if (v instanceof String) e.putString(k, (String) v);
+        else if (v instanceof Integer) e.putInt(k, (Integer) v);
+        else if (v instanceof Long) e.putLong(k, (Long) v);
+        else if (v instanceof Float) e.putFloat(k, (Float) v);
+        else if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
+        else if (v instanceof Set) e.putStringSet(k, new HashSet<>((Set<String>) v));
     }
 
     // ------------------------------------------------------------------ SharedPreferences
@@ -149,17 +173,20 @@ final class ProfilePrefs implements SharedPreferences {
     @Override public Map<String, ?> getAll() {
         Map<String, Object> all = new HashMap<>(base.getAll());
         SharedPreferences m = mine;
-        if (m != null) for (Map.Entry<String, ?> e : m.getAll().entrySet()) if (PERSONAL.contains(e.getKey())) all.put(e.getKey(), e.getValue());
+        if (m != null) {
+            all.keySet().removeAll(PERSONAL);
+            for (Map.Entry<String, ?> e : m.getAll().entrySet()) if (PERSONAL.contains(e.getKey())) all.put(e.getKey(), e.getValue());
+        }
         return all;
     }
 
-    @Override public String getString(String key, String def) { return from(key).getString(key, def); }
-    @Override public Set<String> getStringSet(String key, Set<String> def) { return from(key).getStringSet(key, def); }
-    @Override public int getInt(String key, int def) { return from(key).getInt(key, def); }
-    @Override public long getLong(String key, long def) { return from(key).getLong(key, def); }
-    @Override public float getFloat(String key, float def) { return from(key).getFloat(key, def); }
-    @Override public boolean getBoolean(String key, boolean def) { return from(key).getBoolean(key, def); }
-    @Override public boolean contains(String key) { return from(key).contains(key); }
+    @Override public String getString(String key, String def) { return at(key).getString(key, def); }
+    @Override public Set<String> getStringSet(String key, Set<String> def) { return at(key).getStringSet(key, def); }
+    @Override public int getInt(String key, int def) { return at(key).getInt(key, def); }
+    @Override public long getLong(String key, long def) { return at(key).getLong(key, def); }
+    @Override public float getFloat(String key, float def) { return at(key).getFloat(key, def); }
+    @Override public boolean getBoolean(String key, boolean def) { return at(key).getBoolean(key, def); }
+    @Override public boolean contains(String key) { return at(key).contains(key); }
 
     @Override public Editor edit() { return new Ed(); }
 
@@ -187,37 +214,28 @@ final class ProfilePrefs implements SharedPreferences {
         @Override public boolean commit() { return write(true); }
         @Override public void apply() { write(false); }
 
-        @SuppressWarnings("unchecked")
         private boolean write(boolean now) {
             final Set<String> changed = new HashSet<>();
             boolean ok = true;
             synchronized (ProfilePrefs.this) {
                 Map<String, Object> before = new HashMap<>();
                 for (String k : ops.keySet()) before.put(k, value(k));
-                Editor eb = base.edit(), eo = owners.edit();
+                Editor eb = base.edit();
                 SharedPreferences m = mine;
                 Editor em = m == null ? null : m.edit();
-                if (clear) { eb.clear(); if (em != null) em.clear(); eo.clear(); }
+                if (clear) { eb.clear(); if (em != null) em.clear().putBoolean(UNIQUE, true); }
                 for (Map.Entry<String, Object> op : ops.entrySet()) {
                     String k = op.getKey();
                     Object v = op.getValue();
-                    Editor e = to(k, eo) == base ? eb : em;
-                    if (v == REMOVE) e.remove(k);
-                    else if (v instanceof String) e.putString(k, (String) v);
-                    else if (v instanceof Integer) e.putInt(k, (Integer) v);
-                    else if (v instanceof Long) e.putLong(k, (Long) v);
-                    else if (v instanceof Float) e.putFloat(k, (Float) v);
-                    else if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
-                    else if (v instanceof Set) e.putStringSet(k, (Set<String>) v);
+                    Editor e = at(k) == base ? eb : em;
+                    if (v == REMOVE) e.remove(k); else put(e, k, v);
                 }
                 if (now) {
                     ok = eb.commit();
                     if (em != null) ok &= em.commit();
-                    eo.commit();
                 } else {
                     eb.apply();
                     if (em != null) em.apply();
-                    eo.apply();
                 }
                 for (String k : ops.keySet()) if (!Objects.equals(before.get(k), value(k))) changed.add(k);
             }

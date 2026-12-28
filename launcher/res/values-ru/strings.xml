@@ -347,10 +347,9 @@
     </plurals>
     <string name="prof_settings">Настройки профиля</string>
     <string name="prof_shared">Общие</string>
-    <string name="prof_own">Есть свои</string>
-    <string name="prof_use_shared">Использовать общие настройки</string>
-    <string name="prof_now_shared">%1$s теперь использует общие настройки</string>
-    <string name="prof_is_shared">%1$s уже использует общие настройки</string>
+    <string name="prof_personal">Личные</string>
+    <string name="prof_shared_sub">Общие оформление и контент</string>
+    <string name="prof_personal_sub">Свои оформление и контент</string>
     <string name="ad_block">Блокировка рекламы</string>
     <string name="ad_blocker_btn">Блокировщик рекламы</string>
     <string name="ad_block_adguard">AdGuard DNS (без аккаунта)</string>

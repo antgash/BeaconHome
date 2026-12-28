@@ -32,6 +32,8 @@ final class Nuvio {
         long durationMs, positionMs, engaged;
         float posterAspect;
         boolean watchNext;
+        /** The app's own number on a Home screen title (LumiTube: whose account it's for), 0 when there's none. */
+        long flag;
         /** The series' own wallpaper, for episodes (their poster/thumbnail is the episode still). */
         String wall;
 
@@ -203,6 +205,7 @@ final class Nuvio {
         it.durationMs = getLong(c, "duration_millis");
         it.positionMs = getLong(c, "last_playback_position_millis");
         it.posterAspect = getLong(c, "poster_art_aspect_ratio");
+        it.flag = getLong(c, "internal_provider_flag1");
         String rd = get(c, "release_date");
         if (rd != null && rd.length() >= 4) it.year = rd.substring(0, 4);
         String g = get(c, "canonical_genre");

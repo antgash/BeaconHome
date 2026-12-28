@@ -7,6 +7,9 @@ import android.media.tv.TvContract;
 import android.text.TextUtils;
 import android.util.Log;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -109,6 +112,10 @@ final class HomeChannels {
         final List<Nuvio.Item> items = new ArrayList<>();
         /** Titles past the limit: how many, and the first one's picture for the "See all" tile. */
         int more;
+        /** LumiTube: whose account the titles are for (TubeAccounts.rowOwner), 0 when it doesn't say. */
+        int owner;
+        /** Read back from storage instead of from the app. */
+        boolean saved;
         final List<String> moreArt = new ArrayList<>();
         String sig() {
             StringBuilder sb = new StringBuilder(channel == null ? "-" : channel.src());
@@ -116,6 +123,71 @@ final class HomeChannels {
             for (String a : moreArt) sb.append('|').append(a);
             for (Nuvio.Item it : items) sb.append('|').append(it.key()).append('#').append(it.cardArt());
             return sb.toString();
+        }
+    }
+
+    // --- the last row of each LumiTube account, kept as a small file so a profile change shows it straight away
+
+    private static java.io.File file(Context c, String src, int owner) {
+        return new java.io.File(c.getFilesDir(), "row_" + Integer.toHexString(src.hashCode()) + "_" + Integer.toHexString(owner) + ".json");
+    }
+
+    private static String savedSig;   // on U.ROWS only
+
+    /** Keeps this row for its account. Off the main thread. */
+    static void save(Context c, String src, Row r) {
+        if (r.owner == 0 || r.channel == null || r.items.isEmpty() || r.saved) return;
+        String now = r.owner + "@" + src + "@" + r.sig();
+        if (now.equals(savedSig)) return;   // written already
+        try {
+            JSONArray items = new JSONArray();
+            for (Nuvio.Item it : r.items) items.put(new JSONObject().put("title", it.title).put("episode", it.episode)
+                    .put("poster", it.poster).put("thumb", it.thumb).put("intent", it.intentUri).put("aspect", it.posterAspect)
+                    .put("duration", it.durationMs).put("position", it.positionMs));
+            String out = new JSONObject().put("more", r.more).put("moreArt", r.moreArt.isEmpty() ? null : r.moreArt.get(0)).put("items", items).toString();
+            java.io.File f = file(c, src, r.owner), tmp = new java.io.File(f.getPath() + ".part");
+            try (java.io.OutputStream os = new java.io.FileOutputStream(tmp)) { os.write(out.getBytes("UTF-8")); }
+            if (tmp.renameTo(f)) savedSig = now; else tmp.delete();
+        } catch (Throwable t) {
+            Log.w(TAG, "save row", t);
+        }
+    }
+
+    /** The row last seen for an account, or null. [ch]: the app's row as it is now. Off the main thread. */
+    static Row saved(Context c, String src, int owner, Channel ch, int max) {
+        java.io.File f = file(c, src, owner);
+        if (ch == null || !f.exists()) return null;
+        try (java.io.InputStream in = new java.io.FileInputStream(f)) {
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n);
+            JSONObject o = new JSONObject(b.toString("UTF-8"));
+            Row r = new Row();
+            r.channel = ch;
+            r.owner = owner;
+            r.saved = true;
+            r.more = o.optInt("more");
+            if (o.has("moreArt")) r.moreArt.add(o.getString("moreArt"));
+            JSONArray items = o.getJSONArray("items");
+            for (int i = 0; i < items.length() && i < max; i++) {
+                JSONObject j = items.getJSONObject(i);
+                Nuvio.Item it = new Nuvio.Item();
+                it.pkg = ch.pkg;
+                it.channel = ch.name;
+                it.title = j.getString("title");
+                it.episode = j.has("episode") ? j.getString("episode") : null;
+                it.poster = j.has("poster") ? j.getString("poster") : null;
+                it.thumb = j.has("thumb") ? j.getString("thumb") : null;
+                it.intentUri = j.has("intent") ? j.getString("intent") : null;
+                it.posterAspect = (float) j.optDouble("aspect");
+                it.durationMs = j.optLong("duration");
+                it.positionMs = j.optLong("position");
+                r.items.add(it);
+            }
+            return r.items.isEmpty() ? null : r;
+        } catch (Throwable t) {
+            Log.w(TAG, "saved row", t);
+            return null;
         }
     }
 
@@ -165,6 +237,7 @@ final class HomeChannels {
                 for (int i = 0; i < idx.length; i++) idx[i] = i;
                 java.util.Arrays.sort(idx, (a, b) -> Long.compare(weights.get(b), weights.get(a)));
                 for (Integer i : idx) {
+                    if (r.items.isEmpty()) r.owner = (int) all.get(i).flag;
                     if (r.items.size() < max) { r.items.add(all.get(i)); continue; }
                     r.more++;
                     if (r.moreArt.isEmpty()) r.moreArt.add(all.get(i).cardArt());

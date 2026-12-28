@@ -338,10 +338,9 @@
     </plurals>
     <string name="prof_settings">Ustawienia profilu</string>
     <string name="prof_shared">Wspólne</string>
-    <string name="prof_own">Częściowo własne</string>
-    <string name="prof_use_shared">Użyj wspólnych ustawień</string>
-    <string name="prof_now_shared">%1$s używa teraz wspólnych ustawień</string>
-    <string name="prof_is_shared">%1$s już używa wspólnych ustawień</string>
+    <string name="prof_personal">Osobiste</string>
+    <string name="prof_shared_sub">Wspólny wygląd i treści</string>
+    <string name="prof_personal_sub">Własny wygląd i treści</string>
     <string name="ad_block">Blokowanie reklam</string>
     <string name="ad_blocker_btn">Bloker reklam</string>
     <string name="ad_block_adguard">AdGuard DNS (bez konta)</string>

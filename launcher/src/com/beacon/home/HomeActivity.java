@@ -1855,15 +1855,27 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (ch.contains("cw_style") || ch.contains("cw_rings") || ch.contains("cw_titles") || ch.contains(CwSources.P_ONLY) || ch.contains(CwSources.P_LIST)) { cwSig = ""; fillContinue(); }
         if (ch.contains("svc_order") || ch.contains("svc_hidden") || ch.contains("live_pos") || ch.contains("live_hidden")) refreshServices(null);
         else if (ch.contains(NuvioCollections.P_SRC)) refillServicesKeepingFocus();
+        if (ch.contains(P_CW_ANIM)) syncCwTitles();
         if (ch.contains("pins")) loadApps();
     }
 
     /** Switches LumiTube to the account tied to the active profile. Only for an answer from Nuvio itself, never a remembered one. */
+    /** LumiTube is changing to this profile's account: its row is shown as last seen until the new videos are in. */
+    private void followTube(int profile) {
+        boolean done = TubeAccounts.done(this, profile);
+        TubeAccounts.follow(this, profile);
+        int want = TubeAccounts.rowOwner(this, profile);
+        if (want == chWant) return;
+        chWant = want;
+        chBefore = done ? want : chProvider;   // done: LumiTube changed earlier on, so what it shows is right
+        if (TubeAccounts.isRow(prefs.getString(NuvioCollections.P_SRC, ""))) loadChannelRow();
+    }
+
     private void followTubeAccount(NuvioProfiles.Profile p) {
         if (p == null) return;
         // Just after a switch from beacon, Nuvio can still report the old profile for a moment.
         if (switchingTo >= 0 && p.id != switchingTo && android.os.SystemClock.elapsedRealtime() < switchingUntil) return;
-        TubeAccounts.follow(this, p.id);
+        followTube(p.id);
     }
 
     /** "Follow Nuvio": the accent of the active profile's Nuvio theme (the colour Nuvio highlights with). */
@@ -1989,7 +2001,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     switchingTo = p.id;
                     switchingUntil = android.os.SystemClock.elapsedRealtime() + 5000;
                     useProfileSettings(p.id);
-                    TubeAccounts.follow(this, p.id);
+                    followTube(p.id);
                     syncCollectionProfile();
                     loadCollections();
                     paintProfileButton(p);
@@ -2893,28 +2905,29 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return self[0];
     }
 
-    /**
-     * Profile settings: "Shared" while this Nuvio profile follows the shared settings, "Some its own" once it has
-     * changed something another profile had already set. Select offers to drop its own and follow the shared ones.
-     */
+    /** Profile settings: Select switches this Nuvio profile between Shared and Personal settings (see ProfilePrefs). */
     private LinearLayout profileSettingsRow() {
         final ProfilePrefs pp = ProfilePrefs.get(this);
-        final LinearLayout[] self = new LinearLayout[1];
-        self[0] = valueRow(Icon.SLIDERS, t(R.string.prof_settings), () -> t(pp.ownCount() > 0 ? R.string.prof_own : R.string.prof_shared), () -> {
-            final String who = cwOwner == null ? "" : cwOwner.trim();
-            if (pp.ownCount() == 0) { Toast.makeText(this, t(R.string.prof_is_shared, who), Toast.LENGTH_SHORT).show(); return; }
-            ActionSheet sh = new ActionSheet(this, t(R.string.prof_settings));
-            sh.add(t(R.string.prof_use_shared), Icon.CHECK, () -> {
-                java.util.Set<String> ch = pp.useShared();
-                Toast.makeText(this, t(R.string.prof_now_shared, who), Toast.LENGTH_SHORT).show();
-                if (menuPanel != null) menuRestoreIdx = menuPanel.indexOfChild(self[0]);
-                reopenMenu = true;
-                applySettingChanges(ch);
-                if (reopenMenu && menuOpen) { reopenMenu = false; buildMenuPage(menuPage); }
-            });
-            sh.show();
+        final LinearLayout row = menuButton(Icon.SLIDERS, t(R.string.prof_settings), t(R.string.prof_shared_sub), () -> {});
+        final TextView sub = (TextView) ((LinearLayout) row.getChildAt(1)).getChildAt(1);
+        final TextView state = V.text(this, "", 10, 800, V.TEXT);
+        trail(row, state, U.WRAP, U.WRAP);
+        final Runnable paint = () -> {
+            sub.setText(t(pp.unique() ? R.string.prof_personal_sub : R.string.prof_shared_sub));
+            state.setText(t(pp.unique() ? R.string.prof_personal : R.string.prof_shared));
+        };
+        paint.run();
+        row.setOnClickListener(v -> {
+            java.util.Set<String> ch = pp.setUnique(!pp.unique());
+            paint.run();
+            if (ch.isEmpty()) return;   // looks the same either way
+            if (menuPanel != null) menuRestoreIdx = menuPanel.indexOfChild(row);
+            reopenMenu = true;
+            applySettingChanges(ch);
+            if (ch.contains(NuvioCollections.P_SRC)) { loadCollections(); loadChannelRow(); }
+            if (reopenMenu && menuOpen) { reopenMenu = false; buildMenuPage(menuPage); fitMenu(); }   // Home wasn't rebuilt: just redraw the page
         });
-        return self[0];
+        return row;
     }
 
     /** The LumiTube account tied to a profile, as shown in the menu. */
@@ -2977,6 +2990,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void setTubeAccount(NuvioProfiles.Profile p, String key, String name) {
         TubeAccounts.set(this, p.id, key, name);
+        if (p.id == activeProfileId) followTube(p.id);
         refreshMenuValues();
     }
 
@@ -3713,7 +3727,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private String profilesSub() {
         ProfilePrefs pp = ProfilePrefs.get(this);
         if (!pp.hasProfile() || TextUtils.isEmpty(cwOwner)) return t(R.string.beacon_badges);
-        return cwOwner.trim() + " \u00b7 " + t(pp.ownCount() > 0 ? R.string.prof_own : R.string.prof_shared);
+        return cwOwner.trim() + " \u00b7 " + t(pp.unique() ? R.string.prof_personal : R.string.prof_shared);
     }
 
     private String systemSub() {
@@ -5973,6 +5987,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private HomeChannels.Row chRow;   // last read, for chRowSrc
     private String chRowSrc, chSig = "";
 
+    // LumiTube's row belongs to an account (TubeAccounts.rowOwner). After a profile change it takes LumiTube a few seconds
+    // to fetch the other account's videos; until then that account's last row, kept on storage, is shown. Main thread only.
+    private int chWant;       // the account the row should be for, 0 = any
+    private int chProvider;   // the account LumiTube's row was for when last read, 0 = not known
+    private int chBefore;     // the account it was for before the profile changed: ignored while waiting for chWant
+
     /** Reads the chosen row from the TV provider and redraws the streaming row if anything in it changed. */
     private void loadChannelRow() { loadChannelRow(false); }
 
@@ -5982,11 +6002,29 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final String src = prefs.getString(NuvioCollections.P_SRC, "");
         final int max = U.lowMem(this) ? HomeChannels.MAX_LOW_MEM : HomeChannels.MAX;
         final Context ac = getApplicationContext();
+        final int want = TubeAccounts.isRow(src) ? chWant : 0, before = chBefore;
         U.ROWS.execute(() -> {
-            final HomeChannels.Row r = HomeChannels.load(ac, src, max);
+            final HomeChannels.Row now = HomeChannels.load(ac, src, max);
+            if (TubeAccounts.isRow(src)) HomeChannels.save(ac, src, now);
+            // Still the previous profile's videos (or not known whose were there before): this profile's last ones instead
+            HomeChannels.Row last = want != 0 && now.owner != 0 && now.owner != want && (before == 0 || now.owner == before)
+                    ? HomeChannels.saved(ac, src, want, now.channel, max) : null;
+            final HomeChannels.Row r = last != null ? last : now;
             final String sig = src + "@" + r.sig();
             U.MAIN.post(() -> {
                 if (isFinishing() || !src.equals(prefs.getString(NuvioCollections.P_SRC, ""))) return;
+                if (TubeAccounts.isRow(src)) {
+                    if (want != chWant) return;   // the profile changed meanwhile: read again for that one
+                    if (now.owner != 0) chProvider = now.owner;
+                    if (chWant != 0 && chBefore == 0) chBefore = chProvider;
+                    if (chProvider == chWant) chBefore = chWant;   // it's there: from now on whatever LumiTube shows is right
+                    // Don't swap the videos under someone already choosing one
+                    if (!r.saved && chRow != null && chRow.saved && r.owner == chRow.owner && svcRow != null && svcRow.hasFocus()) {
+                        U.MAIN.removeCallbacks(chReload);
+                        U.MAIN.postDelayed(chReload, 3000);
+                        return;
+                    }
+                }
                 if (sig.equals(chSig) && src.equals(chRowSrc)) return; // nothing new
                 if (!sure && r.channel == null && chRow != null && chRow.channel != null && src.equals(chRowSrc)) {
                     U.MAIN.postDelayed(() -> { if (!isDestroyed()) loadChannelRow(true); }, 1500);

@@ -326,10 +326,9 @@
     </plurals>
     <string name="prof_settings">Cài đặt hồ sơ</string>
     <string name="prof_shared">Dùng chung</string>
-    <string name="prof_own">Có cài đặt riêng</string>
-    <string name="prof_use_shared">Dùng cài đặt chung</string>
-    <string name="prof_now_shared">%1$s giờ dùng cài đặt chung</string>
-    <string name="prof_is_shared">%1$s đã dùng cài đặt chung</string>
+    <string name="prof_personal">Cá nhân</string>
+    <string name="prof_shared_sub">Giao diện và nội dung chung</string>
+    <string name="prof_personal_sub">Giao diện và nội dung riêng</string>
     <string name="ad_block">Chặn quảng cáo</string>
     <string name="ad_blocker_btn">Trình chặn quảng cáo</string>
     <string name="ad_block_adguard">AdGuard DNS (không cần tài khoản)</string>

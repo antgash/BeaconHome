@@ -332,10 +332,9 @@
     </plurals>
     <string name="prof_settings">Impostazioni del profilo</string>
     <string name="prof_shared">Condivise</string>
-    <string name="prof_own">Alcune proprie</string>
-    <string name="prof_use_shared">Usa impostazioni condivise</string>
-    <string name="prof_now_shared">%1$s ora usa le impostazioni condivise</string>
-    <string name="prof_is_shared">%1$s usa già le impostazioni condivise</string>
+    <string name="prof_personal">Personali</string>
+    <string name="prof_shared_sub">Aspetto e contenuti condivisi</string>
+    <string name="prof_personal_sub">Aspetto e contenuti propri</string>
     <string name="ad_block">Blocco pubblicità</string>
     <string name="ad_blocker_btn">Blocca pubblicità</string>
     <string name="ad_block_adguard">AdGuard DNS (senza account)</string>

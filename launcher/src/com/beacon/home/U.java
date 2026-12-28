@@ -31,7 +31,14 @@ final class U {
     /** Reads another app's Home screen row, so it doesn't queue behind downloads in IO either. */
     static final ExecutorService ROWS = Executors.newSingleThreadExecutor();
     /** The small pictures on that row's tiles: tiny downloads, so several at once. */
-    static final ExecutorService TILES = Executors.newFixedThreadPool(5);
+    static final ExecutorService TILES = tiles();
+
+    private static ExecutorService tiles() {
+        java.util.concurrent.ThreadPoolExecutor e = new java.util.concurrent.ThreadPoolExecutor(5, 5, 10,
+                java.util.concurrent.TimeUnit.SECONDS, new java.util.concurrent.LinkedBlockingQueue<>());
+        e.allowCoreThreadTimeOut(true);   // no threads kept around once the row is in
+        return e;
+    }
 
     static final Typeface THIN = Typeface.create("sans-serif-thin", Typeface.NORMAL);
     static final Typeface LIGHT = Typeface.create("sans-serif-light", Typeface.NORMAL);

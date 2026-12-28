@@ -4,11 +4,28 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Shared or Personal profiles
+
+**Dec 27** · Profile settings is now a simple choice for each profile
+
+- Shared: the profile looks the same as your other Shared profiles, and a change made in one shows in all of them
+- Personal: its appearance, language, sounds, dock and Home rows are its own, and changes in other profiles don't touch it
+- Switch back to Shared any time; Personal brings the profile's own settings back. Change it in Menu > Profiles > Profile settings
+
+## A tidier menu
+
+**Dec 27** · Nuvio is now Profiles, and System is shorter
+
+- Profiles holds what follows each person: Profile settings, LumiTube account and Badges
+- Nuvio app moved to System, under Home screen
+- Top bar button and Device check-up left System; hold OK on the button at the top right to choose what it opens
+- Pressing Home now closes pop-up lists too
+
 ## LumiTube follows your profile
 
 **Dec 27** · Each Nuvio profile can have its own LumiTube account
 
-- Pick an account for each profile in Menu > Nuvio > LumiTube account; switching profile then switches LumiTube too
+- Pick an account for each profile in Menu > Profiles > LumiTube account; switching profile then switches LumiTube too
 - A video that's playing isn't interrupted: the account changes once it stops
 - Needs the newest LumiTube, with the accounts signed in on this TV
 
