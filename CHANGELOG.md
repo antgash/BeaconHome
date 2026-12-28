@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Quicker YouTube row
+
+**Dec 27** · A LumiTube row on Home fills in sooner
+
+- Switching profile shows that profile's last videos straight away, then the new ones as soon as LumiTube has them
+- Pictures are smaller downloads and load several at a time
+- The LumiTube account list starts with the profile in use
+
 ## Shared or Personal profiles
 
 **Dec 27** · Profile settings is now a simple choice for each profile
