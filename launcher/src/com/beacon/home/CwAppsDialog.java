@@ -63,6 +63,7 @@ final class CwAppsDialog {
         }
         fill(-1, 0);
         d.setContentView(col, new android.view.ViewGroup.LayoutParams(V.dp(300), U.WRAP));
+        Popups.track(d);
         d.show();
         Sfx.watch(d.getWindow());
         Sfx.open();

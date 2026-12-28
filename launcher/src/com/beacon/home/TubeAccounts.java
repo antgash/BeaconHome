@@ -14,7 +14,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Menu > Nuvio > LumiTube account: a LumiTube (YouTube) account tied to each Nuvio profile. When the active profile
+ * Menu > Profiles > LumiTube account: a LumiTube (YouTube) account tied to each Nuvio profile. When the active profile
  * changes, LumiTube is asked once to switch to that profile's account (content://&lt;LumiTube&gt;.accounts, which only
  * answers apps signed with our key). An account picked by hand in LumiTube afterwards stays until the next profile
  * change. The choices are per TV, like LumiTube's sign-ins, so they are not shared between profiles (ProfilePrefs).

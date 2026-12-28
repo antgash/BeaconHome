@@ -28,7 +28,7 @@ beacon is a fork of **Horizon Home Kit** by jyotiprakash101 (MIT), reworked and 
 | ![Continue watching menu](screenshots/06-continue-watching-menu.png) *Long-press a Continue watching item: go to details, mark as watched or remove it.* | ![Dock menu](screenshots/07-dock-menu.png) *Long-press an app: open it, rearrange the dock or unpin it.* |
 | ![Streaming page](screenshots/08-streaming-page.png) *Every streaming service has its own Nuvio-powered page.* | ![Genres](screenshots/09-streaming-genres.png) *Jump into a service by genre.* |
 | ![Live TV guide](screenshots/10-live-tv-guide.png) *The Live TV guide: live preview on top, schedule below.* | ![Guide filters](screenshots/11-live-tv-filters.png) *Filter channels by country, category, language and whether they work.* |
-| ![System settings](screenshots/12-system.png) *System: Home screen, language, sounds, top bar button, Device check-up, Now playing and Reduced memory mode.* | ![Updates](screenshots/13-updates.png) *Updates & apps: update beacon, get our other apps and see what's new, all from the TV.* |
+| ![System settings](screenshots/12-system.png) *System: Home screen, Nuvio app, language, sounds, Now playing and Reduced memory mode.* | ![Updates](screenshots/13-updates.png) *Updates & apps: update beacon, get our other apps and see what's new, all from the TV.* |
 | ![Now playing on Home](screenshots/17-now-playing.png) *Now playing: the song playing in the background, at the top of Home.* | ![Now playing screensaver](screenshots/18-now-playing-screensaver.png) *While music plays, the screensaver becomes a music view. The background takes its colours from the album cover, and they move with the music.* |
 | ![Device check-up](screenshots/19-device-check-up.png) *Device check-up: storage, memory and network, with one-press fixes.* | ![Get apps](screenshots/20-get-apps.png) *Get apps: Nuvio Beacon, Live TV and more, installed and updated from the TV.* |
 
@@ -44,7 +44,7 @@ Or by hand:
    - **From a PC:** `adb install -r BeaconHome.apk`, or put the APK in the `windows` folder and run `install-beacon.bat`. New to the scripts? See the [Windows scripts guide](windows/USING-THE-SCRIPTS.md).
 3. Open **beacon** from your app list and follow the setup. Its first step makes beacon your home screen: on a Shield beacon asks Android to make it the default, and on Google TV it adds a small helper that you switch on once in Accessibility. No computer needed. To do this later, open the beacon menu → *System → Home screen* (or run `windows/use-beacon-home.bat`; [step-by-step guide](windows/USING-THE-SCRIPTS.md)).
 
-Needs Android TV / Google TV 8 or newer. Install the Android TV build of Nuvio too if you want *Continue watching* (or a Nuvio fork, then pick it in *Nuvio → Nuvio app*).
+Needs Android TV / Google TV 8 or newer. Install the Android TV build of Nuvio too if you want *Continue watching* (or a Nuvio fork, then pick it in *System → Nuvio app*).
 
 ## Updating
 
@@ -120,7 +120,7 @@ To give the streaming service pages more titles, add a free TMDB v3 API key as a
 ## Differences from Horizon Home Kit
 
 - Renamed to **beacon** everywhere, with its own app id (`com.beacon.home`), so it installs next to Horizon instead of replacing it. Live TV guide links work with `beacon://guide` and the old `horizon://guide`.
-- New top bar and menu (Appearance, Home rows, Screensaver, Nuvio, System, Updates & apps), theme colours, three card styles and three dock styles, Nuvio profile switching, Continue watching actions, a built-in updater, a guided setup, Now playing, a Device check-up and a new Veil-style screensaver.
+- New top bar and menu (Appearance, Home rows, Screensaver, Profiles, System, Updates & apps), theme colours, three card styles and three dock styles, Nuvio profile switching, Continue watching actions, a built-in updater, a guided setup, Now playing, a Device check-up and a new Veil-style screensaver.
 - Horizon's ad blocking (a NextDNS pill set up from PC scripts) is back as the shield button in the top bar (in place of the input button), set from the TV itself, with AdGuard as a no-account option and the stats in the same panel. The memory pill was removed.
 - GitHub Actions builds with `bash launcher/build.sh` and publishes each build as a pre-release first. Public releases are made from those by hand (the newest 3 releases and 10 test builds are kept).
 
