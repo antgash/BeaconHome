@@ -132,40 +132,52 @@ final class AmbientView extends FrameLayout {
 
     void toggleMusic() { if (np != null) np.toggle(); }
 
-    boolean controlsShowing() { return controls != null && controls.getVisibility() == View.VISIBLE; }
+    private boolean controlsOpen; // false as soon as they start to fade out, so a key then brings them back
 
-    private void showControls(boolean on) {
+    boolean controlsShowing() { return controlsOpen; }
+
+    private void showControls(boolean on) { showControls(on, NowPlayingViews.Capsule.PLAY); }
+
+    /** Opens the controls with this button selected (already open: only keeps them up longer), or closes them. */
+    private void showControls(boolean on, int button) {
         U.MAIN.removeCallbacks(hideControls);
         if (on) {
             U.MAIN.postDelayed(hideControls, 6000);
             if (controlsShowing()) return;
-            controls.setFocus(NowPlayingViews.Capsule.PLAY, false);
+            controlsOpen = true;
+            controls.animate().cancel();
+            if (controls.getVisibility() != View.VISIBLE) controls.setAlpha(0f);
+            controls.setFocus(button, false);
             controls.setVisibility(View.VISIBLE);
             musicProgress.setDetail(true);
-            controls.setAlpha(0f);
             controls.animate().alpha(1f).setDuration(200).start();
         } else if (controlsShowing()) {
+            controlsOpen = false;
             musicProgress.setDetail(false);
             controls.animate().alpha(0f).setDuration(250).withEndAction(() -> controls.setVisibility(View.GONE)).start();
         }
     }
 
     /**
-     * Keys while the music is on screen. OK opens the controls; with them open, Left/Right move, OK presses,
-     * Back or Up/Down close them. Returns false for keys the screensaver should handle as usual (exit).
+     * Keys while the music is on screen. OK opens the controls on play/pause, Right on next and Left on previous
+     * (OK then presses it). With them open, Left/Right move, OK presses, Back or Up/Down close them. Returns false for keys the screensaver should handle as usual (exit).
      */
     boolean musicKey(android.view.KeyEvent e) {
         if (!musicShowing()) return false;
         int k = e.getKeyCode();
         boolean select = k == android.view.KeyEvent.KEYCODE_DPAD_CENTER || k == android.view.KeyEvent.KEYCODE_ENTER
                 || k == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER;
+        boolean left = k == android.view.KeyEvent.KEYCODE_DPAD_LEFT, right = k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT;
         boolean open = controlsShowing();
-        if (!open && !select) return false;
+        if (!open && !select && !left && !right) return false;
         if (e.getAction() != android.view.KeyEvent.ACTION_DOWN) return true;
-        if (!open) { if (e.getRepeatCount() == 0) showControls(true); return true; }
+        if (!open) {
+            if (e.getRepeatCount() == 0) showControls(true, left ? NowPlayingViews.Capsule.PREV : right ? NowPlayingViews.Capsule.NEXT : NowPlayingViews.Capsule.PLAY);
+            return true;
+        }
         showControls(true); // any key keeps them up a while longer
-        if (k == android.view.KeyEvent.KEYCODE_DPAD_LEFT || k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
-            controls.setFocus(controls.focus() + (k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1), true);
+        if (left || right) {
+            controls.setFocus(controls.focus() + (right ? 1 : -1), true);
         } else if (select) {
             if (e.getRepeatCount() > 0 || np == null) return true;
             controls.press();

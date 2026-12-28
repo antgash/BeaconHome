@@ -84,7 +84,7 @@ public class AmbientActivity extends Activity {
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(e);
-        if (view != null && view.musicKey(e)) return true; // music on screen: OK opens its controls
+        if (view != null && view.musicKey(e)) return true; // music on screen: OK or Left/Right open its controls
         if (view != null && view.stepKey(e)) { // Left/Right: the picture before or the next one
             U.MAIN.removeCallbacks(letGo);       // someone's there: count the sleep time from now
             U.MAIN.postDelayed(letGo, keepOnMs(this));

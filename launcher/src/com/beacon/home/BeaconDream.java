@@ -29,7 +29,7 @@ public class BeaconDream extends DreamService {
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(e);
-        if (view != null && view.musicKey(e)) return true; // music on screen: OK opens its controls
+        if (view != null && view.musicKey(e)) return true; // music on screen: OK or Left/Right open its controls
         if (view != null && view.stepKey(e)) return true; // Left/Right: the picture before or the next one
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             boolean select = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
