@@ -40,6 +40,7 @@ final class Glass {
     private final Matrix m = new Matrix();
     private Bitmap shade;            // Home's dark fades, at this size
     private Bitmap topShade;         // extra dark behind the top bar's pills over a bright picture
+    private int stamp;               // goes up with every update
     private Bitmap shown, spare;     // swapped on every update, so a picture being drawn is never written to
     private final List<Backing> backings = new ArrayList<>();
     private final float[] at = new float[3], wallAt = new float[3];
@@ -134,6 +135,7 @@ final class Glass {
         Bitmap next = spare;
         spare = shown;
         shown = next;
+        stamp++;
         for (Backing b : backings) {
             View v = b.host();
             // scrolled out of sight: it repaints when it moves back in
@@ -170,13 +172,18 @@ final class Glass {
         return Math.max(0f, Math.min(1f, (l - 120f) / 70f));
     }
 
-    /** The average colour behind part of Home (fractions of the screen), or 0 when c isn't Home or there's no backdrop. */
-    static int average(android.content.Context c, float l, float t, float r, float b) {
-        Glass g = current;
-        if (g == null || g.shown == null || g.wall.getContext() != c) return 0;
+    /** Black to put over a surface with this fill so white text on it reads over a bright picture (0 to 1). area: the part of Home it covers. */
+    private float dim(int fill, float[] area) {
+        int g = U.mix(average(area[0], area[1], area[2], area[3]), fill | 0xFF000000, Color.alpha(fill) / 255f);
+        float lum = 0.299f * Color.red(g) + 0.587f * Color.green(g) + 0.114f * Color.blue(g);
+        return lum > 92f ? 1f - 92f / lum : 0f;
+    }
+
+    /** The average colour behind part of Home (fractions of the screen). */
+    private int average(float l, float t, float r, float b) {
         int x0 = Math.round(l * BW), y0 = Math.round(t * BH), w = Math.round(r * BW) - x0, h = Math.round(b * BH) - y0;
         int[] px = new int[w * h];
-        g.shown.getPixels(px, 0, w, x0, y0, w, h);
+        shown.getPixels(px, 0, w, x0, y0, w, h);
         long sr = 0, sg = 0, sb = 0;
         for (int p : px) {   // still fading in: over black
             int a = p >>> 24;
@@ -317,13 +324,17 @@ final class Glass {
         private final Backing back = new Backing(this, true);
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
-        private final float radius, dim;
+        private final float radius;
         private final int fill;
+        private final float[] area;
+        private Glass dimFor;
+        private int dimAt;
+        private float dim;
 
-        Panel(float radius, int solid, int fill, float dim) {
+        Panel(float radius, int solid, int fill, float[] area) {
             this.radius = radius;
             this.fill = fill;
-            this.dim = dim;
+            this.area = area;
             setColor(solid | 0xFF000000);   // opaque, so the view keeps its shadow
             setCornerRadius(radius);
         }
@@ -335,6 +346,8 @@ final class Glass {
             if (back.draw(c, r, k)) {
                 p.setColor(fill);
                 c.drawRoundRect(r, k, k, p);
+                Glass g = current;
+                if (dimFor != g || dimAt != g.stamp) { dim = g.dim(fill, area); dimFor = g; dimAt = g.stamp; }   // a new picture, or it's fading in
                 if (dim > 0f) { p.setColor(Math.round(255 * dim) << 24); c.drawRoundRect(r, k, k, p); }
             }
             Edge.draw(c, getBounds(), radius);

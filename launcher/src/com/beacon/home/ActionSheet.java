@@ -45,7 +45,7 @@ final class ActionSheet {
         Window w = d.getWindow();
         if (w != null) w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 
-        V.matchPopup(act);
+        V.matchPopup();
         LinearLayout col = new LinearLayout(act);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(V.dp(9), V.dp(9), V.dp(9), V.dp(9));

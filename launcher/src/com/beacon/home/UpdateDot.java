@@ -15,13 +15,13 @@ final class UpdateDot extends Drawable {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final View row;
 
-    /** For the icon of this menu row: on its top right corner, with a gap in the row's own colour around it. */
+    /** For the icon of this menu row: on its top right corner, with a gap in the row's own colour around it (none on a row without a fill). */
     UpdateDot(View row) { this.row = row; }
 
     @Override public void draw(Canvas c) {
         android.graphics.Rect b = getBounds();
         boolean filled = row.hasFocus() && !V.glowFocus;
-        int gap = filled ? V.TEXT : row.hasFocus() && V.surface != 1 ? U.mix(V.MENU_ROW, V.accent() | 0xFF000000, 0.14f) : V.MENU_ROW;
+        int gap = filled ? V.TEXT : V.MENU_ROW == 0 ? 0 : row.hasFocus() && V.surface != 1 ? U.mix(V.MENU_ROW, V.accent() | 0xFF000000, 0.14f) : V.MENU_ROW;
         float x = b.right - V.dpf(2.5f), y = b.top + V.dpf(2.5f);
         p.setColor(gap);
         c.drawCircle(x, y, V.dpf(5.5f), p);

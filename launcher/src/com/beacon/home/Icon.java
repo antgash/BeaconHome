@@ -21,6 +21,7 @@ final class Icon extends View {
     private int type;
     private int level = 4;
     private int color = 0xFFFFFFFF;
+    private boolean accent;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
@@ -39,7 +40,10 @@ final class Icon extends View {
 
     int type() { return type; }
     void setLevel(int l) { level = l; invalidate(); }
-    void setColor(int c) { color = c; invalidate(); }
+    void setColor(int c) { color = c; accent = false; invalidate(); }
+
+    /** Drawn in the theme colour as it is at draw time, like the ring around a selected item, until the next setColor. */
+    void followAccent() { accent = true; invalidate(); }
 
     /** A four-point star with curved sides around the centre, drawn with the fill paint. */
     private void star(Canvas c, float rad, float waist, float rot) {
@@ -62,6 +66,7 @@ final class Icon extends View {
         c.translate((getWidth() - sz) / 2f, (getHeight() - sz) / 2f);
         c.scale(u, u);
         p.setStrokeWidth(1.8f);
+        if (accent) color = V.accent();
         p.setColor(color);
         fill.setColor(color);
         switch (type) {
