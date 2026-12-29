@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Wallpaper keeps up
+
+**Dec 28** · The artwork behind Home changes together with the title
+
+- The picture is loaded as soon as you land on a title and fades in with its logo, instead of about a second later
+- Continue watching artwork is downloaded ahead of time, and the next title's picture is kept ready as you move along the row
+- beacon's limit on pictures kept in memory hasn't changed
+
 ## Menus match your surface
 
 **Dec 28** · The control center and menus are now the same surface as Home
