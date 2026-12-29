@@ -369,7 +369,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cc.refresh();
     }
 
-    /** The dot on the pill: orange for a check-up alert you haven't looked at yet, blue while an update waits. */
+    /** The dot on the pill's compass: orange for a check-up alert you haven't looked at yet, blue while an update waits. */
     private void paintPillDot() {
         if (pillDot == null) return;
         boolean upd = anyUpdate();
@@ -1192,26 +1192,37 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(barTop());
         bar.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
 
-        // Left: the beacon pill, with the active Nuvio profile's picture. OK opens the control center out of it.
-        final LinearLayout menu = V.pill(this, 34, 0, 12, V.ROW); // same surface as the Continue watching pills
+        // Left: the active Nuvio profile's picture and, apart from it so the name doesn't read as the profile's, the beacon
+        // pill. Together they are one button; OK opens the control center out of it.
+        final LinearLayout menu = U.row(this);
         menu.setClipChildren(false);
+        menu.setFocusable(true);
+        menu.setFocusableInTouchMode(true);
+        menu.setDefaultFocusHighlightEnabled(false);
+        pillFaceBox = new FrameLayout(this);
+        pillFaceBox.setClipChildren(false);
+        pillFaceBox.setBackground(V.raised(0, 17));   // the pill's soft shadow
+        pillFace = new ProfileFace(this, 34);
+        pillFaceBox.addView(pillFace, new FrameLayout.LayoutParams(V.dp(34), V.dp(34)));
+        final View faceRing = new View(this);
+        pillFaceBox.addView(faceRing, new FrameLayout.LayoutParams(V.dp(34), V.dp(34)));
+        menu.addView(pillFaceBox, lp(V.dp(34), V.dp(34), 0, 0, 7, 0));
+        final LinearLayout chip = V.pill(this, 34, 9, 12, V.ROW); // same surface as the Continue watching pills
+        chip.setFocusable(false);
+        chip.setClipChildren(false);
+        chip.setClipToPadding(false);
         FrameLayout markBox = new FrameLayout(this);
         markBox.setClipChildren(false);
-        menuMark = new Icon(this, Icon.BEACON);
-        markBox.addView(menuMark, new FrameLayout.LayoutParams(V.dp(14), V.dp(14), Gravity.CENTER));
-        pillFace = new ProfileFace(this, 34);
-        markBox.addView(pillFace, new FrameLayout.LayoutParams(V.dp(34), V.dp(34)));
+        markBox.addView(new Icon(this, Icon.COMPASS), new FrameLayout.LayoutParams(V.dp(19), V.dp(19)));
         pillDot = new View(this);
         pillDot.setVisibility(View.GONE);
-        markBox.addView(pillDot, U.flp(V.dp(8), V.dp(8), Gravity.TOP | Gravity.END));
-        menu.addView(markBox, new LinearLayout.LayoutParams(V.dp(34), V.dp(34)));
-        // sets the picture apart from the name, so "beacon" doesn't read as the profile's
-        pillLine = new View(this);
-        pillLine.setBackgroundColor(U.alpha(V.TEXT, 0.45f));
-        menu.addView(pillLine, lp(V.dp(1), V.dp(18), 10, 0, 3, 0));
+        FrameLayout.LayoutParams dp = U.flp(V.dp(8), V.dp(8), Gravity.TOP | Gravity.END);
+        dp.topMargin = dp.rightMargin = -V.dp(2);
+        markBox.addView(pillDot, dp);
+        chip.addView(markBox, new LinearLayout.LayoutParams(V.dp(19), V.dp(19)));
         TextView mt = V.text(this, "beacon", 15, 800, V.TEXT);
         mt.setLetterSpacing(-0.02f);
-        menu.addView(mt, lp(U.WRAP, U.WRAP, 7, 0, 8, 0));
+        chip.addView(mt, lp(U.WRAP, U.WRAP, 6, 0, 8, 0));
         // "Update ready", tucked away at zero width; slides out of the pill while an update waits
         FrameLayout labBox = new FrameLayout(this) {
             // the label keeps its full width while the box opens round it, so it slides into view rather than squashing
@@ -1229,18 +1240,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // width; clip to the box's outline instead, so the label only shows as far as the box has opened.
         labBox.setOutlineProvider(android.view.ViewOutlineProvider.BOUNDS);
         labBox.setClipToOutline(true);
-        menu.addView(labBox, new LinearLayout.LayoutParams(0, U.MATCH));
+        chip.addView(labBox, new LinearLayout.LayoutParams(0, U.MATCH));
         updLabBox = labBox;
         updLabRow = labRow;
         Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
-        menu.addView(chev, new LinearLayout.LayoutParams(V.dp(11), V.dp(11)));
-        V.tint(menu, V.TEXT);
+        chip.addView(chev, new LinearLayout.LayoutParams(V.dp(11), V.dp(11)));
+        menu.addView(chip, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
+        V.tint(chip, V.TEXT);
         menu.setOnClickListener(v -> cc.show(null, false));
-        final View.OnFocusChangeListener pillStyle = menu.getOnFocusChangeListener();
         menu.setOnFocusChangeListener((v, has) -> {
-            pillStyle.onFocusChange(v, has);
-            pillLine.setBackgroundColor(U.alpha(has && !V.glowFocus ? V.INK : V.TEXT, 0.45f));
-            edgeRing(menu, has, 17);
+            V.stylePill(chip, has, 17, null, V.ROW);
+            edgeRing(chip, has, 17);
+            faceRing.setBackground(has ? new V.Glow(17, 0f) : null);
+            // picture and pill grow as one
+            chip.animate().cancel();
+            chip.setScaleX(1f);
+            chip.setScaleY(1f);
+            menu.animate().scaleX(has ? 1.03f : 1f).scaleY(has ? 1.03f : 1f).setDuration(160).setInterpolator(new DecelerateInterpolator()).start();
         });
         menuPill = menu;
         menu.setId(View.generateViewId());
@@ -1559,6 +1575,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** On the pill: the profile's picture, or beacon's mark when no Nuvio app offers profiles; and the alert dot. */
     private ProfileFace pillFace;
+    private FrameLayout pillFaceBox;
     private View pillDot;
     /** A Nuvio app that offers profiles is installed (the button shows even before it answers). */
     private String profileSource;
@@ -1688,15 +1705,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void paintProfileButton(NuvioProfiles.Profile p) {
         if (pillFace == null) return;
         boolean who = p != null || profileSource != null;   // false: no Nuvio app that offers profiles is installed
-        pillFace.setVisibility(who ? View.VISIBLE : View.GONE);
-        menuMark.setVisibility(who ? View.GONE : View.VISIBLE);
-        pillLine.setVisibility(who ? View.VISIBLE : View.GONE);
+        pillFaceBox.setVisibility(who ? View.VISIBLE : View.GONE);
         pillFace.paint(p);
         cc.refresh();
     }
 
     // what the control center shows of the profile
-    boolean hasProfileButton() { return pillFace != null && pillFace.getVisibility() == View.VISIBLE; }
+    boolean hasProfileButton() { return pillFaceBox != null && pillFaceBox.getVisibility() == View.VISIBLE; }
 
     View profileFace(float size) { return new ProfileFace(this, size); }
 
@@ -2180,9 +2195,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private LinearLayout menuPanel;
     private View menuPill;
-    /** The thin line between the profile picture and "beacon"; only there with a picture. */
-    private View pillLine;
-    private Icon menuMark;
     private boolean menuOpen, reopenMenu;
 
     private void showMenu() { showMenu(false); }
