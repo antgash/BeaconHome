@@ -683,7 +683,7 @@ public class GuideActivity extends Activity {
         t.setFocusable(true);
         t.setBackground(V.shape(0x1FFFFFFF, 18, 0));
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(V.shape(has ? V.TEXT : 0x1FFFFFFF, 18, 0));
+            t.setBackground(has ? V.selected(18) : V.shape(0x1FFFFFFF, 18, 0));
             t.setTextColor(has ? V.INK : V.TEXT);
         });
         t.setOnClickListener(v -> openDrop(t));

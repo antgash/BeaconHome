@@ -146,16 +146,32 @@ final class Edge {
     /** A solid surface with the raised edge, or the edge alone (fill 0). */
     static final class Raised extends GradientDrawable {
         private final float radius;
+        private final int fill;
+        private Paint live;
+        private RectF box;
 
-        Raised(int fill, float radius) {
+        private final boolean edge;
+
+        Raised(int fill, float radius) { this(fill, radius, true); }
+
+        /** edge false: the flat surface alone. */
+        Raised(int fill, float radius, boolean edge) {
+            this.edge = edge;
             this.radius = radius;
-            setColor(fill);
+            this.fill = fill;
+            setColor(Match.real(fill));
             setCornerRadius(radius);
         }
 
         @Override public void draw(Canvas c) {
-            super.draw(c);
-            Edge.draw(c, getBounds(), radius);
+            if (Match.is(fill)) {   // the Match theme surface: in the accent's color as it is now
+                if (live == null) { live = new Paint(Paint.ANTI_ALIAS_FLAG); box = new RectF(); }
+                live.setColor(Match.real(fill));
+                box.set(getBounds());
+                float k = Math.min(radius, Math.min(box.width(), box.height()) / 2f);
+                c.drawRoundRect(box, k, k, live);
+            } else super.draw(c);
+            if (edge) Edge.draw(c, getBounds(), radius);
         }
     }
 }

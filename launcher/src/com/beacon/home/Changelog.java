@@ -32,6 +32,11 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("New colors and Match theme", "Dec 29", "Nine theme colors, a surface that follows them, and a new Fill", null,
+                    Icon.EYE, "Theme colors > Choose has nine colors: white, red, orange, gold, green, teal, blue, purple and pink",
+                    Icon.ORBIT, "Surface > Match theme makes the pills, dock and menus solid in a softer shade of your theme color, also with Follow Nuvio and From artwork. It replaces Slate",
+                    Icon.BEACON, "Focus style > Fill now fills the selected item with the theme color instead of white",
+                    Icon.CHECK, "The empty part of the progress ring stays visible on the selected title in Continue watching"),
             new Entry("Wallpaper keeps up", "Dec 28", "The artwork behind Home changes together with the title", null,
                     Icon.EYE, "The picture is loaded as soon as you land on a title and fades in with its logo, instead of about a second later",
                     Icon.DOWNLOAD, "Continue watching artwork is downloaded ahead of time, and the next title's picture is kept ready as you move along the row",

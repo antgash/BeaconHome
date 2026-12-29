@@ -253,7 +253,7 @@
     <string name="style_circles">CIRCLES</string>
     <string name="style_pills">PILLS</string>
     <string name="surf_glass">FROSTED GLASS</string>
-    <string name="surf_slate">SLATE</string>
+    <string name="surf_match">MATCH THEME</string>
     <string name="surf_smoke">SMOKE</string>
     <string name="surface">Surface</string>
     <string name="svc_genre">%1$s · Genre</string>

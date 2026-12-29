@@ -3469,7 +3469,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Hub line for Appearance: surface · focus · theme colours, as set now. */
     String lookSub() {
-        String[] surf = {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_slate)};
+        String[] surf = {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_match)};
         String mode = V.themeMode(this);
         int th = 1;
         for (int i = 0; i < THEME_MODES.length; i++) if (THEME_MODES[i].equals(mode)) th = i;
@@ -4064,9 +4064,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
-    /** Pill and button surface: frosted glass, smoke or slate (the last two have no borders). Left/Right change it. */
+    /** Pill and button surface: frosted glass, smoke or match theme. Left/Right change it. */
     private View surfaceToggle() {
-        return cycleRow(Icon.BEACON, t(R.string.surface), new String[] {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_slate)},
+        return cycleRow(Icon.BEACON, t(R.string.surface), new String[] {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_match)},
                 () -> prefs.getInt("surface", 0),
                 i -> prefs.edit().putInt("surface", i).apply(), true);
     }
@@ -4206,7 +4206,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return t;
     }
 
-    /** Focus look on the home screen: accent glow (new) or the original solid fill. Left/Right change it. */
+    /** Focus look on the home screen: accent glow, or filled with the accent. Left/Right change it. */
     private View focusStyleToggle() {
         return cycleRow(Icon.BEACON, t(R.string.focus_style), new String[] {t(R.string.focus_glow), t(R.string.focus_fill)},
                 () -> prefs.getBoolean("focus_glow", true) ? 0 : 1,
@@ -4220,7 +4220,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             c.setTextColor(V.TEXT);
             V.glow(c, true);
         } else {
-            c.setBackground(V.shape(V.TEXT, 15, 0));
+            c.setBackground(new V.Fill(15));
             c.setTextColor(V.INK);
         }
     }
@@ -4260,7 +4260,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private LinearLayout themeRow() {
         final LinearLayout row = U.row(this);
         themeDots.clear();
-        String cur = prefs.getString("theme", "ember");
+        String cur = V.themeId(this);
         for (final String[] t : V.THEMES) {
             final boolean on = t[0].equals(cur);
             final int acc = Color.parseColor(t[3]);
@@ -4268,23 +4268,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             b.setFocusable(true);
             b.setFocusableInTouchMode(true);
             b.setContentDescription(t[1]);
-            final android.graphics.drawable.GradientDrawable idle = new android.graphics.drawable.GradientDrawable();
-            idle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            idle.setColor(acc);
-            idle.setStroke(V.dp(on ? 2.5f : 1), on ? V.TEXT : 0x55FFFFFF);
-            b.setBackground(idle);
+            b.setBackground(new V.Dot(acc, on, false));
             b.setOnFocusChangeListener((v, has) -> {
                 b.animate().scaleX(has ? 1.25f : 1f).scaleY(has ? 1.25f : 1f).setDuration(140).start();
-                android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-                g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                g.setColor(acc);
-                g.setStroke(V.dp(has ? 3 : on ? 2.5f : 1), has || on ? V.TEXT : 0x55FFFFFF);
-                b.setBackground(g);
+                b.setBackground(new V.Dot(acc, on, has));
             });
             b.setOnClickListener(v -> { menuFocusDot = true; prefs.edit().putString("theme", t[0]).apply(); });
             themeDots.add(b);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(V.dp(24), V.dp(24));
-            p.rightMargin = V.dp(9);
+            p.rightMargin = V.dp(7);   // nine of them, as wide as the row under them
             row.addView(b, p);
         }
         return row;
@@ -4300,7 +4292,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private static final float PEEK_DP = 12, OPEN_DP = 30; // how far the option sits below the colour circles
 
     private View selectedThemeDot() {
-        String cur = prefs.getString("theme", "ember");
+        String cur = V.themeId(this);
         for (int i = 0; i < V.THEMES.length && i < themeDots.size(); i++) if (V.THEMES[i][0].equals(cur)) return themeDots.get(i);
         return themeDots.isEmpty() ? themeOption : themeDots.get(0);
     }
@@ -4334,7 +4326,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         box.setClipToPadding(false);
         themeDotRow = dots;
         FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(U.WRAP, V.dp(24));
-        dp.leftMargin = V.dp(16);
+        dp.leftMargin = V.dp(12);
         box.addView(dots, dp);
         themeOption = cycleRow(Icon.EYE, t(R.string.theme_colors), new String[] {t(R.string.theme_nuvio), t(R.string.theme_art), t(R.string.theme_choose)}, () -> {
             String m = V.themeMode(this);
@@ -5443,11 +5435,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 s.getPaint().measureText(s.getText().toString()) + indent)) + V.dp(2);
         tw = Math.min(tw, V.dp(220 * S));
         tx.addView(t, new LinearLayout.LayoutParams(tw, U.WRAP));
-        final ImageView logo = new ImageView(this);
+        final ImageView logo = colour ? new V.TitleLogo(this) : new ImageView(this);
         logo.setScaleType(ImageView.ScaleType.FIT_START);
         if (!colour) {
             logo.setColorFilter(V.TEXT, android.graphics.PorterDuff.Mode.SRC_IN);   // logos in white, like the text
-            logo.setTag(V.R_TINT, Boolean.TRUE);   // and dark on the white Fill focus, like the text
+            logo.setTag(V.R_TINT, Boolean.TRUE);   // and dark on the Fill focus, like the text
         }
         logo.setVisibility(View.GONE);
         logo.setTag(CW_TITLE);
@@ -5457,7 +5449,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwLogo(it, maxW, !colour, c -> {
             int w = Math.min(maxW, Math.round(logoH * (c.getWidth() / (float) c.getHeight())));
             int h = Math.round(w * (c.getHeight() / (float) c.getWidth()));
-            logo.setImageBitmap(c);
+            if (colour) {
+                ((V.TitleLogo) logo).own(c);
+                if (!V.glowFocus) cwLogo(it, maxW, true, ((V.TitleLogo) logo)::dark);
+            } else logo.setImageBitmap(c);
             logo.setLayoutParams(new LinearLayout.LayoutParams(w, h));
             logo.setVisibility(View.VISIBLE);
             t.setVisibility(View.GONE);
@@ -5663,8 +5658,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         @Override protected void onDraw(android.graphics.Canvas c) {
             float in = V.dpf(2.5f);
             box.set(in, in, getWidth() - in, getHeight() - in);
+            // On a selected title the empty part has to stay visible, and on a filled pill the accent would vanish.
+            int look = V.look(this);
+            track.setColor(look == 2 ? U.alpha(V.INK, 0.3f) : look == 1 ? 0x73FFFFFF : 0x3CFFFFFF);
             c.drawOval(box, track);
-            arc.setColor(V.accent());   // the accent as it is now, so rings follow the theme colour and its fades
+            arc.setColor(look == 2 ? V.INK : V.mark());   // the accent as it is now, so rings follow the theme colour and its fades
             if (frac > 0) c.drawArc(box, -90, 360f * frac, false, arc);
         }
     }
@@ -6601,7 +6599,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 it.setContentDescription(a.label);
                 it.setTag(a.pkg);
                 it.setOnFocusChangeListener((v, has) -> {
-                    it.setBackground(has ? new V.Glow(21, 0.14f, 0) : null);
+                    it.setBackground(!has ? null : V.glowFocus ? new V.Glow(21, 0.14f, 0) : new V.Fill(21));
                     it.setForeground(has ? null : raised);   // the selected app has its ring and glow instead
                     it.animate().scaleX(has ? 1.15f : 1f).scaleY(has ? 1.15f : 1f).setDuration(160).start();
                     if (has) placeDockLabel(it, a.label);

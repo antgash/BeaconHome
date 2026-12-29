@@ -21,11 +21,12 @@ final class UpdateDot extends Drawable {
     @Override public void draw(Canvas c) {
         android.graphics.Rect b = getBounds();
         boolean filled = row.hasFocus() && !V.glowFocus;
-        int gap = filled ? V.TEXT : V.MENU_ROW == 0 ? 0 : row.hasFocus() && V.surface != 1 ? U.mix(V.MENU_ROW, V.accent() | 0xFF000000, 0.14f) : V.MENU_ROW;
+        int own = Match.real(V.MENU_ROW);
+        int gap = filled ? V.fill() : own == 0 ? 0 : row.hasFocus() && V.surface != 1 ? U.mix(own, V.accent() | 0xFF000000, 0.14f) : own;
         float x = b.right - V.dpf(2.5f), y = b.top + V.dpf(2.5f);
         p.setColor(gap);
         c.drawCircle(x, y, V.dpf(5.5f), p);
-        p.setColor(filled ? 0xFF1597C4 : COLOUR);   // deeper on a white row
+        p.setColor(filled ? V.INK : COLOUR);   // dark on a filled row, like its text
         c.drawCircle(x, y, V.dpf(3.5f), p);
     }
 

@@ -121,7 +121,7 @@ final class SsPickDialog {
         f.setBackground(V.raised(V.MENU_ROW, 14));
         f.addView(state, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
         f.setOnFocusChangeListener((v, has) -> {
-            f.setBackground(has ? V.shape(V.TEXT, 14, 0) : V.raised(V.MENU_ROW, 14));
+            f.setBackground(has ? V.selected(14) : V.raised(V.MENU_ROW, 14));
             V.tint(f, has ? V.INK : V.TEXT);
         });
         f.setOnClickListener(v -> { Sfx.select(); flip.run(); paint.run(); });

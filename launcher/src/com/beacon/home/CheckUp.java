@@ -415,9 +415,9 @@ final class CheckUp {
                     V.ellipsize(name);
                     r.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
                     FrameLayout bar = new FrameLayout(h);
-                    bar.setBackground(V.shape(0x1AFFFFFF, 3, 0));
+                    bar.setBackground(new V.AccentBar(3, true, true));
                     View f = new View(h);
-                    f.setBackground(new V.AccentBar(3));
+                    f.setBackground(new V.AccentBar(3, false, true));
                     bar.addView(f, new FrameLayout.LayoutParams(Math.max(V.dp(3), Math.round(V.dp(220) * a.kb / (float) max)), U.MATCH));
                     r.addView(bar, lp(V.dp(220), V.dp(6), 12, 0, 12, 0));
                     TextView mb = V.dim(V.text(h, MemStats.mb(a.kb), 11, 700, V.TEXT), 0.85f);
@@ -506,7 +506,7 @@ final class CheckUp {
             return v;
         }
 
-        /** A wide pill row: icon, title + line under it, and an action on the right (solid white when focused). */
+        /** A wide pill row: icon, title + line under it, and an action on the right (solid with the Fill focus style). */
         View row(int icon, String title, String sub, String action, Integer actionColor, final Runnable click) {
             final LinearLayout row = new LinearLayout(h);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -548,7 +548,7 @@ final class CheckUp {
             final boolean button = act != null && (actionColor == null || actionColor == 0);
             row.setOnFocusChangeListener((v, has) -> V.stylePill(row, has, 22, () -> {
                 if (button) {
-                    act.setBackground(V.shape(has ? V.TEXT : 0x1FFFFFFF, 15, 0));
+                    act.setBackground(V.shape(!has ? 0x1FFFFFFF : V.glowFocus ? V.TEXT : 0x22000000, 15, 0));
                     act.setTextColor(has ? V.INK : V.TEXT);
                 }
             }, V.MENU_ROW));

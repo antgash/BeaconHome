@@ -369,9 +369,10 @@ final class ControlCenter {
             // same focus look as the menu: accent glow, or the solid fill when "Focus style" is set to Fill
             V.stylePill(this, on, radius, null, V.MENU_ROW);
             boolean filled = on && !V.glowFocus;
-            int orange = filled ? 0xFF9A5200 : 0xFFFFB454;
+            int orange = 0xFFFFB454;
+            if (filled) return;   // everything on the fill is dark
             if (warn && icon != null) icon.setColor(orange);
-            if (sub != null && (warn || subColour != 0)) sub.setTextColor(warn ? orange : filled ? 0xFF0E7096 : subColour);
+            if (sub != null && (warn || subColour != 0)) sub.setTextColor(warn ? orange : subColour);
         }
     }
 }

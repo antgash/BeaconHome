@@ -524,18 +524,18 @@ final class Setup {
             art.setTag("opt#1");
             choose.setTag("opt#2");
             if ("choose".equals(mode)) {
-                // the eight themes, as dots
+                // the nine theme colors, as dots
                 LinearLayout dots = new LinearLayout(h);
                 dots.setGravity(Gravity.CENTER_VERTICAL);
-                String curTheme = prefs.getString("theme", "ember");
+                String curTheme = V.themeId(h);
                 for (final String[] th : V.THEMES) {
                     final View dot = new View(h);
                     final int c = Color.parseColor(th[3]);
                     final boolean on = th[0].equals(curTheme);
                     dot.setFocusable(true);
                     dot.setFocusableInTouchMode(true);
-                    dot.setBackground(dotShape(c, on, false));
-                    dot.setOnFocusChangeListener((v, has) -> v.setBackground(dotShape(c, on, has)));
+                    dot.setBackground(new V.Dot(c, on, false));
+                    dot.setOnFocusChangeListener((v, has) -> v.setBackground(new V.Dot(c, on, has)));
                     dot.setOnClickListener(v -> {
                         Sfx.select();
                         prefs.edit().putString("theme", th[0]).apply();
@@ -550,19 +550,11 @@ final class Setup {
                 }
                 col.addView(dots, lp(U.MATCH, U.WRAP, 4, 2, 0, 12));
             }
-            chips(col, t(R.string.surface), new String[] {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_slate)},
+            chips(col, t(R.string.surface), new String[] {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_match)},
                     Math.max(0, Math.min(2, prefs.getInt("surface", 0))), i -> prefs.edit().putInt("surface", i).apply());
             chips(col, t(R.string.setup_highlight), new String[] {t(R.string.focus_glow), t(R.string.focus_fill)},
                     prefs.getBoolean("focus_glow", true) ? 0 : 1, i -> prefs.edit().putBoolean("focus_glow", i == 0).apply());
             return first;
-        }
-
-        GradientDrawable dotShape(int c, boolean on, boolean focused) {
-            GradientDrawable g = new GradientDrawable();
-            g.setShape(GradientDrawable.OVAL);
-            g.setColor(c);
-            if (focused || on) g.setStroke(V.dp(focused ? 3 : 2), focused ? 0xFFFFFFFF : 0x99FFFFFF);
-            return g;
         }
 
         /** Theme choices rebuild the step (the colour changes everything); focus goes back to the button pressed. */
