@@ -146,7 +146,7 @@ final class CwAppsDialog {
         return a;
     }
 
-    /** A capsule field: like the menu's rows at rest, solid white with dark content when focused. */
+    /** A capsule field: like the menu's rows at rest, solid with dark content when focused. */
     private View field(View content, int w) {
         final LinearLayout f = new LinearLayout(act);
         f.setGravity(Gravity.CENTER);
@@ -156,7 +156,7 @@ final class CwAppsDialog {
         boolean icon = content instanceof Icon;
         f.addView(content, icon ? new LinearLayout.LayoutParams(V.dp(11), V.dp(11)) : new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
         f.setOnFocusChangeListener((v, has) -> {
-            f.setBackground(has ? V.shape(V.TEXT, 14, 0) : V.raised(V.MENU_ROW, 14));
+            f.setBackground(has ? V.selected(14) : V.raised(V.MENU_ROW, 14));
             V.tint(f, has ? V.INK : V.TEXT);
         });
         return f;

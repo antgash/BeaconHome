@@ -253,7 +253,7 @@
     <string name="style_circles">КРУГИ</string>
     <string name="style_pills">ТАБЛЕТКИ</string>
     <string name="surf_glass">МАТОВОЕ СТЕКЛО</string>
-    <string name="surf_slate">ГРИФЕЛЬ</string>
+    <string name="surf_match">В ЦВЕТ ТЕМЫ</string>
     <string name="surf_smoke">ДЫМ</string>
     <string name="surface">Поверхность</string>
     <string name="svc_genre">%1$s · Жанр</string>

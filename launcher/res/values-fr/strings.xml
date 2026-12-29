@@ -245,7 +245,7 @@
     <string name="style_circles">CERCLES</string>
     <string name="style_pills">PILULES</string>
     <string name="surf_glass">VERRE DÉPOLI</string>
-    <string name="surf_slate">ARDOISE</string>
+    <string name="surf_match">COULEUR DU THÈME</string>
     <string name="surf_smoke">FUMÉE</string>
     <string name="surface">Surface</string>
     <string name="svc_genre">%1$s · Genre</string>

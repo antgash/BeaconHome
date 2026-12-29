@@ -66,7 +66,7 @@ final class Icon extends View {
         c.translate((getWidth() - sz) / 2f, (getHeight() - sz) / 2f);
         c.scale(u, u);
         p.setStrokeWidth(1.8f);
-        if (accent) color = V.accent();
+        if (accent) color = V.mark();
         p.setColor(color);
         fill.setColor(color);
         switch (type) {

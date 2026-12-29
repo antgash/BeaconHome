@@ -76,7 +76,7 @@ final class ActionSheet {
             lp.leftMargin = V.dp(8);
             row.addView(lt, lp);
             row.setOnFocusChangeListener((v, has) -> {
-                row.setBackground(has ? V.shape(V.TEXT, 17, 0) : V.raised(V.MENU_ROW, 17));
+                row.setBackground(has ? V.selected(17) : V.raised(V.MENU_ROW, 17));
                 V.tint(row, has ? V.INK : V.TEXT);
             });
             row.setOnClickListener(v -> { Sfx.select(); d.dismiss(); run.run(); });

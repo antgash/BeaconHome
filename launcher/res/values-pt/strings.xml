@@ -245,7 +245,7 @@
     <string name="style_circles">CÍRCULOS</string>
     <string name="style_pills">PÍLULAS</string>
     <string name="surf_glass">VIDRO FOSCO</string>
-    <string name="surf_slate">ARDÓSIA</string>
+    <string name="surf_match">COR DO TEMA</string>
     <string name="surf_smoke">FUMAÇA</string>
     <string name="surface">Superfície</string>
     <string name="svc_genre">%1$s · Gênero</string>

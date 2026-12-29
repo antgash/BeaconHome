@@ -245,7 +245,7 @@
     <string name="style_circles">DAİRELER</string>
     <string name="style_pills">HAPLAR</string>
     <string name="surf_glass">BUZLU CAM</string>
-    <string name="surf_slate">ARDUVAZ</string>
+    <string name="surf_match">TEMAYA UYGUN</string>
     <string name="surf_smoke">DUMAN</string>
     <string name="surface">Yüzey</string>
     <string name="svc_genre">%1$s · Tür</string>
