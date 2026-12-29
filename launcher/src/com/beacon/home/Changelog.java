@@ -32,6 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Wallpaper keeps up", "Dec 28", "The artwork behind Home changes together with the title", null,
+                    Icon.EYE, "The picture is loaded as soon as you land on a title and fades in with its logo, instead of about a second later",
+                    Icon.DOWNLOAD, "Continue watching artwork is downloaded ahead of time, and the next title's picture is kept ready as you move along the row",
+                    Icon.CHECK, "beacon's limit on pictures kept in memory hasn't changed"),
             new Entry("Menus match your surface", "Dec 28", "The control center and menus are now the same surface as Home", null,
                     Icon.ORBIT, "Frosted glass and Smoke menus are see-through with the wallpaper blurred behind them, like the pills on Home; Slate stays solid",
                     Icon.CHECK, "On Frosted glass and Smoke the buttons are the same glass as the menu, set apart by their raised edge and shadow"),

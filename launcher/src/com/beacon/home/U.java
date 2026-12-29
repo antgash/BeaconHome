@@ -31,12 +31,14 @@ final class U {
     /** Reads another app's Home screen row, so it doesn't queue behind downloads in IO either. */
     static final ExecutorService ROWS = Executors.newSingleThreadExecutor();
     /** The small pictures on that row's tiles: tiny downloads, so several at once. */
-    static final ExecutorService TILES = tiles();
+    static final ExecutorService TILES = pool(5);
+    /** Home's backdrop, so it never queues behind downloads in IO: two, so one slow picture doesn't hold up the next. */
+    static final ExecutorService WALLS = pool(2);
 
-    private static ExecutorService tiles() {
-        java.util.concurrent.ThreadPoolExecutor e = new java.util.concurrent.ThreadPoolExecutor(5, 5, 10,
+    private static ExecutorService pool(int threads) {
+        java.util.concurrent.ThreadPoolExecutor e = new java.util.concurrent.ThreadPoolExecutor(threads, threads, 10,
                 java.util.concurrent.TimeUnit.SECONDS, new java.util.concurrent.LinkedBlockingQueue<>());
-        e.allowCoreThreadTimeOut(true);   // no threads kept around once the row is in
+        e.allowCoreThreadTimeOut(true);   // no threads kept around when idle
         return e;
     }
 
