@@ -102,10 +102,13 @@ final class Img {
     /** The picture's file in the disk cache, fetched (or copied from the APK) when needed; null if it can't be had. */
     private static File ready(Context c, String uri) throws Exception {
         File f = file(c, uri);
+        // One at a time per picture: whoever comes second waits for the download already going instead of starting its own.
+        synchronized (("img:" + uri).intern()) {
         // Pictures bundled in the APK are copied to the cache once; copy again after an update so a
         // changed picture under the same name isn't hidden behind the old copy.
         if (!f.exists() || f.length() == 0 || uri.startsWith("asset:") && f.lastModified() < installed(c)) fetch(c, uri, f);
         return f.exists() ? f : null;
+        }
     }
 
     static void load(Context c, String uri, int reqW, Cb cb) {
@@ -115,6 +118,19 @@ final class Img {
         final Context app = c.getApplicationContext();
         U.IO.execute(() -> {
             Bitmap b = loadSync(app, uri, reqW);
+            U.MAIN.post(() -> cb.done(b));
+        });
+    }
+
+    /** A backdrop, on its own threads. Skipped (and cb not called) if it's no longer wanted when its turn comes. */
+    static void loadWall(Context c, String uri, int reqW, java.util.function.BooleanSupplier wanted, Cb cb) {
+        Bitmap hit = cached(uri, reqW);
+        if (hit != null) { cb.done(hit); return; }
+        final Context app = c.getApplicationContext();
+        U.WALLS.execute(() -> {
+            if (!wanted.getAsBoolean()) return;
+            final Bitmap b;
+            synchronized (("wall:" + uri).intern()) { b = loadSync(app, uri, reqW); }   // the second one in finds it in memory
             U.MAIN.post(() -> cb.done(b));
         });
     }

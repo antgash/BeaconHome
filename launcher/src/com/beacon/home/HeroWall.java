@@ -59,15 +59,31 @@ final class HeroWall extends FrameLayout {
 
     boolean hasImage() { return front >= 0; }
 
+    /** Home: a quick fade, and a picture that comes while another is fading in waits for it (the newest one wins). */
+    private static final long FADE_MS = 450;
+    private Bitmap queued;
+    private boolean fading;
+
     void show(Bitmap b) {
         if (b == null) return;
+        if (fadeMs <= 0) {
+            if (fading) { queued = b; return; }
+            fading = true;
+            // a handler, not View.postDelayed: that one waits for as long as the view isn't on screen
+            U.MAIN.postDelayed(() -> {
+                fading = false;
+                Bitmap q = queued;
+                queued = null;
+                if (q != null && q != b) show(q);
+            }, FADE_MS + 80);   // once the old picture has been let go
+        }
         int next = front < 0 ? 0 : 1 - front;
         final ImageView n = iv[next];
         n.animate().cancel();
         n.setImageBitmap(b);
         n.bringToFront();
         n.setAlpha(0f);
-        final long fd = fadeMs > 0 ? fadeMs : (front < 0 ? 500 : 700);
+        final long fd = fadeMs > 0 ? fadeMs : FADE_MS;
         n.animate().alpha(1f).setDuration(fd).start();
         if (drift[next] != null) drift[next].cancel();
         final int turn = ++flip;

@@ -98,7 +98,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private LinearLayout heroProgRow;
     private View heroProgFill;
     private Object heroKey;
-    private int heroToken;
+    private volatile int heroToken;
 
     // rows
     private LinearLayout cwBlock, cwRow, svcRow, appsRow;
@@ -4806,24 +4806,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     .setInterpolator(new DecelerateInterpolator(1.2f)).start();
         }).start();
         if (!TextUtils.isEmpty(art)) {
-            // Full-screen fades are the heaviest thing this GPU draws, so the backdrop only changes once
-            // focus has rested; flicking along a row moves just the text. The colour glow follows after
-            // the backdrop has finished fading, never at the same time.
+            // The picture is read straight away and fades in as the new title does. Full-screen fades are the
+            // heaviest thing this GPU draws, so flicking along a row still moves just the text (setHero waits
+            // for focus to rest), and HeroWall never runs two fades at once.
             final boolean first = wall == null || !wall.hasImage();
-            U.MAIN.postDelayed(() -> {
-                if (token != heroToken) return;
-                if (art.equals(wallArt) && !first) return; // same picture already up: don't fade or re-zoom it
-                Img.load(this, art, wallW(this), bm -> {
-                    if (bm == null) { checkWallSoon(0); return; }   // picture couldn't load (no network yet): never leave the screen bare
+            final long due = android.os.SystemClock.uptimeMillis() + (first ? 0 : WALL_WITH_TITLE_MS);
+            if (first || !art.equals(wallArt)) Img.loadWall(this, art, wallW(this), () -> token == heroToken, bm -> {
+                if (bm == null) { checkWallSoon(0); return; }   // picture couldn't load (no network yet): never leave the screen bare
+                U.MAIN.postAtTime(() -> {
                     if (token != heroToken) return;
-                    if (art.equals(wallArt) && !first) return;
+                    if (art.equals(wallArt) && !first) return; // same picture already up: don't fade or re-zoom it
                     if (wall != null) {
                         wallArt = art;
                         wall.show(bm);
                         if (root.getBackground() != null) root.setBackground(null); // the picture covers the screen now
                     }
-                });
-            }, first ? 0 : 420);
+                    readyNextWall(key, token);
+                }, due);
+            });
             // The colour does not wait for the backdrop: it is read from a small copy of the picture almost at once.
             if (artMode() && V.artTint(this)) {
                 if (artColors.containsKey(art)) {
@@ -4840,6 +4840,35 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }, 80);
             }
         }
+    }
+
+    /** How long the old title takes to fade out: the new picture comes in with the new title. */
+    private static final long WALL_WITH_TITLE_MS = 140;
+    private int cwAt = -1;   // where in Continue watching the last backdrop was, to tell which way you're going
+
+    /**
+     * Continue watching: once a picture is up, the next one in the direction you're moving is read into the picture
+     * cache (its size limit stays the same). Not in Reduced memory mode.
+     */
+    private void readyNextWall(Object key, int token) {
+        int at = -1;
+        for (int i = 0; i < cwItems.size(); i++) if (cwItems.get(i).key().equals(key)) { at = i; break; }
+        final int next = at < 0 ? -1 : at < cwAt ? at - 1 : at + 1;
+        cwAt = at;
+        if (lowMem || next < 0 || next >= cwItems.size()) return;
+        final String art = Img.sized(cwItems.get(next).art(), wallSize(this));
+        if (TextUtils.isEmpty(art)) return;
+        // after the fade, so it doesn't compete with it
+        U.MAIN.postDelayed(() -> {
+            if (token == heroToken && started) Img.loadWall(this, art, wallW(this), () -> token == heroToken, b -> {});
+        }, 600);
+    }
+
+    /** Downloads the row's backdrops to the disk cache, left to right, so a title's first visit doesn't wait for one. */
+    private void prefetchCwWalls() {
+        List<String> arts = new ArrayList<>();
+        for (Nuvio.Item it : cwItems) arts.add(Img.sized(it.art(), wallSize(this)));
+        Img.prefetch(this, arts);
     }
 
     /** Colour read from each backdrop (null when it has none worth using), so going back to a tile is instant. */
@@ -5271,6 +5300,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwRow.removeAllViews();
         cwItems.clear();
         if (nuvio != null) for (Nuvio.Item it : CwSources.mix(this, nuvio.continueWatching, nuvio.otherContinue)) { if (cwItems.size() < cwMax()) cwItems.add(it); }
+        if (!cwItems.isEmpty()) prefetchCwWalls();
         if (cwItems.isEmpty() && cwSamples) cwItems.addAll(sampleItems());
         final String signIn = cwItems.isEmpty() ? NuvioProfiles.cwSignedOut : null;
         cwBlock.setVisibility(cwItems.isEmpty() && signIn == null ? View.GONE : View.VISIBLE);
