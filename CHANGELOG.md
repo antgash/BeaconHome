@@ -4,6 +4,15 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## New colors and Match theme
+
+**Dec 29** · Nine theme colors, a surface that follows them, and a new Fill
+
+- Theme colors > Choose has nine colors: white, red, orange, gold, green, teal, blue, purple and pink
+- Surface > Match theme makes the pills, dock and menus solid in a softer shade of your theme color, also with Follow Nuvio and From artwork. It replaces Slate
+- Focus style > Fill now fills the selected item with the theme color instead of white
+- The empty part of the progress ring stays visible on the selected title in Continue watching
+
 ## Wallpaper keeps up
 
 **Dec 28** · The artwork behind Home changes together with the title
