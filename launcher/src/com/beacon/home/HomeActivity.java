@@ -764,7 +764,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (NuvioCollections.P_SRC.equals(key)) { refillServicesKeepingFocus(); loadCollections(); loadChannelRow(); if (menuOpen) refreshMenuValues(); return; }
         if (NuvioCollections.P_SRC_TITLE.equals(key)) return;
         if (L.P_LANG.equals(key)) { L.reset(); Streaming.forgetRows(); }
-        if (L.P_LANG.equals(key) || U.P_MODE.equals(key) || "edge".equals(key) || "svc_off".equals(key) || "theme".equals(key) || "focus_glow".equals(key) || "surface".equals(key) || "app_style".equals(key)) {
+        if (L.P_LANG.equals(key) || U.P_MODE.equals(key) || "edge".equals(key) || "svc_off".equals(key) || "theme".equals(key) || "focus_style".equals(key) || "surface".equals(key) || "app_style".equals(key)) {
             V.loadTheme(this);
             if (player != null) player.stop();
             build();
@@ -1742,7 +1742,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (lang) { L.reset(); Streaming.forgetRows(); }
         boolean themed = ch.contains("theme") || ch.contains("theme_mode") || ch.contains("art_colours");
         boolean rebuild = lang;
-        for (String k : new String[] {"edge", "svc_off", "focus_glow", "surface", "app_style"}) rebuild |= ch.contains(k);
+        for (String k : new String[] {"edge", "svc_off", "focus_glow", "focus_style", "surface", "app_style"}) rebuild |= ch.contains(k);
         if (rebuild) {
             V.loadTheme(this);
             if (player != null) player.stop();
@@ -3475,7 +3475,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         for (int i = 0; i < THEME_MODES.length; i++) if (THEME_MODES[i].equals(mode)) th = i;
         String[] themes = {t(R.string.theme_nuvio), t(R.string.theme_art), t(R.string.theme_choose)};
         return capWord(surf[Math.max(0, Math.min(2, prefs.getInt("surface", 0)))]) + " \u00b7 "
-                + capWord(t(prefs.getBoolean("focus_glow", true) ? R.string.focus_glow : R.string.focus_fill)) + " \u00b7 " + capWord(themes[th]);
+                + capWord(focusNames(this)[V.focusStyle(this)]) + " \u00b7 " + capWord(themes[th]);
     }
 
     /** Hub line for Home rows: Continue watching style · streaming row contents · dock style. */
@@ -4206,11 +4206,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return t;
     }
 
-    /** Focus look on the home screen: accent glow, or filled with the accent. Left/Right change it. */
+    /** Focus look on the home screen: accent glow, filled with the accent, or filled white. Left/Right change it. */
+    static String[] focusNames(Context c) {
+        return new String[] {L.s(c, R.string.focus_glow), L.s(c, R.string.focus_fill), L.s(c, R.string.focus_white)};
+    }
+
     private View focusStyleToggle() {
-        return cycleRow(Icon.BEACON, t(R.string.focus_style), new String[] {t(R.string.focus_glow), t(R.string.focus_fill)},
-                () -> prefs.getBoolean("focus_glow", true) ? 0 : 1,
-                i -> prefs.edit().putBoolean("focus_glow", i == 0).apply(), true);
+        return cycleRow(Icon.BEACON, t(R.string.focus_style), focusNames(this),
+                () -> V.focusStyle(this),
+                i -> prefs.edit().putInt("focus_style", i).apply(), true);
     }
 
     /** Focused chip: accent glow like the rest of the menu, or the solid fill. */
@@ -6571,7 +6575,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                             .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
                     ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
                     V.tileGlow(t, has, 10, 1.08f);
-                    t.setForeground(has ? null : raised);   // the selected app has its ring and glow instead
+                    t.setForeground(has && V.glowFocus ? null : raised);   // with Glow the selected app has its ring and glow instead
                 });
                 t.setOnClickListener(v -> Apps.launch(this, a));
                 t.setOnLongClickListener(v -> { appMenu(a); return true; });
@@ -6600,7 +6604,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 it.setTag(a.pkg);
                 it.setOnFocusChangeListener((v, has) -> {
                     it.setBackground(!has ? null : V.glowFocus ? new V.Glow(21, 0.14f, 0) : new V.Fill(21));
-                    it.setForeground(has ? null : raised);   // the selected app has its ring and glow instead
+                    it.setForeground(has && V.glowFocus ? null : raised);   // with Glow the selected app has its ring and glow instead
                     it.animate().scaleX(has ? 1.15f : 1f).scaleY(has ? 1.15f : 1f).setDuration(160).start();
                     if (has) placeDockLabel(it, a.label);
                     else it.post(() -> { if (!appsRow.hasFocus() && dockLabel != null) dockLabel.setVisibility(View.INVISIBLE); });

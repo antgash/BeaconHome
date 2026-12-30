@@ -63,7 +63,8 @@
     <string name="fav_remove">★  Rimuovi dai preferiti</string>
     <string name="favourites">★ Preferiti</string>
     <string name="film">Film</string>
-    <string name="focus_fill">PIENO</string>
+    <string name="focus_fill">PIENO TEMA</string>
+    <string name="focus_white">PIENO BIANCO</string>
     <string name="focus_glow">BAGLIORE</string>
     <string name="focus_style">Stile del focus</string>
     <string name="freed">Liberati %1$s</string>

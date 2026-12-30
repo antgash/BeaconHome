@@ -63,7 +63,8 @@
     <string name="fav_remove">★  Hapus dari favorit</string>
     <string name="favourites">★ Favorit</string>
     <string name="film">Film</string>
-    <string name="focus_fill">ISI</string>
+    <string name="focus_fill">ISI TEMA</string>
+    <string name="focus_white">ISI PUTIH</string>
     <string name="focus_glow">CAHAYA</string>
     <string name="focus_style">Gaya fokus</string>
     <string name="freed">%1$s dibebaskan</string>

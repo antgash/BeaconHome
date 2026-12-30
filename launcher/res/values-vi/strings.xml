@@ -63,7 +63,8 @@
     <string name="fav_remove">★  Xóa khỏi yêu thích</string>
     <string name="favourites">★ Yêu thích</string>
     <string name="film">Phim</string>
-    <string name="focus_fill">TÔ ĐẦY</string>
+    <string name="focus_fill">TÔ MÀU CHỦ ĐỀ</string>
+    <string name="focus_white">TÔ TRẮNG</string>
     <string name="focus_glow">PHÁT SÁNG</string>
     <string name="focus_style">Kiểu tiêu điểm</string>
     <string name="freed">Đã giải phóng %1$s</string>

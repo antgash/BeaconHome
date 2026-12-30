@@ -63,7 +63,8 @@
     <string name="fav_remove">★  पसंदीदा से हटाएँ</string>
     <string name="favourites">★ पसंदीदा</string>
     <string name="film">फ़िल्म</string>
-    <string name="focus_fill">भराव</string>
+    <string name="focus_fill">थीम भराव</string>
+    <string name="focus_white">सफ़ेद भराव</string>
     <string name="focus_glow">चमक</string>
     <string name="focus_style">फ़ोकस की शैली</string>
     <string name="freed">%1$s खाली हुआ</string>
