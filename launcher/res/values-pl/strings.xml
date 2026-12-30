@@ -63,7 +63,8 @@
     <string name="fav_remove">★  Usuń z ulubionych</string>
     <string name="favourites">★ Ulubione</string>
     <string name="film">Film</string>
-    <string name="focus_fill">WYPEŁNIENIE</string>
+    <string name="focus_fill">WYPEŁNIENIE MOTYWU</string>
+    <string name="focus_white">BIAŁE WYPEŁNIENIE</string>
     <string name="focus_glow">POŚWIATA</string>
     <string name="focus_style">Styl zaznaczenia</string>
     <string name="freed">Zwolniono %1$s</string>

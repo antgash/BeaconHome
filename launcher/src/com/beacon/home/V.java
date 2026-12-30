@@ -87,11 +87,21 @@ final class V {
 
     static boolean artTint(Context c) { return "artwork".equals(themeMode(c)); }
 
-    /** Focus style: true = accent ring + glow, false = filled with the accent, dark text on it. */
+    /** Focus style: true = accent ring + glow, false = filled (with the accent, or white: whiteFill), dark text on it. */
     static boolean glowFocus = true;
 
+    private static boolean whiteFill;
+
+    /** The "Focus style" setting: 0 glow, 1 theme fill, 2 white fill. */
+    static int focusStyle(Context c) {
+        int old = U.prefs(c).getBoolean("focus_glow", true) ? 0 : 1;   // from when it was only Glow or Fill
+        return Math.max(0, Math.min(2, U.prefs(c).getInt("focus_style", old)));
+    }
+
     static void loadTheme(Context c) {
-        glowFocus = U.prefs(c).getBoolean("focus_glow", true);
+        int focus = focusStyle(c);
+        glowFocus = focus == 0;
+        whiteFill = focus == 2;
         surface = U.prefs(c).getInt("surface", 0);
         if (surface == 1) { GLASS = 0x8129303D; GLASS_STRONG = 0x8B313847; }          // smoke
         else if (surface == 2) { GLASS = GLASS_STRONG = Match.BUTTON; }     // match theme: solid
@@ -168,8 +178,11 @@ final class V {
         return g;
     }
 
-    /** The accent as a fill for dark text: exactly the accent, unless that's a deep color text wouldn't show on. */
-    static int fill() {
+    /** What the selected item is filled with, under dark text: white, or the accent. */
+    static int fill() { return whiteFill ? TEXT : lightAccent(); }
+
+    /** Exactly the accent, unless that's a deep color dark text wouldn't show on. */
+    private static int lightAccent() {
         int a = accent() | 0xFF000000;
         if (a != fillFor) {
             int f = a;
@@ -182,13 +195,13 @@ final class V {
     private static int fillFor, fill;
 
     /** The accent for icons, rings and progress on a surface: a deep purple or blue is lightened on Match theme, where it would sink into its own gray. */
-    static int mark() { return surface == 2 ? fill() : accent(); }
+    static int mark() { return surface == 2 ? lightAccent() : accent(); }
 
     private static double light(int c) {
         return .2126 * Match.linear(Color.red(c)) + .7152 * Match.linear(Color.green(c)) + .0722 * Match.linear(Color.blue(c));
     }
 
-    /** The selected item in the Fill focus style: solid, in the accent as it is at draw time. */
+    /** The selected item in the fill focus styles: solid, white or in the accent as it is at draw time. */
     static final class Fill extends GradientDrawable {
         private final float r;
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -199,10 +212,11 @@ final class V {
             rect.set(getBounds());
             float k = Math.min(r, Math.min(rect.width(), rect.height()) / 2f);
             c.drawRoundRect(rect, k, k, p);
+            Edge.draw(c, getBounds(), r, true);   // as raised as the items around it
         }
     }
 
-    /** What a selected button is filled with where there's no glow version: the accent with the Fill focus style, white with Glow. Dark text goes on both. */
+    /** What a selected button is filled with where there's no glow version: the same as other selected items with the fill focus styles, white with Glow. Dark text goes on both. */
     static GradientDrawable selected(float radiusDp) { return glowFocus ? shape(TEXT, radiusDp, 0) : new Fill(radiusDp); }
 
     /** A color to pick: the plain circle, with a ring around it (and a gap, so white shows too) when it's the chosen or the selected one. */

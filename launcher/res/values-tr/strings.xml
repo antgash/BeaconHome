@@ -63,7 +63,8 @@
     <string name="fav_remove">★  Favorilerden çıkar</string>
     <string name="favourites">★ Favoriler</string>
     <string name="film">Film</string>
-    <string name="focus_fill">DOLGU</string>
+    <string name="focus_fill">TEMA DOLGUSU</string>
+    <string name="focus_white">BEYAZ DOLGU</string>
     <string name="focus_glow">PARILTI</string>
     <string name="focus_style">Odak stili</string>
     <string name="freed">%1$s boşaltıldı</string>

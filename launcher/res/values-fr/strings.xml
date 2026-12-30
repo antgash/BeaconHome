@@ -63,7 +63,8 @@
     <string name="fav_remove">★  Retirer des favoris</string>
     <string name="favourites">★ Favoris</string>
     <string name="film">Film</string>
-    <string name="focus_fill">REMPLI</string>
+    <string name="focus_fill">REMPLI THÈME</string>
+    <string name="focus_white">REMPLI BLANC</string>
     <string name="focus_glow">HALO</string>
     <string name="focus_style">Style du focus</string>
     <string name="freed">%1$s libérés</string>

@@ -32,6 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Theme fill and White fill", "Dec 30", "Focus style has three choices: Glow, Theme fill and White fill", null,
+                    Icon.BEACON, "Theme fill is the new name of Fill: the selected item is filled with your theme color",
+                    Icon.CHECK, "White fill is back as its own choice: the selected item is filled with white, whatever the theme color",
+                    Icon.ORBIT, "Filled items keep the raised edge and shadow of the buttons and titles around them"),
             new Entry("New colors and Match theme", "Dec 29", "Nine theme colors, a surface that follows them, and a new Fill", null,
                     Icon.EYE, "Theme colors > Choose has nine colors: white, red, orange, gold, green, teal, blue, purple and pink",
                     Icon.ORBIT, "Surface > Match theme makes the pills, dock and menus solid in a softer shade of your theme color, also with Follow Nuvio and From artwork. It replaces Slate",

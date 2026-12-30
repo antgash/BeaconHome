@@ -63,7 +63,8 @@
     <string name="fav_remove">★  Убрать из избранного</string>
     <string name="favourites">★ Избранное</string>
     <string name="film">Фильм</string>
-    <string name="focus_fill">ЗАЛИВКА</string>
+    <string name="focus_fill">ЗАЛИВКА ТЕМЫ</string>
+    <string name="focus_white">БЕЛАЯ ЗАЛИВКА</string>
     <string name="focus_glow">СВЕЧЕНИЕ</string>
     <string name="focus_style">Стиль фокуса</string>
     <string name="freed">Освобождено %1$s</string>

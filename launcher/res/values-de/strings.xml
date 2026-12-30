@@ -63,7 +63,8 @@
     <string name="fav_remove">★  Aus Favoriten entfernen</string>
     <string name="favourites">★ Favoriten</string>
     <string name="film">Film</string>
-    <string name="focus_fill">FÜLLUNG</string>
+    <string name="focus_fill">DESIGN-FÜLLUNG</string>
+    <string name="focus_white">WEISSE FÜLLUNG</string>
     <string name="focus_glow">LEUCHTEN</string>
     <string name="focus_style">Fokus-Stil</string>
     <string name="freed">%1$s freigegeben</string>

@@ -552,8 +552,8 @@ final class Setup {
             }
             chips(col, t(R.string.surface), new String[] {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_match)},
                     Math.max(0, Math.min(2, prefs.getInt("surface", 0))), i -> prefs.edit().putInt("surface", i).apply());
-            chips(col, t(R.string.setup_highlight), new String[] {t(R.string.focus_glow), t(R.string.focus_fill)},
-                    prefs.getBoolean("focus_glow", true) ? 0 : 1, i -> prefs.edit().putBoolean("focus_glow", i == 0).apply());
+            chips(col, t(R.string.setup_highlight), HomeActivity.focusNames(h),
+                    V.focusStyle(h), i -> prefs.edit().putInt("focus_style", i).apply());
             return first;
         }
 

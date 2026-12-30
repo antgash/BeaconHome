@@ -38,7 +38,8 @@ final class Edge {
     /** Draws the edge around a surface with these bounds. UI thread only. */
     static void draw(Canvas c, Rect b, float radius) { draw(c, b, radius, false); }
 
-    private static void draw(Canvas c, Rect b, float radius, boolean tile) {
+    /** tile: the stronger edge, for the apps on the dock and for a bright fill (V.Fill), where the usual one hardly shows. */
+    static void draw(Canvas c, Rect b, float radius, boolean tile) {
         if (b.width() < 4 || b.height() < 4) return;
         int r = (int) Math.min(radius, Math.min(b.width(), b.height()) / 2f);
         int key = tile ? -r : r;
