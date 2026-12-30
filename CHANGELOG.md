@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Theme fill and White fill
+
+**Dec 30** · Focus style has three choices: Glow, Theme fill and White fill
+
+- Theme fill is the new name of Fill: the selected item is filled with your theme color
+- White fill is back as its own choice: the selected item is filled with white, whatever the theme color
+- Filled items keep the raised edge and shadow of the buttons and titles around them
+
 ## New colors and Match theme
 
 **Dec 29** · Nine theme colors, a surface that follows them, and a new Fill
