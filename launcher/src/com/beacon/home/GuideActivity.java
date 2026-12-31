@@ -122,16 +122,16 @@ public class GuideActivity extends Activity {
         String link;               // the link last tuned to, or null for the first one
         String key() { return cc + ":" + id; }
 
-        /** Sets the guide, 3 hours later when the link in use is a West Coast feed. */
+        /** Sets the guide, 3 hours later when the link in use is known to air on West Coast time. */
         void setListed(List<Prog> l) { listed = l; progs = westLink() ? later(l, WEST_SEC) : l; }
 
         private boolean westLink() {
             if (streams == null) return false;
             for (int i = 0; link != null && i < streams.length(); i++) {
                 JSONObject s = streams.optJSONObject(i);
-                if (s != null && link.equals(s.optString("u"))) return isWest(this, s);
+                if (s != null && link.equals(s.optString("u"))) return airsLater(this, s);
             }
-            return isWest(this, streams.optJSONObject(0));
+            return airsLater(this, streams.optJSONObject(0));
         }
     }
 
@@ -146,6 +146,14 @@ public class GuideActivity extends Activity {
         for (String k : c.cats) if ("news".equals(k) || "sports".equals(k) || "shop".equals(k)) return false;
         String feed = s.optString("f");
         return feed.isEmpty() ? WEST_URL.matcher(s.optString("u")).find() : WEST_FEED.matcher(feed).matches();
+    }
+
+    /**
+     * Whether a link really airs 3 hours after the guide. A "West" label alone isn't enough: Cinemax's only link is
+     * labelled West but plays the East Coast schedule (seen on TV, Dec 31). The broadcaster's own West feeds are trusted.
+     */
+    private static boolean airsLater(Ch c, JSONObject s) {
+        return isWest(c, s) && s.optString("u").startsWith("https://turnerlive.warnermediacdn.com/");
     }
 
     /** A channel's links with West Coast feeds after the others, so what plays matches the guide; working links stay first. */
