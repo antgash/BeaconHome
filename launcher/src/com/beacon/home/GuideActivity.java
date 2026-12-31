@@ -118,7 +118,71 @@ public class GuideActivity extends Activity {
         JSONArray streams; boolean guide; int num;
         List<Prog> progs = new ArrayList<>();
         boolean full; // full schedule (with descriptions) loaded
+        List<Prog> listed = progs; // the guide as published (East Coast times); progs is this, moved for the link in use
+        String link;               // the link last tuned to, or null for the first one
         String key() { return cc + ":" + id; }
+
+        /** Sets the guide, 3 hours later when the link in use is a West Coast feed. */
+        void setListed(List<Prog> l) { listed = l; progs = westLink() ? later(l, WEST_SEC) : l; }
+
+        private boolean westLink() {
+            if (streams == null) return false;
+            for (int i = 0; link != null && i < streams.length(); i++) {
+                JSONObject s = streams.optJSONObject(i);
+                if (s != null && link.equals(s.optString("u"))) return isWest(this, s);
+            }
+            return isWest(this, streams.optJSONObject(0));
+        }
+    }
+
+    /** US channels show the same programmes 3 hours later on their West Coast feed; the guide has East Coast times. */
+    static final long WEST_SEC = 3 * 3600;
+    private static final java.util.regex.Pattern WEST_FEED = java.util.regex.Pattern.compile("(?i)west([hs]d)?");
+    private static final java.util.regex.Pattern WEST_URL = java.util.regex.Pattern.compile("(?i)[_-]west([_./-]|$)");
+
+    /** Whether a link is a US channel's West Coast feed. News, sports and shopping go out live on both coasts. */
+    private static boolean isWest(Ch c, JSONObject s) {
+        if (s == null || !"us".equals(c.cc)) return false;
+        for (String k : c.cats) if ("news".equals(k) || "sports".equals(k) || "shop".equals(k)) return false;
+        String feed = s.optString("f");
+        return feed.isEmpty() ? WEST_URL.matcher(s.optString("u")).find() : WEST_FEED.matcher(feed).matches();
+    }
+
+    /** A channel's links with West Coast feeds after the others, so what plays matches the guide; working links stay first. */
+    private static JSONArray eastFirst(Ch c, JSONArray a) {
+        if (a == null) return null;
+        List<JSONObject> l = new ArrayList<>();
+        for (int i = 0; i < a.length(); i++) { JSONObject s = a.optJSONObject(i); if (s != null) l.add(s); }
+        Collections.sort(l, (x, y) -> x.optInt("k") != y.optInt("k") ? y.optInt("k") - x.optInt("k")
+                : Boolean.compare(isWest(c, x), isWest(c, y)));
+        return new JSONArray(l);
+    }
+
+    private static List<Prog> later(List<Prog> l, long sec) {
+        List<Prog> out = new ArrayList<>();
+        for (Prog p : l) {
+            Prog q = new Prog();
+            q.s = p.s + sec; q.e = p.e + sec; q.t = p.t; q.img = p.img; q.desc = p.desc; q.sub = p.sub; q.cat = p.cat;
+            out.add(q);
+        }
+        return out;
+    }
+
+    /** Foreign editions that the guide data gives the US channel's listings (it matches by name and drops the region). */
+    private static final Map<String, String> SAME_AS_US = new HashMap<>();
+    static {
+        SAME_AS_US.put("CNNInternational.us", "CNN.us");
+        SAME_AS_US.put("DiscoveryWorld.us", "DiscoveryChannel.us");
+        SAME_AS_US.put("HistoryAsia.us", "History.us");
+        SAME_AS_US.put("InvestigationDiscoveryEurope.us", "InvestigationDiscovery.us");
+    }
+
+    /** True while a foreign edition's listings are just the US channel's (or missing), so they get hidden. */
+    private static boolean wrongGuide(String id, JSONObject now) {
+        String us = SAME_AS_US.get(id);
+        if (us == null) return false;
+        JSONArray mine = now.optJSONArray(id);
+        return mine == null || mine.toString().equals(String.valueOf(now.optJSONArray(us)));
     }
 
     private final List<Ch> all = new ArrayList<>();
@@ -528,6 +592,7 @@ public class GuideActivity extends Activity {
             List<Ch> list = parseList(cc, chJson, nowJson, old);
             all.clear();
             all.addAll(list);
+            for (Ch c : list) if (c.progs != c.listed) loadFull(c); // the short list doesn't reach back 3 hours
             if (pendingCh == null && keepFocus != null) pendingCh = keepFocus.key();
             if (pendingCh == null) { pendingCh = prefs.getString(P_LAST, null); softPending = true; }
             // start from the saved choices (an earlier empty view may have widened them)
@@ -556,15 +621,16 @@ public class GuideActivity extends Activity {
                 if (cs != null) { c.cats = new String[cs.length()]; for (int k = 0; k < cs.length(); k++) c.cats[k] = cs.optString(k); }
                 JSONArray la = o.optJSONArray("la");
                 if (la != null) { c.langs = new String[la.length()]; for (int k = 0; k < la.length(); k++) c.langs[k] = la.optString(k); }
-                c.streams = o.optJSONArray("s");
+                c.streams = eastFirst(c, o.optJSONArray("s"));
                 JSONArray so = o.optJSONArray("o");
                 if (so != null) { c.srcs = new String[so.length()]; for (int k = 0; k < so.length(); k++) c.srcs[k] = so.optString(k); }
                 else c.srcs = new String[] {"iptv"};
                 c.works = o.optInt("v") == 1;
-                c.guide = o.optInt("g") == 1;
+                c.guide = o.optInt("g") == 1 && !wrongGuide(c.id, now);
                 Ch prev = old.get(c.key());
-                if (prev != null && prev.full) { c.progs = prev.progs; c.full = true; }
-                else c.progs = parseProgs(now.optJSONArray(c.id));
+                if (prev != null) c.link = prev.link;
+                if (prev != null && prev.full && c.guide) { c.setListed(prev.listed); c.full = true; }
+                else if (c.guide) c.setListed(parseProgs(now.optJSONArray(c.id)));
                 list.add(c);
             }
             // guide channels first, then the rest; alphabetical inside each
@@ -615,7 +681,7 @@ public class GuideActivity extends Activity {
                 } catch (Exception e) { Log.w(TAG, "favourites " + cc, e); }
                 U.MAIN.post(() -> {
                     for (java.util.Iterator<Ch> it = favOther.values().iterator(); it.hasNext(); ) if (it.next().cc.equals(cc)) it.remove();
-                    for (Ch c : keep) favOther.put(c.key(), c);
+                    for (Ch c : keep) { favOther.put(c.key(), c); if (c.progs != c.listed) loadFull(c); }
                     if ("fav".equals(cat) && !all.isEmpty()) {
                         Ch sel = grid.sel();
                         applyGroup();
@@ -1314,6 +1380,7 @@ public class GuideActivity extends Activity {
         if (s.has("a")) h.put("User-Agent", s.optString("a"));
         if (s.has("r")) h.put("Referer", s.optString("r"));
         final String url = s.optString("u");
+        tuned(c, url);
         final int token = ++playToken;
         status.setText(t(R.string.tuning, c.name));
         try { video.stopPlayback(); } catch (Exception ignored) {}
@@ -1332,6 +1399,24 @@ public class GuideActivity extends Activity {
             });
         });
         if (mode == PLAYER) showBanner();
+    }
+
+    /** Lines the channel's guide up with the link being played (the list may hold a newer copy of the channel). */
+    private void tuned(Ch played, String url) {
+        List<Ch> copies = new ArrayList<>();
+        copies.add(played);
+        for (Ch a : all) if (a != played && a.key().equals(played.key())) copies.add(a);
+        Ch fav = favOther.get(played.key());
+        if (fav != null && !copies.contains(fav)) copies.add(fav);
+        for (Ch c : copies) {
+            boolean was = c.progs != c.listed;
+            c.link = url;
+            if (c.westLink() == was) continue;
+            c.setListed(c.listed);
+            if (!was) loadFull(c);
+            grid.invalidate();
+            if (grid.sel() == c) updateInfo();
+        }
     }
 
     /** {url to play, quality label}; falls back to the original link. */
@@ -1445,13 +1530,16 @@ public class GuideActivity extends Activity {
     }
 
     private void loadFullForFocus() {
-        final Ch c = grid.sel();
+        loadFull(grid.sel());
+    }
+
+    private void loadFull(final Ch c) {
         if (c == null || c.full || !c.guide) return;
         final String path = "g/" + c.cc + "/" + enc(c.id) + ".json";
         U.IO.execute(() -> {
             try {
                 final List<Prog> l = parseProgs(new JSONArray(data(path)));
-                U.MAIN.post(() -> { if (!l.isEmpty()) { c.progs = l; } c.full = true; grid.invalidate(); if (grid.sel() == c) updateInfo(); });
+                U.MAIN.post(() -> { if (!l.isEmpty()) c.setListed(l); c.full = true; grid.invalidate(); if (grid.sel() == c) updateInfo(); });
             } catch (Exception e) { U.MAIN.post(() -> c.full = true); }
         });
     }
