@@ -6,9 +6,9 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 
 ## Live TV matches its guide
 
-**Dec 31** · Cinemax, Starz and others now line up with what's playing
+**Dec 31** · Starz and others now line up with what's playing
 
-- Channels play their East Coast feed when there is one, and the guide moves 3 hours later when only the West Coast feed is available
+- Channels play their East Coast feed when there is one, and on TBS, TNT and truTV the guide moves 3 hours later if the West Coast feed plays
 - CNN International, Discovery World, History Asia and Investigation Discovery Europe no longer show the US channel's guide
 
 ## Theme fill and White fill
