@@ -32,8 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
-            new Entry("Live TV matches its guide", "Dec 31", "Cinemax, Starz and others now line up with what's playing", null,
-                    Icon.CHECK, "Channels play their East Coast feed when there is one, and the guide moves 3 hours later when only the West Coast feed is available",
+            new Entry("Live TV matches its guide", "Dec 31", "Starz and others now line up with what's playing", null,
+                    Icon.CHECK, "Channels play their East Coast feed when there is one, and on TBS, TNT and truTV the guide moves 3 hours later if the West Coast feed plays",
                     Icon.EYE, "CNN International, Discovery World, History Asia and Investigation Discovery Europe no longer show the US channel's guide"),
             new Entry("Theme fill and White fill", "Dec 30", "Focus style has three choices: Glow, Theme fill and White fill", null,
                     Icon.BEACON, "Theme fill is the new name of Fill: the selected item is filled with your theme color",
