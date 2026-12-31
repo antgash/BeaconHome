@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Live TV matches its guide
+
+**Dec 31** · Cinemax, Starz and others now line up with what's playing
+
+- Channels play their East Coast feed when there is one, and the guide moves 3 hours later when only the West Coast feed is available
+- CNN International, Discovery World, History Asia and Investigation Discovery Europe no longer show the US channel's guide
+
 ## Theme fill and White fill
 
 **Dec 30** · Focus style has three choices: Glow, Theme fill and White fill
