@@ -748,6 +748,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 && moveBetweenRows(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1)) return true;
         if (!overlayUp() && e.getAction() == KeyEvent.ACTION_DOWN && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT || e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT)
                 && atRowEnd(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : View.FOCUS_LEFT)) return true;
+        // Left on the beacon pill: straight to the profiles. A fresh press only, so holding Left from Now playing stops at the pill.
+        if (!overlayUp() && e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT && e.getRepeatCount() == 0
+                && menuPill != null && menuPill.isFocused() && hasProfileButton()) {
+            V.matchMenu();
+            showProfileMenu();
+            return true;
+        }
         if (wall != null && e.getAction() == KeyEvent.ACTION_DOWN) {
             wall.pause();
             U.MAIN.removeCallbacks(resumeWall);
@@ -1193,7 +1200,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         bar.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
 
         // Left: the active Nuvio profile's picture and, apart from it so the name doesn't read as the profile's, the beacon
-        // pill. Together they are one button; OK opens the control center out of it.
+        // pill. Together they are one button; OK opens the control center out of it, Left the list of profiles.
         final LinearLayout menu = U.row(this);
         menu.setClipChildren(false);
         menu.setFocusable(true);

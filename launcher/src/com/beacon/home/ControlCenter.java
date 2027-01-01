@@ -105,7 +105,10 @@ final class ControlCenter {
 
     // ------------------------------------------------------------------ a list in the panel's place
 
-    /** Puts a pop-up list exactly where the panel is; the panel steps aside while it's up. */
+    /**
+     * Puts a pop-up list exactly where the panel is; the panel steps aside while it's up. With nothing open over Home
+     * (Left on the pill), the list opens out of the pill itself and dims Home like the panel would.
+     */
     void host(final android.app.Dialog d, View content) {
         android.view.Window w = d.getWindow();
         if (w != null) {
@@ -122,7 +125,14 @@ final class ControlCenter {
         content.setBackground(V.panel(RADIUS));
         if (content instanceof ViewGroup) ((ViewGroup) content).setClipToPadding(false);   // room for the selected row's glow
         final View p = panel;
-        if (p == null) return;
+        if (p == null) {
+            if (w != null && !h.overlayUp()) {
+                w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                w.setDimAmount(0.55f);
+                Morph.run(content, pillBounds(), 17, RADIUS, true, OPEN_MS, null);
+            }
+            return;
+        }
         content.setMinimumHeight(p.getHeight());
         hideChip();
         d.setOnShowListener(x -> p.setAlpha(0f));

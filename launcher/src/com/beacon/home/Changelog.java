@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Profiles with one press", "Jan 1", "Press Left on the beacon pill to switch profile", null,
+                    Icon.PERSON, "The list of profiles opens right away, without going through the control center; Back returns to Home",
+                    Icon.CHECK, "OK on the pill still opens the control center"),
             new Entry("Live TV matches its guide", "Dec 31", "Starz and others now line up with what's playing", null,
                     Icon.CHECK, "Channels play their East Coast feed when there is one, and on TBS, TNT and truTV the guide moves 3 hours later if the West Coast feed plays",
                     Icon.EYE, "CNN International, Discovery World, History Asia and Investigation Discovery Europe no longer show the US channel's guide"),
