@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Profiles with one press", "Jan 1", "Press Left on the beacon pill to switch profile", null,
+                    Icon.PERSON, "The list of profiles opens right away, without going through the control center; Back returns to Home",
+                    Icon.CHECK, "OK on the pill still opens the control center"),
             new Entry("Nuvio Beacon updates in the menu", "Jan 1", "beacon now tells you when a new Nuvio Beacon is out", null,
                     Icon.DOWNLOAD, "Updates & apps > Get apps marks Nuvio Beacon when an update is waiting and shows both versions; select it to install",
                     Icon.CHECK, "\"Update ready\" on Home includes Nuvio Beacon too"),
