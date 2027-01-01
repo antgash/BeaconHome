@@ -2806,40 +2806,79 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // ------------------------------------------------------------------ Nuvio Beacon download (Updates page)
 
-    private TextView nbSub;
+    private TextView nbSub, nbMark;
     private String nbState;
-
-    private boolean nbBusy;
+    private boolean nbBusy, nbChecking;
+    /** The newest Nuvio Beacon release seen on GitHub, and when it was looked up (checked again after 10 minutes). */
+    private NuvioBeaconInstaller.Release nbLatest;
+    private long nbCheckedAt;
 
     private void setNbState(String t) {
         nbState = t;
         if (nbSub != null) nbSub.setText(t);
     }
 
-    /** Downloads and installs Nuvio Beacon when it isn't installed yet; does nothing once it is (it updates itself). */
+    private boolean nbUpdateReady() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO);
+        return have != null && nbLatest != null && NuvioBeaconInstaller.newer(nbLatest.tag, have);
+    }
+
+    // Nuvio Beacon also updates itself, but its own updater never offers test builds; beacon's row covers both.
+
+    /** Title, subtitle and the right-hand mark for the Nuvio Beacon row: Download, Update (with versions) or up to date. */
+    private void refreshNbRow() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO);
+        boolean update = nbUpdateReady();
+        if (nbMark != null) nbMark.setText(have == null ? "" : t(update ? R.string.mark_update : R.string.mark_installed));
+        if (nbBusy) return;
+        if (have == null) setNbState(t(R.string.nb_sub));
+        else if (update) setNbState(t(R.string.lt_update_avail, nbLatest.tag.replaceFirst("^[^0-9]+", ""), have));
+        else if (nbChecking) setNbState(t(R.string.ver_checking, have));
+        else if (nbLatest != null) setNbState(t(R.string.ver_uptodate, have));
+        else setNbState(t(R.string.ver_select, have));
+    }
+
+    /** Looks up the newest Nuvio Beacon release in the background when it is installed and the last look is stale. */
+    private void checkNbUpdate(boolean force) {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.NUVIO;
+        if (nbBusy || nbChecking || NuvioBeaconInstaller.installed(this, t) == null) return;
+        if (!force && nbLatest != null && System.currentTimeMillis() - nbCheckedAt < 10 * 60 * 1000) return;
+        nbChecking = true;
+        refreshNbRow();
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            nbChecking = false;
+            if (ok && r != null) { nbLatest = r; nbCheckedAt = System.currentTimeMillis(); foundUpdate(t, r); }
+            refreshNbRow();
+            if (!ok && force && !nbBusy) setNbState(t(R.string.github_retry));
+        });
+    }
+
+    /** Not installed: downloads and installs it. Installed: installs the newer release if there is one, else checks again. */
     private void downloadNuvioBeacon() {
-        // Once installed, Nuvio Beacon updates itself; with test builds on, this row also installs its test builds,
-        // which Nuvio Beacon's own updater never offers.
-        final String have = NuvioBeaconInstaller.installed(this);
-        if (nbBusy || (have != null && !Updater.testBuilds(this))) return;
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.NUVIO;
+        if (nbBusy || nbChecking) return;
+        String have = NuvioBeaconInstaller.installed(this, t);
+        if (have != null && !nbUpdateReady()) { checkNbUpdate(true); return; }
         nbBusy = true;
+        if (have != null) { installNb(t, nbLatest); return; }
         setNbState(t(R.string.checking_github));
-        NuvioBeaconInstaller.latest(this, (r, ok) -> {
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
             if (!ok || r == null) {
                 nbBusy = false;
                 setNbState(t(!ok ? R.string.github_retry : R.string.no_build));
                 return;
             }
-            if (have != null && !NuvioBeaconInstaller.newer(r.tag, have)) {
-                nbBusy = false;
-                setNbState(t(R.string.ver_uptodate, have));
-                return;
-            }
-            setNbState(t(R.string.downloading, 0));
-            NuvioBeaconInstaller.downloadAndInstall(this, r, pct -> setNbState(t(R.string.downloading, pct)), msg -> {
-                nbBusy = false;
-                setNbState(msg);
-            });
+            nbLatest = r;
+            nbCheckedAt = System.currentTimeMillis();
+            installNb(t, r);
+        });
+    }
+
+    private void installNb(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
+        setNbState(t(R.string.downloading, 0));
+        NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setNbState(t(R.string.downloading, pct)), msg -> {
+            nbBusy = false;
+            setNbState(msg);
         });
     }
 
@@ -3322,6 +3361,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         pendingUpdate = null;
         updateState = null;
         if (updateSub != null) updateSub.setText(t(R.string.update_tap));
+        nbLatest = null;
         nbiLatest = null;
         ltLatest = null;
         stLatest = null;
@@ -3497,12 +3537,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Updates & apps > Get apps: Nuvio Beacon, Nuvio Beacon + IPTV, Live TV, then SmartTube and TizenTube. */
     private void addGetAppsRows(LinearLayout into) {
-        if (!nbBusy) nbState = t(R.string.nb_sub);
-        LinearLayout nb = menuButton(Icon.DOWNLOAD, t(R.string.nb_download), nbState, this::downloadNuvioBeacon);
+        LinearLayout nb = menuButton(Icon.DOWNLOAD, t(R.string.nb_download), nbBusy ? nbState : t(R.string.nb_sub), this::downloadNuvioBeacon);
         nbSub = (TextView) ((LinearLayout) nb.getChildAt(1)).getChildAt(1);
-        final TextView nbMark = V.text(this, NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : "", 10, 800, V.TEXT);
+        nbMark = V.text(this, "", 10, 800, V.TEXT);
         trail(nb, nbMark, U.WRAP, U.WRAP);
-        menuRefreshers.add(() -> nbMark.setText(NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : ""));
+        refreshNbRow();
+        menuRefreshers.add(this::refreshNbRow);
+        updateDot(nb, () -> AppUpdates.ready(this, NuvioBeaconInstaller.NUVIO));
         into.addView(nb, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
         LinearLayout nbi = menuButton(Icon.DOWNLOAD, t(R.string.nbi_download), nbiBusy ? nbiState : t(R.string.nbi_sub), this::downloadNuvioBeaconIptv);
         nbiSub = (TextView) ((LinearLayout) nbi.getChildAt(1)).getChildAt(1);
@@ -3755,6 +3796,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout apps = (LinearLayout) menuKeyed.get("apps");
             updateDot(apps, () -> !AppUpdates.names(this).isEmpty());
             menuDots.add(() -> subLine(apps).setText(getAppsSub()));
+            checkNbUpdate(false);
             checkNbiUpdate(false);
             checkLiveTvUpdate(false);
             checkSmartTubeUpdate(false);

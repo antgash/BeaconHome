@@ -151,8 +151,8 @@ final class NuvioBeaconInstaller {
     /**
      * Finds the newest stable release and the APK for this device; a beta (GitHub pre-release) only when the repo has
      * no stable release with an APK for it. Nuvio Beacon publishes both channels: a first install gets the stable one,
-     * and Nuvio Beacon's own Settings > About > Update channel moves it to the beta. With test builds on
-     * ({@link Updater#testBuilds}), unreleased test builds count too.
+     * and Nuvio Beacon's own Settings > About > Update channel moves it to the beta; an installed beta is offered newer
+     * betas too. With test builds on ({@link Updater#testBuilds}), unreleased test builds count too.
      */
     static void latest(Context c, Found cb) { latest(c, NUVIO, cb); }
 
@@ -177,14 +177,17 @@ final class NuvioBeaconInstaller {
                     }
                     JSONArray all = new JSONArray(sb.toString());
                     ok = true;
-                    if (tests) {
+                    boolean onBeta = t == NUVIO && !TextUtils.isEmpty(have) && have.contains("-");
+                    if (tests || onBeta) {
                         // Test builds (pre-releases nobody else is offered): the highest version of any release. For
-                        // Nuvio Beacon on the stable channel, only stable versions, so it doesn't jump to the beta.
+                        // Nuvio Beacon on the stable channel, only stable versions, so it doesn't jump to the beta. An
+                        // installed Nuvio Beacon beta looks here with test builds off as well, skipping the test builds.
                         boolean stableOnly = t == NUVIO && !TextUtils.isEmpty(have) && !have.contains("-");
                         for (int i = 0; i < all.length(); i++) {
                             JSONObject rel = all.getJSONObject(i);
                             if (rel.optBoolean("draft")) continue;
                             String tag = rel.optString("tag_name");
+                            if (!tests && tag.startsWith("test-")) continue;
                             if (stableOnly && tag.replaceAll("^[^0-9]+", "").contains("-")) continue;
                             JSONObject apk = pickApk(rel.optJSONArray("assets"), t.asset);
                             if (apk == null) continue;
