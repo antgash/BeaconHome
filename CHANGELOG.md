@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Profiles with one press
+
+**Jan 1** · Press Left on the beacon pill to switch profile
+
+- The list of profiles opens right away, without going through the control center; Back returns to Home
+- OK on the pill still opens the control center
+
 ## Nuvio Beacon updates in the menu
 
 **Jan 1** · beacon now tells you when a new Nuvio Beacon is out
