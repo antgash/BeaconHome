@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Nuvio Beacon updates in the menu", "Jan 1", "beacon now tells you when a new Nuvio Beacon is out", null,
+                    Icon.DOWNLOAD, "Updates & apps > Get apps marks Nuvio Beacon when an update is waiting and shows both versions; select it to install",
+                    Icon.CHECK, "\"Update ready\" on Home includes Nuvio Beacon too"),
             new Entry("Live TV matches its guide", "Dec 31", "Starz and others now line up with what's playing", null,
                     Icon.CHECK, "Channels play their East Coast feed when there is one, and on TBS, TNT and truTV the guide moves 3 hours later if the West Coast feed plays",
                     Icon.EYE, "CNN International, Discovery World, History Asia and Investigation Discovery Europe no longer show the US channel's guide"),

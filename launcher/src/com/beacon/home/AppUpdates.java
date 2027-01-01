@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Which of the apps beacon installs have an update waiting. The newest release seen for each app is remembered between
  * checks, so "Update ready" and the menu's dots are there as soon as Home shows, and go once the installed app has caught up.
- * Nuvio Beacon isn't here: it updates itself.
+ * Nuvio Beacon also updates itself, but is here too: its own updater only looks while it is open and never offers test builds.
  */
 final class AppUpdates {
     private AppUpdates() {}
@@ -19,7 +19,8 @@ final class AppUpdates {
     private static final long EVERY = 6L * 3600 * 1000;
 
     static final NuvioBeaconInstaller.Target[] APPS = {
-            NuvioBeaconInstaller.NUVIO_IPTV, NuvioBeaconInstaller.LIVE_TV, NuvioBeaconInstaller.SMARTTUBE, NuvioBeaconInstaller.PRISM};
+            NuvioBeaconInstaller.NUVIO, NuvioBeaconInstaller.NUVIO_IPTV, NuvioBeaconInstaller.LIVE_TV, NuvioBeaconInstaller.SMARTTUBE,
+            NuvioBeaconInstaller.PRISM};
 
     /** True when the app is installed and a newer release than the installed one has been seen. */
     static boolean ready(Context c, NuvioBeaconInstaller.Target t) {
