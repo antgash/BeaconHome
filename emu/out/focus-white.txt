@@ -1,0 +1,6 @@
+1-pill:   mCurrentFocus=Window{8a388d5 u0 com.beacon.home/com.beacon.home.HomeActivity}
+3-list:   mCurrentFocus=Window{c6fd826 u0 com.beacon.home/com.beacon.home.HomeActivity}
+4-back:   mCurrentFocus=Window{8a388d5 u0 com.beacon.home/com.beacon.home.HomeActivity}
+5-control-center:   mCurrentFocus=Window{8a388d5 u0 com.beacon.home/com.beacon.home.HomeActivity}
+5b-list-from-panel:   mCurrentFocus=Window{647e85a u0 com.beacon.home/com.beacon.home.HomeActivity}
+6-switched:   mCurrentFocus=Window{8a388d5 u0 com.beacon.home/com.beacon.home.HomeActivity}
