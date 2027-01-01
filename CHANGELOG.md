@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Nuvio Beacon updates in the menu
+
+**Jan 1** · beacon now tells you when a new Nuvio Beacon is out
+
+- Updates & apps > Get apps marks Nuvio Beacon when an update is waiting and shows both versions; select it to install
+- "Update ready" on Home includes Nuvio Beacon too
+
 ## Live TV matches its guide
 
 **Dec 31** · Starz and others now line up with what's playing
